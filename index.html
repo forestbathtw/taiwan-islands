@@ -3,119 +3,63 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>台灣政策之島｜立體底圖互動版</title>
+  <title>台灣微縮群島｜無縫立體地圖</title>
   <style>
     :root {
+      --sky-top: #cfe8ef; --sky-bottom: #e8f4f8;
+      --sea-light: #6ab7c9; --sea-deep: #4393a8;
+      --mtn-far: #a8cfd9; --mtn-near: #85b8c7;
       --panel-bg: rgba(255, 255, 255, 0.94);
-      --ink: #0f172a;
-      --muted: #475569;
-      --accent: #0f766e;
-      --overlay-bg: rgba(2, 132, 199, 0.12);
+      --ink: #1e293b; --muted: #64748b; --accent: #0f766e;
     }
-    body.time-dawn { --overlay-bg: rgba(30, 41, 59, 0.42); }
-    body.time-day  { --overlay-bg: rgba(255, 255, 255, 0); }
-    body.time-dusk { --overlay-bg: rgba(194, 65, 12, 0.28); }
-    body.time-night {
-      --overlay-bg: rgba(2, 6, 23, 0.58);
-      --panel-bg: rgba(15, 23, 42, 0.92);
-      --ink: #f8fafc;
-      --muted: #94a3b8;
-    }
+    body.time-dawn { --sky-top: #263248; --sky-bottom: #8da1b9; --sea-light: #526882; --sea-deep: #2c3e50; --mtn-far: #3b4d66; --mtn-near: #243347; }
+    body.time-dusk { --sky-top: #5c2415; --sky-bottom: #f6bd8b; --sea-light: #d97757; --sea-deep: #2b2d42; --mtn-far: #8c3b2b; --mtn-near: #59251c; }
+    body.time-night { --sky-top: #090d16; --sky-bottom: #1a2436; --sea-light: #162235; --sea-deep: #090e1a; --mtn-far: #111827; --mtn-near: #070b14; --panel-bg: rgba(17, 25, 40, 0.92); --ink: #f1f5f9; --muted: #94a3b8; }
 
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans TC", sans-serif; user-select: none; }
     body {
       width: 100vw; height: 100vh; overflow: hidden;
-      background: #0f2942; color: var(--ink);
+      background: linear-gradient(180deg, var(--sky-top) 0%, var(--sky-bottom) 33%, var(--sea-light) 33.2%, var(--sea-deep) 100%);
+      color: var(--ink); transition: background 0.6s ease, color 0.3s ease;
     }
+    #skyBackdrop { position: fixed; top: 0; left: 0; width: 100vw; height: 33.5vh; z-index: 1; pointer-events: none; }
+    .sky-el { opacity: 0; transition: opacity 0.5s ease; }
+    body.time-day .sky-day { opacity: 1; }
+    body.time-night .sky-night { opacity: 1; }
+    .mtn-path { transition: fill 0.5s ease, opacity 0.5s ease; opacity: 0.55; }
+    body.time-dawn .mtn-path { opacity: 0.95; }
+    body.time-dusk .mtn-path { opacity: 0.85; }
+    body.time-night .mtn-path { opacity: 0.8; }
 
-    /* 光影氛圍濾鏡層 */
-    #moodLayer {
-      position: fixed; inset: 0; z-index: 6; pointer-events: none;
-      background: var(--overlay-bg); transition: background 0.5s ease;
-    }
-
-    .hud-top {
-      position: fixed; top: 14px; left: 14px; right: 14px; z-index: 30;
-      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start;
-      gap: 10px; pointer-events: none;
-    }
-    .hud-box {
-      pointer-events: auto; background: var(--panel-bg); backdrop-filter: blur(10px);
-      border: 1px solid rgba(255,255,255,0.6); border-radius: 16px;
-      box-shadow: 0 10px 26px rgba(15,23,42,0.18); padding: 10px 14px;
-    }
-    .title-row { display: flex; align-items: center; gap: 8px; }
+    .hud-top { position: fixed; top: 14px; left: 14px; right: 14px; z-index: 30; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 10px; pointer-events: none; }
+    .hud-box { pointer-events: auto; background: var(--panel-bg); backdrop-filter: blur(10px); border: 1px solid rgba(255,255,255,0.65); border-radius: 16px; box-shadow: 0 8px 24px rgba(15,23,42,0.12); padding: 10px 14px; }
+    .brand-sub { font-size: 0.68rem; font-weight: 800; letter-spacing: 1.5px; color: #d97706; }
+    .title-row { display: flex; align-items: center; gap: 8px; margin-top: 1px; }
     .title-row h1 { font-size: 1.06rem; font-weight: 800; }
-    select.jump-select {
-      border: 1px solid #cbd5e1; background: #fff; color: #0f172a;
-      border-radius: 8px; padding: 3px 8px; font-size: 0.82rem; font-weight: 700; cursor: pointer;
-    }
+    select.jump-select { border: 1px solid #cbd5e1; background: #fff; color: #0f172a; border-radius: 8px; padding: 3px 8px; font-size: 0.82rem; font-weight: 700; cursor: pointer; }
     .sub-txt { font-size: 0.74rem; color: var(--muted); margin-top: 3px; }
-
     .toolbar { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
-    .t-btn {
-      border: none; background: transparent; color: var(--ink);
-      padding: 6px 9px; border-radius: 10px; font-size: 0.8rem; font-weight: 700; cursor: pointer;
-    }
-    .t-btn:hover { background: rgba(15,118,110,0.14); }
+    .t-btn { border: none; background: transparent; color: var(--ink); padding: 6px 9px; border-radius: 10px; font-size: 0.8rem; font-weight: 700; cursor: pointer; }
+    .t-btn:hover { background: rgba(15,118,110,0.12); }
     .t-btn.active { background: var(--accent); color: #fff; }
     .sep { width: 1px; height: 18px; background: rgba(148,163,184,0.4); margin: 0 2px; }
 
     #viewport { position: relative; z-index: 10; width: 100%; height: 100%; cursor: grab; overflow: hidden; }
     #viewport.dragging { cursor: grabbing; }
-
-    #world {
-      position: absolute; left: 50%; top: 50%;
-      width: 1120px; height: 630px;
-      transform: translate(-50%, -50%) scale(1);
-      transform-origin: center center;
-      transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
-    }
+    #world { position: absolute; left: 50%; top: 55%; transform: translate(-50%, -50%) scale(1); transform-origin: center center; transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1); }
     #world.no-anim { transition: none; }
+    svg#taiwanMap { width: 980px; height: 690px; overflow: visible; }
 
-    #islandImg {
-      width: 100%; height: 100%; object-fit: contain; display: block;
-      pointer-events: none; border-radius: 12px;
-      box-shadow: 0 20px 45px rgba(0,0,0,0.35);
-    }
+    .spot-node { cursor: pointer; transition: transform 0.2s; }
+    .spot-node:hover { transform: translateY(-2px); }
+    .spot-node.active .ring-pulse { stroke: #f59e0b; stroke-width: 3; }
+    .hide-pills .pill-badge { opacity: 0; pointer-events: none; }
+    .pill-badge { transition: opacity 0.2s; }
 
-    /* 可點擊熱點標記 */
-    .hotspot {
-      position: absolute; transform: translate(-50%, -50%);
-      cursor: pointer; z-index: 15; display: flex; flex-direction: column; align-items: center;
-      transition: transform 0.2s ease;
-    }
-    .hotspot:hover { transform: translate(-50%, -56%) scale(1.06); }
-    .spot-pill {
-      background: rgba(255, 255, 255, 0.96); color: #0f172a;
-      border: 1.5px solid #0f766e; border-radius: 999px;
-      padding: 3px 9px; font-size: 0.76rem; font-weight: 800;
-      box-shadow: 0 4px 12px rgba(0,0,0,0.22); white-space: nowrap;
-    }
-    .spot-dot {
-      width: 12px; height: 12px; border-radius: 50%;
-      background: #f59e0b; border: 2px solid #ffffff;
-      margin-top: 4px; box-shadow: 0 2px 6px rgba(0,0,0,0.3);
-    }
-    .hotspot.active .spot-pill { background: #0f766e; color: #ffffff; border-color: #facc15; }
-    .hide-spots .hotspot { opacity: 0; pointer-events: none; }
+    .zoom-hud { position: fixed; bottom: 14px; left: 14px; z-index: 25; display: flex; align-items: center; gap: 6px; padding: 6px 10px; }
+    .z-btn { width: 28px; height: 28px; border-radius: 8px; border: 1px solid #cbd5e1; background: #fff; color: #0f172a; font-weight: 800; cursor: pointer; }
 
-    .zoom-hud {
-      position: fixed; bottom: 14px; left: 14px; z-index: 25;
-      display: flex; align-items: center; gap: 6px; padding: 6px 10px;
-    }
-    .z-btn {
-      width: 28px; height: 28px; border-radius: 8px; border: 1px solid #cbd5e1;
-      background: #fff; color: #0f172a; font-weight: 800; cursor: pointer;
-    }
-
-    .drawer {
-      position: fixed; top: 82px; right: 14px; bottom: 16px; width: 370px;
-      max-width: calc(100vw - 28px); background: var(--panel-bg); backdrop-filter: blur(12px);
-      border: 1px solid rgba(255,255,255,0.6); border-radius: 18px;
-      box-shadow: 0 12px 32px rgba(15,23,42,0.25); z-index: 40;
-      padding: 20px; overflow-y: auto; display: none; flex-direction: column; gap: 12px;
-    }
+    .drawer { position: fixed; top: 82px; right: 14px; bottom: 16px; width: 370px; max-width: calc(100vw - 28px); background: var(--panel-bg); backdrop-filter: blur(12px); border: 1px solid rgba(255,255,255,0.6); border-radius: 18px; box-shadow: 0 12px 32px rgba(15,23,42,0.18); z-index: 40; padding: 20px; overflow-y: auto; display: none; flex-direction: column; gap: 12px; }
     .drawer.open { display: flex; }
     .drawer-top { display: flex; justify-content: space-between; align-items: center; }
     .chip { font-size: 0.78rem; font-weight: 800; padding: 4px 10px; border-radius: 999px; background: #ccfbf1; color: #0f766e; }
@@ -127,48 +71,187 @@
 </head>
 <body class="time-day">
 
-  <div id="moodLayer"></div>
+  <svg id="skyBackdrop" viewBox="0 0 1440 340" preserveAspectRatio="none">
+    <defs>
+      <radialGradient id="sunHalo" cx="50%" cy="50%" r="50%">
+        <stop offset="0%" stop-color="#fef08a" stop-opacity="0.95" />
+        <stop offset="50%" stop-color="#fde047" stop-opacity="0.3" />
+        <stop offset="100%" stop-color="#fde047" stop-opacity="0" />
+      </radialGradient>
+    </defs>
+    <g class="sky-el sky-day">
+      <circle cx="1180" cy="88" r="90" fill="url(#sunHalo)" />
+      <circle cx="1180" cy="88" r="30" fill="#fef08a" />
+      <path d="M210,85 Q225,68 245,80 Q265,66 282,84 Q295,88 288,96 L205,96 Q198,88 210,85 Z" fill="#fff" opacity="0.7"/>
+      <path d="M880,68 Q895,54 912,64 Q930,52 944,68 Q955,72 948,80 L875,80 Q868,72 880,68 Z" fill="#fff" opacity="0.6"/>
+    </g>
+    <g class="sky-el sky-night">
+      <path d="M1175,58 A30,30 0 1,0 1210,96 A24,24 0 1,1 1175,58 Z" fill="#fef9c3" />
+      <circle cx="180" cy="65" r="2" fill="#fff" /><circle cx="340" cy="100" r="1.6" fill="#fef08a" />
+      <circle cx="510" cy="54" r="2.2" fill="#fff" /><circle cx="690" cy="88" r="1.6" fill="#fff" />
+      <circle cx="880" cy="52" r="2" fill="#fef08a" /><circle cx="1040" cy="82" r="1.8" fill="#fff" />
+      <circle cx="1320" cy="70" r="2.2" fill="#fff" />
+    </g>
+    <path class="mtn-path" d="M0,340 L0,245 Q190,185 380,238 T780,212 T1180,232 L1440,205 L1440,340 Z" fill="var(--mtn-far)" />
+    <path class="mtn-path" d="M0,340 L0,275 Q240,225 460,268 T940,242 L1440,235 L1440,340 Z" fill="var(--mtn-near)" />
+  </svg>
 
   <div class="hud-top">
     <div class="hud-box">
+      <div class="brand-sub">TAIWAN DIORAMA · 無縫微縮群島</div>
       <div class="title-row">
-        <h1 id="mainTitle">台灣政策之島</h1>
+        <h1 id="mainTitle">台灣全島群像（22 縣市）</h1>
         <select id="jumpSelect" class="jump-select">
-          <option value="all">🧭 全島總覽</option>
-          <option value="matsu">馬祖</option>
-          <option value="kinmen">金門</option>
-          <option value="penghu">澎湖</option>
-          <option value="taoyuan">桃園</option>
-          <option value="newtaipei">新北／台北</option>
-          <option value="yilan">宜蘭</option>
-          <option value="hualien">花蓮</option>
-          <option value="taitung">台東</option>
-          <option value="kaohsiung">高雄／屏東</option>
-          <option value="taichung">台中／中部</option>
-          <option value="green_island">綠島</option>
-          <option value="orchid_island">蘭嶼</option>
-          <option value="xiaoliuqiu">小琉球</option>
+          <option value="all">🧭 全島總覽（22 縣市）</option>
+          <option value="taoyuan">01 桃園市（已建檔）</option>
+          <option value="newtaipei">02 新北市（已建檔）</option>
+          <option value="yilan">03 宜蘭縣（已建檔）</option>
+          <option value="hualien">04 花蓮縣（已建檔）</option>
+          <option value="penghu">05 澎湖縣（已建檔）</option>
+          <option value="keelung">基隆市</option><option value="taipei">台北市</option>
+          <option value="hsinchu_city">新竹市</option><option value="hsinchu_county">新竹縣</option>
+          <option value="miaoli">苗栗縣</option><option value="taichung">台中市</option>
+          <option value="changhua">彰化縣</option><option value="nantou">南投縣</option>
+          <option value="yunlin">雲林縣</option><option value="chiayi_city">嘉義市</option>
+          <option value="chiayi_county">嘉義縣</option><option value="tainan">台南市</option>
+          <option value="kaohsiung">高雄市</option><option value="pingtung">屏東縣</option>
+          <option value="taitung">台東縣</option><option value="kinmen">金門縣</option>
+          <option value="lianjiang">連江縣</option>
         </select>
       </div>
-      <div class="sub-txt">點擊地圖熱點滑動聚焦；拖曳海面平移、滾輪縮放</div>
+      <div class="sub-txt">一體成形無縫台灣島＋全 22 縣市定位：點擊任意縣市或膠囊滑動聚焦</div>
     </div>
 
     <div class="hud-box toolbar">
       <button class="t-btn" data-time="dawn">🌅 晨光</button>
-      <button class="t-btn active" data-time="day">☀️ 日間</button>
+      <button class="t-btn active" data-time="day">☀️ 白天</button>
       <button class="t-btn" data-time="dusk">🌇 黃昏</button>
       <button class="t-btn" data-time="night">🌙 夜晚</button>
       <div class="sep"></div>
-      <button class="t-btn active" id="spotToggle">📍 熱點</button>
+      <button class="t-btn active" id="lblToggle">🏷️ 標籤</button>
       <button class="t-btn" id="allViewBtn">🧭 全覽</button>
     </div>
   </div>
 
   <div id="viewport">
     <div id="world">
-      <img id="islandImg" src="map.jpeg" alt="台灣政策之島立體地圖" />
-      <!-- 熱點由 JS 依百分比座標 (px, py) 精準定位 -->
-      <div id="spotsContainer"></div>
+      <svg id="taiwanMap" viewBox="0 0 980 690">
+        <defs>
+          <radialGradient id="shoalRing" cx="50%" cy="50%" r="50%">
+            <stop offset="55%" stop-color="#e0f2fe" stop-opacity="0.55" />
+            <stop offset="82%" stop-color="#bae6fd" stop-opacity="0.25" />
+            <stop offset="100%" stop-color="#7dd3fc" stop-opacity="0" />
+          </radialGradient>
+        </defs>
+
+        <!-- 淺灘光暈與白浪圈 -->
+        <ellipse cx="520" cy="368" rx="195" ry="305" transform="rotate(15 520 368)" fill="url(#shoalRing)" />
+        <ellipse cx="520" cy="368" rx="168" ry="278" transform="rotate(15 520 368)" fill="none" stroke="rgba(255,255,255,0.5)" stroke-width="2" stroke-dasharray="14 10" />
+        <ellipse cx="275" cy="396" rx="48" ry="36" fill="url(#shoalRing)" />
+
+        <!-- 海面小帆船與風機小島 -->
+        <g transform="translate(360, 275)">
+          <ellipse cx="0" cy="14" rx="22" ry="10" fill="#e7e5e4"/><ellipse cx="0" cy="11" rx="22" ry="10" fill="#fde68a"/>
+          <line x1="-6" y1="10" x2="-6" y2="-10" stroke="#fff" stroke-width="2"/><path d="M-6,-10 L-13,-15 M-6,-10 L1,-15 M-6,-10 L-6,-2" stroke="#fff" stroke-width="1.5"/>
+          <line x1="7" y1="11" x2="7" y2="-7" stroke="#fff" stroke-width="2"/><path d="M7,-7 L1,-12 M7,-7 L13,-12 M7,-7 L7,0" stroke="#fff" stroke-width="1.5"/>
+        </g>
+        <g transform="translate(335, 445)">
+          <ellipse cx="0" cy="6" rx="12" ry="4" fill="rgba(255,255,255,0.45)"/><polygon points="-7,4 7,4 4,8 -4,8" fill="#b45309"/><polygon points="0,-9 0,3 6,3" fill="#fff"/>
+        </g>
+        <g transform="translate(712, 295)">
+          <ellipse cx="0" cy="6" rx="12" ry="4" fill="rgba(255,255,255,0.45)"/><polygon points="-7,4 7,4 4,8 -4,8" fill="#b45309"/><polygon points="0,-9 0,3 6,3" fill="#fff"/>
+        </g>
+
+        <!-- 一體成形無縫台灣本島（岩盤厚度 ＋ 暖沙邊 ＋ 簡約柔和島面，0 接縫空隙） -->
+        <g filter="drop-shadow(0 24px 28px rgba(15,23,42,0.32))">
+          <!-- 立體厚度底座 -->
+          <path d="M585,96 C625,88 665,105 678,132 C686,152 664,174 656,204 C644,248 634,310 622,380 C610,448 586,515 562,576 C546,616 530,646 516,646 C502,646 492,608 474,578 C448,536 406,506 386,462 C368,422 374,368 392,318 C412,262 454,205 504,154 C534,124 558,102 585,96 Z"
+                transform="translate(0, 22)" fill="#78716c" />
+          <!-- 海岸沙灘圈 -->
+          <path d="M585,96 C625,88 665,105 678,132 C686,152 664,174 656,204 C644,248 634,310 622,380 C610,448 586,515 562,576 C546,616 530,646 516,646 C502,646 492,608 474,578 C448,536 406,506 386,462 C368,422 374,368 392,318 C412,262 454,205 504,154 C534,124 558,102 585,96 Z"
+                transform="translate(0, 10)" fill="#f5f5f4" />
+          <!-- 完整無縫島嶼草坡頂面 -->
+          <path d="M585,96 C625,88 665,105 678,132 C686,152 664,174 656,204 C644,248 634,310 622,380 C610,448 586,515 562,576 C546,616 530,646 516,646 C502,646 492,608 474,578 C448,536 406,506 386,462 C368,422 374,368 392,318 C412,262 454,205 504,154 C534,124 558,102 585,96 Z"
+                fill="#a7f3d0" stroke="#ffffff" stroke-width="2" />
+          <!-- 柔和山谷與平原分區色塊（內嵌在島內，完全無縫） -->
+          <path d="M585,96 C625,88 665,105 678,132 C686,152 664,174 656,204 C644,248 634,310 622,380 L552,380 L540,235 L575,115 Z"
+                fill="#86efac" opacity="0.65" pointer-events="none"/>
+        </g>
+
+        <!-- 離島（馬祖、金門、澎湖） -->
+        <g class="spot-node" data-key="lianjiang" data-cx="255" data-cy="140">
+          <ellipse cx="255" cy="147" rx="22" ry="12" fill="#78716c"/>
+          <ellipse class="ring-pulse" cx="255" cy="140" rx="22" ry="12" fill="#bbf7d0" stroke="#fff" stroke-width="1.5"/>
+          <rect x="251" y="132" width="4" height="7" fill="#fff"/><circle cx="253" cy="131" r="2" fill="#ef4444"/>
+        </g>
+        <g class="spot-node" data-key="kinmen" data-cx="225" data-cy="255">
+          <ellipse cx="225" cy="262" rx="26" ry="14" fill="#78716c"/>
+          <ellipse class="ring-pulse" cx="225" cy="255" rx="26" ry="14" fill="#bbf7d0" stroke="#fff" stroke-width="1.5"/>
+          <rect x="218" y="248" width="8" height="6" rx="1" fill="#f97316"/>
+        </g>
+        <g class="spot-node" data-key="penghu" data-cx="275" data-cy="392">
+          <ellipse cx="275" cy="401" rx="28" ry="16" fill="#b45309"/>
+          <ellipse class="ring-pulse" cx="275" cy="392" rx="28" ry="16" fill="#fde047" stroke="#fff" stroke-width="1.8"/>
+          <polygon points="266,392 272,379 280,382 282,393" fill="#78350f"/>
+        </g>
+
+        <!-- 簡約微縮山脈、森林與聚落裝飾 -->
+        <g pointer-events="none">
+          <polygon points="502,354 520,322 538,354" fill="#10b981"/><polygon points="520,322 538,354 522,354" fill="#047857"/><polygon points="515,332 520,322 525,332 520,335" fill="#fff"/>
+          <polygon points="534,276 548,252 562,276" fill="#10b981"/><polygon points="548,252 562,276 550,276" fill="#047857"/>
+          <polygon points="492,415 506,390 520,415" fill="#10b981"/><polygon points="506,390 520,415 508,415" fill="#047857"/>
+          <circle cx="630" cy="144" r="6" fill="#15803d"/><circle cx="640" cy="148" r="5" fill="#22c55e"/>
+          <circle cx="628" cy="208" r="6" fill="#6d28d9"/><circle cx="638" cy="215" r="5" fill="#8b5cf6"/>
+          <polygon points="548,166 555,154 563,166" fill="#b45309"/>
+          <path d="M592,336 Q604,344 612,356" fill="none" stroke="#e0f2fe" stroke-width="3" stroke-linecap="round"/>
+          <rect x="472" y="294" width="9" height="7" rx="1" fill="#fff"/><polygon points="471,294 476.5,290 482,294" fill="#f59e0b"/>
+          <rect x="412" y="476" width="9" height="7" rx="1" fill="#fff"/><polygon points="411,476 416.5,472 422,476" fill="#ef4444"/>
+          <rect x="514" y="622" width="4" height="11" rx="1" fill="#fff"/><circle cx="516" cy="621" r="2.5" fill="#ef4444"/>
+        </g>
+
+        <!-- 全 22 縣市可點擊熱區節點（無縫覆蓋在島上，點哪裡都能滑動聚焦） -->
+        <g class="spot-node" data-key="keelung" data-cx="644" data-cy="106"><circle class="ring-pulse" cx="644" cy="106" r="6" fill="#fff" stroke="#0f766e" stroke-width="2"/></g>
+        <g class="spot-node" data-key="taipei" data-cx="612" data-cy="120"><circle class="ring-pulse" cx="612" cy="120" r="6" fill="#fff" stroke="#0f766e" stroke-width="2"/></g>
+        <g class="spot-node" data-key="newtaipei" data-cx="634" data-cy="144"><circle class="ring-pulse" cx="634" cy="144" r="8" fill="#4ade80" stroke="#fff" stroke-width="2"/></g>
+        <g class="spot-node" data-key="taoyuan" data-cx="555" data-cy="158"><circle class="ring-pulse" cx="555" cy="158" r="8" fill="#facc15" stroke="#fff" stroke-width="2"/></g>
+        <g class="spot-node" data-key="hsinchu_city" data-cx="504" data-cy="192"><circle class="ring-pulse" cx="504" cy="192" r="5.5" fill="#fff" stroke="#0f766e" stroke-width="2"/></g>
+        <g class="spot-node" data-key="hsinchu_county" data-cx="545" data-cy="206"><circle class="ring-pulse" cx="545" cy="206" r="6" fill="#fff" stroke="#0f766e" stroke-width="2"/></g>
+        <g class="spot-node" data-key="yilan" data-cx="632" data-cy="206"><circle class="ring-pulse" cx="632" cy="206" r="8" fill="#c4b5fd" stroke="#fff" stroke-width="2"/></g>
+        <g class="spot-node" data-key="miaoli" data-cx="494" data-cy="242"><circle class="ring-pulse" cx="494" cy="242" r="6" fill="#fff" stroke="#0f766e" stroke-width="2"/></g>
+        <g class="spot-node" data-key="taichung" data-cx="478" data-cy="294"><circle class="ring-pulse" cx="478" cy="294" r="6" fill="#fff" stroke="#0f766e" stroke-width="2"/></g>
+        <g class="spot-node" data-key="changhua" data-cx="434" data-cy="334"><circle class="ring-pulse" cx="434" cy="334" r="6" fill="#fff" stroke="#0f766e" stroke-width="2"/></g>
+        <g class="spot-node" data-key="nantou" data-cx="520" data-cy="346"><circle class="ring-pulse" cx="520" cy="346" r="6" fill="#fff" stroke="#0f766e" stroke-width="2"/></g>
+        <g class="spot-node" data-key="hualien" data-cx="602" data-cy="342"><circle class="ring-pulse" cx="602" cy="342" r="8" fill="#34d399" stroke="#fff" stroke-width="2"/></g>
+        <g class="spot-node" data-key="yunlin" data-cx="418" data-cy="382"><circle class="ring-pulse" cx="418" cy="382" r="6" fill="#fff" stroke="#0f766e" stroke-width="2"/></g>
+        <g class="spot-node" data-key="chiayi_city" data-cx="418" data-cy="422"><circle class="ring-pulse" cx="418" cy="422" r="5" fill="#fff" stroke="#0f766e" stroke-width="2"/></g>
+        <g class="spot-node" data-key="chiayi_county" data-cx="462" data-cy="424"><circle class="ring-pulse" cx="462" cy="424" r="6" fill="#fff" stroke="#0f766e" stroke-width="2"/></g>
+        <g class="spot-node" data-key="tainan" data-cx="414" data-cy="476"><circle class="ring-pulse" cx="414" cy="476" r="6" fill="#fff" stroke="#0f766e" stroke-width="2"/></g>
+        <g class="spot-node" data-key="kaohsiung" data-cx="476" data-cy="496"><circle class="ring-pulse" cx="476" cy="496" r="6" fill="#fff" stroke="#0f766e" stroke-width="2"/></g>
+        <g class="spot-node" data-key="taitung" data-cx="568" data-cy="486"><circle class="ring-pulse" cx="568" cy="486" r="6" fill="#fff" stroke="#0f766e" stroke-width="2"/></g>
+        <g class="spot-node" data-key="pingtung" data-cx="516" data-cy="592"><circle class="ring-pulse" cx="516" cy="592" r="6" fill="#fff" stroke="#0f766e" stroke-width="2"/></g>
+
+        <!-- 已建檔縣市浮動編號膠囊標籤 -->
+        <g class="spot-node pill-badge" data-key="taoyuan" data-cx="555" data-cy="158">
+          <line x1="555" y1="138" x2="555" y2="154" stroke="#0f766e" stroke-width="1.5"/>
+          <rect x="515" y="116" width="80" height="22" rx="11" fill="#fff" stroke="#cbd5e1"/><text x="524" y="131" font-size="10" font-weight="800" fill="#d97706">01</text><text x="542" y="131" font-size="10.5" font-weight="700" fill="#0f172a">桃園市</text>
+        </g>
+        <g class="spot-node pill-badge" data-key="newtaipei" data-cx="634" data-cy="144">
+          <line x1="638" y1="116" x2="634" y2="138" stroke="#0f766e" stroke-width="1.5"/>
+          <rect x="598" y="94" width="80" height="22" rx="11" fill="#fff" stroke="#cbd5e1"/><text x="607" y="109" font-size="10" font-weight="800" fill="#d97706">02</text><text x="625" y="109" font-size="10.5" font-weight="700" fill="#0f172a">新北市</text>
+        </g>
+        <g class="spot-node pill-badge" data-key="yilan" data-cx="632" data-cy="206">
+          <line x1="648" y1="186" x2="634" y2="200" stroke="#0f766e" stroke-width="1.5"/>
+          <rect x="612" y="164" width="80" height="22" rx="11" fill="#fff" stroke="#cbd5e1"/><text x="621" y="179" font-size="10" font-weight="800" fill="#d97706">03</text><text x="639" y="179" font-size="10.5" font-weight="700" fill="#0f172a">宜蘭縣</text>
+        </g>
+        <g class="spot-node pill-badge" data-key="hualien" data-cx="602" data-cy="342">
+          <line x1="606" y1="318" x2="602" y2="336" stroke="#0f766e" stroke-width="1.5"/>
+          <rect x="568" y="296" width="80" height="22" rx="11" fill="#fff" stroke="#cbd5e1"/><text x="577" y="311" font-size="10" font-weight="800" fill="#d97706">04</text><text x="595" y="311" font-size="10.5" font-weight="700" fill="#0f172a">花蓮縣</text>
+        </g>
+        <g class="spot-node pill-badge" data-key="penghu" data-cx="275" data-cy="392">
+          <line x1="275" y1="366" x2="275" y2="384" stroke="#0f766e" stroke-width="1.5"/>
+          <rect x="235" y="344" width="80" height="22" rx="11" fill="#fff" stroke="#cbd5e1"/><text x="244" y="359" font-size="10" font-weight="800" fill="#d97706">05</text><text x="262" y="359" font-size="10.5" font-weight="700" fill="#0f172a">澎湖縣</text>
+        </g>
+      </svg>
     </div>
   </div>
 
@@ -189,109 +272,83 @@
   </aside>
 
   <script>
-    // px, py 為相對於底圖寬高的百分比位置（0~100），之後想微調任何一個點只要改這兩個數字
-    const SPOTS = [
-      { key: "matsu", name: "馬祖", px: 35.5, py: 13.5, chip: "離島 · 區域", title: "馬祖列島", sum: "前線海島地景、聚落與交通治理觀察點。", note: "可在此補充馬祖相關的政策、地質、植物或踏查紀錄。" },
-      { key: "kinmen", name: "金門", px: 34.5, py: 24.5, chip: "離島 · 區域", title: "金門群島", sum: "海峽島嶼生態、戰地文史與民生治理觀察點。", note: "可在此補充金門相關的政策、生態或踏查紀錄。" },
-      { key: "penghu", name: "澎湖", px: 25.5, py: 38.0, chip: "💎 礦物地質", title: "澎湖玄武岩與文石觀察", sum: "玄武岩氣孔與同心圓文石、海島風貌與聚落踏查。", note: "比對原礦母岩與切磨標本，能更清楚理解結晶與充填脈絡。" },
-      { key: "taoyuan", name: "桃園", px: 62.5, py: 25.5, chip: "💎 礦物 × ⚖️ 政策", title: "大漢溪結核菱鐵礦 ＆ 倉儲消防安全治理", sum: "大漢溪河床露頭結核與菱鐵礦；大型物流倉儲防火區劃與常閉防火門管理。", note: "枯水期河床水位下降時較易觀察結核；倉儲現場則重視異常通報與改善閉環。" },
-      { key: "newtaipei", name: "新北／台北", px: 71.0, py: 20.5, chip: "🌿 植物生態", title: "北台灣低海拔霧林帶與迎風植群", sum: "受東北季風與雲霧影響，東北角與山區可見中高海拔植物下移現象。", note: "低海拔受地形抬升與季風冷卻影響，可在較低海拔觀察到霧林帶植物。" },
-      { key: "yilan", name: "宜蘭", px: 68.5, py: 30.5, chip: "🥾 旅遊踏查", title: "太平山與羅東林業文化軸線踏查", sum: "串聯羅東林業文化園區貯木池歷史與太平山雲霧步道。", note: "清晨進入山區步道光線與生態觀察條件較佳，下山後可在羅東休整。" },
-      { key: "taichung", name: "台中／中部", px: 47.5, py: 42.0, chip: "🗺️ 區域節點", title: "中台灣都會與山海交會區", sum: "涵蓋海線風機、台地聚落與中央山脈西側廊道。", note: "可在此補充中部縣市的政策、礦物、植物或旅遊踏查內容。" },
-      { key: "hualien", name: "花蓮", px: 61.5, py: 46.5, chip: "💎 礦物地質", title: "壽豐白鮑溪綠簾石與變質岩溪谷踏查", sum: "受大南澳片岩與變質岩帶影響，溪床礫石中可見綠簾石、陽起石與片岩。", note: "沿白鮑溪步道檢視新鮮沖刷礫石堆時，需留意山區天氣與溪水變化。" },
-      { key: "taitung", name: "台東", px: 54.0, py: 62.0, chip: "🗺️ 區域節點", title: "東台灣海岸與縱谷生態軸線", sum: "連接花東縱谷、海岸公路與南迴山海地景。", note: "可在此補充台東的生態觀察、古道或地方政策紀錄。" },
-      { key: "kaohsiung", name: "高雄／屏東", px: 41.5, py: 66.0, chip: "🗺️ 區域節點", title: "南台灣港灣、山林與半島末端", sum: "涵蓋南台灣平原、山區與恆春半島海岸地景。", note: "可在此補充高屏地區的踏查或議題分析。" },
-      { key: "xiaoliuqiu", name: "小琉球", px: 33.5, py: 70.5, chip: "🏝️ 珊瑚礁島", title: "小琉球珊瑚礁島嶼觀察", sum: "台灣本島西南方珊瑚礁石灰岩島嶼。", note: "可補充珊瑚礁地質、潮間帶與島嶼治理筆記。" },
-      { key: "green_island", name: "綠島", px: 76.5, py: 65.5, chip: "🏝️ 火山島", title: "綠島火山地景與海島生態", sum: "位於台東外海的火山島嶼。", note: "可補充火山岩地質、溫泉或海島踏查紀錄。" },
-      { key: "orchid_island", name: "蘭嶼", px: 75.5, py: 82.0, chip: "🏝️ 火山島", title: "蘭嶼熱帶雨林與海島文化", sum: "位於台灣東南方外海，具獨特熱帶雨林與海洋文化脈絡。", note: "可補充植物生態、地景與文化尊重筆記。" }
-    ];
+    const INFO = {
+      taoyuan: { name: "桃園市", chip: "01 · 💎 礦物 × ⚖️ 政策", title: "大漢溪結核菱鐵礦 ＆ 倉儲消防安全治理", sum: "大漢溪河床露頭常見泥質結核與菱鐵礦；同時關注大型物流倉儲防火區劃與常閉防火門管理。", note: "枯水期河床水位下降時較易觀察結核；倉儲現場則重視異常通報與改善閉環。" },
+      newtaipei: { name: "新北市", chip: "02 · 🌿 植物生態", title: "北台灣低海拔霧林帶與迎風植群", sum: "受東北季風與雲霧影響，東北角與瑞芳山區可見中高海拔植物下移現象。", note: "低海拔受地形抬升與季風冷卻影響，可在較低海拔觀察到霧林帶植物。" },
+      yilan: { name: "宜蘭縣", chip: "03 · 🥾 旅遊踏查", title: "太平山與羅東林業文化軸線踏查", sum: "串聯羅東林業文化園區貯木池歷史與太平山雲霧步道，體驗林業變遷與生態復育。", note: "清晨進入山區步道光線與生態觀察條件較佳，下山後可在羅東休整。" },
+      hualien: { name: "花蓮縣", chip: "04 · 💎 礦物地質", title: "壽豐白鮑溪綠簾石與變質岩溪谷踏查", sum: "受大南澳片岩與變質岩帶影響，溪床礫石中可見翠綠色綠簾石、陽起石與片岩。", note: "沿白鮑溪步道檢視新鮮沖刷礫石堆時，需留意山區天氣與溪水變化。" },
+      penghu: { name: "澎湖縣", chip: "05 · 💎 礦物地質", title: "澎湖玄武岩氣孔文石（霰石）", sum: "玄武岩氣孔中發育同心圓環帶狀文石，部分伴生菱鐵礦與方解石。", note: "保留母岩與原生結晶的原礦標本，適合比對氣孔充填與環帶成因。" }
+    };
+    const NAMES = { keelung:"基隆市", taipei:"台北市", hsinchu_city:"新竹市", hsinchu_county:"新竹縣", miaoli:"苗栗縣", taichung:"台中市", changhua:"彰化縣", nantou:"南投縣", yunlin:"雲林縣", chiayi_city:"嘉義市", chiayi_county:"嘉義縣", tainan:"台南市", kaohsiung:"高雄市", pingtung:"屏東縣", taitung:"台東縣", kinmen:"金門縣", lianjiang:"連江縣" };
 
     let scale = 1, panX = 0, panY = 0, drag = false, sx = 0, sy = 0;
-    const world = document.getElementById("world");
-    const viewport = document.getElementById("viewport");
-    const spotsContainer = document.getElementById("spotsContainer");
-    const drawer = document.getElementById("drawer");
-    const jumpSelect = document.getElementById("jumpSelect");
-
-    function renderSpots() {
-      spotsContainer.innerHTML = "";
-      SPOTS.forEach(s => {
-        const div = document.createElement("div");
-        div.className = "hotspot";
-        div.dataset.key = s.key;
-        div.style.left = s.px + "%";
-        div.style.top = s.py + "%";
-        div.innerHTML = `<span class="spot-pill">${s.name}</span><span class="spot-dot"></span>`;
-        div.onclick = (e) => { e.stopPropagation(); focusSpot(s.key); };
-        spotsContainer.appendChild(div);
-      });
-    }
+    const world = document.getElementById("world"), viewport = document.getElementById("viewport"), drawer = document.getElementById("drawer"), jumpSelect = document.getElementById("jumpSelect");
 
     function applyView() {
       world.style.transform = `translate(calc(-50% + ${panX}px), calc(-50% + ${panY}px)) scale(${scale})`;
       document.getElementById("zTxt").textContent = `${Math.round(scale * 100)}%`;
     }
 
-    function focusSpot(key) {
-      const s = SPOTS.find(x => x.key === key);
-      if (!s) return;
-      document.querySelectorAll(".hotspot").forEach(el => el.classList.toggle("active", el.dataset.key === key));
-
-      // 將熱點座標換算為 1120x630 畫布座標並滑動聚焦
-      const targetX = (s.px / 100) * 1120;
-      const targetY = (s.py / 100) * 630;
+    function focusSpot(el) {
+      const key = el.dataset.key;
+      const cx = Number(el.dataset.cx);
+      const cy = Number(el.dataset.cy);
+      document.querySelectorAll(".spot-node").forEach(n => n.classList.toggle("active", n.dataset.key === key));
       scale = 1.45;
-      panX = (560 - targetX) * scale - 110;
-      panY = (315 - targetY) * scale;
+      panX = (490 - cx) * scale - 100;
+      panY = (345 - cy) * scale;
       applyView();
       jumpSelect.value = key;
 
-      document.getElementById("mainTitle").textContent = `台灣政策之島 · ${s.name}`;
-      document.getElementById("dChip").textContent = s.chip;
-      document.getElementById("dTitle").textContent = s.title;
-      document.getElementById("dSum").textContent = s.sum;
-      document.getElementById("dNote").textContent = s.note;
+      if (INFO[key]) {
+        const d = INFO[key];
+        document.getElementById("mainTitle").textContent = `台灣群島 · ${d.name}`;
+        document.getElementById("dChip").textContent = d.chip;
+        document.getElementById("dTitle").textContent = d.title;
+        document.getElementById("dSum").textContent = d.sum;
+        document.getElementById("dNote").textContent = d.note;
+      } else {
+        const cname = NAMES[key] || key;
+        document.getElementById("mainTitle").textContent = `台灣群島 · ${cname}`;
+        document.getElementById("dChip").textContent = "🗺️ 尚未建檔";
+        document.getElementById("dTitle").textContent = `${cname}（目前尚無內容）`;
+        document.getElementById("dSum").textContent = "台灣島保持完整無縫輪廓，未來只要在 INFO 裡新增該縣市資料即可展開。";
+        document.getElementById("dNote").textContent = "";
+      }
       drawer.classList.add("open");
     }
 
     function resetAll() {
-      document.querySelectorAll(".hotspot").forEach(el => el.classList.remove("active"));
+      document.querySelectorAll(".spot-node").forEach(n => n.classList.remove("active"));
       scale = 1; panX = 0; panY = 0;
       applyView();
       drawer.classList.remove("open");
-      document.getElementById("mainTitle").textContent = "台灣政策之島";
+      document.getElementById("mainTitle").textContent = "台灣全島群像（22 縣市）";
       jumpSelect.value = "all";
     }
 
-    jumpSelect.onchange = (e) => e.target.value === "all" ? resetAll() : focusSpot(e.target.value);
+    document.querySelectorAll(".spot-node").forEach(el => el.addEventListener("click", e => { e.stopPropagation(); focusSpot(el); }));
+    jumpSelect.onchange = e => {
+      if (!e.target.value || e.target.value === "all") resetAll();
+      else { const el = document.querySelector(`.spot-node[data-key="${e.target.value}"]`); if (el) focusSpot(el); }
+    };
     document.getElementById("allViewBtn").onclick = resetAll;
     document.getElementById("dClose").onclick = () => drawer.classList.remove("open");
-    document.getElementById("zIn").onclick = () => { scale = Math.min(2.2, Number((scale + 0.15).toFixed(2))); applyView(); };
-    document.getElementById("zOut").onclick = () => { scale = Math.max(0.6, Number((scale - 0.15).toFixed(2))); applyView(); };
-
-    document.querySelectorAll("[data-time]").forEach(btn => {
-      btn.onclick = () => {
-        document.querySelectorAll("[data-time]").forEach(b => b.classList.remove("active"));
-        btn.classList.add("active");
-        document.body.className = `time-${btn.dataset.time}`;
-      };
+    document.getElementById("zIn").onclick = () => { scale = Math.min(2, Number((scale + 0.15).toFixed(2))); applyView(); };
+    document.getElementById("zOut").onclick = () => { scale = Math.max(0.65, Number((scale - 0.15).toFixed(2))); applyView(); };
+    document.querySelectorAll("[data-time]").forEach(btn => btn.onclick = () => {
+      document.querySelectorAll("[data-time]").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      document.body.className = `time-${btn.dataset.time}`;
     });
-
-    document.getElementById("spotToggle").onclick = function() {
+    document.getElementById("lblToggle").onclick = function() {
       this.classList.toggle("active");
-      spotsContainer.classList.toggle("hide-spots");
+      document.getElementById("taiwanMap").classList.toggle("hide-pills");
     };
-
-    viewport.addEventListener("mousedown", (e) => {
-      if (e.target.closest(".hotspot")) return;
-      drag = true; world.classList.add("no-anim"); sx = e.clientX - panX; sy = e.clientY - panY; viewport.classList.add("dragging");
-    });
-    window.addEventListener("mousemove", (e) => { if (!drag) return; panX = e.clientX - sx; panY = e.clientY - sy; applyView(); });
+    viewport.addEventListener("mousedown", e => { if (e.target.closest(".spot-node")) return; drag = true; world.classList.add("no-anim"); sx = e.clientX - panX; sy = e.clientY - panY; viewport.classList.add("dragging"); });
+    window.addEventListener("mousemove", e => { if (!drag) return; panX = e.clientX - sx; panY = e.clientY - sy; applyView(); });
     window.addEventListener("mouseup", () => { drag = false; world.classList.remove("no-anim"); viewport.classList.remove("dragging"); });
-    viewport.addEventListener("wheel", (e) => { e.preventDefault(); scale = Math.min(2.2, Math.max(0.6, Number((scale + (e.deltaY < 0 ? 0.12 : -0.12)).toFixed(2)))); applyView(); }, { passive: false });
-
-    renderSpots();
-    applyView();
+    viewport.addEventListener("wheel", e => { e.preventDefault(); scale = Math.min(2, Math.max(0.65, Number((scale + (e.deltaY < 0 ? 0.12 : -0.12)).toFixed(2)))); applyView(); }, { passive: false });
   </script>
 </body>
 </html>
