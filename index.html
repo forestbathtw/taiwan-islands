@@ -137,11 +137,9 @@
     </div>
   </div>
 
-  <!-- 直接內建完整台灣 22 縣市 2.5D 立體 SVG（不依賴外部腳本繪製） -->
   <div id="viewport">
     <div id="world">
       <svg id="taiwanMap" viewBox="0 0 960 680">
-        <!-- 離島：連江、金門、澎湖 -->
         <g class="county" data-key="lianjiang" data-cx="235" data-cy="130">
           <polygon points="222,138 250,134 250,148 222,152" fill="#94a3b8"/>
           <polygon class="top" points="222,124 244,120 250,134 228,138" fill="#cbd5e1" stroke="#fff"/>
@@ -155,7 +153,6 @@
           <polygon class="top" points="252,380 282,376 290,405 258,412" fill="#fbbf24" stroke="#fff"/>
         </g>
 
-        <!-- 台灣本島 19 縣市（依北到南立體疊層） -->
         <g class="county" data-key="keelung" data-cx="672" data-cy="108">
           <polygon points="654,114 686,118 686,136 654,132" fill="#94a3b8"/>
           <polygon class="top" points="658,98 686,100 682,118 654,114" fill="#cbd5e1" stroke="#fff"/>
@@ -233,7 +230,6 @@
           <polygon class="top" points="472,572 532,504 582,570 536,638 492,622" fill="#cbd5e1" stroke="#fff"/>
         </g>
 
-        <!-- 浮動編號膠囊標籤 -->
         <g class="pill" data-key="taoyuan"><rect x="526" y="142" width="76" height="20" rx="10" fill="#fff" stroke="#cbd5e1"/><text x="534" y="156" font-size="10" font-weight="800" fill="#0f766e">01</text><text x="552" y="156" font-size="10.5" font-weight="700" fill="#0f172a">桃園市</text></g>
         <g class="pill" data-key="newtaipei"><rect x="610" y="124" width="76" height="20" rx="10" fill="#fff" stroke="#cbd5e1"/><text x="618" y="138" font-size="10" font-weight="800" fill="#0f766e">02</text><text x="636" y="138" font-size="10.5" font-weight="700" fill="#0f172a">新北市</text></g>
         <g class="pill" data-key="yilan"><rect x="620" y="188" width="76" height="20" rx="10" fill="#fff" stroke="#cbd5e1"/><text x="628" y="202" font-size="10" font-weight="800" fill="#0f766e">03</text><text x="646" y="202" font-size="10.5" font-weight="700" fill="#0f172a">宜蘭縣</text></g>
