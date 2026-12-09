@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>台灣微縮群島｜無縫立體地圖</title>
+  <title>台灣微縮群島｜全 22 縣市獨立分區地圖</title>
   <style>
     :root {
       --sky-top: #cfe8ef; --sky-bottom: #e8f4f8;
@@ -50,11 +50,15 @@
     #world.no-anim { transition: none; }
     svg#taiwanMap { width: 980px; height: 690px; overflow: visible; }
 
-    .spot-node { cursor: pointer; transition: transform 0.2s; }
-    .spot-node:hover { transform: translateY(-2px); }
-    .spot-node.active .ring-pulse { stroke: #f59e0b; stroke-width: 3; }
-    .hide-pills .pill-badge { opacity: 0; pointer-events: none; }
-    .pill-badge { transition: opacity 0.2s; }
+    /* 22 縣市各自獨立區塊互動樣式 */
+    .county { cursor: pointer; }
+    .county .c-shape { transition: filter 0.18s ease, fill 0.18s ease; }
+    .county:hover .c-shape { filter: brightness(1.07); }
+    .county.active .c-shape { stroke: #f59e0b; stroke-width: 2.6; filter: brightness(1.08); }
+
+    .pill { cursor: pointer; transition: opacity 0.2s, transform 0.2s; }
+    .pill:hover { transform: translateY(-2px); }
+    .hide-pills .pill { opacity: 0; pointer-events: none; }
 
     .zoom-hud { position: fixed; bottom: 14px; left: 14px; z-index: 25; display: flex; align-items: center; gap: 6px; padding: 6px 10px; }
     .z-btn { width: 28px; height: 28px; border-radius: 8px; border: 1px solid #cbd5e1; background: #fff; color: #0f172a; font-weight: 800; cursor: pointer; }
@@ -98,7 +102,7 @@
 
   <div class="hud-top">
     <div class="hud-box">
-      <div class="brand-sub">TAIWAN DIORAMA · 無縫微縮群島</div>
+      <div class="brand-sub">TAIWAN DIORAMA · 22 縣市獨立分區</div>
       <div class="title-row">
         <h1 id="mainTitle">台灣全島群像（22 縣市）</h1>
         <select id="jumpSelect" class="jump-select">
@@ -119,7 +123,7 @@
           <option value="lianjiang">連江縣</option>
         </select>
       </div>
-      <div class="sub-txt">一體成形無縫台灣島＋全 22 縣市定位：點擊任意縣市或膠囊滑動聚焦</div>
+      <div class="sub-txt">全 22 縣市各自獨立邊界、密合零破洞：點擊任一縣市區塊滑動聚焦</div>
     </div>
 
     <div class="hud-box toolbar">
@@ -162,45 +166,115 @@
           <ellipse cx="0" cy="6" rx="12" ry="4" fill="rgba(255,255,255,0.45)"/><polygon points="-7,4 7,4 4,8 -4,8" fill="#b45309"/><polygon points="0,-9 0,3 6,3" fill="#fff"/>
         </g>
 
-        <!-- 一體成形無縫台灣本島（岩盤厚度 ＋ 暖沙邊 ＋ 簡約柔和島面，0 接縫空隙） -->
+        <!-- 台灣本島立體厚底座（確保底盤立體厚度，上方由 19 個共享邊界縣市無縫覆蓋） -->
         <g filter="drop-shadow(0 24px 28px rgba(15,23,42,0.32))">
-          <!-- 立體厚度底座 -->
-          <path d="M585,96 C625,88 665,105 678,132 C686,152 664,174 656,204 C644,248 634,310 622,380 C610,448 586,515 562,576 C546,616 530,646 516,646 C502,646 492,608 474,578 C448,536 406,506 386,462 C368,422 374,368 392,318 C412,262 454,205 504,154 C534,124 558,102 585,96 Z"
+          <path d="M585,96 L630,98 L658,106 L674,142 L656,204 L644,248 L616,418 L562,576 L516,646 L474,578 L444,506 L396,494 L376,442 L378,402 L394,354 L424,302 L454,256 L490,200 L512,174 L518,142 L578,104 Z"
                 transform="translate(0, 22)" fill="#78716c" />
-          <!-- 海岸沙灘圈 -->
-          <path d="M585,96 C625,88 665,105 678,132 C686,152 664,174 656,204 C644,248 634,310 622,380 C610,448 586,515 562,576 C546,616 530,646 516,646 C502,646 492,608 474,578 C448,536 406,506 386,462 C368,422 374,368 392,318 C412,262 454,205 504,154 C534,124 558,102 585,96 Z"
+          <path d="M585,96 L630,98 L658,106 L674,142 L656,204 L644,248 L616,418 L562,576 L516,646 L474,578 L444,506 L396,494 L376,442 L378,402 L394,354 L424,302 L454,256 L490,200 L512,174 L518,142 L578,104 Z"
                 transform="translate(0, 10)" fill="#f5f5f4" />
-          <!-- 完整無縫島嶼草坡頂面 -->
-          <path d="M585,96 C625,88 665,105 678,132 C686,152 664,174 656,204 C644,248 634,310 622,380 C610,448 586,515 562,576 C546,616 530,646 516,646 C502,646 492,608 474,578 C448,536 406,506 386,462 C368,422 374,368 392,318 C412,262 454,205 504,154 C534,124 558,102 585,96 Z"
-                fill="#a7f3d0" stroke="#ffffff" stroke-width="2" />
-          <!-- 柔和山谷與平原分區色塊（內嵌在島內，完全無縫） -->
-          <path d="M585,96 C625,88 665,105 678,132 C686,152 664,174 656,204 C644,248 634,310 622,380 L552,380 L540,235 L575,115 Z"
-                fill="#86efac" opacity="0.65" pointer-events="none"/>
         </g>
 
-        <!-- 離島（馬祖、金門、澎湖） -->
-        <g class="spot-node" data-key="lianjiang" data-cx="255" data-cy="140">
+        <!-- 離島（馬祖、金門、澎湖各自獨立） -->
+        <g class="county" data-key="lianjiang" data-cx="255" data-cy="140">
           <ellipse cx="255" cy="147" rx="22" ry="12" fill="#78716c"/>
-          <ellipse class="ring-pulse" cx="255" cy="140" rx="22" ry="12" fill="#bbf7d0" stroke="#fff" stroke-width="1.5"/>
+          <ellipse class="c-shape" cx="255" cy="140" rx="22" ry="12" fill="#a7f3d0" stroke="#fff" stroke-width="1.6"/>
           <rect x="251" y="132" width="4" height="7" fill="#fff"/><circle cx="253" cy="131" r="2" fill="#ef4444"/>
         </g>
-        <g class="spot-node" data-key="kinmen" data-cx="225" data-cy="255">
+        <g class="county" data-key="kinmen" data-cx="225" data-cy="255">
           <ellipse cx="225" cy="262" rx="26" ry="14" fill="#78716c"/>
-          <ellipse class="ring-pulse" cx="225" cy="255" rx="26" ry="14" fill="#bbf7d0" stroke="#fff" stroke-width="1.5"/>
+          <ellipse class="c-shape" cx="225" cy="255" rx="26" ry="14" fill="#a7f3d0" stroke="#fff" stroke-width="1.6"/>
           <rect x="218" y="248" width="8" height="6" rx="1" fill="#f97316"/>
         </g>
-        <g class="spot-node" data-key="penghu" data-cx="275" data-cy="392">
+        <g class="county" data-key="penghu" data-cx="275" data-cy="392">
           <ellipse cx="275" cy="401" rx="28" ry="16" fill="#b45309"/>
-          <ellipse class="ring-pulse" cx="275" cy="392" rx="28" ry="16" fill="#fde047" stroke="#fff" stroke-width="1.8"/>
+          <ellipse class="c-shape" cx="275" cy="392" rx="28" ry="16" fill="#fcd34d" stroke="#fff" stroke-width="1.8"/>
           <polygon points="266,392 272,379 280,382 282,393" fill="#78350f"/>
         </g>
 
-        <!-- 簡約微縮山脈、森林與聚落裝飾 -->
+        <!-- 台灣本島 19 縣市（嚴格共享邊界座標，每個縣市完全獨立分開、0 縫隙） -->
+        <!-- 1. 基隆市 -->
+        <g class="county" data-key="keelung" data-cx="644" data-cy="108">
+          <polygon class="c-shape" points="630,98 658,106 650,118 630,116" fill="#86efac" stroke="#ffffff" stroke-width="1.5" stroke-linejoin="round"/>
+        </g>
+        <!-- 2. 台北市 -->
+        <g class="county" data-key="taipei" data-cx="615" data-cy="122">
+          <polygon class="c-shape" points="602,110 630,110 630,136 602,136" fill="#bbf7d0" stroke="#ffffff" stroke-width="1.5" stroke-linejoin="round"/>
+        </g>
+        <!-- 3. 新北市（完整環繞台北市與基隆市） -->
+        <g class="county" data-key="newtaipei" data-cx="634" data-cy="148">
+          <path class="c-shape" fill-rule="evenodd" d="M585,96 L630,98 L630,116 L650,118 L658,106 L674,142 L646,166 L584,162 L572,134 L578,104 Z M602,110 L602,136 L630,136 L630,110 Z" fill="#4ade80" stroke="#ffffff" stroke-width="1.6" stroke-linejoin="round"/>
+        </g>
+        <!-- 4. 桃園市 -->
+        <g class="county" data-key="taoyuan" data-cx="555" data-cy="158">
+          <polygon class="c-shape" points="518,142 578,104 572,134 584,162 564,194 512,174" fill="#fde047" stroke="#ffffff" stroke-width="1.6" stroke-linejoin="round"/>
+        </g>
+        <!-- 5. 新竹市 -->
+        <g class="county" data-key="hsinchu_city" data-cx="506" data-cy="192">
+          <polygon class="c-shape" points="490,200 512,174 524,186 520,204" fill="#bbf7d0" stroke="#ffffff" stroke-width="1.5" stroke-linejoin="round"/>
+        </g>
+        <!-- 6. 新竹縣 -->
+        <g class="county" data-key="hsinchu_county" data-cx="548" data-cy="208">
+          <polygon class="c-shape" points="512,174 564,194 588,218 544,240 520,204 524,186" fill="#86efac" stroke="#ffffff" stroke-width="1.5" stroke-linejoin="round"/>
+        </g>
+        <!-- 7. 宜蘭縣 -->
+        <g class="county" data-key="yilan" data-cx="625" data-cy="202">
+          <polygon class="c-shape" points="584,162 646,166 674,142 656,204 644,248 588,218 564,194" fill="#ddd6fe" stroke="#ffffff" stroke-width="1.6" stroke-linejoin="round"/>
+        </g>
+        <!-- 8. 苗栗縣 -->
+        <g class="county" data-key="miaoli" data-cx="492" data-cy="242">
+          <polygon class="c-shape" points="490,200 520,204 544,240 524,274 454,256" fill="#99e2b4" stroke="#ffffff" stroke-width="1.5" stroke-linejoin="round"/>
+        </g>
+        <!-- 9. 台中市 -->
+        <g class="county" data-key="taichung" data-cx="495" data-cy="292">
+          <polygon class="c-shape" points="454,256 524,274 582,286 554,324 468,310 424,302" fill="#86efac" stroke="#ffffff" stroke-width="1.5" stroke-linejoin="round"/>
+        </g>
+        <!-- 10. 彰化縣 -->
+        <g class="county" data-key="changhua" data-cx="426" data-cy="334">
+          <polygon class="c-shape" points="424,302 468,310 452,364 394,354" fill="#a7f3d0" stroke="#ffffff" stroke-width="1.5" stroke-linejoin="round"/>
+        </g>
+        <!-- 11. 南投縣 -->
+        <g class="county" data-key="nantou" data-cx="512" data-cy="354">
+          <polygon class="c-shape" points="468,310 554,324 574,352 552,406 452,364" fill="#6ee7b7" stroke="#ffffff" stroke-width="1.5" stroke-linejoin="round"/>
+        </g>
+        <!-- 12. 花蓮縣 -->
+        <g class="county" data-key="hualien" data-cx="602" data-cy="332">
+          <polygon class="c-shape" points="544,240 588,218 644,248 616,418 552,406 574,352 554,324 582,286 524,274" fill="#34d399" stroke="#ffffff" stroke-width="1.6" stroke-linejoin="round"/>
+        </g>
+        <!-- 13. 雲林縣 -->
+        <g class="county" data-key="yunlin" data-cx="412" data-cy="382">
+          <polygon class="c-shape" points="394,354 452,364 446,408 378,402" fill="#99e2b4" stroke="#ffffff" stroke-width="1.5" stroke-linejoin="round"/>
+        </g>
+        <!-- 14. 嘉義市 -->
+        <g class="county" data-key="chiayi_city" data-cx="422" data-cy="424">
+          <polygon class="c-shape" points="408,414 436,414 436,434 408,434" fill="#bbf7d0" stroke="#ffffff" stroke-width="1.5" stroke-linejoin="round"/>
+        </g>
+        <!-- 15. 嘉義縣（完整包覆嘉義市） -->
+        <g class="county" data-key="chiayi_county" data-cx="464" data-cy="424">
+          <path class="c-shape" fill-rule="evenodd" d="M378,402 L446,408 L452,364 L524,394 L504,448 L456,446 L376,442 Z M408,414 L408,434 L436,434 L436,414 Z" fill="#86efac" stroke="#ffffff" stroke-width="1.5" stroke-linejoin="round"/>
+        </g>
+        <!-- 16. 台南市 -->
+        <g class="county" data-key="tainan" data-cx="408" data-cy="474">
+          <polygon class="c-shape" points="376,442 456,446 444,506 396,494" fill="#a7f3d0" stroke="#ffffff" stroke-width="1.5" stroke-linejoin="round"/>
+        </g>
+        <!-- 17. 高雄市 -->
+        <g class="county" data-key="kaohsiung" data-cx="474" data-cy="492">
+          <polygon class="c-shape" points="456,446 504,448 524,394 536,456 496,556 444,506" fill="#99e2b4" stroke="#ffffff" stroke-width="1.5" stroke-linejoin="round"/>
+        </g>
+        <!-- 18. 台東縣 -->
+        <g class="county" data-key="taitung" data-cx="562" data-cy="486">
+          <polygon class="c-shape" points="524,394 552,406 616,418 562,576 526,564 536,456" fill="#86efac" stroke="#ffffff" stroke-width="1.5" stroke-linejoin="round"/>
+        </g>
+        <!-- 19. 屏東縣 -->
+        <g class="county" data-key="pingtung" data-cx="512" data-cy="584">
+          <polygon class="c-shape" points="444,506 496,556 536,456 526,564 562,576 516,646 474,578" fill="#a7f3d0" stroke="#ffffff" stroke-width="1.5" stroke-linejoin="round"/>
+        </g>
+
+        <!-- 微縮山脈、森林與聚落裝飾（不阻擋滑鼠點擊縣市） -->
         <g pointer-events="none">
           <polygon points="502,354 520,322 538,354" fill="#10b981"/><polygon points="520,322 538,354 522,354" fill="#047857"/><polygon points="515,332 520,322 525,332 520,335" fill="#fff"/>
           <polygon points="534,276 548,252 562,276" fill="#10b981"/><polygon points="548,252 562,276 550,276" fill="#047857"/>
           <polygon points="492,415 506,390 520,415" fill="#10b981"/><polygon points="506,390 520,415 508,415" fill="#047857"/>
-          <circle cx="630" cy="144" r="6" fill="#15803d"/><circle cx="640" cy="148" r="5" fill="#22c55e"/>
+          <circle cx="636" cy="148" r="5.5" fill="#15803d"/><circle cx="645" cy="152" r="4.5" fill="#22c55e"/>
           <circle cx="628" cy="208" r="6" fill="#6d28d9"/><circle cx="638" cy="215" r="5" fill="#8b5cf6"/>
           <polygon points="548,166 555,154 563,166" fill="#b45309"/>
           <path d="M592,336 Q604,344 612,356" fill="none" stroke="#e0f2fe" stroke-width="3" stroke-linecap="round"/>
@@ -209,46 +283,25 @@
           <rect x="514" y="622" width="4" height="11" rx="1" fill="#fff"/><circle cx="516" cy="621" r="2.5" fill="#ef4444"/>
         </g>
 
-        <!-- 全 22 縣市可點擊熱區節點（無縫覆蓋在島上，點哪裡都能滑動聚焦） -->
-        <g class="spot-node" data-key="keelung" data-cx="644" data-cy="106"><circle class="ring-pulse" cx="644" cy="106" r="6" fill="#fff" stroke="#0f766e" stroke-width="2"/></g>
-        <g class="spot-node" data-key="taipei" data-cx="612" data-cy="120"><circle class="ring-pulse" cx="612" cy="120" r="6" fill="#fff" stroke="#0f766e" stroke-width="2"/></g>
-        <g class="spot-node" data-key="newtaipei" data-cx="634" data-cy="144"><circle class="ring-pulse" cx="634" cy="144" r="8" fill="#4ade80" stroke="#fff" stroke-width="2"/></g>
-        <g class="spot-node" data-key="taoyuan" data-cx="555" data-cy="158"><circle class="ring-pulse" cx="555" cy="158" r="8" fill="#facc15" stroke="#fff" stroke-width="2"/></g>
-        <g class="spot-node" data-key="hsinchu_city" data-cx="504" data-cy="192"><circle class="ring-pulse" cx="504" cy="192" r="5.5" fill="#fff" stroke="#0f766e" stroke-width="2"/></g>
-        <g class="spot-node" data-key="hsinchu_county" data-cx="545" data-cy="206"><circle class="ring-pulse" cx="545" cy="206" r="6" fill="#fff" stroke="#0f766e" stroke-width="2"/></g>
-        <g class="spot-node" data-key="yilan" data-cx="632" data-cy="206"><circle class="ring-pulse" cx="632" cy="206" r="8" fill="#c4b5fd" stroke="#fff" stroke-width="2"/></g>
-        <g class="spot-node" data-key="miaoli" data-cx="494" data-cy="242"><circle class="ring-pulse" cx="494" cy="242" r="6" fill="#fff" stroke="#0f766e" stroke-width="2"/></g>
-        <g class="spot-node" data-key="taichung" data-cx="478" data-cy="294"><circle class="ring-pulse" cx="478" cy="294" r="6" fill="#fff" stroke="#0f766e" stroke-width="2"/></g>
-        <g class="spot-node" data-key="changhua" data-cx="434" data-cy="334"><circle class="ring-pulse" cx="434" cy="334" r="6" fill="#fff" stroke="#0f766e" stroke-width="2"/></g>
-        <g class="spot-node" data-key="nantou" data-cx="520" data-cy="346"><circle class="ring-pulse" cx="520" cy="346" r="6" fill="#fff" stroke="#0f766e" stroke-width="2"/></g>
-        <g class="spot-node" data-key="hualien" data-cx="602" data-cy="342"><circle class="ring-pulse" cx="602" cy="342" r="8" fill="#34d399" stroke="#fff" stroke-width="2"/></g>
-        <g class="spot-node" data-key="yunlin" data-cx="418" data-cy="382"><circle class="ring-pulse" cx="418" cy="382" r="6" fill="#fff" stroke="#0f766e" stroke-width="2"/></g>
-        <g class="spot-node" data-key="chiayi_city" data-cx="418" data-cy="422"><circle class="ring-pulse" cx="418" cy="422" r="5" fill="#fff" stroke="#0f766e" stroke-width="2"/></g>
-        <g class="spot-node" data-key="chiayi_county" data-cx="462" data-cy="424"><circle class="ring-pulse" cx="462" cy="424" r="6" fill="#fff" stroke="#0f766e" stroke-width="2"/></g>
-        <g class="spot-node" data-key="tainan" data-cx="414" data-cy="476"><circle class="ring-pulse" cx="414" cy="476" r="6" fill="#fff" stroke="#0f766e" stroke-width="2"/></g>
-        <g class="spot-node" data-key="kaohsiung" data-cx="476" data-cy="496"><circle class="ring-pulse" cx="476" cy="496" r="6" fill="#fff" stroke="#0f766e" stroke-width="2"/></g>
-        <g class="spot-node" data-key="taitung" data-cx="568" data-cy="486"><circle class="ring-pulse" cx="568" cy="486" r="6" fill="#fff" stroke="#0f766e" stroke-width="2"/></g>
-        <g class="spot-node" data-key="pingtung" data-cx="516" data-cy="592"><circle class="ring-pulse" cx="516" cy="592" r="6" fill="#fff" stroke="#0f766e" stroke-width="2"/></g>
-
-        <!-- 已建檔縣市浮動編號膠囊標籤 -->
-        <g class="spot-node pill-badge" data-key="taoyuan" data-cx="555" data-cy="158">
-          <line x1="555" y1="138" x2="555" y2="154" stroke="#0f766e" stroke-width="1.5"/>
-          <rect x="515" y="116" width="80" height="22" rx="11" fill="#fff" stroke="#cbd5e1"/><text x="524" y="131" font-size="10" font-weight="800" fill="#d97706">01</text><text x="542" y="131" font-size="10.5" font-weight="700" fill="#0f172a">桃園市</text>
+        <!-- 懸浮編號膠囊標籤 -->
+        <g class="pill" data-key="taoyuan">
+          <line x1="552" y1="138" x2="552" y2="154" stroke="#0f766e" stroke-width="1.5"/>
+          <rect x="512" y="116" width="80" height="22" rx="11" fill="#fff" stroke="#cbd5e1"/><text x="521" y="131" font-size="10" font-weight="800" fill="#d97706">01</text><text x="539" y="131" font-size="10.5" font-weight="700" fill="#0f172a">桃園市</text>
         </g>
-        <g class="spot-node pill-badge" data-key="newtaipei" data-cx="634" data-cy="144">
-          <line x1="638" y1="116" x2="634" y2="138" stroke="#0f766e" stroke-width="1.5"/>
+        <g class="pill" data-key="newtaipei">
+          <line x1="638" y1="116" x2="638" y2="138" stroke="#0f766e" stroke-width="1.5"/>
           <rect x="598" y="94" width="80" height="22" rx="11" fill="#fff" stroke="#cbd5e1"/><text x="607" y="109" font-size="10" font-weight="800" fill="#d97706">02</text><text x="625" y="109" font-size="10.5" font-weight="700" fill="#0f172a">新北市</text>
         </g>
-        <g class="spot-node pill-badge" data-key="yilan" data-cx="632" data-cy="206">
-          <line x1="648" y1="186" x2="634" y2="200" stroke="#0f766e" stroke-width="1.5"/>
+        <g class="pill" data-key="yilan">
+          <line x1="646" y1="186" x2="636" y2="198" stroke="#0f766e" stroke-width="1.5"/>
           <rect x="612" y="164" width="80" height="22" rx="11" fill="#fff" stroke="#cbd5e1"/><text x="621" y="179" font-size="10" font-weight="800" fill="#d97706">03</text><text x="639" y="179" font-size="10.5" font-weight="700" fill="#0f172a">宜蘭縣</text>
         </g>
-        <g class="spot-node pill-badge" data-key="hualien" data-cx="602" data-cy="342">
-          <line x1="606" y1="318" x2="602" y2="336" stroke="#0f766e" stroke-width="1.5"/>
+        <g class="pill" data-key="hualien">
+          <line x1="606" y1="318" x2="602" y2="334" stroke="#0f766e" stroke-width="1.5"/>
           <rect x="568" y="296" width="80" height="22" rx="11" fill="#fff" stroke="#cbd5e1"/><text x="577" y="311" font-size="10" font-weight="800" fill="#d97706">04</text><text x="595" y="311" font-size="10.5" font-weight="700" fill="#0f172a">花蓮縣</text>
         </g>
-        <g class="spot-node pill-badge" data-key="penghu" data-cx="275" data-cy="392">
-          <line x1="275" y1="366" x2="275" y2="384" stroke="#0f766e" stroke-width="1.5"/>
+        <g class="pill" data-key="penghu">
+          <line x1="275" y1="366" x2="275" y2="380" stroke="#0f766e" stroke-width="1.5"/>
           <rect x="235" y="344" width="80" height="22" rx="11" fill="#fff" stroke="#cbd5e1"/><text x="244" y="359" font-size="10" font-weight="800" fill="#d97706">05</text><text x="262" y="359" font-size="10.5" font-weight="700" fill="#0f172a">澎湖縣</text>
         </g>
       </svg>
@@ -289,11 +342,12 @@
       document.getElementById("zTxt").textContent = `${Math.round(scale * 100)}%`;
     }
 
-    function focusSpot(el) {
-      const key = el.dataset.key;
+    function focusCounty(key) {
+      const el = document.querySelector(`.county[data-key="${key}"]`);
+      if (!el) return;
+      document.querySelectorAll(".county").forEach(c => c.classList.toggle("active", c.dataset.key === key));
       const cx = Number(el.dataset.cx);
       const cy = Number(el.dataset.cy);
-      document.querySelectorAll(".spot-node").forEach(n => n.classList.toggle("active", n.dataset.key === key));
       scale = 1.45;
       panX = (490 - cx) * scale - 100;
       panY = (345 - cy) * scale;
@@ -312,14 +366,14 @@
         document.getElementById("mainTitle").textContent = `台灣群島 · ${cname}`;
         document.getElementById("dChip").textContent = "🗺️ 尚未建檔";
         document.getElementById("dTitle").textContent = `${cname}（目前尚無內容）`;
-        document.getElementById("dSum").textContent = "台灣島保持完整無縫輪廓，未來只要在 INFO 裡新增該縣市資料即可展開。";
+        document.getElementById("dSum").textContent = "此縣市已獨立劃分邊界並維持零縫隙拼合，未來只要在 INFO 裡新增資料即可點亮！";
         document.getElementById("dNote").textContent = "";
       }
       drawer.classList.add("open");
     }
 
     function resetAll() {
-      document.querySelectorAll(".spot-node").forEach(n => n.classList.remove("active"));
+      document.querySelectorAll(".county").forEach(c => c.classList.remove("active"));
       scale = 1; panX = 0; panY = 0;
       applyView();
       drawer.classList.remove("open");
@@ -327,11 +381,8 @@
       jumpSelect.value = "all";
     }
 
-    document.querySelectorAll(".spot-node").forEach(el => el.addEventListener("click", e => { e.stopPropagation(); focusSpot(el); }));
-    jumpSelect.onchange = e => {
-      if (!e.target.value || e.target.value === "all") resetAll();
-      else { const el = document.querySelector(`.spot-node[data-key="${e.target.value}"]`); if (el) focusSpot(el); }
-    };
+    document.querySelectorAll(".county, .pill").forEach(el => el.addEventListener("click", e => { e.stopPropagation(); focusCounty(el.dataset.key); }));
+    jumpSelect.onchange = e => (!e.target.value || e.target.value === "all") ? resetAll() : focusCounty(e.target.value);
     document.getElementById("allViewBtn").onclick = resetAll;
     document.getElementById("dClose").onclick = () => drawer.classList.remove("open");
     document.getElementById("zIn").onclick = () => { scale = Math.min(2, Number((scale + 0.15).toFixed(2))); applyView(); };
@@ -345,7 +396,7 @@
       this.classList.toggle("active");
       document.getElementById("taiwanMap").classList.toggle("hide-pills");
     };
-    viewport.addEventListener("mousedown", e => { if (e.target.closest(".spot-node")) return; drag = true; world.classList.add("no-anim"); sx = e.clientX - panX; sy = e.clientY - panY; viewport.classList.add("dragging"); });
+    viewport.addEventListener("mousedown", e => { if (e.target.closest(".county, .pill")) return; drag = true; world.classList.add("no-anim"); sx = e.clientX - panX; sy = e.clientY - panY; viewport.classList.add("dragging"); });
     window.addEventListener("mousemove", e => { if (!drag) return; panX = e.clientX - sx; panY = e.clientY - sy; applyView(); });
     window.addEventListener("mouseup", () => { drag = false; world.classList.remove("no-anim"); viewport.classList.remove("dragging"); });
     viewport.addEventListener("wheel", e => { e.preventDefault(); scale = Math.min(2, Math.max(0.65, Number((scale + (e.deltaY < 0 ? 0.12 : -0.12)).toFixed(2)))); applyView(); }, { passive: false });
