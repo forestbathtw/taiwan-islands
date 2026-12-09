@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>台灣縣市主題群島｜政策・礦物・植物・旅遊知識庫</title>
+  <style>
+    :root {
+      --bg-ocean: #eef4f7;
+      --bg-card: #ffffff;
+      --text-main: #1e293b;
+      --text-muted: #64748b;
+      --primary: #0f766e;
+      --primary-light: #ccfbf1;
+      --border: #cbd5e1;
+      
+      /* 主題色票 */
+      --tag-policy: #2563eb;
+      --tag-policy-bg: #dbeafe;
+      --tag-mineral: #b45309;
+      --tag-mineral-bg: #fef3c7;
+      --tag-plant: #15803d;
+      --tag-plant-bg: #dcfce7;
+      --tag-travel: #7e22ce;
+      --tag-travel-bg: #f3e8ff;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans TC", sans-serif; }
+    body { background-color: var(--bg-ocean); color: var(--text-main); line-height: 1.6; padding: 16px; }
+    .container { max-width: 1140px; margin: 0 auto; }
+
+    /* 頂部標題區 */
+    header {
+      background: linear-gradient(135deg, #0f766e 0%, #115e59 100%);
+      color: white;
+      padding: 24px 28px;
+      border-radius: 16px;
+      margin-bottom: 20px;
+      box-shadow: 0 4px 12px rgba(15, 118, 110, 0.15);
+    }
+    header h1 { font-size: 1.6rem; margin-bottom: 6px; letter-spacing: 0.5px; }
+    header p { font-size: 0.95rem; opacity: 0.9; }
+
+    /* 主題頻道切換列 */
+    .theme-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 20px;
+      align-items: center;
+    }
+    .theme-btn {
+      padding: 8px 16px;
+      border-radius: 999px;
+      border: 1.5px solid var(--border);
+      background: white;
+      color: var(--text-main);
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .theme-btn:hover { transform: translateY(-1px); border-color: var(--primary); }
+    .theme-btn.active { background: var(--primary); color: white; border-color: var(--primary); }
+
+    /* 縣市群島導覽區 */
+    .archipelago-box {
+      background: white;
+      border-radius: 16px;
+      padding: 20px;
+      margin-bottom: 24px;
+      border: 1px solid var(--border);
+      box-shadow: 0 2px 8px rgba(0,0,0,0.03);
+    }
+    .archipelago-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .archipelago-header h2 { font-size: 1.1rem; color: var(--primary); }
+    .search-input {
+      padding: 8px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      font-size: 0.9rem;
+      width: 240px;
+    }
+
+    /* 群島節點按鈕網格 */
+    .islands-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(115px, 1fr));
+      gap: 10px;
+    }
+    .island-node {
+      background: #f8fafc;
+      border: 1.5px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 10px 8px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.2s;
+      position: relative;
+    }
+    .island-node:hover { background: var(--primary-light); border-color: var(--primary); }
+    .island-node.active {
+      background: var(--primary);
+      color: white;
+      border-color: var(--primary);
+      font-weight: bold;
+      box-shadow: 0 4px 10px rgba(15, 118, 110, 0.25);
+    }
+    .island-name { font-size: 0.95rem; display: block; }
+    .island-count { font-size: 0.75rem; opacity: 0.8; }
+
+    /* 狀態提示列 */
+    .status-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      font-size: 0.9rem;
+      color: var(--text-muted);
+    }
+    .reset-link { color: var(--primary); cursor: pointer; text-decoration: underline; font-weight: 600; }
+
+    /* 卡片列表網格 */
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+      gap: 18px;
+    }
+    .card {
+      background: var(--bg-card);
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: transform 0.2s, box-shadow 0.2s;
+      cursor: pointer;
+    }
+    .card:hover { transform: translateY(-3px); box-shadow: 0 8px 20px rgba(0,0,0,0.08); }
+    .card-meta { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+    .badge { padding: 4px 10px; border-radius: 6px; font-size: 0.78rem; font-weight: 700; }
+    .badge-policy { background: var(--tag-policy-bg); color: var(--tag-policy); }
+    .badge-mineral { background: var(--tag-mineral-bg); color: var(--tag-mineral); }
+    .badge-plant { background: var(--tag-plant-bg); color: var(--tag-plant); }
+    .badge-travel { background: var(--tag-travel-bg); color: var(--tag-travel); }
+    .city-tag { font-size: 0.82rem; font-weight: 600; color: var(--text-muted); background: #f1f5f9; padding: 3px 8px; border-radius: 6px; }
+    .card h3 { font-size: 1.12rem; margin-bottom: 8px; color: var(--text-main); }
+    .card p { font-size: 0.9rem; color: var(--text-muted); margin-bottom: 14px; flex-grow: 1; }
+    .card-footer {
+      border-top: 1px solid #f1f5f9;
+      padding-top: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.82rem;
+      color: var(--primary);
+      font-weight: 600;
+    }
+
+    /* 詳細資料彈窗 (Modal) */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      top: 0; left: 0; width: 100%; height: 100%;
+      background: rgba(15, 23, 42, 0.6);
+      z-index: 1000;
+      justify-content: center;
+      align-items: center;
+      padding: 16px;
+    }
+    .modal-overlay.open { display: flex; }
+    .modal-box {
+      background: white;
+      border-radius: 16px;
+      max-width: 680px;
+      width: 100%;
+      max-height: 88vh;
+      overflow-y: auto;
+      padding: 26px;
+      position: relative;
+      box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.2);
+    }
+    .modal-close {
+      position: absolute;
+      top: 18px; right: 20px;
+      background: #f1f5f9;
+      border: none;
+      width: 32px; height: 32px;
+      border-radius: 50%;
+      font-size: 1.2rem;
+      cursor: pointer;
+    }
+    .modal-title { font-size: 1.4rem; margin: 10px 0; color: var(--text-main); }
+    .modal-summary { background: #f8fafc; padding: 12px 14px; border-left: 4px solid var(--primary); border-radius: 6px; margin-bottom: 16px; font-size: 0.95rem; }
+    
+    /* 專屬結構化欄位樣式 */
+    .spec-table { width: 100%; border-collapse: collapse; margin-bottom: 16px; font-size: 0.9rem; }
+    .spec-table th, .spec-table td { border: 1px solid #e2e8f0; padding: 10px; text-align: left; }
+    .spec-table th { background: #f8fafc; width: 28%; color: var(--text-muted); }
+
+    /* 政策正反方切換頁籤 */
+    .debate-tabs { display: flex; gap: 8px; margin-bottom: 10px; }
+    .debate-tab { flex: 1; padding: 8px; border: 1px solid var(--border); background: #f8fafc; border-radius: 8px; cursor: pointer; font-weight: 600; text-align: center; }
+    .debate-tab.active-pro { background: #dcfce7; border-color: #16a34a; color: #15803d; }
+    .debate-tab.active-con { background: #fee2e2; border-color: #dc2626; color: #b91c1c; }
+    .debate-content { background: #f8fafc; padding: 14px; border-radius: 8px; border: 1px solid #e2e8f0; font-size: 0.92rem; margin-bottom: 16px; }
+
+    .modal-note { font-size: 0.93rem; color: var(--text-main); white-space: pre-line; margin-bottom: 16px; }
+    .modal-source { font-size: 0.82rem; color: var(--text-muted); background: #f1f5f9; padding: 8px 12px; border-radius: 6px; }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <header>
+    <h1>🏝️ 台灣縣市主題群島｜跨域知識與踏查庫</h1>
+    <p>整合地方政策解析、野採礦物圖鑑、原生植物觀察與深度旅遊路線的互動群島</p>
+  </header>
+
+  <!-- 主題頻道篩選列 -->
+  <div class="theme-bar" id="themeBar">
+    <button class="theme-btn active" data-theme="all">🌐 全部主題</button>
+    <button class="theme-btn" data-theme="policy">⚖️ 政策與公共議題島</button>
+    <button class="theme-btn" data-theme="mineral">💎 礦物與地質島</button>
+    <button class="theme-btn" data-theme="plant">🌿 植物與生態島</button>
+    <button class="theme-btn" data-theme="travel">🥾 旅遊與踏查島</button>
+  </div>
+
+  <!-- 縣市群島地圖節點 -->
+  <div class="archipelago-box">
+    <div class="archipelago-header">
+      <h2>📍 選擇探索縣市島嶼</h2>
+      <input type="text" id="searchInput" class="search-input" placeholder="搜尋關鍵字（如：菱鐵礦、白鮑溪、國土計畫）...">
+    </div>
+    <div class="islands-grid" id="islandsGrid">
+      <!-- 由 JS 動態生成縣市島按鈕 -->
+    </div>
+  </div>
+
+  <!-- 篩選狀態與重設 -->
+  <div class="status-bar">
+    <span id="statusText">顯示全部縣市與主題資料</span>
+    <span class="reset-link" id="resetBtn">重設所有篩選</span>
+  </div>
+
+  <!-- 資料卡片呈現區 -->
+  <div class="cards-grid" id="cardsGrid">
+    <!-- 由 JS 動態生成卡片 -->
+  </div>
+</div>
+
+<!-- 詳細資訊彈窗 -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal-box">
+    <button class="modal-close" id="modalClose">&times;</button>
+    <div id="modalBody"></div>
+  </div>
+</div>
+
+<script>
+  // =========================================================================
+  // 【資料編輯區】未來您只要在這裡複製貼上新的物件 {...}，網頁就會自動更新！
+  // theme 支援：'policy' (政策), 'mineral' (礦物), 'plant' (植物), 'travel' (旅遊)
+  // =========================================================================
+  const ISLAND_DATA = [
+    {
+      id: 1,
+      city: "桃園市",
+      theme: "mineral",
+      title: "大漢溪沿岸結核與菱鐵礦產狀觀察",
+      summary: "大溪至鶯歌段河床露頭常見泥質結核，敲開後可見放射狀或細粒結晶之菱鐵礦與方解石脈。",
+      date: "2026-10",
+      // 礦物專屬欄位
+      specs: {
+        "主要礦物": "菱鐵礦 (Siderite, FeCO₃)、方解石 (Calcite)",
+        "伴生礦物": "微晶黃鐵礦、石英脈",
+        "地質環境": "中新世沉積岩層河床沖刷露頭、泥岩結核",
+        "外觀與處理": "外表呈紅褐色氧化皮殼，內部新鮮面為灰白至淡黃褐色，建議以草酸或物理氣動筆清理。"
+      },
+      note: "枯水期河床水位下降時最適合觀察。結核體積差異大，部分空腔內可發現自形較佳的菱面體結晶，拍攝微距時建議使用側光凸顯晶面光澤。",
+      source: "台灣礦物誌 / 個人大漢溪野採踏查紀錄"
+    },
+    {
+      id: 2,
+      city: "花蓮縣",
+      theme: "mineral",
+      title: "壽豐白鮑溪綠簾石與軟玉伴生礦物踏查",
+      summary: "白鮑溪上游受變質岩層影響，溪床礫石中富含翠綠色綠簾石、陽起石與滑石片岩。",
+      date: "2026-11",
+      specs: {
+        "主要礦物": "綠簾石 (Epidote)、透閃石／陽起石 (軟玉成分)",
+        "伴生礦物": "石英、綠泥石、黃鐵礦立方體",
+        "地質環境": "大南澳片岩帶、蛇紋岩接觸變質帶",
+        "外觀與處理": "綠簾石常呈柱狀集合體或晶洞充填，硬度高（6-7），水洗後色澤鮮明。"
+      },
+      note: "沿白鮑溪生態步道上行，檢視剛被溪水沖刷翻動的新鮮礫石堆最容易有所斬獲。注意山區午後陣雨與溪水暴漲風險。",
+      source: "經濟部地質調查及礦業管理中心 / 花蓮踏查筆記"
+    },
+    {
+      id: 3,
+      city: "澎湖縣",
+      theme: "mineral",
+      title: "玄武岩氣孔文石（霰石）與葡萄狀菱鐵礦",
+      summary: "澎湖群島鹼性玄武岩氣孔中发育同心圓環帶狀文石，部分標本伴生金黃至琥珀色葡萄狀菱鐵礦。",
+      date: "2026-11",
+      specs: {
+        "主要礦物": "文石／霰石 (Aragonite, CaCO₃)、菱鐵礦",
+        "伴生礦物": "方解石、玉髓、白鐵礦 (Marcasite)",
+        "地質環境": "中新世多孔狀玄武岩熱液充填氣孔",
+        "外觀與處理": "具同心圓眼狀紋理，因含微量鐵錳元素呈現多層次色帶；若含白鐵礦則需注意防潮避免氧化粉化。"
+      },
+      note: "傳統澎湖文石多經過切磨拋光展現同心圓眼紋，而保留玄武岩母岩與原生結晶狀態的原礦標本則更具地質研究與收藏價值。",
+      source: "澎湖地質公園資料 / 標本比對紀錄"
+    },
+    {
+      id: 4,
+      city: "桃園市",
+      theme: "policy",
+      title: "桃園航空城與工業區倉儲物流消防安全自治規範",
+      summary: "隨著大型自動化物流中心進駐桃園，高架倉儲的防火區劃、常閉式防火門管理與化學品申報成為稽查重點。",
+      date: "2026-09",
+      // 政策專屬正反方欄位
+      debate: {
+        pro: "【支持加強管制方】大型物流倉儲貨架高度動輒超過 12 公尺，一旦發生火災極難灌救，強制導入自動撒水升級、防火門即時監控與嚴格分區儲存，能大幅降低消防員救災風險與周邊社區空污危害。",
+        con: "【業者與營運考量方】既有舊廠房改裝自動偵測與高規格防火區劃的資本支出極高，且頻繁的跨局處聯合稽查若缺乏統一標準，容易造成第一線環安衛人員行政負荷過重與供應鏈延宕。"
+      },
+      note: "觀察重點：除了硬體法規加嚴外，如何透過數位化巡檢（如 QR Code 異常通報與自動化表單追蹤）落實日常常閉式防火門管理，才是預防災害的關鍵。",
+      source: "桃園市政府消防局公告 / 職業安全衛生管理實務"
+    },
+    {
+      id: 5,
+      city: "新北市",
+      theme: "plant",
+      title: "北台灣低海拔霧林帶與迎風面原生植物觀察",
+      summary: "受東北季風與雲霧繚繞影響，東北角與瑞芳山區形成獨特的北降現象，可見中高海拔植物在低海拔繁衍。",
+      date: "2026-05",
+      // 植物專屬欄位
+      specs: {
+        "代表植物": "昆欄樹、紅楠、大明橘、台灣山蘇花",
+        "棲地類型": "亞熱帶常綠闊葉林／東北季風雲霧壓縮帶",
+        "生態特徵": "葉片普遍具革質、厚實以抵抗強風與鹽霧；樹幹附生苔蘚與蕨類極為豐富。",
+        "觀察季節": "全年皆宜，春季（3-5月）新葉萌發與花期最具層次。"
+      },
+      note: "由於地形抬升與東北季風冷卻效應，原本應出現在海拔 1,500 公尺以上的霧林帶植物，在北海岸與瑞芳海拔 400-600 公尺處即可觀察到。",
+      source: "台灣植物誌 / 森林生態觀察隨筆"
+    },
+    {
+      id: 6,
+      city: "宜蘭縣",
+      theme: "travel",
+      title: "太平山與羅東林業文化軸線二日踏查路線",
+      summary: "串聯羅東林業文化園區的貯木池歷史，深入太平山雲霧森林步道，體驗台灣林業變遷與生態復育。",
+      date: "2026-03",
+      // 旅遊專屬欄位
+      specs: {
+        "建議天數": "2 天 1 夜",
+        "路線難度": "低至中（木棧道與林道為主，適合慢速生態觀察）",
+        "交通與住宿": "羅東市區青年旅館（可作為前進山區前哨站）＋ 太平山莊",
+        "順遊串聯": "見晴懷古步道、鳩之澤地熱溫泉（地質觀察點）"
+      },
+      note: "建議清晨 6 點前進入山區步道，避開人潮並有機會觀察到藍腹鷴、帝雉與山羌等野生動物活動；下山後可在羅東市區品嚐在地拉麵與休整。",
+      source: "林業及自然保育署 / 個人旅行踏查紀錄"
+    }
+  ];
+
+  // 主題對應設定（未來想新增第 5 種主題，只需在這裡加一行並在上方加按鈕即可）
+  const THEME_CONFIG = {
+    policy:  { label: "⚖️ 政策議題", badgeClass: "badge-policy" },
+    mineral: { label: "💎 礦物地質", badgeClass: "badge-mineral" },
+    plant:   { label: "🌿 植物生態", badgeClass: "badge-plant" },
+    travel:  { label: "🥾 旅遊踏查", badgeClass: "badge-travel" }
+  };
+
+  // 預設台灣主要縣市清單（確保即使該縣市暫無資料也能顯示在群島地圖上）
+  const TAIWAN_CITIES = [
+    "基隆市", "台北市", "新北市", "桃園市", "新竹縣", "新竹市",
+    "苗栗縣", "台中市", "彰化縣", "南投縣", "雲林縣", "嘉義縣",
+    "嘉義市", "台南市", "高雄市", "屏東縣", "宜蘭縣", "花蓮縣",
+    "台東縣", "澎湖縣", "金門縣", "連江縣"
+  ];
+
+  // 狀態變數
+  let selectedTheme = "all";
+  let selectedCity = "all";
+  let searchQuery = "";
+
+  // DOM 元素
+  const islandsGrid = document.getElementById("islandsGrid");
+  const cardsGrid = document.getElementById("cardsGrid");
+  const statusText = document.getElementById("statusText");
+  const searchInput = document.getElementById("searchInput");
+  const modalOverlay = document.getElementById("modalOverlay");
+  const modalBody = document.getElementById("modalBody");
+
+  // 初始化渲染縣市島按鈕
+  function renderIslands() {
+    islandsGrid.innerHTML = "";
+    
+    // 「全部群島」節點
+    const allBtn = document.createElement("div");
+    allBtn.className = `island-node ${selectedCity === "all" ? "active" : ""}`;
+    allBtn.innerHTML = `<span class="island-name">🇹🇼 全部群島</span><span class="island-count">${ISLAND_DATA.length} 筆紀錄</span>`;
+    allBtn.onclick = () => { selectedCity = "all"; updateView(); };
+    islandsGrid.appendChild(allBtn);
+
+    // 各縣市節點
+    TAIWAN_CITIES.forEach(city => {
+      const count = ISLAND_DATA.filter(item => item.city === city).length;
+      const node = document.createElement("div");
+      node.className = `island-node ${selectedCity === city ? "active" : ""}`;
+      node.style.opacity = count === 0 ? "0.55" : "1";
+      node.innerHTML = `<span class="island-name">${city}</span><span class="island-count">${count} 筆</span>`;
+      node.onclick = () => {
+        selectedCity = (selectedCity === city) ? "all" : city;
+        updateView();
+      };
+      islandsGrid.appendChild(node);
+    });
+  }
+
+  // 渲染資料卡片
+  function renderCards() {
+    const filtered = ISLAND_DATA.filter(item => {
+      const matchTheme = selectedTheme === "all" || item.theme === selectedTheme;
+      const matchCity = selectedCity === "all" || item.city === selectedCity;
+      const q = searchQuery.trim().toLowerCase();
+      const matchSearch = !q || 
+        item.title.toLowerCase().includes(q) || 
+        item.summary.toLowerCase().includes(q) || 
+        item.city.toLowerCase().includes(q) ||
+        item.note.toLowerCase().includes(q);
+      return matchTheme && matchCity && matchSearch;
+    });
+
+    // 更新狀態文字
+    const themeLabel = selectedTheme === "all" ? "全部主題" : THEME_CONFIG[selectedTheme].label;
+    const cityLabel = selectedCity === "all" ? "全台灣" : selectedCity;
+    statusText.textContent = `目前篩選：【${cityLabel}】×【${themeLabel}】— 共找到 ${filtered.length} 筆資料`;
+
+    cardsGrid.innerHTML = "";
+    if (filtered.length === 0) {
+      cardsGrid.innerHTML = `<div style="grid-column: 1/-1; text-align:center; padding: 40px; background: white; border-radius: 12px; color: #64748b;">
+        此縣市或主題目前尚無建檔資料，您可以隨時在程式碼的 <code>ISLAND_DATA</code> 區塊新增第一筆紀錄！
+      </div>`;
+      return;
+    }
+
+    filtered.forEach(item => {
+      const tConf = THEME_CONFIG[item.theme] || { label: item.theme, badgeClass: "badge-policy" };
+      const card = document.createElement("div");
+      card.className = "card";
+      card.innerHTML = `
+        <div>
+          <div class="card-meta">
+            <span class="badge ${tConf.badgeClass}">${tConf.label}</span>
+            <span class="city-tag">📍 ${item.city}</span>
+          </div>
+          <h3>${item.title}</h3>
+          <p>${item.summary}</p>
+        </div>
+        <div class="card-footer">
+          <span>紀錄時間：${item.date}</span>
+          <span>點擊展開圖鑑／分析 →</span>
+        </div>
+      `;
+      card.onclick = () => openModal(item);
+      cardsGrid.appendChild(card);
+    });
+  }
+
+  // 開啟詳細彈窗
+  function openModal(item) {
+    const tConf = THEME_CONFIG[item.theme];
+    let specificHtml = "";
+
+    // 若為「政策議題」顯示正反觀點切換器
+    if (item.theme === "policy" && item.debate) {
+      specificHtml = `
+        <div style="margin-bottom: 16px;">
+          <div style="font-weight: 700; margin-bottom: 8px; color: #1e293b;">⚖️ 政策多方觀點對照（點擊切換）：</div>
+          <div class="debate-tabs">
+            <div class="debate-tab active-pro" id="tabPro" onclick="switchDebate('pro')">👍 支持／加強管制觀點</div>
+            <div class="debate-tab" id="tabCon" onclick="switchDebate('con')">🤔 質疑／執行成本考量</div>
+          </div>
+          <div class="debate-content" id="debateBox">${item.debate.pro}</div>
+        </div>
+      `;
+      window.currentDebate = item.debate;
+    }
+
+    // 若為「礦物、植物、旅遊」顯示專屬結構化規格表
+    if (item.specs) {
+      let rows = "";
+      for (const [key, val] of Object.entries(item.specs)) {
+        rows += `<tr><th>${key}</th><td>${val}</td></tr>`;
+      }
+      specificHtml = `<table class="spec-table"><tbody>${rows}</tbody></table>`;
+    }
+
+    modalBody.innerHTML = `
+      <div style="display:flex; gap:8px; align-items:center;">
+        <span class="badge ${tConf.badgeClass}">${tConf.label}</span>
+        <span class="city-tag">📍 ${item.city}</span>
+        <span style="font-size:0.82rem; color:#64748b;">紀錄：${item.date}</span>
+      </div>
+      <h2 class="modal-title">${item.title}</h2>
+      <div class="modal-summary">${item.summary}</div>
+      ${specificHtml}
+      <div style="font-weight:700; margin-bottom:6px;">📝 深度觀察與補充筆記：</div>
+      <div class="modal-note">${item.note}</div>
+      <div class="modal-source">📚 資料來源與參考出處：${item.source}</div>
+    `;
+    modalOverlay.classList.add("open");
+  }
+
+  // 切換政策正反方文字
+  window.switchDebate = function(side) {
+    const tabPro = document.getElementById("tabPro");
+    const tabCon = document.getElementById("tabCon");
+    const box = document.getElementById("debateBox");
+    if (side === "pro") {
+      tabPro.className = "debate-tab active-pro";
+      tabCon.className = "debate-tab";
+      box.textContent = window.currentDebate.pro;
+    } else {
+      tabPro.className = "debate-tab";
+      tabCon.className = "debate-tab active-con";
+      box.textContent = window.currentDebate.con;
+    }
+  };
+
+  // 綁定事件
+  document.querySelectorAll(".theme-btn").forEach(btn => {
+    btn.onclick = () => {
+      document.querySelectorAll(".theme-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      selectedTheme = btn.dataset.theme;
+      updateView();
+    };
+  });
+
+  searchInput.oninput = (e) => {
+    searchQuery = e.target.value;
+    renderCards();
+  };
+
+  document.getElementById("resetBtn").onclick = () => {
+    selectedTheme = "all";
+    selectedCity = "all";
+    searchQuery = "";
+    searchInput.value = "";
+    document.querySelectorAll(".theme-btn").forEach(b => b.classList.remove("active"));
+    document.querySelector('.theme-btn[data-theme="all"]').classList.add("active");
+    updateView();
+  };
+
+  document.getElementById("modalClose").onclick = () => modalOverlay.classList.remove("open");
+  modalOverlay.onclick = (e) => { if (e.target === modalOverlay) modalOverlay.classList.remove("open"); };
+
+  function updateView() {
+    renderIslands();
+    renderCards();
+  }
+
+  // 首次載入
+  updateView();
+</script>
+
+</body>
+</html>
