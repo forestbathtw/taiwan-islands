@@ -84,7 +84,7 @@
     }
     .drill-cta.show { display: flex; }
     .drill-cta:hover { background: #115e59; }
-    
+
     /* 漂浮小小台灣返回鈕（僅在單獨縣市大圖時顯示） */
     .mini-taiwan-dock {
       position: fixed;
@@ -174,22 +174,17 @@
   <!-- 漂浮小小台灣（點擊返回台灣全島） -->
   <div class="mini-taiwan-dock" id="miniTaiwanBtn" title="點擊返回台灣全島">
     <svg width="46" height="62" viewBox="0 0 100 135">
-      <!-- 淺灘光暈 -->
       <ellipse cx="52" cy="68" rx="34" ry="54" transform="rotate(15 52 68)" fill="#bae6fd" opacity="0.5"/>
-      <!-- 立體厚底座 -->
       <path d="M62,14 C72,12 80,18 82,26 C84,32 78,40 75,52 C71,68 67,92 61,112 C57,122 52,128 48,128 C44,128 40,118 35,108 C28,94 18,84 14,70 C10,56 13,40 20,26 C28,14 48,16 62,14 Z"
             transform="translate(0, 5)" fill="#78716c"/>
-      <!-- 小小台灣島面 -->
       <path d="M62,14 C72,12 80,18 82,26 C84,32 78,40 75,52 C71,68 67,92 61,112 C57,122 52,128 48,128 C44,128 40,118 35,108 C28,94 18,84 14,70 C10,56 13,40 20,26 C28,14 48,16 62,14 Z"
             fill="#4ade80" stroke="#ffffff" stroke-width="2.5"/>
-      <!-- 中央小山峰 -->
       <polygon points="44,68 51,54 58,68" fill="#047857"/>
-      <!-- 澎湖小點 -->
       <circle cx="12" cy="66" r="4" fill="#facc15" stroke="#fff" stroke-width="1.2"/>
     </svg>
     <span>返回全島</span>
   </div>
-  
+
   <div id="viewport">
     <div id="world">
       <!-- ==================== 第一層：台灣全島 22 縣市 + 完整小小景觀 ==================== -->
@@ -305,11 +300,7 @@
   </aside>
 
   <script>
-    // =========================================================================
-    // 【全台 22 縣市：真實地圖輪廓 ＋ 無縫行政區方位 ＋ 微縮景觀】
-    // =========================================================================
     const CUSTOM_COUNTY_MAPS = {
-      // --- 第一批 12 縣市（北北基桃竹宜花東＋澎金馬） ---
       keelung: {
         base: "M310,280 L380,220 L465,245 L515,215 L625,265 L615,375 L515,445 L395,435 L315,365 Z",
         districts: [
@@ -516,9 +507,6 @@
         ],
         props: `<rect x="533" y="212" width="4" height="10" fill="#fff"/><circle cx="535" cy="211" r="2.5" fill="#ef4444"/>`
       },
-
-      // --- 第二批 10 縣市（苗中彰投雲嘉南高屏） ---
-      // 13. 苗栗縣（18鄉鎮市：西側竹南後龍通霄苑裡海岸、中央苗栗公館頭屋大湖、東側南庄泰安雪山前緣）
       miaoli: {
         base: "M265,305 L385,175 L525,215 L625,355 L555,505 L375,475 L255,415 Z",
         districts: [
@@ -543,8 +531,6 @@
         ],
         props: `<polygon points="438,280 446,265 454,280" fill="#92400e"/><polygon points="548,415 568,382 588,415" fill="#047857"/>`
       },
-
-      // 14. 台中市（29區：西側大甲清水梧棲沙鹿龍井海線、中段屯區與市區、東側和平梨山狹長山區）
       taichung: {
         base: "M245,305 L365,245 L535,235 L735,195 L715,325 L545,395 L385,435 L235,385 Z",
         districts: [
@@ -580,8 +566,6 @@
         ],
         props: `<polygon points="625,275 648,238 670,275" fill="#047857"/><polygon points="642,248 648,238 654,248 648,252" fill="#fff"/>`
       },
-
-      // 15. 彰化縣（26鄉鎮市：北端伸港和美彰化、西側鹿港福興芳苑大城海線、東南八卦山與二水）
       changhua: {
         base: "M355,185 L485,175 L545,295 L535,445 L415,515 L295,485 L315,335 Z",
         districts: [
@@ -614,8 +598,6 @@
         ],
         props: `<circle cx="465" cy="410" r="6" fill="#ec4899"/><circle cx="473" cy="414" r="5" fill="#f59e0b"/>`
       },
-
-      // 16. 南投縣（13鄉鎮市：東北仁愛合歡山、東南信義玉山、中央埔里魚池日月潭、西側草屯南投竹山）
       nantou: {
         base: "M355,225 L485,175 L615,215 L595,385 L545,535 L415,525 L345,395 Z",
         districts: [
@@ -635,8 +617,6 @@
         ],
         props: `<ellipse cx="468" cy="355" rx="14" ry="8" fill="#38bdf8"/><polygon points="525,445 552,398 578,445" fill="#047857"/><polygon points="544,412 552,398 560,412 552,416" fill="#fff"/>`
       },
-
-      // 17. 雲林縣（20鄉鎮市：西側麥寮台西四湖口湖海線、中央虎尾斗南西螺、東側斗六林內古坑）
       yunlin: {
         base: "M275,275 L465,245 L585,275 L565,425 L415,445 L265,415 Z",
         districts: [
@@ -663,8 +643,6 @@
         ],
         props: `<rect x="415" y="405" width="12" height="8" rx="1" fill="#f97316"/>`
       },
-
-      // 18. 嘉義市（2區：西區、東區左右並立）
       chiayi_city: {
         base: "M335,285 L565,275 L585,415 L345,425 Z",
         districts: [
@@ -673,8 +651,6 @@
         ],
         props: `<rect x="495" y="335" width="14" height="10" rx="1" fill="#92400e"/><polygon points="493,335 502,328 511,335" fill="#78350f"/>`
       },
-
-      // 19. 嘉義縣（18鄉鎮市：西側東石布袋海線、中段太保朴子民雄水上、東側梅山竹崎番路大埔阿里山）
       chiayi_county: {
         base: "M255,315 L445,255 L645,235 L665,395 L535,475 L345,455 L245,415 Z",
         districts: [
@@ -699,8 +675,6 @@
         ],
         props: `<polygon points="602,315 622,280 642,315" fill="#059669"/><circle cx="595" cy="335" r="7" fill="#047857"/><circle cx="635" cy="340" r="7" fill="#047857"/>`
       },
-
-      // 20. 台南市（37區合併為 16 個代表性地理分區塊＋完整行政區資料，維持視覺清晰不重疊）
       tainan: {
         base: "M275,245 L465,205 L565,275 L535,455 L385,515 L265,425 Z",
         districts: [
@@ -726,8 +700,6 @@
         ],
         props: `<polygon points="468,402 478,386 488,402" fill="#92400e"/><rect x="355" y="438" width="11" height="8" rx="1" fill="#fff"/>`
       },
-
-      // 21. 高雄市（從東北桃源那瑪夏玉山南麓，一路向西南延伸至旗津高雄港灣）
       kaohsiung: {
         base: "M535,145 L625,185 L565,355 L465,485 L375,565 L315,515 L365,385 L445,255 Z",
         districts: [
@@ -752,8 +724,6 @@
         ],
         props: `<polygon points="575,235 595,202 615,235" fill="#047857"/><rect x="368" y="498" width="10" height="14" fill="#fff"/>`
       },
-
-      // 22. 屏東縣（33鄉鎮市代表性分區＋小琉球離島＋最南端鵝鑾鼻恆春半島）
       pingtung: {
         base: "M385,175 L525,165 L545,355 L525,525 L485,595 L435,545 L415,415 L365,295 Z",
         districts: [
@@ -782,7 +752,6 @@
       }
     };
 
-    // 全台 22 縣市資料
     const TAIWAN_DB = {
       keelung: { name: "基隆市", summary: "北台灣重要港都與海蝕地形觀察點，和平島與八斗子可見海蝕平台與砂岩結核。", districts: ["仁愛區","信義區","中正區","中山區","安樂區","暖暖區","七堵區"], notes: { "中正區": { chip: "💎 地質 × ⚓ 港灣", title: "和平島與八斗子海蝕平台砂岩層", sum: "東北季風與海浪侵蝕形成豆腐岩、蕈狀岩與生痕化石露頭。", note: "適合觀察沉積岩層理與海蝕地景。" } } },
       taipei: { name: "台北市", summary: "盆地地形與大屯火山群交會，陽明山區具備獨特硫氣孔與安山岩地質。", districts: ["中正區","大同區","中山區","松山區","大安區","萬華區","信義區","士林區","北投區","內湖區","南港區","文山區"], notes: { "北投區": { chip: "🥾 健行 × 🌋 火山地質", title: "北投步道與大屯火山群溫泉地熱帶", sum: "結合淺山步道健行與安山岩、硫磺結晶地熱景觀。", note: "適合半日健行與地質觀察。" } } },
@@ -821,6 +790,7 @@
     const drawer = document.getElementById("drawer");
     const jumpSelect = document.getElementById("jumpSelect");
     const backTaiwanBtn = document.getElementById("backTaiwanBtn");
+    const miniTaiwanBtn = document.getElementById("miniTaiwanBtn");
     const drillBtn = document.getElementById("drillBtn");
 
     function applyView() {
@@ -907,15 +877,16 @@
       drawer.classList.add("open");
     }
 
-function enterCountyDetail(key) {
+    function enterCountyDetail(key) {
       viewMode = "county";
       activeCountyKey = key;
       buildCountyDiorama(key);
 
       taiwanMap.classList.add("hidden-layer");
       countyDetailMap.classList.remove("hidden-layer");
-      backTaiwanBtn.classList.add("show");document.getElementById("miniTaiwanBtn").classList.add("show");
-      drillBtn.classList.remove("show");document.getElementById("miniTaiwanBtn").classList.remove("show");
+      backTaiwanBtn.classList.add("show");
+      miniTaiwanBtn.classList.add("show");
+      drillBtn.classList.remove("show");
       drawer.classList.remove("open");
 
       scale = 1; panX = 0; panY = 0;
@@ -924,7 +895,7 @@ function enterCountyDetail(key) {
       const cData = TAIWAN_DB[key];
       document.getElementById("brandSub").textContent = `${cData.name} · 行政區真實輪廓微縮圖`;
       document.getElementById("mainTitle").textContent = `${cData.name}（獨立分區大圖）`;
-      document.getElementById("subHint").textContent = "點擊任一行政區滑動聚焦查看筆記（黃色區塊為已建檔示範區）；點左上角可返回台灣全島";
+      document.getElementById("subHint").textContent = "點擊任一行政區滑動聚焦查看筆記；點左下角小小台灣或左上角按鈕可返回台灣全島";
       populateSelect();
     }
 
@@ -964,6 +935,7 @@ function enterCountyDetail(key) {
       countyDetailMap.classList.add("hidden-layer");
       taiwanMap.classList.remove("hidden-layer");
       backTaiwanBtn.classList.remove("show");
+      miniTaiwanBtn.classList.remove("show");
       drawer.classList.remove("open");
       document.querySelectorAll(".county").forEach(el => el.classList.remove("active"));
 
@@ -998,7 +970,7 @@ function enterCountyDetail(key) {
     });
 
     backTaiwanBtn.onclick = backToTaiwan;
-    document.getElementById("miniTaiwanBtn").onclick = backToTaiwan;
+    miniTaiwanBtn.onclick = backToTaiwan;
     document.getElementById("allViewBtn").onclick = resetCurrentOverview;
     document.getElementById("dClose").onclick = () => drawer.classList.remove("open");
 
