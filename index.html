@@ -3,18 +3,19 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>台灣微縮群島｜全台 22 縣市與真實鄉鎮市區地圖</title>
+  <title>台灣微縮群島｜莫蘭迪博物誌配色版</title>
   <style>
     :root {
-      --sky-top: #cfe8ef; --sky-bottom: #e8f4f8;
-      --sea-light: #6ab7c9; --sea-deep: #4393a8;
-      --mtn-far: #a8cfd9; --mtn-near: #85b8c7;
-      --panel-bg: rgba(255, 255, 255, 0.94);
-      --ink: #1e293b; --muted: #64748b; --accent: #0f766e;
+      /* 參考色票核心變數：#6B6D76, #A69888, #FCBFB7, #334E58, #33261D */
+      --sky-top: #9fa3ad; --sky-bottom: #d8d5d0;
+      --sea-light: #4a6b78; --sea-deep: #334E58;
+      --mtn-far: #848791; --mtn-near: #6B6D76;
+      --panel-bg: rgba(252, 249, 246, 0.94);
+      --ink: #33261D; --muted: #6B6D76; --accent: #334E58; --highlight: #FCBFB7;
     }
-    body.time-dawn { --sky-top: #263248; --sky-bottom: #8da1b9; --sea-light: #526882; --sea-deep: #2c3e50; --mtn-far: #3b4d66; --mtn-near: #243347; }
-    body.time-dusk { --sky-top: #5c2415; --sky-bottom: #f6bd8b; --sea-light: #d97757; --sea-deep: #2b2d42; --mtn-far: #8c3b2b; --mtn-near: #59251c; }
-    body.time-night { --sky-top: #090d16; --sky-bottom: #1a2436; --sea-light: #162235; --sea-deep: #090e1a; --mtn-far: #111827; --mtn-near: #070b14; --panel-bg: rgba(17, 25, 40, 0.92); --ink: #f1f5f9; --muted: #94a3b8; }
+    body.time-dawn { --sky-top: #334E58; --sky-bottom: #A69888; --sea-light: #435e69; --sea-deep: #243840; --mtn-far: #6B6D76; --mtn-near: #33261D; }
+    body.time-dusk { --sky-top: #33261D; --sky-bottom: #FCBFB7; --sea-light: #7c6d63; --sea-deep: #334E58; --mtn-far: #A69888; --mtn-near: #33261D; }
+    body.time-night { --sky-top: #182328; --sky-bottom: #263942; --sea-light: #20323a; --sea-deep: #131d22; --mtn-far: #2d3e46; --mtn-near: #1b262c; --panel-bg: rgba(34, 46, 52, 0.94); --ink: #f5efe9; --muted: #A69888; }
 
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans TC", sans-serif; user-select: none; }
     body {
@@ -26,19 +27,19 @@
     .sky-el { opacity: 0; transition: opacity 0.5s ease; }
     body.time-day .sky-day { opacity: 1; }
     body.time-night .sky-night { opacity: 1; }
-    .mtn-path { transition: fill 0.5s ease, opacity 0.5s ease; opacity: 0.55; }
-    body.time-dawn .mtn-path { opacity: 0.95; }
+    .mtn-path { transition: fill 0.5s ease, opacity 0.5s ease; opacity: 0.5; }
+    body.time-dawn .mtn-path { opacity: 0.9; }
     body.time-dusk .mtn-path { opacity: 0.85; }
-    body.time-night .mtn-path { opacity: 0.8; }
+    body.time-night .mtn-path { opacity: 0.85; }
 
     .hud-top { position: fixed; top: 14px; left: 14px; right: 14px; z-index: 30; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 10px; pointer-events: none; }
-    .hud-box { pointer-events: auto; background: var(--panel-bg); backdrop-filter: blur(10px); border: 1px solid rgba(255,255,255,0.65); border-radius: 16px; box-shadow: 0 8px 24px rgba(15,23,42,0.12); padding: 10px 14px; }
-    .brand-sub { font-size: 0.68rem; font-weight: 800; letter-spacing: 1.5px; color: #d97706; }
+    .hud-box { pointer-events: auto; background: var(--panel-bg); backdrop-filter: blur(10px); border: 1px solid rgba(166,152,136,0.45); border-radius: 16px; box-shadow: 0 10px 26px rgba(51,38,29,0.18); padding: 10px 14px; }
+    .brand-sub { font-size: 0.68rem; font-weight: 800; letter-spacing: 1.5px; color: #8c7a6b; }
     .title-row { display: flex; align-items: center; gap: 8px; margin-top: 2px; flex-wrap: wrap; }
     .title-row h1 { font-size: 1.06rem; font-weight: 800; }
-    select.jump-select { border: 1px solid #cbd5e1; background: #fff; color: #0f172a; border-radius: 8px; padding: 3px 8px; font-size: 0.82rem; font-weight: 700; cursor: pointer; }
+    select.jump-select { border: 1px solid #A69888; background: #fff; color: #33261D; border-radius: 8px; padding: 3px 8px; font-size: 0.82rem; font-weight: 700; cursor: pointer; }
     .back-btn {
-      display: none; border: none; background: #f59e0b; color: #fff;
+      display: none; border: none; background: #334E58; color: #FCBFB7;
       padding: 4px 10px; border-radius: 8px; font-size: 0.8rem; font-weight: 800; cursor: pointer;
     }
     .back-btn.show { display: inline-flex; align-items: center; gap: 4px; }
@@ -46,9 +47,9 @@
 
     .toolbar { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
     .t-btn { border: none; background: transparent; color: var(--ink); padding: 6px 9px; border-radius: 10px; font-size: 0.8rem; font-weight: 700; cursor: pointer; }
-    .t-btn:hover { background: rgba(15,118,110,0.12); }
-    .t-btn.active { background: var(--accent); color: #fff; }
-    .sep { width: 1px; height: 18px; background: rgba(148,163,184,0.4); margin: 0 2px; }
+    .t-btn:hover { background: rgba(166,152,136,0.22); }
+    .t-btn.active { background: #334E58; color: #FCBFB7; }
+    .sep { width: 1px; height: 18px; background: rgba(107,109,118,0.35); margin: 0 2px; }
 
     #viewport { position: relative; z-index: 10; width: 100%; height: 100%; cursor: grab; overflow: hidden; }
     #viewport.dragging { cursor: grabbing; }
@@ -59,33 +60,33 @@
 
     .county, .district { cursor: pointer; }
     .county .c-shape, .district .d-shape { transition: filter 0.18s ease, stroke 0.18s ease; }
-    .county:hover .c-shape, .district:hover .d-shape { filter: brightness(1.07); }
-    .county.active .c-shape, .district.active .d-shape { stroke: #f59e0b; stroke-width: 2.8; filter: brightness(1.08); }
+    .county:hover .c-shape, .district:hover .d-shape { filter: brightness(1.06); }
+    .county.active .c-shape, .district.active .d-shape { stroke: #FCBFB7; stroke-width: 3; filter: brightness(1.06); }
 
     .pill { cursor: pointer; transition: opacity 0.2s, transform 0.2s; }
     .pill:hover { transform: translateY(-2px); }
     .hide-pills .pill, .hide-pills .dist-lbl { opacity: 0; pointer-events: none; }
 
     .zoom-hud { position: fixed; bottom: 14px; left: 14px; z-index: 25; display: flex; align-items: center; gap: 6px; padding: 6px 10px; }
-    .z-btn { width: 28px; height: 28px; border-radius: 8px; border: 1px solid #cbd5e1; background: #fff; color: #0f172a; font-weight: 800; cursor: pointer; }
+    .z-btn { width: 28px; height: 28px; border-radius: 8px; border: 1px solid #A69888; background: #fff; color: #33261D; font-weight: 800; cursor: pointer; }
 
-    .drawer { position: fixed; top: 82px; right: 14px; bottom: 16px; width: 370px; max-width: calc(100vw - 28px); background: var(--panel-bg); backdrop-filter: blur(12px); border: 1px solid rgba(255,255,255,0.6); border-radius: 18px; box-shadow: 0 12px 32px rgba(15,23,42,0.18); z-index: 40; padding: 20px; overflow-y: auto; display: none; flex-direction: column; gap: 12px; }
+    .drawer { position: fixed; top: 82px; right: 14px; bottom: 16px; width: 370px; max-width: calc(100vw - 28px); background: var(--panel-bg); backdrop-filter: blur(12px); border: 1px solid rgba(166,152,136,0.5); border-radius: 18px; box-shadow: 0 14px 34px rgba(51,38,29,0.24); z-index: 40; padding: 20px; overflow-y: auto; display: none; flex-direction: column; gap: 12px; }
     .drawer.open { display: flex; }
     .drawer-top { display: flex; justify-content: space-between; align-items: center; }
-    .chip { font-size: 0.78rem; font-weight: 800; padding: 4px 10px; border-radius: 999px; background: #ccfbf1; color: #0f766e; }
-    .x-btn { width: 30px; height: 30px; border-radius: 50%; border: none; background: rgba(148,163,184,0.25); color: var(--ink); font-weight: 800; cursor: pointer; }
+    .chip { font-size: 0.78rem; font-weight: 800; padding: 4px 10px; border-radius: 999px; background: #FCBFB7; color: #33261D; }
+    .x-btn { width: 30px; height: 30px; border-radius: 50%; border: none; background: rgba(166,152,136,0.28); color: var(--ink); font-weight: 800; cursor: pointer; }
     .d-title { font-size: 1.15rem; font-weight: 800; }
-    .d-sum { font-size: 0.88rem; line-height: 1.55; padding: 10px 12px; border-radius: 10px; background: rgba(15,118,110,0.08); border-left: 3px solid var(--accent); }
+    .d-sum { font-size: 0.88rem; line-height: 1.55; padding: 10px 12px; border-radius: 10px; background: rgba(166,152,136,0.16); border-left: 3px solid #A69888; }
     .d-note { font-size: 0.86rem; line-height: 1.6; }
     .drill-cta {
-      border: none; background: #0f766e; color: #fff; padding: 10px 14px;
+      border: none; background: #334E58; color: #FCBFB7; padding: 10px 14px;
       border-radius: 10px; font-size: 0.88rem; font-weight: 800; cursor: pointer;
       display: none; justify-content: center; align-items: center; gap: 6px;
     }
     .drill-cta.show { display: flex; }
-    .drill-cta:hover { background: #115e59; }
+    .drill-cta:hover { background: #33261D; color: #FCBFB7; }
 
-    /* 漂浮小小台灣返回鈕（僅在單獨縣市大圖時顯示） */
+    /* 漂浮小小台灣返回鈕 */
     .mini-taiwan-dock {
       position: fixed;
       bottom: 62px;
@@ -97,10 +98,10 @@
       gap: 4px;
       background: var(--panel-bg);
       backdrop-filter: blur(10px);
-      border: 1.5px solid rgba(255, 255, 255, 0.75);
+      border: 1.5px solid #A69888;
       border-radius: 18px;
       padding: 8px 12px;
-      box-shadow: 0 10px 24px rgba(15, 23, 42, 0.2);
+      box-shadow: 0 10px 24px rgba(51, 38, 29, 0.25);
       cursor: pointer;
       animation: floatMiniTw 3s ease-in-out infinite;
       transition: transform 0.2s ease, box-shadow 0.2s ease;
@@ -108,13 +109,12 @@
     .mini-taiwan-dock.show { display: flex; }
     .mini-taiwan-dock:hover {
       transform: translateY(-4px) scale(1.05);
-      box-shadow: 0 14px 28px rgba(15, 118, 110, 0.3);
-      border-color: #f59e0b;
+      border-color: #FCBFB7;
     }
     .mini-taiwan-dock span {
       font-size: 0.72rem;
       font-weight: 800;
-      color: var(--accent);
+      color: var(--ink);
     }
     @keyframes floatMiniTw {
       0%, 100% { transform: translateY(0px); }
@@ -127,23 +127,23 @@
   <svg id="skyBackdrop" viewBox="0 0 1440 340" preserveAspectRatio="none">
     <defs>
       <radialGradient id="sunHalo" cx="50%" cy="50%" r="50%">
-        <stop offset="0%" stop-color="#fef08a" stop-opacity="0.95" />
-        <stop offset="50%" stop-color="#fde047" stop-opacity="0.3" />
-        <stop offset="100%" stop-color="#fde047" stop-opacity="0" />
+        <stop offset="0%" stop-color="#FCBFB7" stop-opacity="0.95" />
+        <stop offset="50%" stop-color="#FCBFB7" stop-opacity="0.28" />
+        <stop offset="100%" stop-color="#FCBFB7" stop-opacity="0" />
       </radialGradient>
     </defs>
     <g class="sky-el sky-day">
       <circle cx="1180" cy="88" r="90" fill="url(#sunHalo)" />
-      <circle cx="1180" cy="88" r="30" fill="#fef08a" />
-      <path d="M210,85 Q225,68 245,80 Q265,66 282,84 Q295,88 288,96 L205,96 Q198,88 210,85 Z" fill="#fff" opacity="0.7"/>
-      <path d="M880,68 Q895,54 912,64 Q930,52 944,68 Q955,72 948,80 L875,80 Q868,72 880,68 Z" fill="#fff" opacity="0.6"/>
+      <circle cx="1180" cy="88" r="28" fill="#FCBFB7" />
+      <path d="M210,85 Q225,68 245,80 Q265,66 282,84 Q295,88 288,96 L205,96 Q198,88 210,85 Z" fill="#f7f4f0" opacity="0.65"/>
+      <path d="M880,68 Q895,54 912,64 Q930,52 944,68 Q955,72 948,80 L875,80 Q868,72 880,68 Z" fill="#f7f4f0" opacity="0.55"/>
     </g>
     <g class="sky-el sky-night">
-      <path d="M1175,58 A30,30 0 1,0 1210,96 A24,24 0 1,1 1175,58 Z" fill="#fef9c3" />
-      <circle cx="180" cy="65" r="2" fill="#fff" /><circle cx="340" cy="100" r="1.6" fill="#fef08a" />
-      <circle cx="510" cy="54" r="2.2" fill="#fff" /><circle cx="690" cy="88" r="1.6" fill="#fff" />
-      <circle cx="880" cy="52" r="2" fill="#fef08a" /><circle cx="1040" cy="82" r="1.8" fill="#fff" />
-      <circle cx="1320" cy="70" r="2.2" fill="#fff" />
+      <path d="M1175,58 A30,30 0 1,0 1210,96 A24,24 0 1,1 1175,58 Z" fill="#FCBFB7" />
+      <circle cx="180" cy="65" r="2" fill="#f7f4f0" /><circle cx="340" cy="100" r="1.6" fill="#FCBFB7" />
+      <circle cx="510" cy="54" r="2.2" fill="#f7f4f0" /><circle cx="690" cy="88" r="1.6" fill="#A69888" />
+      <circle cx="880" cy="52" r="2" fill="#FCBFB7" /><circle cx="1040" cy="82" r="1.8" fill="#f7f4f0" />
+      <circle cx="1320" cy="70" r="2.2" fill="#f7f4f0" />
     </g>
     <path class="mtn-path" d="M0,340 L0,245 Q190,185 380,238 T780,212 T1180,232 L1440,205 L1440,340 Z" fill="var(--mtn-far)" />
     <path class="mtn-path" d="M0,340 L0,275 Q240,225 460,268 T940,242 L1440,235 L1440,340 Z" fill="var(--mtn-near)" />
@@ -151,7 +151,7 @@
 
   <div class="hud-top">
     <div class="hud-box">
-      <div class="brand-sub" id="brandSub">TAIWAN DIORAMA · 全台 22 縣市 × 368 鄉鎮市區完整真實輪廓</div>
+      <div class="brand-sub" id="brandSub">TAIWAN DIORAMA · 莫蘭迪大地配色版（22 縣市 × 368 行政區）</div>
       <div class="title-row">
         <button class="back-btn" id="backTaiwanBtn">⬅ 返回台灣全島</button>
         <h1 id="mainTitle">台灣全島群像（22 縣市）</h1>
@@ -171,110 +171,110 @@
     </div>
   </div>
 
-  <!-- 漂浮小小台灣（點擊返回台灣全島） -->
+  <!-- 漂浮小小台灣（套用 #33261D 深焙咖啡底座 ＋ #A69888 暖沙島面 ＋ #FCBFB7 澎湖） -->
   <div class="mini-taiwan-dock" id="miniTaiwanBtn" title="點擊返回台灣全島">
     <svg width="46" height="62" viewBox="0 0 100 135">
-      <ellipse cx="52" cy="68" rx="34" ry="54" transform="rotate(15 52 68)" fill="#bae6fd" opacity="0.5"/>
+      <ellipse cx="52" cy="68" rx="34" ry="54" transform="rotate(15 52 68)" fill="#FCBFB7" opacity="0.28"/>
       <path d="M62,14 C72,12 80,18 82,26 C84,32 78,40 75,52 C71,68 67,92 61,112 C57,122 52,128 48,128 C44,128 40,118 35,108 C28,94 18,84 14,70 C10,56 13,40 20,26 C28,14 48,16 62,14 Z"
-            transform="translate(0, 5)" fill="#78716c"/>
+            transform="translate(0, 5)" fill="#33261D"/>
       <path d="M62,14 C72,12 80,18 82,26 C84,32 78,40 75,52 C71,68 67,92 61,112 C57,122 52,128 48,128 C44,128 40,118 35,108 C28,94 18,84 14,70 C10,56 13,40 20,26 C28,14 48,16 62,14 Z"
-            fill="#4ade80" stroke="#ffffff" stroke-width="2.5"/>
-      <polygon points="44,68 51,54 58,68" fill="#047857"/>
-      <circle cx="12" cy="66" r="4" fill="#facc15" stroke="#fff" stroke-width="1.2"/>
+            fill="#A69888" stroke="#f7f4f0" stroke-width="2.2"/>
+      <polygon points="44,68 51,54 58,68" fill="#334E58"/>
+      <circle cx="12" cy="66" r="4" fill="#FCBFB7" stroke="#f7f4f0" stroke-width="1.2"/>
     </svg>
     <span>返回全島</span>
   </div>
 
   <div id="viewport">
     <div id="world">
-      <!-- ==================== 第一層：台灣全島 22 縣市 + 完整小小景觀 ==================== -->
+      <!-- ==================== 第一層：台灣全島 22 縣市 + 莫蘭迪微縮景觀 ==================== -->
       <svg id="taiwanMap" class="map-svg" viewBox="0 0 980 690">
         <defs>
           <radialGradient id="shoalRing" cx="50%" cy="50%" r="50%">
-            <stop offset="55%" stop-color="#e0f2fe" stop-opacity="0.55" />
-            <stop offset="82%" stop-color="#bae6fd" stop-opacity="0.25" />
-            <stop offset="100%" stop-color="#7dd3fc" stop-opacity="0" />
+            <stop offset="55%" stop-color="#FCBFB7" stop-opacity="0.28" />
+            <stop offset="82%" stop-color="#A69888" stop-opacity="0.16" />
+            <stop offset="100%" stop-color="#334E58" stop-opacity="0" />
           </radialGradient>
         </defs>
 
         <ellipse cx="520" cy="368" rx="195" ry="305" transform="rotate(15 520 368)" fill="url(#shoalRing)" />
-        <ellipse cx="520" cy="368" rx="168" ry="278" transform="rotate(15 520 368)" fill="none" stroke="rgba(255,255,255,0.5)" stroke-width="2" stroke-dasharray="14 10" />
+        <ellipse cx="520" cy="368" rx="168" ry="278" transform="rotate(15 520 368)" fill="none" stroke="rgba(252,191,183,0.42)" stroke-width="2" stroke-dasharray="14 10" />
         <ellipse cx="275" cy="396" rx="48" ry="36" fill="url(#shoalRing)" />
 
         <!-- 海面小小景觀：離岸風機小島 & 航行帆船 -->
         <g transform="translate(360, 275)">
-          <ellipse cx="0" cy="14" rx="22" ry="10" fill="#a8a29e"/><ellipse cx="0" cy="11" rx="22" ry="10" fill="#fde68a"/>
-          <line x1="-6" y1="10" x2="-6" y2="-10" stroke="#fff" stroke-width="2"/><path d="M-6,-10 L-13,-15 M-6,-10 L1,-15 M-6,-10 L-6,-2" stroke="#fff" stroke-width="1.5"/>
-          <line x1="7" y1="11" x2="7" y2="-7" stroke="#fff" stroke-width="2"/><path d="M7,-7 L1,-12 M7,-7 L13,-12 M7,-7 L7,0" stroke="#fff" stroke-width="1.5"/>
+          <ellipse cx="0" cy="14" rx="22" ry="10" fill="#33261D"/><ellipse cx="0" cy="11" rx="22" ry="10" fill="#FCBFB7"/>
+          <line x1="-6" y1="10" x2="-6" y2="-10" stroke="#f7f4f0" stroke-width="2"/><path d="M-6,-10 L-13,-15 M-6,-10 L1,-15 M-6,-10 L-6,-2" stroke="#f7f4f0" stroke-width="1.5"/>
+          <line x1="7" y1="11" x2="7" y2="-7" stroke="#f7f4f0" stroke-width="2"/><path d="M7,-7 L1,-12 M7,-7 L13,-12 M7,-7 L7,0" stroke="#f7f4f0" stroke-width="1.5"/>
         </g>
         <g transform="translate(335, 445)">
-          <ellipse cx="0" cy="6" rx="12" ry="4" fill="rgba(255,255,255,0.45)"/><polygon points="-7,4 7,4 4,8 -4,8" fill="#b45309"/><polygon points="0,-9 0,3 6,3" fill="#fff"/><polygon points="-1,-6 -1,3 -5,3" fill="#fef3c7"/>
+          <ellipse cx="0" cy="6" rx="12" ry="4" fill="rgba(252,191,183,0.35)"/><polygon points="-7,4 7,4 4,8 -4,8" fill="#33261D"/><polygon points="0,-9 0,3 6,3" fill="#f7f4f0"/><polygon points="-1,-6 -1,3 -5,3" fill="#FCBFB7"/>
         </g>
         <g transform="translate(712, 295)">
-          <ellipse cx="0" cy="6" rx="12" ry="4" fill="rgba(255,255,255,0.45)"/><polygon points="-7,4 7,4 4,8 -4,8" fill="#b45309"/><polygon points="0,-9 0,3 6,3" fill="#fff"/><polygon points="-1,-6 -1,3 -5,3" fill="#fef3c7"/>
+          <ellipse cx="0" cy="6" rx="12" ry="4" fill="rgba(252,191,183,0.35)"/><polygon points="-7,4 7,4 4,8 -4,8" fill="#33261D"/><polygon points="0,-9 0,3 6,3" fill="#f7f4f0"/><polygon points="-1,-6 -1,3 -5,3" fill="#FCBFB7"/>
         </g>
 
-        <!-- 本島立體厚底座 -->
-        <g filter="drop-shadow(0 24px 28px rgba(15,23,42,0.32))">
-          <path d="M585,96 L630,98 L658,106 L674,142 L656,204 L644,248 L616,418 L562,576 L516,646 L474,578 L444,506 L396,494 L376,442 L378,402 L394,354 L424,302 L454,256 L490,200 L512,174 L518,142 L578,104 Z" transform="translate(0, 22)" fill="#78716c" />
-          <path d="M585,96 L630,98 L658,106 L674,142 L656,204 L644,248 L616,418 L562,576 L516,646 L474,578 L444,506 L396,494 L376,442 L378,402 L394,354 L424,302 L454,256 L490,200 L512,174 L518,142 L578,104 Z" transform="translate(0, 10)" fill="#f5f5f4" />
+        <!-- 本島立體厚底座（#33261D 深焙咖啡岩盤 ＋ #f3eee8 暖白沙灘層） -->
+        <g filter="drop-shadow(0 24px 28px rgba(51,38,29,0.45))">
+          <path d="M585,96 L630,98 L658,106 L674,142 L656,204 L644,248 L616,418 L562,576 L516,646 L474,578 L444,506 L396,494 L376,442 L378,402 L394,354 L424,302 L454,256 L490,200 L512,174 L518,142 L578,104 Z" transform="translate(0, 22)" fill="#33261D" />
+          <path d="M585,96 L630,98 L658,106 L674,142 L656,204 L644,248 L616,418 L562,576 L516,646 L474,578 L444,506 L396,494 L376,442 L378,402 L394,354 L424,302 L454,256 L490,200 L512,174 L518,142 L578,104 Z" transform="translate(0, 10)" fill="#f3eee8" />
         </g>
 
         <!-- 離島 -->
         <g class="county" data-key="lianjiang" data-cx="255" data-cy="140">
-          <ellipse cx="255" cy="147" rx="22" ry="12" fill="#78716c"/><ellipse class="c-shape" cx="255" cy="140" rx="22" ry="12" fill="#a7f3d0" stroke="#fff" stroke-width="1.6"/>
-          <rect x="253" y="132" width="4" height="7" fill="#fff"/><circle cx="255" cy="131" r="2" fill="#ef4444"/>
+          <ellipse cx="255" cy="147" rx="22" ry="12" fill="#33261D"/><ellipse class="c-shape" cx="255" cy="140" rx="22" ry="12" fill="#A69888" stroke="#f7f4f0" stroke-width="1.6"/>
+          <rect x="253" y="132" width="4" height="7" fill="#f7f4f0"/><circle cx="255" cy="131" r="2" fill="#FCBFB7"/>
         </g>
         <g class="county" data-key="kinmen" data-cx="225" data-cy="255">
-          <ellipse cx="225" cy="262" rx="26" ry="14" fill="#78716c"/><ellipse class="c-shape" cx="225" cy="255" rx="26" ry="14" fill="#a7f3d0" stroke="#fff" stroke-width="1.6"/>
-          <rect x="220" y="249" width="8" height="6" rx="1" fill="#f97316"/>
+          <ellipse cx="225" cy="262" rx="26" ry="14" fill="#33261D"/><ellipse class="c-shape" cx="225" cy="255" rx="26" ry="14" fill="#A69888" stroke="#f7f4f0" stroke-width="1.6"/>
+          <rect x="220" y="249" width="8" height="6" rx="1" fill="#33261D"/>
         </g>
         <g class="county" data-key="penghu" data-cx="275" data-cy="392">
-          <ellipse cx="275" cy="401" rx="28" ry="16" fill="#b45309"/><ellipse class="c-shape" cx="275" cy="392" rx="28" ry="16" fill="#fcd34d" stroke="#fff" stroke-width="1.8"/>
-          <polygon points="266,392 272,379 280,382 282,393" fill="#78350f"/>
+          <ellipse cx="275" cy="401" rx="28" ry="16" fill="#33261D"/><ellipse class="c-shape" cx="275" cy="392" rx="28" ry="16" fill="#FCBFB7" stroke="#f7f4f0" stroke-width="1.8"/>
+          <polygon points="266,392 272,379 280,382 282,393" fill="#33261D"/>
         </g>
 
-        <!-- 台灣本島 19 縣市獨立無縫區塊 -->
-        <g class="county" data-key="keelung" data-cx="644" data-cy="108"><polygon class="c-shape" points="630,98 658,106 650,118 630,116" fill="#86efac" stroke="#fff" stroke-width="1.5"/></g>
-        <g class="county" data-key="taipei" data-cx="615" data-cy="122"><polygon class="c-shape" points="602,110 630,110 630,136 602,136" fill="#bbf7d0" stroke="#fff" stroke-width="1.5"/></g>
-        <g class="county" data-key="newtaipei" data-cx="634" data-cy="148"><path class="c-shape" fill-rule="evenodd" d="M585,96 L630,98 L630,116 L650,118 L658,106 L674,142 L646,166 L584,162 L572,134 L578,104 Z M602,110 L602,136 L630,136 L630,110 Z" fill="#4ade80" stroke="#fff" stroke-width="1.6"/></g>
-        <g class="county" data-key="taoyuan" data-cx="555" data-cy="158"><polygon class="c-shape" points="518,142 578,104 572,134 584,162 564,194 512,174" fill="#fde047" stroke="#fff" stroke-width="1.8"/></g>
-        <g class="county" data-key="hsinchu_city" data-cx="506" data-cy="192"><polygon class="c-shape" points="490,200 512,174 524,186 520,204" fill="#bbf7d0" stroke="#fff" stroke-width="1.5"/></g>
-        <g class="county" data-key="hsinchu_county" data-cx="548" data-cy="208"><polygon class="c-shape" points="512,174 564,194 588,218 544,240 520,204 524,186" fill="#86efac" stroke="#fff" stroke-width="1.5"/></g>
-        <g class="county" data-key="yilan" data-cx="625" data-cy="202"><polygon class="c-shape" points="584,162 646,166 674,142 656,204 644,248 588,218 564,194" fill="#ddd6fe" stroke="#fff" stroke-width="1.6"/></g>
-        <g class="county" data-key="miaoli" data-cx="492" data-cy="242"><polygon class="c-shape" points="490,200 520,204 544,240 524,274 454,256" fill="#99e2b4" stroke="#fff" stroke-width="1.5"/></g>
-        <g class="county" data-key="taichung" data-cx="495" data-cy="292"><polygon class="c-shape" points="454,256 524,274 582,286 554,324 468,310 424,302" fill="#86efac" stroke="#fff" stroke-width="1.5"/></g>
-        <g class="county" data-key="changhua" data-cx="426" data-cy="334"><polygon class="c-shape" points="424,302 468,310 452,364 394,354" fill="#a7f3d0" stroke="#fff" stroke-width="1.5"/></g>
-        <g class="county" data-key="nantou" data-cx="512" data-cy="354"><polygon class="c-shape" points="468,310 554,324 574,352 552,406 452,364" fill="#6ee7b7" stroke="#fff" stroke-width="1.5"/></g>
-        <g class="county" data-key="hualien" data-cx="602" data-cy="332"><polygon class="c-shape" points="544,240 588,218 644,248 616,418 552,406 574,352 554,324 582,286 524,274" fill="#34d399" stroke="#fff" stroke-width="1.6"/></g>
-        <g class="county" data-key="yunlin" data-cx="412" data-cy="382"><polygon class="c-shape" points="394,354 452,364 446,408 378,402" fill="#99e2b4" stroke="#fff" stroke-width="1.5"/></g>
-        <g class="county" data-key="chiayi_city" data-cx="422" data-cy="424"><polygon class="c-shape" points="408,414 436,414 436,434 408,434" fill="#bbf7d0" stroke="#fff" stroke-width="1.5"/></g>
-        <g class="county" data-key="chiayi_county" data-cx="464" data-cy="424"><path class="c-shape" fill-rule="evenodd" d="M378,402 L446,408 L452,364 L524,394 L504,448 L456,446 L376,442 Z M408,414 L408,434 L436,434 L436,414 Z" fill="#86efac" stroke="#fff" stroke-width="1.5"/></g>
-        <g class="county" data-key="tainan" data-cx="408" data-cy="474"><polygon class="c-shape" points="376,442 456,446 444,506 396,494" fill="#a7f3d0" stroke="#fff" stroke-width="1.5"/></g>
-        <g class="county" data-key="kaohsiung" data-cx="474" data-cy="492"><polygon class="c-shape" points="456,446 504,448 524,394 536,456 496,556 444,506" fill="#99e2b4" stroke="#fff" stroke-width="1.5"/></g>
-        <g class="county" data-key="taitung" data-cx="562" data-cy="486"><polygon class="c-shape" points="524,394 552,406 616,418 562,576 526,564 536,456" fill="#86efac" stroke="#fff" stroke-width="1.5"/></g>
-        <g class="county" data-key="pingtung" data-cx="512" data-cy="584"><polygon class="c-shape" points="444,506 496,556 536,456 526,564 562,576 516,646 474,578" fill="#a7f3d0" stroke="#fff" stroke-width="1.5"/></g>
+        <!-- 台灣本島 19 縣市獨立無縫區塊（交錯搭配 #A69888 暖沙、#8E8884 岩灰與 #FCBFB7 柔粉橘重點區） -->
+        <g class="county" data-key="keelung" data-cx="644" data-cy="108"><polygon class="c-shape" points="630,98 658,106 650,118 630,116" fill="#9a8d7e" stroke="#f7f4f0" stroke-width="1.5"/></g>
+        <g class="county" data-key="taipei" data-cx="615" data-cy="122"><polygon class="c-shape" points="602,110 630,110 630,136 602,136" fill="#c3b7a9" stroke="#f7f4f0" stroke-width="1.5"/></g>
+        <g class="county" data-key="newtaipei" data-cx="634" data-cy="148"><path class="c-shape" fill-rule="evenodd" d="M585,96 L630,98 L630,116 L650,118 L658,106 L674,142 L646,166 L584,162 L572,134 L578,104 Z M602,110 L602,136 L630,136 L630,110 Z" fill="#A69888" stroke="#f7f4f0" stroke-width="1.6"/></g>
+        <g class="county" data-key="taoyuan" data-cx="555" data-cy="158"><polygon class="c-shape" points="518,142 578,104 572,134 584,162 564,194 512,174" fill="#FCBFB7" stroke="#f7f4f0" stroke-width="1.8"/></g>
+        <g class="county" data-key="hsinchu_city" data-cx="506" data-cy="192"><polygon class="c-shape" points="490,200 512,174 524,186 520,204" fill="#c3b7a9" stroke="#f7f4f0" stroke-width="1.5"/></g>
+        <g class="county" data-key="hsinchu_county" data-cx="548" data-cy="208"><polygon class="c-shape" points="512,174 564,194 588,218 544,240 520,204 524,186" fill="#9a8d7e" stroke="#f7f4f0" stroke-width="1.5"/></g>
+        <g class="county" data-key="yilan" data-cx="625" data-cy="202"><polygon class="c-shape" points="584,162 646,166 674,142 656,204 644,248 588,218 564,194" fill="#FCBFB7" stroke="#f7f4f0" stroke-width="1.6"/></g>
+        <g class="county" data-key="miaoli" data-cx="492" data-cy="242"><polygon class="c-shape" points="490,200 520,204 544,240 524,274 454,256" fill="#b5a898" stroke="#f7f4f0" stroke-width="1.5"/></g>
+        <g class="county" data-key="taichung" data-cx="495" data-cy="292"><polygon class="c-shape" points="454,256 524,274 582,286 554,324 468,310 424,302" fill="#A69888" stroke="#f7f4f0" stroke-width="1.5"/></g>
+        <g class="county" data-key="changhua" data-cx="426" data-cy="334"><polygon class="c-shape" points="424,302 468,310 452,364 394,354" fill="#c3b7a9" stroke="#f7f4f0" stroke-width="1.5"/></g>
+        <g class="county" data-key="nantou" data-cx="512" data-cy="354"><polygon class="c-shape" points="468,310 554,324 574,352 552,406 452,364" fill="#8b837e" stroke="#f7f4f0" stroke-width="1.5"/></g>
+        <g class="county" data-key="hualien" data-cx="602" data-cy="332"><polygon class="c-shape" points="544,240 588,218 644,248 616,418 552,406 574,352 554,324 582,286 524,274" fill="#FCBFB7" stroke="#f7f4f0" stroke-width="1.6"/></g>
+        <g class="county" data-key="yunlin" data-cx="412" data-cy="382"><polygon class="c-shape" points="394,354 452,364 446,408 378,402" fill="#b5a898" stroke="#f7f4f0" stroke-width="1.5"/></g>
+        <g class="county" data-key="chiayi_city" data-cx="422" data-cy="424"><polygon class="c-shape" points="408,414 436,414 436,434 408,434" fill="#d3c8bc" stroke="#f7f4f0" stroke-width="1.5"/></g>
+        <g class="county" data-key="chiayi_county" data-cx="464" data-cy="424"><path class="c-shape" fill-rule="evenodd" d="M378,402 L446,408 L452,364 L524,394 L504,448 L456,446 L376,442 Z M408,414 L408,434 L436,434 L436,414 Z" fill="#A69888" stroke="#f7f4f0" stroke-width="1.5"/></g>
+        <g class="county" data-key="tainan" data-cx="408" data-cy="474"><polygon class="c-shape" points="376,442 456,446 444,506 396,494" fill="#c3b7a9" stroke="#f7f4f0" stroke-width="1.5"/></g>
+        <g class="county" data-key="kaohsiung" data-cx="474" data-cy="492"><polygon class="c-shape" points="456,446 504,448 524,394 536,456 496,556 444,506" fill="#9a8d7e" stroke="#f7f4f0" stroke-width="1.5"/></g>
+        <g class="county" data-key="taitung" data-cx="562" data-cy="486"><polygon class="c-shape" points="524,394 552,406 616,418 562,576 526,564 536,456" fill="#b5a898" stroke="#f7f4f0" stroke-width="1.5"/></g>
+        <g class="county" data-key="pingtung" data-cx="512" data-cy="584"><polygon class="c-shape" points="444,506 496,556 536,456 526,564 562,576 516,646 474,578" fill="#A69888" stroke="#f7f4f0" stroke-width="1.5"/></g>
 
-        <!-- 台灣全島小小景觀 -->
+        <!-- 台灣全島小小景觀（套用 #334E58 炭灰藍山峰 ＋ #33261D 深咖礦石樹叢 ＋ #f7f4f0 燈塔） -->
         <g pointer-events="none">
-          <polygon points="502,354 520,322 538,354" fill="#10b981"/><polygon points="520,322 538,354 522,354" fill="#047857"/><polygon points="515,332 520,322 525,332 520,335" fill="#fff"/>
-          <polygon points="534,276 548,252 562,276" fill="#10b981"/><polygon points="548,252 562,276 550,276" fill="#047857"/>
-          <polygon points="492,415 506,390 520,415" fill="#10b981"/><polygon points="506,390 520,415 508,415" fill="#047857"/>
-          <circle cx="636" cy="148" r="5.5" fill="#15803d"/><circle cx="645" cy="152" r="4.5" fill="#22c55e"/>
-          <circle cx="628" cy="208" r="6" fill="#6d28d9"/><circle cx="638" cy="215" r="5" fill="#8b5cf6"/>
-          <polygon points="548,166 555,154 563,166" fill="#b45309"/>
-          <path d="M592,336 Q604,344 612,356" fill="none" stroke="#e0f2fe" stroke-width="3" stroke-linecap="round"/>
-          <rect x="472" y="294" width="9" height="7" rx="1" fill="#fff"/><polygon points="471,294 476.5,290 482,294" fill="#f59e0b"/>
-          <rect x="412" y="476" width="9" height="7" rx="1" fill="#fff"/><polygon points="411,476 416.5,472 422,476" fill="#ef4444"/>
-          <rect x="514" y="622" width="4" height="11" rx="1" fill="#fff"/><circle cx="516" cy="621" r="2.5" fill="#ef4444"/>
+          <polygon points="502,354 520,322 538,354" fill="#4a6b78"/><polygon points="520,322 538,354 522,354" fill="#334E58"/><polygon points="515,332 520,322 525,332 520,335" fill="#f7f4f0"/>
+          <polygon points="534,276 548,252 562,276" fill="#4a6b78"/><polygon points="548,252 562,276 550,276" fill="#334E58"/>
+          <polygon points="492,415 506,390 520,415" fill="#4a6b78"/><polygon points="506,390 520,415 508,415" fill="#334E58"/>
+          <circle cx="636" cy="148" r="5.5" fill="#334E58"/><circle cx="645" cy="152" r="4.5" fill="#4a6b78"/>
+          <circle cx="628" cy="208" r="6" fill="#334E58"/><circle cx="638" cy="215" r="5" fill="#6B6D76"/>
+          <polygon points="548,166 555,154 563,166" fill="#33261D"/>
+          <path d="M592,336 Q604,344 612,356" fill="none" stroke="#334E58" stroke-width="3" stroke-linecap="round"/>
+          <rect x="472" y="294" width="9" height="7" rx="1" fill="#f7f4f0"/><polygon points="471,294 476.5,290 482,294" fill="#33261D"/>
+          <rect x="412" y="476" width="9" height="7" rx="1" fill="#f7f4f0"/><polygon points="411,476 416.5,472 422,476" fill="#33261D"/>
+          <rect x="514" y="622" width="4" height="11" rx="1" fill="#f7f4f0"/><circle cx="516" cy="621" r="2.5" fill="#33261D"/>
         </g>
 
         <!-- 懸浮編號膠囊標籤 -->
-        <g class="pill" data-key="taoyuan"><line x1="552" y1="138" x2="552" y2="154" stroke="#0f766e" stroke-width="1.5"/><rect x="512" y="116" width="80" height="22" rx="11" fill="#fff" stroke="#f59e0b" stroke-width="1.5"/><text x="521" y="131" font-size="10" font-weight="800" fill="#d97706">01</text><text x="539" y="131" font-size="10.5" font-weight="700" fill="#0f172a">桃園市</text></g>
-        <g class="pill" data-key="newtaipei"><line x1="638" y1="116" x2="638" y2="138" stroke="#0f766e" stroke-width="1.5"/><rect x="598" y="94" width="80" height="22" rx="11" fill="#fff" stroke="#cbd5e1"/><text x="607" y="109" font-size="10" font-weight="800" fill="#d97706">02</text><text x="625" y="109" font-size="10.5" font-weight="700" fill="#0f172a">新北市</text></g>
-        <g class="pill" data-key="yilan"><line x1="646" y1="186" x2="636" y2="198" stroke="#0f766e" stroke-width="1.5"/><rect x="612" y="164" width="80" height="22" rx="11" fill="#fff" stroke="#cbd5e1"/><text x="621" y="179" font-size="10" font-weight="800" fill="#d97706">03</text><text x="639" y="179" font-size="10.5" font-weight="700" fill="#0f172a">宜蘭縣</text></g>
-        <g class="pill" data-key="hualien"><line x1="606" y1="318" x2="602" y2="334" stroke="#0f766e" stroke-width="1.5"/><rect x="568" y="296" width="80" height="22" rx="11" fill="#fff" stroke="#cbd5e1"/><text x="577" y="311" font-size="10" font-weight="800" fill="#d97706">04</text><text x="595" y="311" font-size="10.5" font-weight="700" fill="#0f172a">花蓮縣</text></g>
-        <g class="pill" data-key="penghu"><line x1="275" y1="366" x2="275" y2="380" stroke="#0f766e" stroke-width="1.5"/><rect x="235" y="344" width="80" height="22" rx="11" fill="#fff" stroke="#cbd5e1"/><text x="244" y="359" font-size="10" font-weight="800" fill="#d97706">05</text><text x="262" y="359" font-size="10.5" font-weight="700" fill="#0f172a">澎湖縣</text></g>
+        <g class="pill" data-key="taoyuan"><line x1="552" y1="138" x2="552" y2="154" stroke="#33261D" stroke-width="1.5"/><rect x="512" y="116" width="80" height="22" rx="11" fill="#33261D" stroke="#FCBFB7" stroke-width="1.5"/><text x="521" y="131" font-size="10" font-weight="800" fill="#FCBFB7">01</text><text x="539" y="131" font-size="10.5" font-weight="700" fill="#f7f4f0">桃園市</text></g>
+        <g class="pill" data-key="newtaipei"><line x1="638" y1="116" x2="638" y2="138" stroke="#33261D" stroke-width="1.5"/><rect x="598" y="94" width="80" height="22" rx="11" fill="#334E58" stroke="#A69888"/><text x="607" y="109" font-size="10" font-weight="800" fill="#FCBFB7">02</text><text x="625" y="109" font-size="10.5" font-weight="700" fill="#f7f4f0">新北市</text></g>
+        <g class="pill" data-key="yilan"><line x1="646" y1="186" x2="636" y2="198" stroke="#33261D" stroke-width="1.5"/><rect x="612" y="164" width="80" height="22" rx="11" fill="#334E58" stroke="#A69888"/><text x="621" y="179" font-size="10" font-weight="800" fill="#FCBFB7">03</text><text x="639" y="179" font-size="10.5" font-weight="700" fill="#f7f4f0">宜蘭縣</text></g>
+        <g class="pill" data-key="hualien"><line x1="606" y1="318" x2="602" y2="334" stroke="#33261D" stroke-width="1.5"/><rect x="568" y="296" width="80" height="22" rx="11" fill="#334E58" stroke="#A69888"/><text x="577" y="311" font-size="10" font-weight="800" fill="#FCBFB7">04</text><text x="595" y="311" font-size="10.5" font-weight="700" fill="#f7f4f0">花蓮縣</text></g>
+        <g class="pill" data-key="penghu"><line x1="275" y1="366" x2="275" y2="380" stroke="#33261D" stroke-width="1.5"/><rect x="235" y="344" width="80" height="22" rx="11" fill="#334E58" stroke="#A69888"/><text x="244" y="359" font-size="10" font-weight="800" fill="#FCBFB7">05</text><text x="262" y="359" font-size="10.5" font-weight="700" fill="#f7f4f0">澎湖縣</text></g>
       </svg>
 
       <!-- ==================== 第二層：單獨縣市大圖 ==================== -->
@@ -304,451 +304,451 @@
       keelung: {
         base: "M310,280 L380,220 L465,245 L515,215 L625,265 L615,375 L515,445 L395,435 L315,365 Z",
         districts: [
-          { name: "安樂區", cx: 365, cy: 295, fill: "#a7f3d0", pts: "310,280 380,220 425,285 385,335 315,365" },
-          { name: "中山區", cx: 425, cy: 255, fill: "#bae6fd", pts: "380,220 465,245 455,285 425,285" },
-          { name: "仁愛區", cx: 465, cy: 295, fill: "#fde68a", pts: "425,285 455,285 495,280 495,325 445,325" },
-          { name: "中正區", cx: 535, cy: 255, fill: "#fde047", pts: "465,245 515,215 625,265 555,295 495,280" },
-          { name: "信義區", cx: 565, cy: 325, fill: "#bbf7d0", pts: "495,280 555,295 625,265 615,375 535,365 495,325" },
-          { name: "七堵區", cx: 385, cy: 385, fill: "#86efac", pts: "315,365 385,335 445,325 465,440 395,435" },
-          { name: "暖暖區", cx: 515, cy: 400, fill: "#99e2b4", pts: "445,325 495,325 535,365 615,375 515,445 465,440" }
+          { name: "安樂區", cx: 365, cy: 295, pts: "310,280 380,220 425,285 385,335 315,365" },
+          { name: "中山區", cx: 425, cy: 255, pts: "380,220 465,245 455,285 425,285" },
+          { name: "仁愛區", cx: 465, cy: 295, pts: "425,285 455,285 495,280 495,325 445,325" },
+          { name: "中正區", cx: 535, cy: 255, pts: "465,245 515,215 625,265 555,295 495,280" },
+          { name: "信義區", cx: 565, cy: 325, pts: "495,280 555,295 625,265 615,375 535,365 495,325" },
+          { name: "七堵區", cx: 385, cy: 385, pts: "315,365 385,335 445,325 465,440 395,435" },
+          { name: "暖暖區", cx: 515, cy: 400, pts: "445,325 495,325 535,365 615,375 515,445 465,440" }
         ],
-        props: `<ellipse cx="475" cy="215" rx="18" ry="8" fill="#78716c"/><ellipse cx="475" cy="211" rx="18" ry="8" fill="#fde68a"/><polygon points="468,211 475,200 482,211" fill="#78350f"/>`
+        props: `<ellipse cx="475" cy="215" rx="18" ry="8" fill="#33261D"/><ellipse cx="475" cy="211" rx="18" ry="8" fill="#FCBFB7"/><polygon points="468,211 475,200 482,211" fill="#33261D"/>`
       },
       taipei: {
         base: "M365,155 L465,145 L535,235 L625,275 L615,385 L545,445 L515,535 L425,515 L395,425 L355,345 L345,245 Z",
         districts: [
-          { name: "北投區", cx: 405, cy: 205, fill: "#fde047", pts: "365,155 465,145 445,255 345,245" },
-          { name: "士林區", cx: 485, cy: 235, fill: "#86efac", pts: "465,145 535,235 485,295 445,255" },
-          { name: "內湖區", cx: 555, cy: 295, fill: "#bbf7d0", pts: "535,235 625,275 585,335 515,325 485,295" },
-          { name: "大同區", cx: 385, cy: 305, fill: "#fed7aa", pts: "345,245 415,250 415,335 355,345" },
-          { name: "中山區", cx: 445, cy: 305, fill: "#fecaca", pts: "415,250 445,255 485,295 475,345 415,335" },
-          { name: "松山區", cx: 495, cy: 345, fill: "#ddd6fe", pts: "485,295 515,325 525,365 475,365 475,345" },
-          { name: "南港區", cx: 575, cy: 365, fill: "#99e2b4", pts: "515,325 585,335 625,275 615,385 545,395 525,365" },
-          { name: "萬華區", cx: 385, cy: 385, fill: "#bae6fd", pts: "355,345 415,335 415,425 395,425" },
-          { name: "中正區", cx: 432, cy: 375, fill: "#fde68a", pts: "415,335 450,345 450,415 415,425" },
-          { name: "大安區", cx: 472, cy: 385, fill: "#fed7aa", pts: "450,345 495,365 495,425 450,415" },
-          { name: "信義區", cx: 522, cy: 395, fill: "#fecaca", pts: "495,365 525,365 545,395 545,445 495,425" },
-          { name: "文山區", cx: 475, cy: 475, fill: "#a7f3d0", pts: "415,425 495,425 545,445 515,535 425,515" }
+          { name: "北投區", cx: 405, cy: 205, pts: "365,155 465,145 445,255 345,245" },
+          { name: "士林區", cx: 485, cy: 235, pts: "465,145 535,235 485,295 445,255" },
+          { name: "內湖區", cx: 555, cy: 295, pts: "535,235 625,275 585,335 515,325 485,295" },
+          { name: "大同區", cx: 385, cy: 305, pts: "345,245 415,250 415,335 355,345" },
+          { name: "中山區", cx: 445, cy: 305, pts: "415,250 445,255 485,295 475,345 415,335" },
+          { name: "松山區", cx: 495, cy: 345, pts: "485,295 515,325 525,365 475,365 475,345" },
+          { name: "南港區", cx: 575, cy: 365, pts: "515,325 585,335 625,275 615,385 545,395 525,365" },
+          { name: "萬華區", cx: 385, cy: 385, pts: "355,345 415,335 415,425 395,425" },
+          { name: "中正區", cx: 432, cy: 375, pts: "415,335 450,345 450,415 415,425" },
+          { name: "大安區", cx: 472, cy: 385, pts: "450,345 495,365 495,425 450,415" },
+          { name: "信義區", cx: 522, cy: 395, pts: "495,365 525,365 545,395 545,445 495,425" },
+          { name: "文山區", cx: 475, cy: 475, pts: "415,425 495,425 545,445 515,535 425,515" }
         ],
-        props: `<polygon points="392,190 406,166 420,190" fill="#059669"/><rect x="515" y="382" width="7" height="22" rx="1" fill="#fff"/>`
+        props: `<polygon points="392,190 406,166 420,190" fill="#334E58"/><rect x="515" y="382" width="7" height="22" rx="1" fill="#f7f4f0"/>`
       },
       newtaipei: {
         base: "M275,265 L395,135 L525,135 L685,205 L675,335 L545,475 L415,545 L295,465 L255,355 Z",
         districts: [
-          { name: "石門區", cx: 435, cy: 155, fill: "#bae6fd", pts: "395,135 475,135 465,175 415,175" },
-          { name: "三芝區", cx: 385, cy: 175, fill: "#a7f3d0", pts: "345,185 395,135 415,175 395,215" },
-          { name: "金山區", cx: 485, cy: 165, fill: "#bbf7d0", pts: "475,135 525,135 515,185 465,175" },
-          { name: "萬里區", cx: 525, cy: 185, fill: "#99e2b4", pts: "525,135 565,165 535,205 515,185" },
-          { name: "淡水區", cx: 345, cy: 215, fill: "#fde68a", pts: "315,220 345,185 395,215 375,245" },
-          { name: "八里區", cx: 295, cy: 255, fill: "#fed7aa", pts: "275,265 315,220 335,255 305,285" },
-          { name: "林口區", cx: 265, cy: 305, fill: "#ddd6fe", pts: "255,355 275,265 305,285 295,345" },
-          { name: "五股區", cx: 325, cy: 285, fill: "#bbf7d0", pts: "305,285 335,255 365,275 345,305" },
-          { name: "泰山區", cx: 315, cy: 325, fill: "#a7f3d0", pts: "295,345 305,285 345,305 335,345" },
-          { name: "蘆洲區", cx: 365, cy: 275, fill: "#fecaca", pts: "335,255 375,245 385,285 365,275" },
-          { name: "三重區", cx: 365, cy: 305, fill: "#fde68a", pts: "345,305 365,275 385,285 385,325" },
-          { name: "新莊區", cx: 335, cy: 355, fill: "#fed7aa", pts: "295,345 335,345 375,345 355,385 305,375" },
-          { name: "板橋區", cx: 375, cy: 365, fill: "#fecaca", pts: "375,345 405,345 405,385 355,385" },
-          { name: "中和區", cx: 415, cy: 375, fill: "#fde68a", pts: "405,345 435,355 435,395 405,385" },
-          { name: "永和區", cx: 425, cy: 345, fill: "#ddd6fe", pts: "405,335 435,335 435,355 405,345" },
-          { name: "土城區", cx: 365, cy: 405, fill: "#bbf7d0", pts: "355,385 405,385 395,425 345,415" },
-          { name: "樹林區", cx: 325, cy: 405, fill: "#fde047", pts: "305,375 355,385 345,415 305,415" },
-          { name: "鶯歌區", cx: 285, cy: 415, fill: "#fde047", pts: "255,355 305,375 305,415 275,445" },
-          { name: "三峽區", cx: 335, cy: 465, fill: "#86efac", pts: "275,445 345,415 395,425 385,505 295,465" },
-          { name: "新店區", cx: 435, cy: 425, fill: "#99e2b4", pts: "395,425 435,395 485,395 475,455 385,505" },
-          { name: "深坑區", cx: 485, cy: 365, fill: "#a7f3d0", pts: "465,345 505,345 505,375 465,375" },
-          { name: "石碇區", cx: 515, cy: 405, fill: "#6ee7b7", pts: "485,375 535,365 545,425 475,455" },
-          { name: "烏來區", cx: 425, cy: 495, fill: "#34d399", pts: "385,505 475,455 485,515 415,545" },
-          { name: "坪林區", cx: 525, cy: 455, fill: "#86efac", pts: "475,455 545,425 545,475 485,515" },
-          { name: "汐止區", cx: 515, cy: 295, fill: "#bbf7d0", pts: "485,275 545,265 545,325 485,325" },
-          { name: "平溪區", cx: 555, cy: 325, fill: "#a7f3d0", pts: "545,295 595,295 595,345 535,365" },
-          { name: "瑞芳區", cx: 585, cy: 235, fill: "#fde047", pts: "535,205 565,165 625,185 615,265 545,265" },
-          { name: "雙溪區", cx: 615, cy: 305, fill: "#99e2b4", pts: "595,265 645,265 645,345 595,345" },
-          { name: "貢寮區", cx: 655, cy: 245, fill: "#bae6fd", pts: "625,185 685,205 675,335 645,345 645,265" }
+          { name: "石門區", cx: 435, cy: 155, pts: "395,135 475,135 465,175 415,175" },
+          { name: "三芝區", cx: 385, cy: 175, pts: "345,185 395,135 415,175 395,215" },
+          { name: "金山區", cx: 485, cy: 165, pts: "475,135 525,135 515,185 465,175" },
+          { name: "萬里區", cx: 525, cy: 185, pts: "525,135 565,165 535,205 515,185" },
+          { name: "淡水區", cx: 345, cy: 215, pts: "315,220 345,185 395,215 375,245" },
+          { name: "八里區", cx: 295, cy: 255, pts: "275,265 315,220 335,255 305,285" },
+          { name: "林口區", cx: 265, cy: 305, pts: "255,355 275,265 305,285 295,345" },
+          { name: "五股區", cx: 325, cy: 285, pts: "305,285 335,255 365,275 345,305" },
+          { name: "泰山區", cx: 315, cy: 325, pts: "295,345 305,285 345,305 335,345" },
+          { name: "蘆洲區", cx: 365, cy: 275, pts: "335,255 375,245 385,285 365,275" },
+          { name: "三重區", cx: 365, cy: 305, pts: "345,305 365,275 385,285 385,325" },
+          { name: "新莊區", cx: 335, cy: 355, pts: "295,345 335,345 375,345 355,385 305,375" },
+          { name: "板橋區", cx: 375, cy: 365, pts: "375,345 405,345 405,385 355,385" },
+          { name: "中和區", cx: 415, cy: 375, pts: "405,345 435,355 435,395 405,385" },
+          { name: "永和區", cx: 425, cy: 345, pts: "405,335 435,335 435,355 405,345" },
+          { name: "土城區", cx: 365, cy: 405, pts: "355,385 405,385 395,425 345,415" },
+          { name: "樹林區", cx: 325, cy: 405, pts: "305,375 355,385 345,415 305,415" },
+          { name: "鶯歌區", cx: 285, cy: 415, pts: "255,355 305,375 305,415 275,445" },
+          { name: "三峽區", cx: 335, cy: 465, pts: "275,445 345,415 395,425 385,505 295,465" },
+          { name: "新店區", cx: 435, cy: 425, pts: "395,425 435,395 485,395 475,455 385,505" },
+          { name: "深坑區", cx: 485, cy: 365, pts: "465,345 505,345 505,375 465,375" },
+          { name: "石碇區", cx: 515, cy: 405, pts: "485,375 535,365 545,425 475,455" },
+          { name: "烏來區", cx: 425, cy: 495, pts: "385,505 475,455 485,515 415,545" },
+          { name: "坪林區", cx: 525, cy: 455, pts: "475,455 545,425 545,475 485,515" },
+          { name: "汐止區", cx: 515, cy: 295, pts: "485,275 545,265 545,325 485,325" },
+          { name: "平溪區", cx: 555, cy: 325, pts: "545,295 595,295 595,345 535,365" },
+          { name: "瑞芳區", cx: 585, cy: 235, pts: "535,205 565,165 625,185 615,265 545,265" },
+          { name: "雙溪區", cx: 615, cy: 305, pts: "595,265 645,265 645,345 595,345" },
+          { name: "貢寮區", cx: 655, cy: 245, pts: "625,185 685,205 675,335 645,345 645,265" }
         ],
-        props: `<polygon points="578,225 588,208 598,225" fill="#b45309"/><circle cx="425" cy="485" r="7" fill="#047857"/><path d="M295,435 Q335,395 365,355" fill="none" stroke="#bae6fd" stroke-width="4"/>`
+        props: `<polygon points="578,225 588,208 598,225" fill="#33261D"/><circle cx="425" cy="485" r="7" fill="#334E58"/><path d="M295,435 Q335,395 365,355" fill="none" stroke="#334E58" stroke-width="4"/>`
       },
       taoyuan: {
         base: "M205,330 L330,195 L475,135 L560,185 L540,290 L620,360 L745,435 L690,585 L550,560 L460,455 L350,445 L240,415 Z",
         districts: [
-          { name: "觀音區", cx: 310, cy: 278, fill: "#a7f3d0", pts: "205,330 330,195 385,258 352,315 278,308" },
-          { name: "大園區", cx: 412, cy: 205, fill: "#fde68a", pts: "330,195 475,135 458,230 385,258" },
-          { name: "蘆竹區", cx: 505, cy: 195, fill: "#fde047", pts: "475,135 560,185 515,250 458,230" },
-          { name: "新屋區", cx: 272, cy: 372, fill: "#bae6fd", pts: "205,330 278,308 328,362 350,445 240,415" },
-          { name: "中壢區", cx: 392, cy: 308, fill: "#fed7aa", pts: "385,258 458,230 442,262 442,302 412,342 352,315" },
-          { name: "桃園區", cx: 475, cy: 270, fill: "#fecaca", pts: "458,230 515,250 482,272 492,312 442,302 442,262" },
-          { name: "龜山區", cx: 542, cy: 278, fill: "#bbf7d0", pts: "560,185 540,290 492,312 482,272 515,250" },
-          { name: "楊梅區", cx: 342, cy: 382, fill: "#fde047", pts: "278,308 352,315 412,342 392,412 350,445 328,362" },
-          { name: "平鎮區", cx: 422, cy: 382, fill: "#ddd6fe", pts: "412,342 452,362 452,412 392,412" },
-          { name: "八德區", cx: 472, cy: 332, fill: "#fed7aa", pts: "442,302 492,312 512,352 452,362 412,342" },
-          { name: "龍潭區", cx: 422, cy: 432, fill: "#99e2b4", pts: "392,412 452,412 482,432 460,455 350,445" },
-          { name: "大溪區", cx: 525, cy: 400, fill: "#fde047", pts: "492,312 540,290 620,360 550,452 482,432 452,412 452,362 512,352" },
-          { name: "復興區", cx: 638, cy: 478, fill: "#fde047", pts: "620,360 745,435 690,585 550,560 460,455 482,432 550,452" }
+          { name: "觀音區", cx: 310, cy: 278, pts: "205,330 330,195 385,258 352,315 278,308" },
+          { name: "大園區", cx: 412, cy: 205, pts: "330,195 475,135 458,230 385,258" },
+          { name: "蘆竹區", cx: 505, cy: 195, pts: "475,135 560,185 515,250 458,230" },
+          { name: "新屋區", cx: 272, cy: 372, pts: "205,330 278,308 328,362 350,445 240,415" },
+          { name: "中壢區", cx: 392, cy: 308, pts: "385,258 458,230 442,262 442,302 412,342 352,315" },
+          { name: "桃園區", cx: 475, cy: 270, pts: "458,230 515,250 482,272 492,312 442,302 442,262" },
+          { name: "龜山區", cx: 542, cy: 278, pts: "560,185 540,290 492,312 482,272 515,250" },
+          { name: "楊梅區", cx: 342, cy: 382, pts: "278,308 352,315 412,342 392,412 350,445 328,362" },
+          { name: "平鎮區", cx: 422, cy: 382, pts: "412,342 452,362 452,412 392,412" },
+          { name: "八德區", cx: 472, cy: 332, pts: "442,302 492,312 512,352 452,362 412,342" },
+          { name: "龍潭區", cx: 422, cy: 432, pts: "392,412 452,412 482,432 460,455 350,445" },
+          { name: "大溪區", cx: 525, cy: 400, pts: "492,312 540,290 620,360 550,452 482,432 452,412 452,362 512,352" },
+          { name: "復興區", cx: 638, cy: 478, pts: "620,360 745,435 690,585 550,560 460,455 482,432 550,452" }
         ],
-        props: `<path d="M662,540 Q588,475 535,412 T475,320" fill="none" stroke="#bae6fd" stroke-width="5" stroke-linecap="round"/><polygon points="625,498 648,455 672,498" fill="#059669"/><polygon points="518,392 528,375 538,392" fill="#92400e"/>`
+        props: `<path d="M662,540 Q588,475 535,412 T475,320" fill="none" stroke="#334E58" stroke-width="5" stroke-linecap="round"/><polygon points="625,498 648,455 672,498" fill="#334E58"/><polygon points="518,392 528,375 538,392" fill="#33261D"/>`
       },
       hsinchu_city: {
         base: "M315,355 L425,215 L565,245 L585,375 L455,465 L325,435 Z",
         districts: [
-          { name: "北區", cx: 415, cy: 275, fill: "#bae6fd", pts: "315,355 425,215 475,265 445,335" },
-          { name: "東區", cx: 515, cy: 315, fill: "#fde68a", pts: "425,215 565,245 585,375 485,375 445,335 475,265" },
-          { name: "香山區", cx: 415, cy: 405, fill: "#fde047", pts: "315,355 445,335 485,375 585,375 455,465 325,435" }
+          { name: "北區", cx: 415, cy: 275, pts: "315,355 425,215 475,265 445,335" },
+          { name: "東區", cx: 515, cy: 315, pts: "425,215 565,245 585,375 485,375 445,335 475,265" },
+          { name: "香山區", cx: 415, cy: 405, pts: "315,355 445,335 485,375 585,375 455,465 325,435" }
         ],
-        props: `<circle cx="385" cy="405" r="7" fill="#15803d"/><rect x="505" y="295" width="11" height="12" fill="#fff"/>`
+        props: `<circle cx="385" cy="405" r="7" fill="#334E58"/><rect x="505" y="295" width="11" height="12" fill="#f7f4f0"/>`
       },
       hsinchu_county: {
         base: "M245,255 L385,175 L515,215 L635,345 L585,555 L435,535 L335,425 L265,345 Z",
         districts: [
-          { name: "新豐鄉", cx: 295, cy: 235, fill: "#fde047", pts: "245,255 325,195 345,245 275,275" },
-          { name: "湖口鄉", cx: 365, cy: 215, fill: "#a7f3d0", pts: "325,195 385,175 405,235 345,245" },
-          { name: "新埔鎮", cx: 435, cy: 225, fill: "#bbf7d0", pts: "385,175 455,195 455,255 405,235" },
-          { name: "關西鎮", cx: 505, cy: 245, fill: "#fde047", pts: "455,195 515,215 555,275 475,285 455,255" },
-          { name: "竹北市", cx: 325, cy: 285, fill: "#fde68a", pts: "275,275 345,245 405,235 395,295 305,315" },
-          { name: "芎林鄉", cx: 425, cy: 285, fill: "#99e2b4", pts: "405,235 455,255 475,285 435,315 395,295" },
-          { name: "寶山鄉", cx: 335, cy: 345, fill: "#ddd6fe", pts: "305,315 395,295 385,365 315,375" },
-          { name: "竹東鎮", cx: 415, cy: 345, fill: "#fed7aa", pts: "395,295 435,315 445,375 385,365" },
-          { name: "橫山鄉", cx: 475, cy: 335, fill: "#86efac", pts: "435,315 475,285 525,335 465,375 445,375" },
-          { name: "峨眉鄉", cx: 315, cy: 405, fill: "#bae6fd", pts: "265,345 315,375 355,415 335,425" },
-          { name: "北埔鄉", cx: 375, cy: 405, fill: "#a7f3d0", pts: "315,375 385,365 415,425 355,415" },
-          { name: "五峰鄉", cx: 445, cy: 465, fill: "#6ee7b7", pts: "385,365 445,375 485,465 435,535 415,425" },
-          { name: "尖石鄉", cx: 555, cy: 425, fill: "#fde047", pts: "475,285 555,275 635,345 585,555 435,535 485,465 445,375 465,375 525,335" }
+          { name: "新豐鄉", cx: 295, cy: 235, pts: "245,255 325,195 345,245 275,275" },
+          { name: "湖口鄉", cx: 365, cy: 215, pts: "325,195 385,175 405,235 345,245" },
+          { name: "新埔鎮", cx: 435, cy: 225, pts: "385,175 455,195 455,255 405,235" },
+          { name: "關西鎮", cx: 505, cy: 245, pts: "455,195 515,215 555,275 475,285 455,255" },
+          { name: "竹北市", cx: 325, cy: 285, pts: "275,275 345,245 405,235 395,295 305,315" },
+          { name: "芎林鄉", cx: 425, cy: 285, pts: "405,235 455,255 475,285 435,315 395,295" },
+          { name: "寶山鄉", cx: 335, cy: 345, pts: "305,315 395,295 385,365 315,375" },
+          { name: "竹東鎮", cx: 415, cy: 345, pts: "395,295 435,315 445,375 385,365" },
+          { name: "橫山鄉", cx: 475, cy: 335, pts: "435,315 475,285 525,335 465,375 445,375" },
+          { name: "峨眉鄉", cx: 315, cy: 405, pts: "265,345 315,375 355,415 335,425" },
+          { name: "北埔鄉", cx: 375, cy: 405, pts: "315,375 385,365 415,425 355,415" },
+          { name: "五峰鄉", cx: 445, cy: 465, pts: "385,365 445,375 485,465 435,535 415,425" },
+          { name: "尖石鄉", cx: 555, cy: 425, pts: "475,285 555,275 635,345 585,555 435,535 485,465 445,375 465,375 525,335" }
         ],
-        props: `<polygon points="545,425 568,385 590,425" fill="#059669"/><path d="M565,380 Q475,325 325,275" fill="none" stroke="#bae6fd" stroke-width="4"/>`
+        props: `<polygon points="545,425 568,385 590,425" fill="#334E58"/><path d="M565,380 Q475,325 325,275" fill="none" stroke="#334E58" stroke-width="4"/>`
       },
       yilan: {
         base: "M445,145 L575,185 L545,285 L565,385 L515,545 L385,515 L315,385 L345,245 Z",
         districts: [
-          { name: "頭城鎮", cx: 515, cy: 185, fill: "#bae6fd", pts: "445,145 575,185 535,215 465,195" },
-          { name: "礁溪鄉", cx: 475, cy: 225, fill: "#a7f3d0", pts: "415,205 465,195 535,215 525,245 455,245" },
-          { name: "壯圍鄉", cx: 525, cy: 265, fill: "#bbf7d0", pts: "505,245 535,215 545,285 505,285" },
-          { name: "宜蘭市", cx: 485, cy: 265, fill: "#fecaca", pts: "465,245 505,245 505,285 465,285" },
-          { name: "員山鄉", cx: 415, cy: 265, fill: "#86efac", pts: "345,245 415,205 465,245 465,285 395,295" },
-          { name: "五結鄉", cx: 525, cy: 305, fill: "#99e2b4", pts: "505,285 545,285 555,325 515,325" },
-          { name: "羅東鎮", cx: 488, cy: 305, fill: "#fde047", pts: "472,285 505,285 515,325 472,325" },
-          { name: "三星鄉", cx: 425, cy: 315, fill: "#fed7aa", pts: "395,295 472,285 472,325 415,345" },
-          { name: "冬山鄉", cx: 495, cy: 348, fill: "#ddd6fe", pts: "455,325 515,325 535,365 465,375" },
-          { name: "蘇澳鎮", cx: 535, cy: 385, fill: "#fde047", pts: "515,325 555,325 565,385 535,435 495,415 535,365" },
-          { name: "大同鄉", cx: 365, cy: 365, fill: "#fde047", pts: "345,245 395,295 415,345 465,375 435,455 315,385" },
-          { name: "南澳鄉", cx: 455, cy: 475, fill: "#6ee7b7", pts: "315,385 435,455 465,375 495,415 535,435 515,545 385,515" }
+          { name: "頭城鎮", cx: 515, cy: 185, pts: "445,145 575,185 535,215 465,195" },
+          { name: "礁溪鄉", cx: 475, cy: 225, pts: "415,205 465,195 535,215 525,245 455,245" },
+          { name: "壯圍鄉", cx: 525, cy: 265, pts: "505,245 535,215 545,285 505,285" },
+          { name: "宜蘭市", cx: 485, cy: 265, pts: "465,245 505,245 505,285 465,285" },
+          { name: "員山鄉", cx: 415, cy: 265, pts: "345,245 415,205 465,245 465,285 395,295" },
+          { name: "五結鄉", cx: 525, cy: 305, pts: "505,285 545,285 555,325 515,325" },
+          { name: "羅東鎮", cx: 488, cy: 305, pts: "472,285 505,285 515,325 472,325" },
+          { name: "三星鄉", cx: 425, cy: 315, pts: "395,295 472,285 472,325 415,345" },
+          { name: "冬山鄉", cx: 495, cy: 348, pts: "455,325 515,325 535,365 465,375" },
+          { name: "蘇澳鎮", cx: 535, cy: 385, pts: "515,325 555,325 565,385 535,435 495,415 535,365" },
+          { name: "大同鄉", cx: 365, cy: 365, pts: "345,245 395,295 415,345 465,375 435,455 315,385" },
+          { name: "南澳鄉", cx: 455, cy: 475, pts: "315,385 435,455 465,375 495,415 535,435 515,545 385,515" }
         ],
-        props: `<polygon points="355,365 375,330 395,365" fill="#6d28d9"/><path d="M405,315 Q475,295 545,285" fill="none" stroke="#bae6fd" stroke-width="4"/>`
+        props: `<polygon points="355,365 375,330 395,365" fill="#334E58"/><path d="M405,315 Q475,295 545,285" fill="none" stroke="#334E58" stroke-width="4"/>`
       },
       hualien: {
         base: "M535,140 L635,175 L648,310 L625,465 L575,585 L495,555 L465,425 L485,265 Z",
         districts: [
-          { name: "新城鄉", cx: 582, cy: 178, fill: "#a7f3d0", pts: "535,140 635,175 628,205 568,202 532,175" },
-          { name: "花蓮市", cx: 615, cy: 215, fill: "#fde68a", pts: "568,202 628,205 634,232 572,232" },
-          { name: "吉安鄉", cx: 595, cy: 245, fill: "#fed7aa", pts: "572,232 634,232 636,262 574,262" },
-          { name: "秀林鄉", cx: 515, cy: 235, fill: "#fde047", pts: "485,265 535,140 532,175 568,202 574,262 515,285" },
-          { name: "壽豐鄉", cx: 595, cy: 288, fill: "#fde047", pts: "574,262 636,262 642,315 576,315 515,285" },
-          { name: "鳳林鎮", cx: 598, cy: 335, fill: "#bbf7d0", pts: "576,315 642,315 638,355 576,355" },
-          { name: "萬榮鄉", cx: 525, cy: 345, fill: "#86efac", pts: "515,285 576,315 576,395 515,395 465,425" },
-          { name: "光復鄉", cx: 605, cy: 375, fill: "#ddd6fe", pts: "576,355 638,355 634,395 576,395" },
-          { name: "豐濱鄉", cx: 636, cy: 345, fill: "#bae6fd", pts: "642,315 648,310 640,395 634,395" },
-          { name: "瑞穗鄉", cx: 602, cy: 418, fill: "#fed7aa", pts: "576,395 634,395 628,442 576,442" },
-          { name: "卓溪鄉", cx: 528, cy: 485, fill: "#6ee7b7", pts: "465,425 515,395 576,395 576,555 495,555" },
-          { name: "玉里鎮", cx: 598, cy: 478, fill: "#99e2b4", pts: "576,442 628,442 622,515 576,515" },
-          { name: "富里鄉", cx: 596, cy: 542, fill: "#a7f3d0", pts: "576,515 622,515 575,585 576,555" }
+          { name: "新城鄉", cx: 582, cy: 178, pts: "535,140 635,175 628,205 568,202 532,175" },
+          { name: "花蓮市", cx: 615, cy: 215, pts: "568,202 628,205 634,232 572,232" },
+          { name: "吉安鄉", cx: 595, cy: 245, pts: "572,232 634,232 636,262 574,262" },
+          { name: "秀林鄉", cx: 515, cy: 235, pts: "485,265 535,140 532,175 568,202 574,262 515,285" },
+          { name: "壽豐鄉", cx: 595, cy: 288, pts: "574,262 636,262 642,315 576,315 515,285" },
+          { name: "鳳林鎮", cx: 598, cy: 335, pts: "576,315 642,315 638,355 576,355" },
+          { name: "萬榮鄉", cx: 525, cy: 345, pts: "515,285 576,315 576,395 515,395 465,425" },
+          { name: "光復鄉", cx: 605, cy: 375, pts: "576,355 638,355 634,395 576,395" },
+          { name: "豐濱鄉", cx: 636, cy: 345, pts: "642,315 648,310 640,395 634,395" },
+          { name: "瑞穗鄉", cx: 602, cy: 418, pts: "576,395 634,395 628,442 576,442" },
+          { name: "卓溪鄉", cx: 528, cy: 485, pts: "465,425 515,395 576,395 576,555 495,555" },
+          { name: "玉里鎮", cx: 598, cy: 478, pts: "576,442 628,442 622,515 576,515" },
+          { name: "富里鄉", cx: 596, cy: 542, pts: "576,515 622,515 575,585 576,555" }
         ],
-        props: `<path d="M585,220 Q602,340 592,555" fill="none" stroke="#bae6fd" stroke-width="4" stroke-dasharray="6 4"/><polygon points="502,250 518,220 534,250" fill="#047857"/><circle cx="592" cy="282" r="6" fill="#15803d"/>`
+        props: `<path d="M585,220 Q602,340 592,555" fill="none" stroke="#334E58" stroke-width="4" stroke-dasharray="6 4"/><polygon points="502,250 518,220 534,250" fill="#334E58"/><circle cx="592" cy="282" r="6" fill="#33261D"/>`
       },
       taitung: {
         base: "M535,145 L615,165 L585,335 L515,475 L465,575 L405,535 L435,385 L475,235 Z",
         districts: [
-          { name: "長濱鄉", cx: 575, cy: 185, fill: "#bae6fd", pts: "535,145 615,165 602,225 545,215" },
-          { name: "池上鄉", cx: 515, cy: 205, fill: "#fde68a", pts: "475,235 535,145 545,215 515,245" },
-          { name: "成功鎮", cx: 565, cy: 255, fill: "#a7f3d0", pts: "545,215 602,225 592,285 542,275" },
-          { name: "關山鎮", cx: 512, cy: 265, fill: "#bbf7d0", pts: "475,235 515,245 542,275 505,295" },
-          { name: "海端鄉", cx: 455, cy: 285, fill: "#6ee7b7", pts: "435,385 475,235 505,295 475,345" },
-          { name: "東河鄉", cx: 558, cy: 315, fill: "#fde047", pts: "542,275 592,285 585,335 535,335" },
-          { name: "鹿野鄉", cx: 505, cy: 325, fill: "#99e2b4", pts: "505,295 542,275 535,335 495,345" },
-          { name: "延平鄉", cx: 455, cy: 365, fill: "#86efac", pts: "435,385 475,345 495,345 485,395 435,415" },
-          { name: "卑南鄉", cx: 515, cy: 375, fill: "#fed7aa", pts: "495,345 535,335 555,375 485,395" },
-          { name: "臺東市", cx: 545, cy: 405, fill: "#fecaca", pts: "535,335 585,335 555,425 515,415" },
-          { name: "太麻里鄉", cx: 505, cy: 445, fill: "#ddd6fe", pts: "485,395 515,415 555,425 515,475 475,455" },
-          { name: "金峰鄉", cx: 455, cy: 445, fill: "#a7f3d0", pts: "435,415 485,395 475,455 435,475" },
-          { name: "大武鄉", cx: 475, cy: 505, fill: "#bae6fd", pts: "455,475 515,475 485,535 445,515" },
-          { name: "達仁鄉", cx: 445, cy: 545, fill: "#99e2b4", pts: "435,475 455,475 445,515 485,535 465,575 405,535" },
-          { name: "綠島鄉", cx: 655, cy: 385, fill: "#6ee7b7", pts: "638,375 668,372 672,395 642,398" },
-          { name: "蘭嶼鄉", cx: 645, cy: 515, fill: "#34d399", pts: "625,502 662,498 668,528 632,532" }
+          { name: "長濱鄉", cx: 575, cy: 185, pts: "535,145 615,165 602,225 545,215" },
+          { name: "池上鄉", cx: 515, cy: 205, pts: "475,235 535,145 545,215 515,245" },
+          { name: "成功鎮", cx: 565, cy: 255, pts: "545,215 602,225 592,285 542,275" },
+          { name: "關山鎮", cx: 512, cy: 265, pts: "475,235 515,245 542,275 505,295" },
+          { name: "海端鄉", cx: 455, cy: 285, pts: "435,385 475,235 505,295 475,345" },
+          { name: "東河鄉", cx: 558, cy: 315, pts: "542,275 592,285 585,335 535,335" },
+          { name: "鹿野鄉", cx: 505, cy: 325, pts: "505,295 542,275 535,335 495,345" },
+          { name: "延平鄉", cx: 455, cy: 365, pts: "435,385 475,345 495,345 485,395 435,415" },
+          { name: "卑南鄉", cx: 515, cy: 375, pts: "495,345 535,335 555,375 485,395" },
+          { name: "臺東市", cx: 545, cy: 405, pts: "535,335 585,335 555,425 515,415" },
+          { name: "太麻里鄉", cx: 505, cy: 445, pts: "485,395 515,415 555,425 515,475 475,455" },
+          { name: "金峰鄉", cx: 455, cy: 445, pts: "435,415 485,395 475,455 435,475" },
+          { name: "大武鄉", cx: 475, cy: 505, pts: "455,475 515,475 485,535 445,515" },
+          { name: "達仁鄉", cx: 445, cy: 545, pts: "435,475 455,475 445,515 485,535 465,575 405,535" },
+          { name: "綠島鄉", cx: 655, cy: 385, pts: "638,375 668,372 672,395 642,398" },
+          { name: "蘭嶼鄉", cx: 645, cy: 515, pts: "625,502 662,498 668,528 632,532" }
         ],
-        props: `<ellipse cx="655" cy="392" rx="22" ry="14" fill="#78716c" opacity="0.5"/><ellipse cx="645" cy="522" rx="25" ry="16" fill="#78716c" opacity="0.5"/>`
+        props: `<ellipse cx="655" cy="392" rx="22" ry="14" fill="#33261D" opacity="0.5"/><ellipse cx="645" cy="522" rx="25" ry="16" fill="#33261D" opacity="0.5"/>`
       },
       penghu: {
         base: "M385,205 L535,225 L555,345 L445,385 L355,315 Z",
         districts: [
-          { name: "白沙鄉", cx: 465, cy: 235, fill: "#fde68a", pts: "415,215 515,215 505,265 425,265" },
-          { name: "西嶼鄉", cx: 385, cy: 285, fill: "#fde047", pts: "355,265 415,245 415,325 355,325" },
-          { name: "湖西鄉", cx: 515, cy: 305, fill: "#fed7aa", pts: "475,265 555,275 555,345 485,345" },
-          { name: "馬公市", cx: 445, cy: 325, fill: "#fde047", pts: "425,275 485,275 485,365 425,365" },
-          { name: "望安鄉", cx: 415, cy: 445, fill: "#fcd34d", pts: "385,425 445,425 445,465 385,465" },
-          { name: "七美鄉", cx: 425, cy: 525, fill: "#fbbf24", pts: "395,505 455,505 455,545 395,545" }
+          { name: "白沙鄉", cx: 465, cy: 235, pts: "415,215 515,215 505,265 425,265" },
+          { name: "西嶼鄉", cx: 385, cy: 285, pts: "355,265 415,245 415,325 355,325" },
+          { name: "湖西鄉", cx: 515, cy: 305, pts: "475,265 555,275 555,345 485,345" },
+          { name: "馬公市", cx: 445, cy: 325, pts: "425,275 485,275 485,365 425,365" },
+          { name: "望安鄉", cx: 415, cy: 445, pts: "385,425 445,425 445,465 385,465" },
+          { name: "七美鄉", cx: 425, cy: 525, pts: "395,505 455,505 455,545 395,545" }
         ],
-        props: `<polygon points="375,275 382,258 392,262 394,276" fill="#78350f"/><ellipse cx="415" cy="452" rx="34" ry="22" fill="#b45309" opacity="0.35"/><ellipse cx="425" cy="532" rx="34" ry="22" fill="#b45309" opacity="0.35"/>`
+        props: `<polygon points="375,275 382,258 392,262 394,276" fill="#33261D"/><ellipse cx="415" cy="452" rx="34" ry="22" fill="#33261D" opacity="0.4"/><ellipse cx="425" cy="532" rx="34" ry="22" fill="#33261D" opacity="0.4"/>`
       },
       kinmen: {
         base: "M315,275 L595,255 L615,385 L445,405 L315,375 Z",
         districts: [
-          { name: "烈嶼鄉", cx: 345, cy: 345, fill: "#a7f3d0", pts: "315,315 375,315 375,375 315,375" },
-          { name: "金城鎮", cx: 415, cy: 355, fill: "#fde68a", pts: "385,325 445,325 445,385 385,385" },
-          { name: "金寧鄉", cx: 445, cy: 295, fill: "#bbf7d0", pts: "395,275 485,275 485,325 395,325" },
-          { name: "金湖鎮", cx: 515, cy: 355, fill: "#fed7aa", pts: "445,325 565,325 565,385 445,385" },
-          { name: "金沙鎮", cx: 545, cy: 295, fill: "#86efac", pts: "485,265 595,255 605,325 485,325" },
-          { name: "烏坵鄉", cx: 655, cy: 225, fill: "#bae6fd", pts: "635,210 675,210 675,240 635,240" }
+          { name: "烈嶼鄉", cx: 345, cy: 345, pts: "315,315 375,315 375,375 315,375" },
+          { name: "金城鎮", cx: 415, cy: 355, pts: "385,325 445,325 445,385 385,385" },
+          { name: "金寧鄉", cx: 445, cy: 295, pts: "395,275 485,275 485,325 395,325" },
+          { name: "金湖鎮", cx: 515, cy: 355, pts: "445,325 565,325 565,385 445,385" },
+          { name: "金沙鎮", cx: 545, cy: 295, pts: "485,265 595,255 605,325 485,325" },
+          { name: "烏坵鄉", cx: 655, cy: 225, pts: "635,210 675,210 675,240 635,240" }
         ],
-        props: `<rect x="405" y="345" width="12" height="8" rx="1" fill="#f97316"/>`
+        props: `<rect x="405" y="345" width="12" height="8" rx="1" fill="#33261D"/>`
       },
       lianjiang: {
         base: "M355,295 L535,235 L585,345 L415,435 Z",
         districts: [
-          { name: "東引鄉", cx: 535, cy: 225, fill: "#bae6fd", pts: "505,205 565,205 565,245 505,245" },
-          { name: "北竿鄉", cx: 455, cy: 295, fill: "#a7f3d0", pts: "425,275 485,275 485,315 425,315" },
-          { name: "南竿鄉", cx: 435, cy: 355, fill: "#fde68a", pts: "395,335 475,335 475,375 395,375" },
-          { name: "莒光鄉", cx: 415, cy: 435, fill: "#bbf7d0", pts: "385,415 445,415 445,455 385,455" }
+          { name: "東引鄉", cx: 535, cy: 225, pts: "505,205 565,205 565,245 505,245" },
+          { name: "北竿鄉", cx: 455, cy: 295, pts: "425,275 485,275 485,315 425,315" },
+          { name: "南竿鄉", cx: 435, cy: 355, pts: "395,335 475,335 475,375 395,375" },
+          { name: "莒光鄉", cx: 415, cy: 435, pts: "385,415 445,415 445,455 385,455" }
         ],
-        props: `<rect x="533" y="212" width="4" height="10" fill="#fff"/><circle cx="535" cy="211" r="2.5" fill="#ef4444"/>`
+        props: `<rect x="533" y="212" width="4" height="10" fill="#f7f4f0"/><circle cx="535" cy="211" r="2.5" fill="#FCBFB7"/>`
       },
       miaoli: {
         base: "M265,305 L385,175 L525,215 L625,355 L555,505 L375,475 L255,415 Z",
         districts: [
-          { name: "竹南鎮", cx: 345, cy: 205, fill: "#bae6fd", pts: "315,225 385,175 405,215 355,245" },
-          { name: "頭份市", cx: 415, cy: 205, fill: "#fde68a", pts: "385,175 455,195 445,245 405,215" },
-          { name: "三灣鄉", cx: 475, cy: 225, fill: "#a7f3d0", pts: "455,195 505,210 495,265 445,245" },
-          { name: "南庄鄉", cx: 545, cy: 275, fill: "#6ee7b7", pts: "505,210 525,215 595,305 535,335 495,265" },
-          { name: "後龍鎮", cx: 325, cy: 265, fill: "#a7f3d0", pts: "265,305 315,225 355,245 375,285 315,315" },
-          { name: "造橋鄉", cx: 395, cy: 255, fill: "#bbf7d0", pts: "355,245 405,215 445,245 425,285 375,285" },
-          { name: "頭屋鄉", cx: 445, cy: 285, fill: "#fde047", pts: "425,285 445,245 495,265 485,315 435,315" },
-          { name: "苗栗市", cx: 385, cy: 305, fill: "#fecaca", pts: "365,285 425,285 435,315 385,335" },
-          { name: "西湖鄉", cx: 335, cy: 335, fill: "#99e2b4", pts: "315,315 365,285 385,335 345,365" },
-          { name: "通霄鎮", cx: 295, cy: 365, fill: "#bae6fd", pts: "265,305 315,315 345,365 325,405 260,375" },
-          { name: "銅鑼鄉", cx: 385, cy: 365, fill: "#ddd6fe", pts: "345,365 385,335 425,355 415,405 355,405" },
-          { name: "公館鄉", cx: 445, cy: 345, fill: "#fed7aa", pts: "385,335 435,315 485,315 475,375 425,355" },
-          { name: "獅潭鄉", cx: 505, cy: 325, fill: "#86efac", pts: "485,315 495,265 535,335 515,385 475,375" },
-          { name: "苑裡鎮", cx: 295, cy: 425, fill: "#fde68a", pts: "260,375 325,405 355,455 255,415" },
-          { name: "三義鄉", cx: 375, cy: 435, fill: "#a7f3d0", pts: "325,405 355,405 415,405 415,475 355,455" },
-          { name: "大湖鄉", cx: 455, cy: 415, fill: "#fecaca", pts: "415,405 425,355 475,375 495,445 435,465" },
-          { name: "卓蘭鎮", cx: 455, cy: 485, fill: "#bbf7d0", pts: "415,475 435,465 495,445 505,495 435,495" },
-          { name: "泰安鄉", cx: 555, cy: 425, fill: "#34d399", pts: "515,385 535,335 595,305 625,355 555,505 505,495 495,445 475,375" }
+          { name: "竹南鎮", cx: 345, cy: 205, pts: "315,225 385,175 405,215 355,245" },
+          { name: "頭份市", cx: 415, cy: 205, pts: "385,175 455,195 445,245 405,215" },
+          { name: "三灣鄉", cx: 475, cy: 225, pts: "455,195 505,210 495,265 445,245" },
+          { name: "南庄鄉", cx: 545, cy: 275, pts: "505,210 525,215 595,305 535,335 495,265" },
+          { name: "後龍鎮", cx: 325, cy: 265, pts: "265,305 315,225 355,245 375,285 315,315" },
+          { name: "造橋鄉", cx: 395, cy: 255, pts: "355,245 405,215 445,245 425,285 375,285" },
+          { name: "頭屋鄉", cx: 445, cy: 285, pts: "425,285 445,245 495,265 485,315 435,315" },
+          { name: "苗栗市", cx: 385, cy: 305, pts: "365,285 425,285 435,315 385,335" },
+          { name: "西湖鄉", cx: 335, cy: 335, pts: "315,315 365,285 385,335 345,365" },
+          { name: "通霄鎮", cx: 295, cy: 365, pts: "265,305 315,315 345,365 325,405 260,375" },
+          { name: "銅鑼鄉", cx: 385, cy: 365, pts: "345,365 385,335 425,355 415,405 355,405" },
+          { name: "公館鄉", cx: 445, cy: 345, pts: "385,335 435,315 485,315 475,375 425,355" },
+          { name: "獅潭鄉", cx: 505, cy: 325, pts: "485,315 495,265 535,335 515,385 475,375" },
+          { name: "苑裡鎮", cx: 295, cy: 425, pts: "260,375 325,405 355,455 255,415" },
+          { name: "三義鄉", cx: 375, cy: 435, pts: "325,405 355,405 415,405 415,475 355,455" },
+          { name: "大湖鄉", cx: 455, cy: 415, pts: "415,405 425,355 475,375 495,445 435,465" },
+          { name: "卓蘭鎮", cx: 455, cy: 485, pts: "415,475 435,465 495,445 505,495 435,495" },
+          { name: "泰安鄉", cx: 555, cy: 425, pts: "515,385 535,335 595,305 625,355 555,505 505,495 495,445 475,375" }
         ],
-        props: `<polygon points="438,280 446,265 454,280" fill="#92400e"/><polygon points="548,415 568,382 588,415" fill="#047857"/>`
+        props: `<polygon points="438,280 446,265 454,280" fill="#33261D"/><polygon points="548,415 568,382 588,415" fill="#334E58"/>`
       },
       taichung: {
         base: "M245,305 L365,245 L535,235 L735,195 L715,325 L545,395 L385,435 L235,385 Z",
         districts: [
-          { name: "大甲區", cx: 285, cy: 275, fill: "#bae6fd", pts: "245,305 315,255 345,285 285,315" },
-          { name: "大安區", cx: 265, cy: 315, fill: "#a7f3d0", pts: "245,305 285,315 275,345 240,335" },
-          { name: "外埔區", cx: 335, cy: 265, fill: "#bbf7d0", pts: "315,255 365,245 375,285 345,285" },
-          { name: "后里區", cx: 395, cy: 255, fill: "#fde68a", pts: "365,245 435,240 425,285 375,285" },
-          { name: "清水區", cx: 285, cy: 345, fill: "#99e2b4", pts: "275,345 285,315 345,285 335,345" },
-          { name: "神岡區", cx: 365, cy: 305, fill: "#ddd6fe", pts: "345,285 375,285 405,315 355,325" },
-          { name: "豐原區", cx: 415, cy: 295, fill: "#fed7aa", pts: "375,285 425,285 445,315 405,315" },
-          { name: "石岡區", cx: 455, cy: 275, fill: "#a7f3d0", pts: "425,285 435,240 485,240 475,285" },
-          { name: "東勢區", cx: 495, cy: 275, fill: "#86efac", pts: "475,285 485,240 535,235 525,315 475,315" },
-          { name: "梧棲區", cx: 260, cy: 365, fill: "#bae6fd", pts: "240,335 275,345 275,375 238,365" },
-          { name: "沙鹿區", cx: 305, cy: 365, fill: "#fde68a", pts: "275,345 335,345 335,375 275,375" },
-          { name: "大雅區", cx: 355, cy: 335, fill: "#bbf7d0", pts: "335,345 355,325 395,335 375,355" },
-          { name: "潭子區", cx: 405, cy: 335, fill: "#a7f3d0", pts: "395,335 405,315 445,315 435,345" },
-          { name: "新社區", cx: 485, cy: 335, fill: "#6ee7b7", pts: "445,315 525,315 515,365 455,365" },
-          { name: "龍井區", cx: 265, cy: 392, fill: "#a7f3d0", pts: "238,365 275,375 285,405 235,385" },
-          { name: "大肚區", cx: 305, cy: 405, fill: "#99e2b4", pts: "275,375 325,375 325,415 285,405" },
-          { name: "西屯區", cx: 345, cy: 365, fill: "#fed7aa", pts: "335,345 375,355 365,385 325,375" },
-          { name: "北屯區", cx: 415, cy: 360, fill: "#bbf7d0", pts: "375,355 435,345 455,365 415,380" },
-          { name: "北區", cx: 385, cy: 375, fill: "#fecaca", pts: "365,365 395,365 395,385 365,385" },
-          { name: "西區", cx: 365, cy: 392, fill: "#fde68a", pts: "350,385 378,385 378,402 350,402" },
-          { name: "中區", cx: 386, cy: 390, fill: "#fecaca", pts: "378,385 395,385 395,396 378,396" },
-          { name: "東區", cx: 406, cy: 392, fill: "#fed7aa", pts: "395,385 420,385 420,404 395,404" },
-          { name: "南區", cx: 378, cy: 408, fill: "#ddd6fe", pts: "355,402 395,402 395,418 355,418" },
-          { name: "南屯區", cx: 340, cy: 395, fill: "#fde68a", pts: "325,375 350,385 355,418 325,415" },
-          { name: "烏日區", cx: 345, cy: 425, fill: "#a7f3d0", pts: "325,415 375,418 375,435 325,425" },
-          { name: "大里區", cx: 395, cy: 418, fill: "#bbf7d0", pts: "375,418 415,404 415,428 375,435" },
-          { name: "太平區", cx: 445, cy: 395, fill: "#86efac", pts: "415,380 455,365 485,395 420,415" },
-          { name: "霧峰區", cx: 415, cy: 432, fill: "#99e2b4", pts: "375,435 420,415 455,425 385,435" },
-          { name: "和平區", cx: 615, cy: 285, fill: "#fde047", pts: "535,235 735,195 715,325 545,395 485,395 455,365 515,365 525,315" }
+          { name: "大甲區", cx: 285, cy: 275, pts: "245,305 315,255 345,285 285,315" },
+          { name: "大安區", cx: 265, cy: 315, pts: "245,305 285,315 275,345 240,335" },
+          { name: "外埔區", cx: 335, cy: 265, pts: "315,255 365,245 375,285 345,285" },
+          { name: "后里區", cx: 395, cy: 255, pts: "365,245 435,240 425,285 375,285" },
+          { name: "清水區", cx: 285, cy: 345, pts: "275,345 285,315 345,285 335,345" },
+          { name: "神岡區", cx: 365, cy: 305, pts: "345,285 375,285 405,315 355,325" },
+          { name: "豐原區", cx: 415, cy: 295, pts: "375,285 425,285 445,315 405,315" },
+          { name: "石岡區", cx: 455, cy: 275, pts: "425,285 435,240 485,240 475,285" },
+          { name: "東勢區", cx: 495, cy: 275, pts: "475,285 485,240 535,235 525,315 475,315" },
+          { name: "梧棲區", cx: 260, cy: 365, pts: "240,335 275,345 275,375 238,365" },
+          { name: "沙鹿區", cx: 305, cy: 365, pts: "275,345 335,345 335,375 275,375" },
+          { name: "大雅區", cx: 355, cy: 335, pts: "335,345 355,325 395,335 375,355" },
+          { name: "潭子區", cx: 405, cy: 335, pts: "395,335 405,315 445,315 435,345" },
+          { name: "新社區", cx: 485, cy: 335, pts: "445,315 525,315 515,365 455,365" },
+          { name: "龍井區", cx: 265, cy: 392, pts: "238,365 275,375 285,405 235,385" },
+          { name: "大肚區", cx: 305, cy: 405, pts: "275,375 325,375 325,415 285,405" },
+          { name: "西屯區", cx: 345, cy: 365, pts: "335,345 375,355 365,385 325,375" },
+          { name: "北屯區", cx: 415, cy: 360, pts: "375,355 435,345 455,365 415,380" },
+          { name: "北區", cx: 385, cy: 375, pts: "365,365 395,365 395,385 365,385" },
+          { name: "西區", cx: 365, cy: 392, pts: "350,385 378,385 378,402 350,402" },
+          { name: "中區", cx: 386, cy: 390, pts: "378,385 395,385 395,396 378,396" },
+          { name: "東區", cx: 406, cy: 392, pts: "395,385 420,385 420,404 395,404" },
+          { name: "南區", cx: 378, cy: 408, pts: "355,402 395,402 395,418 355,418" },
+          { name: "南屯區", cx: 340, cy: 395, pts: "325,375 350,385 355,418 325,415" },
+          { name: "烏日區", cx: 345, cy: 425, pts: "325,415 375,418 375,435 325,425" },
+          { name: "大里區", cx: 395, cy: 418, pts: "375,418 415,404 415,428 375,435" },
+          { name: "太平區", cx: 445, cy: 395, pts: "415,380 455,365 485,395 420,415" },
+          { name: "霧峰區", cx: 415, cy: 432, pts: "375,435 420,415 455,425 385,435" },
+          { name: "和平區", cx: 615, cy: 285, pts: "535,235 735,195 715,325 545,395 485,395 455,365 515,365 525,315" }
         ],
-        props: `<polygon points="625,275 648,238 670,275" fill="#047857"/><polygon points="642,248 648,238 654,248 648,252" fill="#fff"/>`
+        props: `<polygon points="625,275 648,238 670,275" fill="#334E58"/><polygon points="642,248 648,238 654,248 648,252" fill="#f7f4f0"/>`
       },
       changhua: {
         base: "M355,185 L485,175 L545,295 L535,445 L415,515 L295,485 L315,335 Z",
         districts: [
-          { name: "伸港鄉", cx: 385, cy: 195, fill: "#bae6fd", pts: "355,185 415,180 405,215 350,215" },
-          { name: "線西鄉", cx: 365, cy: 225, fill: "#a7f3d0", pts: "350,215 405,215 395,245 340,245" },
-          { name: "和美鎮", cx: 425, cy: 215, fill: "#fde68a", pts: "415,180 455,180 445,245 395,245" },
-          { name: "彰化市", cx: 475, cy: 215, fill: "#fecaca", pts: "455,180 485,175 505,245 445,245" },
-          { name: "鹿港鎮", cx: 355, cy: 265, fill: "#fed7aa", pts: "340,245 395,245 385,295 330,295" },
-          { name: "秀水鄉", cx: 415, cy: 265, fill: "#bbf7d0", pts: "395,245 445,245 435,285 385,285" },
-          { name: "花壇鄉", cx: 465, cy: 265, fill: "#99e2b4", pts: "445,245 505,245 515,285 435,285" },
-          { name: "福興鄉", cx: 345, cy: 315, fill: "#a7f3d0", pts: "330,295 385,295 375,345 315,335" },
-          { name: "埔鹽鄉", cx: 395, cy: 315, fill: "#86efac", pts: "385,285 425,285 415,345 375,345" },
-          { name: "大村鄉", cx: 455, cy: 305, fill: "#ddd6fe", pts: "425,285 485,285 475,325 415,325" },
-          { name: "芬園鄉", cx: 515, cy: 295, fill: "#6ee7b7", pts: "485,285 515,285 545,295 535,345 475,325" },
-          { name: "芳苑鄉", cx: 325, cy: 395, fill: "#bae6fd", pts: "315,335 375,345 365,445 305,435" },
-          { name: "二林鎮", cx: 385, cy: 395, fill: "#fde68a", pts: "375,345 415,345 415,445 365,445" },
-          { name: "溪湖鎮", cx: 425, cy: 355, fill: "#fed7aa", pts: "415,325 445,325 445,375 415,375" },
-          { name: "埔心鄉", cx: 455, cy: 345, fill: "#bbf7d0", pts: "445,325 475,325 475,365 445,365" },
-          { name: "員林市", cx: 495, cy: 345, fill: "#fecaca", pts: "475,325 535,345 525,375 475,365" },
-          { name: "永靖鄉", cx: 465, cy: 380, fill: "#a7f3d0", pts: "445,365 485,365 485,395 445,395" },
-          { name: "社頭鄉", cx: 515, cy: 385, fill: "#86efac", pts: "485,365 525,375 535,405 485,395" },
-          { name: "埤頭鄉", cx: 425, cy: 415, fill: "#99e2b4", pts: "415,375 445,375 445,445 415,445" },
-          { name: "田尾鄉", cx: 465, cy: 412, fill: "#fde047", pts: "445,395 485,395 485,428 445,428" },
-          { name: "田中鎮", cx: 515, cy: 418, fill: "#ddd6fe", pts: "485,395 535,405 535,445 485,428" },
-          { name: "北斗鎮", cx: 465, cy: 442, fill: "#fed7aa", pts: "445,428 485,428 485,458 445,458" },
-          { name: "二水鄉", cx: 515, cy: 455, fill: "#6ee7b7", pts: "485,428 535,445 505,475 485,458" },
-          { name: "大城鄉", cx: 335, cy: 468, fill: "#a7f3d0", pts: "305,435 365,445 365,495 295,485" },
-          { name: "竹塘鄉", cx: 395, cy: 475, fill: "#bbf7d0", pts: "365,445 425,445 425,505 365,495" },
-          { name: "溪州鄉", cx: 455, cy: 482, fill: "#86efac", pts: "425,445 485,458 505,475 415,515 425,505" }
+          { name: "伸港鄉", cx: 385, cy: 195, pts: "355,185 415,180 405,215 350,215" },
+          { name: "線西鄉", cx: 365, cy: 225, pts: "350,215 405,215 395,245 340,245" },
+          { name: "和美鎮", cx: 425, cy: 215, pts: "415,180 455,180 445,245 395,245" },
+          { name: "彰化市", cx: 475, cy: 215, pts: "455,180 485,175 505,245 445,245" },
+          { name: "鹿港鎮", cx: 355, cy: 265, pts: "340,245 395,245 385,295 330,295" },
+          { name: "秀水鄉", cx: 415, cy: 265, pts: "395,245 445,245 435,285 385,285" },
+          { name: "花壇鄉", cx: 465, cy: 265, pts: "445,245 505,245 515,285 435,285" },
+          { name: "福興鄉", cx: 345, cy: 315, pts: "330,295 385,295 375,345 315,335" },
+          { name: "埔鹽鄉", cx: 395, cy: 315, pts: "385,285 425,285 415,345 375,345" },
+          { name: "大村鄉", cx: 455, cy: 305, pts: "425,285 485,285 475,325 415,325" },
+          { name: "芬園鄉", cx: 515, cy: 295, pts: "485,285 515,285 545,295 535,345 475,325" },
+          { name: "芳苑鄉", cx: 325, cy: 395, pts: "315,335 375,345 365,445 305,435" },
+          { name: "二林鎮", cx: 385, cy: 395, pts: "375,345 415,345 415,445 365,445" },
+          { name: "溪湖鎮", cx: 425, cy: 355, pts: "415,325 445,325 445,375 415,375" },
+          { name: "埔心鄉", cx: 455, cy: 345, pts: "445,325 475,325 475,365 445,365" },
+          { name: "員林市", cx: 495, cy: 345, pts: "475,325 535,345 525,375 475,365" },
+          { name: "永靖鄉", cx: 465, cy: 380, pts: "445,365 485,365 485,395 445,395" },
+          { name: "社頭鄉", cx: 515, cy: 385, pts: "485,365 525,375 535,405 485,395" },
+          { name: "埤頭鄉", cx: 425, cy: 415, pts: "415,375 445,375 445,445 415,445" },
+          { name: "田尾鄉", cx: 465, cy: 412, pts: "445,395 485,395 485,428 445,428" },
+          { name: "田中鎮", cx: 515, cy: 418, pts: "485,395 535,405 535,445 485,428" },
+          { name: "北斗鎮", cx: 465, cy: 442, pts: "445,428 485,428 485,458 445,458" },
+          { name: "二水鄉", cx: 515, cy: 455, pts: "485,428 535,445 505,475 485,458" },
+          { name: "大城鄉", cx: 335, cy: 468, pts: "305,435 365,445 365,495 295,485" },
+          { name: "竹塘鄉", cx: 395, cy: 475, pts: "365,445 425,445 425,505 365,495" },
+          { name: "溪州鄉", cx: 455, cy: 482, pts: "425,445 485,458 505,475 415,515 425,505" }
         ],
-        props: `<circle cx="465" cy="410" r="6" fill="#ec4899"/><circle cx="473" cy="414" r="5" fill="#f59e0b"/>`
+        props: `<circle cx="465" cy="410" r="6" fill="#FCBFB7"/><circle cx="473" cy="414" r="5" fill="#334E58"/>`
       },
       nantou: {
         base: "M355,225 L485,175 L615,215 L595,385 L545,535 L415,525 L345,395 Z",
         districts: [
-          { name: "國姓鄉", cx: 435, cy: 235, fill: "#a7f3d0", pts: "385,205 485,175 485,265 415,265" },
-          { name: "仁愛鄉", cx: 545, cy: 245, fill: "#6ee7b7", pts: "485,175 615,215 595,325 495,305 485,265" },
-          { name: "草屯鎮", cx: 385, cy: 265, fill: "#fde68a", pts: "355,225 385,205 415,265 405,305 345,295" },
-          { name: "埔里鎮", cx: 465, cy: 295, fill: "#fed7aa", pts: "415,265 485,265 495,305 465,335 425,315" },
-          { name: "南投市", cx: 375, cy: 325, fill: "#fecaca", pts: "345,295 405,305 405,355 345,345" },
-          { name: "中寮鄉", cx: 425, cy: 345, fill: "#bbf7d0", pts: "405,305 425,315 445,365 405,365" },
-          { name: "魚池鄉", cx: 468, cy: 355, fill: "#bae6fd", pts: "425,315 465,335 495,305 495,385 445,365" },
-          { name: "名間鄉", cx: 375, cy: 375, fill: "#99e2b4", pts: "345,345 405,355 405,405 345,395" },
-          { name: "集集鎮", cx: 425, cy: 385, fill: "#ddd6fe", pts: "405,365 445,365 445,405 405,405" },
-          { name: "水里鄉", cx: 468, cy: 405, fill: "#86efac", pts: "445,365 495,385 485,435 445,425" },
-          { name: "竹山鎮", cx: 385, cy: 455, fill: "#a7f3d0", pts: "345,395 405,405 415,525 365,485" },
-          { name: "鹿谷鄉", cx: 435, cy: 455, fill: "#bbf7d0", pts: "405,405 445,405 445,425 455,495 415,525" },
-          { name: "信義鄉", cx: 535, cy: 435, fill: "#fde047", pts: "495,305 595,325 595,385 545,535 455,495 445,425 485,435 495,385" }
+          { name: "國姓鄉", cx: 435, cy: 235, pts: "385,205 485,175 485,265 415,265" },
+          { name: "仁愛鄉", cx: 545, cy: 245, pts: "485,175 615,215 595,325 495,305 485,265" },
+          { name: "草屯鎮", cx: 385, cy: 265, pts: "355,225 385,205 415,265 405,305 345,295" },
+          { name: "埔里鎮", cx: 465, cy: 295, pts: "415,265 485,265 495,305 465,335 425,315" },
+          { name: "南投市", cx: 375, cy: 325, pts: "345,295 405,305 405,355 345,345" },
+          { name: "中寮鄉", cx: 425, cy: 345, pts: "405,305 425,315 445,365 405,365" },
+          { name: "魚池鄉", cx: 468, cy: 355, pts: "425,315 465,335 495,305 495,385 445,365" },
+          { name: "名間鄉", cx: 375, cy: 375, pts: "345,345 405,355 405,405 345,395" },
+          { name: "集集鎮", cx: 425, cy: 385, pts: "405,365 445,365 445,405 405,405" },
+          { name: "水里鄉", cx: 468, cy: 405, pts: "445,365 495,385 485,435 445,425" },
+          { name: "竹山鎮", cx: 385, cy: 455, pts: "345,395 405,405 415,525 365,485" },
+          { name: "鹿谷鄉", cx: 435, cy: 455, pts: "405,405 445,405 445,425 455,495 415,525" },
+          { name: "信義鄉", cx: 535, cy: 435, pts: "495,305 595,325 595,385 545,535 455,495 445,425 485,435 495,385" }
         ],
-        props: `<ellipse cx="468" cy="355" rx="14" ry="8" fill="#38bdf8"/><polygon points="525,445 552,398 578,445" fill="#047857"/><polygon points="544,412 552,398 560,412 552,416" fill="#fff"/>`
+        props: `<ellipse cx="468" cy="355" rx="14" ry="8" fill="#334E58"/><polygon points="525,445 552,398 578,445" fill="#334E58"/><polygon points="544,412 552,398 560,412 552,416" fill="#f7f4f0"/>`
       },
       yunlin: {
         base: "M275,275 L465,245 L585,275 L565,425 L415,445 L265,415 Z",
         districts: [
-          { name: "麥寮鄉", cx: 305, cy: 295, fill: "#bae6fd", pts: "275,275 345,265 345,315 270,315" },
-          { name: "崙背鄉", cx: 375, cy: 285, fill: "#a7f3d0", pts: "345,265 405,255 405,305 345,315" },
-          { name: "二崙鄉", cx: 435, cy: 275, fill: "#bbf7d0", pts: "405,255 455,248 455,295 405,305" },
-          { name: "西螺鎮", cx: 485, cy: 268, fill: "#fde68a", pts: "455,248 515,258 505,295 455,295" },
-          { name: "莿桐鄉", cx: 525, cy: 285, fill: "#99e2b4", pts: "515,258 555,268 545,305 505,295" },
-          { name: "林內鄉", cx: 565, cy: 285, fill: "#6ee7b7", pts: "555,268 585,275 575,315 545,305" },
-          { name: "臺西鄉", cx: 295, cy: 335, fill: "#a7f3d0", pts: "270,315 335,315 335,355 268,355" },
-          { name: "東勢鄉", cx: 355, cy: 335, fill: "#86efac", pts: "335,315 385,305 385,345 335,355" },
-          { name: "褒忠鄉", cx: 405, cy: 325, fill: "#ddd6fe", pts: "385,305 425,305 425,345 385,345" },
-          { name: "虎尾鎮", cx: 455, cy: 318, fill: "#fed7aa", pts: "425,305 485,295 485,345 425,345" },
-          { name: "斗南鎮", cx: 495, cy: 345, fill: "#bbf7d0", pts: "485,295 525,305 525,365 485,365" },
-          { name: "斗六市", cx: 545, cy: 335, fill: "#fecaca", pts: "525,305 575,315 565,365 525,365" },
-          { name: "四湖鄉", cx: 295, cy: 375, fill: "#bae6fd", pts: "268,355 335,355 335,395 265,395" },
-          { name: "元長鄉", cx: 365, cy: 375, fill: "#99e2b4", pts: "335,355 395,345 395,395 335,395" },
-          { name: "土庫鎮", cx: 425, cy: 365, fill: "#fde68a", pts: "395,345 455,345 455,385 395,385" },
-          { name: "大埤鄉", cx: 475, cy: 385, fill: "#a7f3d0", pts: "455,345 485,365 495,415 455,415" },
-          { name: "古坑鄉", cx: 535, cy: 395, fill: "#86efac", pts: "495,365 565,365 565,425 495,415" },
-          { name: "口湖鄉", cx: 295, cy: 412, fill: "#a7f3d0", pts: "265,395 335,395 335,432 265,415" },
-          { name: "水林鄉", cx: 365, cy: 415, fill: "#bbf7d0", pts: "335,395 395,395 395,442 335,432" },
-          { name: "北港鎮", cx: 425, cy: 415, fill: "#fed7aa", pts: "395,385 455,385 455,440 395,442" }
+          { name: "麥寮鄉", cx: 305, cy: 295, pts: "275,275 345,265 345,315 270,315" },
+          { name: "崙背鄉", cx: 375, cy: 285, pts: "345,265 405,255 405,305 345,315" },
+          { name: "二崙鄉", cx: 435, cy: 275, pts: "405,255 455,248 455,295 405,305" },
+          { name: "西螺鎮", cx: 485, cy: 268, pts: "455,248 515,258 505,295 455,295" },
+          { name: "莿桐鄉", cx: 525, cy: 285, pts: "515,258 555,268 545,305 505,295" },
+          { name: "林內鄉", cx: 565, cy: 285, pts: "555,268 585,275 575,315 545,305" },
+          { name: "臺西鄉", cx: 295, cy: 335, pts: "270,315 335,315 335,355 268,355" },
+          { name: "東勢鄉", cx: 355, cy: 335, pts: "335,315 385,305 385,345 335,355" },
+          { name: "褒忠鄉", cx: 405, cy: 325, pts: "385,305 425,305 425,345 385,345" },
+          { name: "虎尾鎮", cx: 455, cy: 318, pts: "425,305 485,295 485,345 425,345" },
+          { name: "斗南鎮", cx: 495, cy: 345, pts: "485,295 525,305 525,365 485,365" },
+          { name: "斗六市", cx: 545, cy: 335, pts: "525,305 575,315 565,365 525,365" },
+          { name: "四湖鄉", cx: 295, cy: 375, pts: "268,355 335,355 335,395 265,395" },
+          { name: "元長鄉", cx: 365, cy: 375, pts: "335,355 395,345 395,395 335,395" },
+          { name: "土庫鎮", cx: 425, cy: 365, pts: "395,345 455,345 455,385 395,385" },
+          { name: "大埤鄉", cx: 475, cy: 385, pts: "455,345 485,365 495,415 455,415" },
+          { name: "古坑鄉", cx: 535, cy: 395, pts: "495,365 565,365 565,425 495,415" },
+          { name: "口湖鄉", cx: 295, cy: 412, pts: "265,395 335,395 335,432 265,415" },
+          { name: "水林鄉", cx: 365, cy: 415, pts: "335,395 395,395 395,442 335,432" },
+          { name: "北港鎮", cx: 425, cy: 415, pts: "395,385 455,385 455,440 395,442" }
         ],
-        props: `<rect x="415" y="405" width="12" height="8" rx="1" fill="#f97316"/>`
+        props: `<rect x="415" y="405" width="12" height="8" rx="1" fill="#33261D"/>`
       },
       chiayi_city: {
         base: "M335,285 L565,275 L585,415 L345,425 Z",
         districts: [
-          { name: "西區", cx: 405, cy: 350, fill: "#fde68a", pts: "335,285 455,280 455,420 345,425" },
-          { name: "東區", cx: 515, cy: 350, fill: "#fde047", pts: "455,280 565,275 585,415 455,420" }
+          { name: "西區", cx: 405, cy: 350, pts: "335,285 455,280 455,420 345,425" },
+          { name: "東區", cx: 515, cy: 350, pts: "455,280 565,275 585,415 455,420" }
         ],
-        props: `<rect x="495" y="335" width="14" height="10" rx="1" fill="#92400e"/><polygon points="493,335 502,328 511,335" fill="#78350f"/>`
+        props: `<rect x="495" y="335" width="14" height="10" rx="1" fill="#33261D"/><polygon points="493,335 502,328 511,335" fill="#334E58"/>`
       },
       chiayi_county: {
         base: "M255,315 L445,255 L645,235 L665,395 L535,475 L345,455 L245,415 Z",
         districts: [
-          { name: "東石鄉", cx: 285, cy: 345, fill: "#bae6fd", pts: "255,315 325,295 325,365 250,365" },
-          { name: "六腳鄉", cx: 345, cy: 315, fill: "#a7f3d0", pts: "325,295 375,275 375,335 325,345" },
-          { name: "新港鄉", cx: 395, cy: 295, fill: "#bbf7d0", pts: "375,275 425,260 425,315 375,325" },
-          { name: "溪口鄉", cx: 445, cy: 275, fill: "#99e2b4", pts: "425,260 465,252 465,295 425,305" },
-          { name: "大林鎮", cx: 485, cy: 268, fill: "#fde68a", pts: "465,252 515,248 515,295 465,295" },
-          { name: "梅山鄉", cx: 545, cy: 265, fill: "#6ee7b7", pts: "515,248 585,242 575,295 515,295" },
-          { name: "布袋鎮", cx: 280, cy: 395, fill: "#a7f3d0", pts: "250,365 325,365 325,425 245,415" },
-          { name: "朴子市", cx: 345, cy: 365, fill: "#fed7aa", pts: "325,345 375,335 375,385 325,385" },
-          { name: "太保市", cx: 395, cy: 345, fill: "#fecaca", pts: "375,325 425,315 425,365 375,365" },
-          { name: "民雄鄉", cx: 445, cy: 325, fill: "#ddd6fe", pts: "425,305 475,295 475,345 425,345" },
-          { name: "竹崎鄉", cx: 515, cy: 318, fill: "#86efac", pts: "475,295 555,295 545,355 475,345" },
-          { name: "義竹鄉", cx: 345, cy: 415, fill: "#bbf7d0", pts: "325,385 375,385 375,445 325,435" },
-          { name: "鹿草鄉", cx: 395, cy: 395, fill: "#99e2b4", pts: "375,365 425,365 425,425 375,415" },
-          { name: "水上鄉", cx: 435, cy: 385, fill: "#fde68a", pts: "425,345 465,345 465,405 425,405" },
-          { name: "中埔鄉", cx: 485, cy: 385, fill: "#a7f3d0", pts: "465,345 515,355 505,435 455,425" },
-          { name: "番路鄉", cx: 535, cy: 375, fill: "#6ee7b7", pts: "515,355 565,355 555,415 505,415" },
-          { name: "大埔鄉", cx: 525, cy: 445, fill: "#86efac", pts: "455,425 555,415 535,475 445,455" },
-          { name: "阿里山鄉", cx: 615, cy: 325, fill: "#fde047", pts: "555,295 585,242 645,235 665,395 555,415 565,355 545,355" }
+          { name: "東石鄉", cx: 285, cy: 345, pts: "255,315 325,295 325,365 250,365" },
+          { name: "六腳鄉", cx: 345, cy: 315, pts: "325,295 375,275 375,335 325,345" },
+          { name: "新港鄉", cx: 395, cy: 295, pts: "375,275 425,260 425,315 375,325" },
+          { name: "溪口鄉", cx: 445, cy: 275, pts: "425,260 465,252 465,295 425,305" },
+          { name: "大林鎮", cx: 485, cy: 268, pts: "465,252 515,248 515,295 465,295" },
+          { name: "梅山鄉", cx: 545, cy: 265, pts: "515,248 585,242 575,295 515,295" },
+          { name: "布袋鎮", cx: 280, cy: 395, pts: "250,365 325,365 325,425 245,415" },
+          { name: "朴子市", cx: 345, cy: 365, pts: "325,345 375,335 375,385 325,385" },
+          { name: "太保市", cx: 395, cy: 345, pts: "375,325 425,315 425,365 375,365" },
+          { name: "民雄鄉", cx: 445, cy: 325, pts: "425,305 475,295 475,345 425,345" },
+          { name: "竹崎鄉", cx: 515, cy: 318, pts: "475,295 555,295 545,355 475,345" },
+          { name: "義竹鄉", cx: 345, cy: 415, pts: "325,385 375,385 375,445 325,435" },
+          { name: "鹿草鄉", cx: 395, cy: 395, pts: "375,365 425,365 425,425 375,415" },
+          { name: "水上鄉", cx: 435, cy: 385, pts: "425,345 465,345 465,405 425,405" },
+          { name: "中埔鄉", cx: 485, cy: 385, pts: "465,345 515,355 505,435 455,425" },
+          { name: "番路鄉", cx: 535, cy: 375, pts: "515,355 565,355 555,415 505,415" },
+          { name: "大埔鄉", cx: 525, cy: 445, pts: "455,425 555,415 535,475 445,455" },
+          { name: "阿里山鄉", cx: 615, cy: 325, pts: "555,295 585,242 645,235 665,395 555,415 565,355 545,355" }
         ],
-        props: `<polygon points="602,315 622,280 642,315" fill="#059669"/><circle cx="595" cy="335" r="7" fill="#047857"/><circle cx="635" cy="340" r="7" fill="#047857"/>`
+        props: `<polygon points="602,315 622,280 642,315" fill="#334E58"/><circle cx="595" cy="335" r="7" fill="#33261D"/>`
       },
       tainan: {
         base: "M275,245 L465,205 L565,275 L535,455 L385,515 L265,425 Z",
         districts: [
-          { name: "北門區", cx: 305, cy: 265, fill: "#bae6fd", pts: "275,245 345,230 345,285 270,285" },
-          { name: "學甲區", cx: 365, cy: 255, fill: "#a7f3d0", pts: "345,230 405,220 405,275 345,285" },
-          { name: "鹽水區", cx: 425, cy: 235, fill: "#bbf7d0", pts: "405,220 465,205 465,255 405,275" },
-          { name: "新營區", cx: 465, cy: 255, fill: "#fecaca", pts: "435,245 495,235 495,275 435,285" },
-          { name: "白河區", cx: 525, cy: 255, fill: "#6ee7b7", pts: "495,235 565,275 535,315 495,275" },
-          { name: "將軍區", cx: 295, cy: 305, fill: "#99e2b4", pts: "270,285 335,285 335,325 268,325" },
-          { name: "佳里區", cx: 355, cy: 305, fill: "#fde68a", pts: "335,285 395,275 395,325 335,325" },
-          { name: "麻豆區", cx: 415, cy: 305, fill: "#fed7aa", pts: "395,275 455,275 455,325 395,325" },
-          { name: "六甲區", cx: 485, cy: 305, fill: "#86efac", pts: "455,275 535,315 515,345 455,325" },
-          { name: "七股區", cx: 295, cy: 355, fill: "#bae6fd", pts: "268,325 345,325 345,385 265,375" },
-          { name: "善化區", cx: 395, cy: 355, fill: "#ddd6fe", pts: "345,325 445,325 445,375 345,375" },
-          { name: "玉井區", cx: 485, cy: 355, fill: "#a7f3d0", pts: "445,325 535,315 545,385 465,385" },
-          { name: "安南區", cx: 315, cy: 405, fill: "#a7f3d0", pts: "265,375 365,385 365,425 265,425" },
-          { name: "永康區", cx: 395, cy: 405, fill: "#fde68a", pts: "365,375 435,375 435,425 365,425" },
-          { name: "左鎮區", cx: 475, cy: 405, fill: "#fde047", pts: "435,385 545,385 535,455 445,435" },
-          { name: "安平區", cx: 305, cy: 445, fill: "#fed7aa", pts: "265,425 345,425 345,465 295,465" },
-          { name: "中西區", cx: 365, cy: 445, fill: "#fecaca", pts: "345,425 395,425 395,465 345,465" },
-          { name: "仁德區", cx: 385, cy: 485, fill: "#bbf7d0", pts: "335,465 445,435 455,485 385,515" },
-          { name: "關廟區", cx: 475, cy: 465, fill: "#99e2b4", pts: "445,435 535,455 455,485" }
+          { name: "北門區", cx: 305, cy: 265, pts: "275,245 345,230 345,285 270,285" },
+          { name: "學甲區", cx: 365, cy: 255, pts: "345,230 405,220 405,275 345,285" },
+          { name: "鹽水區", cx: 425, cy: 235, pts: "405,220 465,205 465,255 405,275" },
+          { name: "新營區", cx: 465, cy: 255, pts: "435,245 495,235 495,275 435,285" },
+          { name: "白河區", cx: 525, cy: 255, pts: "495,235 565,275 535,315 495,275" },
+          { name: "將軍區", cx: 295, cy: 305, pts: "270,285 335,285 335,325 268,325" },
+          { name: "佳里區", cx: 355, cy: 305, pts: "335,285 395,275 395,325 335,325" },
+          { name: "麻豆區", cx: 415, cy: 305, pts: "395,275 455,275 455,325 395,325" },
+          { name: "六甲區", cx: 485, cy: 305, pts: "455,275 535,315 515,345 455,325" },
+          { name: "七股區", cx: 295, cy: 355, pts: "268,325 345,325 345,385 265,375" },
+          { name: "善化區", cx: 395, cy: 355, pts: "345,325 445,325 445,375 345,375" },
+          { name: "玉井區", cx: 485, cy: 355, pts: "445,325 535,315 545,385 465,385" },
+          { name: "安南區", cx: 315, cy: 405, pts: "265,375 365,385 365,425 265,425" },
+          { name: "永康區", cx: 395, cy: 405, pts: "365,375 435,375 435,425 365,425" },
+          { name: "左鎮區", cx: 475, cy: 405, pts: "435,385 545,385 535,455 445,435" },
+          { name: "安平區", cx: 305, cy: 445, pts: "265,425 345,425 345,465 295,465" },
+          { name: "中西區", cx: 365, cy: 445, pts: "345,425 395,425 395,465 345,465" },
+          { name: "仁德區", cx: 385, cy: 485, pts: "335,465 445,435 455,485 385,515" },
+          { name: "關廟區", cx: 475, cy: 465, pts: "445,435 535,455 455,485" }
         ],
-        props: `<polygon points="468,402 478,386 488,402" fill="#92400e"/><rect x="355" y="438" width="11" height="8" rx="1" fill="#fff"/>`
+        props: `<polygon points="468,402 478,386 488,402" fill="#33261D"/><rect x="355" y="438" width="11" height="8" rx="1" fill="#f7f4f0"/>`
       },
       kaohsiung: {
         base: "M535,145 L625,185 L565,355 L465,485 L375,565 L315,515 L365,385 L445,255 Z",
         districts: [
-          { name: "那瑪夏區", cx: 545, cy: 185, fill: "#6ee7b7", pts: "535,145 585,165 565,225 505,205" },
-          { name: "桃源區", cx: 585, cy: 245, fill: "#34d399", pts: "585,165 625,185 595,315 535,285 565,225" },
-          { name: "甲仙區", cx: 515, cy: 255, fill: "#a7f3d0", pts: "505,205 565,225 535,285 485,275" },
-          { name: "六龜區", cx: 545, cy: 325, fill: "#86efac", pts: "485,275 535,285 595,315 565,355 505,345" },
-          { name: "茂林區", cx: 535, cy: 375, fill: "#6ee7b7", pts: "505,345 565,355 525,405 495,385" },
-          { name: "杉林區", cx: 475, cy: 315, fill: "#bbf7d0", pts: "445,255 485,275 505,345 455,335" },
-          { name: "內門區", cx: 425, cy: 335, fill: "#99e2b4", pts: "415,305 455,335 445,375 395,365" },
-          { name: "旗山區", cx: 465, cy: 365, fill: "#fde68a", pts: "455,335 505,345 495,395 445,375" },
-          { name: "美濃區", cx: 495, cy: 405, fill: "#fed7aa", pts: "465,385 525,405 485,435 455,415" },
-          { name: "田寮區", cx: 405, cy: 395, fill: "#ddd6fe", pts: "395,365 445,375 435,415 385,405" },
-          { name: "燕巢區", cx: 415, cy: 435, fill: "#a7f3d0", pts: "385,405 445,415 445,455 385,445" },
-          { name: "岡山區", cx: 365, cy: 435, fill: "#bbf7d0", pts: "345,415 385,405 385,455 345,455" },
-          { name: "大樹區", cx: 455, cy: 455, fill: "#86efac", pts: "445,415 485,435 465,485 435,475" },
-          { name: "左營區", cx: 355, cy: 475, fill: "#fde68a", pts: "335,455 385,455 385,495 335,495" },
-          { name: "三民區", cx: 375, cy: 505, fill: "#fecaca", pts: "355,495 405,495 405,525 355,525" },
-          { name: "鳳山區", cx: 415, cy: 505, fill: "#fed7aa", pts: "405,485 455,485 435,535 405,525" },
-          { name: "旗津區", cx: 335, cy: 525, fill: "#bae6fd", pts: "315,515 355,495 355,545 335,545" },
-          { name: "小港區", cx: 385, cy: 545, fill: "#99e2b4", pts: "355,525 435,535 375,565 355,545" }
+          { name: "那瑪夏區", cx: 545, cy: 185, pts: "535,145 585,165 565,225 505,205" },
+          { name: "桃源區", cx: 585, cy: 245, pts: "585,165 625,185 595,315 535,285 565,225" },
+          { name: "甲仙區", cx: 515, cy: 255, pts: "505,205 565,225 535,285 485,275" },
+          { name: "六龜區", cx: 545, cy: 325, pts: "485,275 535,285 595,315 565,355 505,345" },
+          { name: "茂林區", cx: 535, cy: 375, pts: "505,345 565,355 525,405 495,385" },
+          { name: "杉林區", cx: 475, cy: 315, pts: "445,255 485,275 505,345 455,335" },
+          { name: "內門區", cx: 425, cy: 335, pts: "415,305 455,335 445,375 395,365" },
+          { name: "旗山區", cx: 465, cy: 365, pts: "455,335 505,345 495,395 445,375" },
+          { name: "美濃區", cx: 495, cy: 405, pts: "465,385 525,405 485,435 455,415" },
+          { name: "田寮區", cx: 405, cy: 395, pts: "395,365 445,375 435,415 385,405" },
+          { name: "燕巢區", cx: 415, cy: 435, pts: "385,405 445,415 445,455 385,445" },
+          { name: "岡山區", cx: 365, cy: 435, pts: "345,415 385,405 385,455 345,455" },
+          { name: "大樹區", cx: 455, cy: 455, pts: "445,415 485,435 465,485 435,475" },
+          { name: "左營區", cx: 355, cy: 475, pts: "335,455 385,455 385,495 335,495" },
+          { name: "三民區", cx: 375, cy: 505, pts: "355,495 405,495 405,525 355,525" },
+          { name: "鳳山區", cx: 415, cy: 505, pts: "405,485 455,485 435,535 405,525" },
+          { name: "旗津區", cx: 335, cy: 525, pts: "315,515 355,495 355,545 335,545" },
+          { name: "小港區", cx: 385, cy: 545, pts: "355,525 435,535 375,565 355,545" }
         ],
-        props: `<polygon points="575,235 595,202 615,235" fill="#047857"/><rect x="368" y="498" width="10" height="14" fill="#fff"/>`
+        props: `<polygon points="575,235 595,202 615,235" fill="#334E58"/><rect x="368" y="498" width="10" height="14" fill="#f7f4f0"/>`
       },
       pingtung: {
         base: "M385,175 L525,165 L545,355 L525,525 L485,595 L435,545 L415,415 L365,295 Z",
         districts: [
-          { name: "高樹鄉", cx: 445, cy: 195, fill: "#a7f3d0", pts: "385,175 485,170 475,225 380,215" },
-          { name: "三地門鄉", cx: 505, cy: 205, fill: "#6ee7b7", pts: "485,170 525,165 535,235 475,225" },
-          { name: "屏東市", cx: 405, cy: 245, fill: "#fecaca", pts: "380,215 435,225 435,265 375,265" },
-          { name: "內埔鄉", cx: 455, cy: 245, fill: "#fde68a", pts: "435,225 485,225 485,275 435,265" },
-          { name: "霧臺鄉", cx: 515, cy: 255, fill: "#34d399", pts: "485,225 535,235 545,285 485,275" },
-          { name: "萬丹鄉", cx: 395, cy: 285, fill: "#bbf7d0", pts: "365,295 375,265 425,265 425,305" },
-          { name: "潮州鎮", cx: 445, cy: 295, fill: "#fed7aa", pts: "425,265 475,275 475,315 425,305" },
-          { name: "泰武鄉", cx: 505, cy: 305, fill: "#86efac", pts: "475,275 545,285 535,335 475,315" },
-          { name: "東港鎮", cx: 395, cy: 335, fill: "#bae6fd", pts: "365,295 425,305 425,355 385,355" },
-          { name: "萬巒鄉", cx: 455, cy: 335, fill: "#99e2b4", pts: "425,305 475,315 475,355 425,355" },
-          { name: "來義鄉", cx: 505, cy: 355, fill: "#6ee7b7", pts: "475,315 535,335 535,385 475,355" },
-          { name: "枋寮鄉", cx: 435, cy: 385, fill: "#a7f3d0", pts: "385,355 475,355 465,415 415,415" },
-          { name: "春日鄉", cx: 505, cy: 405, fill: "#86efac", pts: "475,355 535,385 525,435 465,415" },
-          { name: "枋山鄉", cx: 445, cy: 445, fill: "#bbf7d0", pts: "415,415 465,415 465,475 425,475" },
-          { name: "獅子鄉", cx: 495, cy: 455, fill: "#99e2b4", pts: "465,415 525,435 525,485 465,475" },
-          { name: "車城鄉", cx: 445, cy: 505, fill: "#fde68a", pts: "425,475 475,475 475,525 435,525" },
-          { name: "牡丹鄉", cx: 505, cy: 505, fill: "#6ee7b7", pts: "475,475 525,485 525,525 475,525" },
-          { name: "滿州鄉", cx: 505, cy: 545, fill: "#a7f3d0", pts: "475,525 525,525 505,575 475,565" },
-          { name: "恆春鎮", cx: 455, cy: 555, fill: "#fde047", pts: "435,525 475,525 475,565 485,595 435,545" },
-          { name: "琉球鄉", cx: 325, cy: 365, fill: "#fcd34d", pts: "310,355 340,352 344,375 314,378" }
+          { name: "高樹鄉", cx: 445, cy: 195, pts: "385,175 485,170 475,225 380,215" },
+          { name: "三地門鄉", cx: 505, cy: 205, pts: "485,170 525,165 535,235 475,225" },
+          { name: "屏東市", cx: 405, cy: 245, pts: "380,215 435,225 435,265 375,265" },
+          { name: "內埔鄉", cx: 455, cy: 245, pts: "435,225 485,225 485,275 435,265" },
+          { name: "霧臺鄉", cx: 515, cy: 255, pts: "485,225 535,235 545,285 485,275" },
+          { name: "萬丹鄉", cx: 395, cy: 285, pts: "365,295 375,265 425,265 425,305" },
+          { name: "潮州鎮", cx: 445, cy: 295, pts: "425,265 475,275 475,315 425,305" },
+          { name: "泰武鄉", cx: 505, cy: 305, pts: "475,275 545,285 535,335 475,315" },
+          { name: "東港鎮", cx: 395, cy: 335, pts: "365,295 425,305 425,355 385,355" },
+          { name: "萬巒鄉", cx: 455, cy: 335, pts: "425,305 475,315 475,355 425,355" },
+          { name: "來義鄉", cx: 505, cy: 355, pts: "475,315 535,335 535,385 475,355" },
+          { name: "枋寮鄉", cx: 435, cy: 385, pts: "385,355 475,355 465,415 415,415" },
+          { name: "春日鄉", cx: 505, cy: 405, pts: "475,355 535,385 525,435 465,415" },
+          { name: "枋山鄉", cx: 445, cy: 445, pts: "415,415 465,415 465,475 425,475" },
+          { name: "獅子鄉", cx: 495, cy: 455, pts: "465,415 525,435 525,485 465,475" },
+          { name: "車城鄉", cx: 445, cy: 505, pts: "425,475 475,475 475,525 435,525" },
+          { name: "牡丹鄉", cx: 505, cy: 505, pts: "475,475 525,485 525,525 475,525" },
+          { name: "滿州鄉", cx: 505, cy: 545, pts: "475,525 525,525 505,575 475,565" },
+          { name: "恆春鎮", cx: 455, cy: 555, pts: "435,525 475,525 475,565 485,595 435,545" },
+          { name: "琉球鄉", cx: 325, cy: 365, pts: "310,355 340,352 344,375 314,378" }
         ],
-        props: `<rect x="462" y="575" width="4" height="12" fill="#fff"/><circle cx="464" cy="574" r="2.5" fill="#ef4444"/><ellipse cx="327" cy="372" rx="22" ry="14" fill="#b45309" opacity="0.4"/>`
+        props: `<rect x="462" y="575" width="4" height="12" fill="#f7f4f0"/><circle cx="464" cy="574" r="2.5" fill="#FCBFB7"/><ellipse cx="327" cy="372" rx="22" ry="14" fill="#33261D" opacity="0.4"/>`
       }
     };
 
@@ -778,6 +778,9 @@
     };
 
     const COUNTY_META = { taoyuan: "01", newtaipei: "02", yilan: "03", hualien: "04", penghu: "05" };
+
+    // 莫蘭迪大地輪替色票（#A69888 暖沙、#b5a898 淺駝、#9a8d7e 陶褐、#c3b7a9 霧米、#8b837e 岩灰）
+    const MORANDI_PALETTE = ["#A69888", "#b5a898", "#9a8d7e", "#c3b7a9", "#8b837e"];
 
     let viewMode = "taiwan";
     let activeCountyKey = null;
@@ -821,18 +824,19 @@
       const cfg = CUSTOM_COUNTY_MAPS[countyKey];
       let html = `
         <ellipse cx="470" cy="365" rx="285" ry="225" fill="url(#shoalRing)" />
-        <ellipse cx="470" cy="365" rx="255" ry="198" fill="none" stroke="rgba(255,255,255,0.55)" stroke-width="2" stroke-dasharray="14 10" />
-        <g filter="drop-shadow(0 24px 30px rgba(15,23,42,0.34))">
-          <path d="${cfg.base}" transform="translate(0, 22)" fill="#78716c" />
-          <path d="${cfg.base}" transform="translate(0, 10)" fill="#f5f5f4" />
+        <ellipse cx="470" cy="365" rx="255" ry="198" fill="none" stroke="rgba(252,191,183,0.45)" stroke-width="2" stroke-dasharray="14 10" />
+        <g filter="drop-shadow(0 24px 30px rgba(51,38,29,0.45))">
+          <path d="${cfg.base}" transform="translate(0, 22)" fill="#33261D" />
+          <path d="${cfg.base}" transform="translate(0, 10)" fill="#f3eee8" />
         </g>
       `;
-      cfg.districts.forEach(d => {
+      cfg.districts.forEach((d, idx) => {
         const hasNote = Boolean(cData.notes[d.name]);
+        const baseFill = MORANDI_PALETTE[idx % MORANDI_PALETTE.length];
         html += `
           <g class="district" data-dname="${d.name}" data-cx="${d.cx}" data-cy="${d.cy}">
-            <polygon class="d-shape" points="${d.pts}" fill="${hasNote ? "#fde047" : d.fill}" stroke="${hasNote ? "#f59e0b" : "#ffffff"}" stroke-width="${hasNote ? 2.4 : 1.6}" stroke-linejoin="round"/>
-            <text class="dist-lbl" x="${d.cx}" y="${d.cy + 4}" font-size="${cfg.districts.length > 20 ? 9.5 : 11}" font-weight="800" fill="#0f172a" text-anchor="middle" pointer-events="none">${d.name}</text>
+            <polygon class="d-shape" points="${d.pts}" fill="${hasNote ? "#FCBFB7" : baseFill}" stroke="#f7f4f0" stroke-width="${hasNote ? 2.2 : 1.6}" stroke-linejoin="round"/>
+            <text class="dist-lbl" x="${d.cx}" y="${d.cy + 4}" font-size="${cfg.districts.length > 20 ? 9.5 : 11}" font-weight="800" fill="#33261D" text-anchor="middle" pointer-events="none">${d.name}</text>
           </g>
         `;
       });
@@ -942,7 +946,7 @@
       scale = 1; panX = 0; panY = 0;
       applyView();
 
-      document.getElementById("brandSub").textContent = "TAIWAN DIORAMA · 全台 22 縣市 × 368 鄉鎮市區完整真實輪廓";
+      document.getElementById("brandSub").textContent = "TAIWAN DIORAMA · 莫蘭迪大地配色版（22 縣市 × 368 行政區）";
       document.getElementById("mainTitle").textContent = "台灣全島群像（22 縣市）";
       document.getElementById("subHint").textContent = "第 1 次點擊聚焦縣市，第 2 次點擊隱藏台灣並展開該縣市真實行政區微縮圖";
       populateSelect();
