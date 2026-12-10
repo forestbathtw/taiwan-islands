@@ -145,8 +145,14 @@
       50% { transform: translateY(-5px); }
     }
 
-    /* 手機版專屬調整：介紹列由下往上浮出，區域縮圖調整在介紹列上方 */
+    /* 手機版專屬調整：進入區域地圖時隱藏上方資訊卡空出地圖空間，介紹列由下往上浮出，縮圖在介紹列上方 */
     @media (max-width: 768px) {
+      body.county-mode-mobile .hud-top > .hud-box:first-child {
+        display: none;
+      }
+      body.county-mode-mobile .hud-top {
+        justify-content: flex-end;
+      }
       .drawer,
       .drawer.expanded {
         top: auto;
@@ -856,7 +862,12 @@
       return window.innerWidth <= 768;
     }
 
-    function syncMobileDrawerState() {
+    function syncMobileMode() {
+      if (isMobileView() && viewMode === "county") {
+        document.body.classList.add("county-mode-mobile");
+      } else {
+        document.body.classList.remove("county-mode-mobile");
+      }
       if (isMobileView() && drawer.classList.contains("open")) {
         document.body.classList.add("drawer-open-mobile");
       } else {
@@ -866,7 +877,7 @@
 
     function closeDrawer() {
       drawer.classList.remove("open", "expanded");
-      syncMobileDrawerState();
+      syncMobileMode();
       countyDetailMap.querySelectorAll(".district").forEach(d => d.classList.remove("active"));
       if (viewMode === "county" && activeCountyKey) {
         const cData = TAIWAN_DB[activeCountyKey];
@@ -964,7 +975,7 @@
       drillBtn.onclick = () => enterCountyDetail(key);
       drawer.classList.remove("expanded");
       drawer.classList.add("open");
-      syncMobileDrawerState();
+      syncMobileMode();
     }
 
     function enterCountyDetail(key) {
@@ -978,6 +989,7 @@
       miniTaiwanBtn.classList.add("show");
       drillBtn.classList.remove("show");
       closeDrawer();
+      syncMobileMode();
 
       scale = 1; panX = 0; panY = 0;
       applyView();
@@ -996,12 +1008,10 @@
       const el = countyDetailMap.querySelector(`.district[data-dname="${dName}"]`);
       if (el) {
         if (isMobileView()) {
-          // 手機版：介紹列在下方展開，地圖微縮並往上移至上方空間
-          scale = 0.65;
+          scale = 0.78;
           panX = 0;
-          panY = -110;
+          panY = -135;
         } else {
-          // 電腦版：維持原本往左延伸至左側 1/3 處的互動邏輯
           scale = 0.85;
           const leftZoneOffset = Math.max(240, window.innerWidth * 0.33);
           panX = -leftZoneOffset + (490 - 465) * scale;
@@ -1028,7 +1038,7 @@
       }
       drillBtn.classList.remove("show");
       drawer.classList.add("open", "expanded");
-      syncMobileDrawerState();
+      syncMobileMode();
     }
 
     function backToTaiwan() {
@@ -1039,6 +1049,7 @@
       backTaiwanBtn.classList.remove("show");
       miniTaiwanBtn.classList.remove("show");
       closeDrawer();
+      syncMobileMode();
       document.querySelectorAll(".county").forEach(el => el.classList.remove("active"));
 
       scale = 1; panX = 0; panY = 0;
@@ -1082,7 +1093,7 @@
       closeDrawer();
     });
 
-    window.addEventListener("resize", syncMobileDrawerState);
+    window.addEventListener("resize", syncMobileMode);
 
     jumpSelect.onchange = e => {
       const val = e.target.value;
@@ -1097,8 +1108,8 @@
     document.querySelectorAll("[data-time]").forEach(btn => btn.onclick = () => {
       document.querySelectorAll("[data-time]").forEach(b => b.classList.remove("active"));
       btn.classList.add("active");
-      document.body.className = document.body.className.replace(/time-\w+/, `time-${btn.dataset.time}`);
-      syncMobileDrawerState();
+      document.body.className = `time-${btn.dataset.time}`;
+      syncMobileMode();
     });
 
     document.getElementById("lblToggle").onclick = function() {
