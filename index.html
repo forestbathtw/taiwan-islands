@@ -3,14 +3,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>台灣微縮群島｜博物誌多層次配色版</title>
+  <title>台灣微縮群島｜博物誌協調配色版</title>
   <style>
     :root {
       --sky-top: #9bc9dc; --sky-bottom: #E8F1F2;
       --sea-light: #247BA0; --sea-deep: #006494;
       --mtn-far: #7B9E89; --mtn-near: #334E58;
-      --panel-bg: rgba(232, 241, 242, 0.94);
-      --ink: #13293D; --muted: #334E58; --accent: #006494; --highlight: #F0A202;
+      --panel-bg: rgba(232, 241, 242, 0.95);
+      --ink: #13293D; --muted: #334E58; --accent: #006494; --highlight: #F6BD60;
     }
     body.time-dawn {
       --sky-top: #3A3042; --sky-bottom: #FFE19C;
@@ -47,12 +47,12 @@
 
     .hud-top { position: fixed; top: 14px; left: 14px; right: 14px; z-index: 30; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 10px; pointer-events: none; }
     .hud-box { pointer-events: auto; background: var(--panel-bg); backdrop-filter: blur(12px); border: 1px solid rgba(255,255,255,0.65); border-radius: 16px; box-shadow: 0 10px 28px rgba(14,20,40,0.2); padding: 10px 14px; }
-    .brand-sub { font-size: 0.68rem; font-weight: 800; letter-spacing: 1.5px; color: #D95D39; }
+    .brand-sub { font-size: 0.68rem; font-weight: 800; letter-spacing: 1.5px; color: #334E58; }
     .title-row { display: flex; align-items: center; gap: 8px; margin-top: 2px; flex-wrap: wrap; }
     .title-row h1 { font-size: 1.06rem; font-weight: 800; }
     select.jump-select { border: 1px solid #7B9E89; background: #fff; color: #13293D; border-radius: 8px; padding: 3px 8px; font-size: 0.82rem; font-weight: 700; cursor: pointer; }
     .back-btn {
-      display: none; border: none; background: #F18805; color: #fff;
+      display: none; border: none; background: #334E58; color: #FFE19C;
       padding: 4px 10px; border-radius: 8px; font-size: 0.8rem; font-weight: 800; cursor: pointer;
     }
     .back-btn.show { display: inline-flex; align-items: center; gap: 4px; }
@@ -73,8 +73,8 @@
 
     .county, .district { cursor: pointer; }
     .county .c-shape, .district .d-shape { transition: filter 0.18s ease, stroke 0.18s ease; }
-    .county:hover .c-shape, .district:hover .d-shape { filter: brightness(1.07); }
-    .county.active .c-shape, .district.active .d-shape { stroke: #F0A202; stroke-width: 3.2; filter: brightness(1.06); }
+    .county:hover .c-shape, .district:hover .d-shape { filter: brightness(1.06); }
+    .county.active .c-shape, .district.active .d-shape { stroke: #13293D; stroke-width: 3; filter: brightness(1.05); }
 
     .pill { cursor: pointer; transition: opacity 0.2s, transform 0.2s; }
     .pill:hover { transform: translateY(-2px); }
@@ -83,7 +83,7 @@
     .zoom-hud { position: fixed; bottom: 14px; left: 14px; z-index: 25; display: flex; align-items: center; gap: 6px; padding: 6px 10px; }
     .z-btn { width: 28px; height: 28px; border-radius: 8px; border: 1px solid #7B9E89; background: #fff; color: #13293D; font-weight: 800; cursor: pointer; }
 
-    /* 右側介紹抽屜：支援點擊行政區時往左延伸擴大 */
+    /* 右側介紹抽屜：點擊行政區時往左延伸到畫面左側 1/3 處（佔畫面右側 2/3） */
     .drawer {
       position: fixed;
       top: 82px;
@@ -97,18 +97,18 @@
       border-radius: 18px;
       box-shadow: 0 16px 36px rgba(14,20,40,0.28);
       z-index: 40;
-      padding: 20px;
+      padding: 22px 26px;
       overflow-y: auto;
       display: none;
       flex-direction: column;
-      gap: 12px;
-      transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease;
+      gap: 14px;
+      transition: width 0.38s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease;
     }
     .drawer.open { display: flex; }
     .drawer.expanded {
-      width: 520px;
-      max-width: calc(100vw - 240px);
-      box-shadow: 0 20px 44px rgba(14,20,40,0.34);
+      width: calc(66.67vw - 28px);
+      max-width: calc(100vw - 28px);
+      box-shadow: 0 20px 46px rgba(14,20,40,0.34);
     }
     @media (max-width: 768px) {
       .drawer.expanded {
@@ -118,19 +118,19 @@
     }
 
     .drawer-top { display: flex; justify-content: space-between; align-items: center; }
-    .chip { font-size: 0.78rem; font-weight: 800; padding: 4px 10px; border-radius: 999px; background: #FFE19C; color: #33261D; }
+    .chip { font-size: 0.78rem; font-weight: 800; padding: 4px 10px; border-radius: 999px; background: #FFE19C; color: #13293D; }
     .x-btn { width: 30px; height: 30px; border-radius: 50%; border: none; background: rgba(123,158,137,0.28); color: var(--ink); font-weight: 800; cursor: pointer; }
-    .d-title { font-size: 1.15rem; font-weight: 800; }
-    .d-sum { font-size: 0.88rem; line-height: 1.55; padding: 10px 12px; border-radius: 10px; background: rgba(123,158,137,0.18); border-left: 3px solid #F18805; }
-    .d-note { font-size: 0.86rem; line-height: 1.65; }
+    .d-title { font-size: 1.2rem; font-weight: 800; }
+    .d-sum { font-size: 0.92rem; line-height: 1.65; padding: 12px 14px; border-radius: 10px; background: rgba(123,158,137,0.18); border-left: 3px solid #006494; }
+    .d-note { font-size: 0.9rem; line-height: 1.7; }
     .drill-cta {
-      border: none; background: linear-gradient(135deg, #F18805 0%, #D95D39 100%); color: #fff; padding: 10px 14px;
+      border: none; background: #006494; color: #E8F1F2; padding: 10px 14px;
       border-radius: 10px; font-size: 0.88rem; font-weight: 800; cursor: pointer;
       display: none; justify-content: center; align-items: center; gap: 6px;
-      box-shadow: 0 6px 16px rgba(217, 93, 57, 0.3);
+      box-shadow: 0 6px 16px rgba(0, 100, 148, 0.25);
     }
     .drill-cta.show { display: flex; }
-    .drill-cta:hover { filter: brightness(1.06); }
+    .drill-cta:hover { background: #13293D; }
 
     .mini-taiwan-dock {
       position: fixed;
@@ -143,7 +143,7 @@
       gap: 4px;
       background: var(--panel-bg);
       backdrop-filter: blur(10px);
-      border: 1.5px solid #DB9D47;
+      border: 1.5px solid #7B9E89;
       border-radius: 18px;
       padding: 8px 12px;
       box-shadow: 0 10px 24px rgba(14, 20, 40, 0.28);
@@ -154,7 +154,7 @@
     .mini-taiwan-dock.show { display: flex; }
     .mini-taiwan-dock:hover {
       transform: translateY(-4px) scale(1.05);
-      border-color: #F0A202;
+      border-color: #FFE19C;
     }
     .mini-taiwan-dock span {
       font-size: 0.72rem;
@@ -173,8 +173,8 @@
     <defs>
       <radialGradient id="sunHalo" cx="50%" cy="50%" r="50%">
         <stop offset="0%" stop-color="#FFE19C" stop-opacity="0.95" />
-        <stop offset="45%" stop-color="#F0A202" stop-opacity="0.32" />
-        <stop offset="100%" stop-color="#F0A202" stop-opacity="0" />
+        <stop offset="45%" stop-color="#F6BD60" stop-opacity="0.32" />
+        <stop offset="100%" stop-color="#F6BD60" stop-opacity="0" />
       </radialGradient>
     </defs>
     <g class="sky-el sky-day">
@@ -188,7 +188,7 @@
       <circle cx="180" cy="65" r="2" fill="#E8F1F2" /><circle cx="340" cy="100" r="1.6" fill="#FFE19C" />
       <circle cx="510" cy="54" r="2.2" fill="#E8F1F2" /><circle cx="690" cy="88" r="1.6" fill="#FCBFB7" />
       <circle cx="880" cy="52" r="2" fill="#FFE19C" /><circle cx="1040" cy="82" r="1.8" fill="#E8F1F2" />
-      <circle cx="1320" cy="70" r="2.2" fill="#EDFFD9" />
+      <circle cx="1320" cy="70" r="2.2" fill="#E8F1F2" />
     </g>
     <path class="mtn-path" d="M0,340 L0,245 Q190,185 380,238 T780,212 T1180,232 L1440,205 L1440,340 Z" fill="var(--mtn-far)" />
     <path class="mtn-path" d="M0,340 L0,275 Q240,225 460,268 T940,242 L1440,235 L1440,340 Z" fill="var(--mtn-near)" />
@@ -196,13 +196,13 @@
 
   <div class="hud-top">
     <div class="hud-box">
-      <div class="brand-sub" id="brandSub">TAIWAN DIORAMA · 博物誌礦石與山海色譜</div>
+      <div class="brand-sub" id="brandSub">TAIWAN DIORAMA · 莫蘭迪霧松綠與暖沙調和色譜</div>
       <div class="title-row">
         <button class="back-btn" id="backTaiwanBtn">⬅ 返回台灣全島</button>
         <h1 id="mainTitle">台灣全島群像（22 縣市）</h1>
         <select id="jumpSelect" class="jump-select"></select>
       </div>
-      <div class="sub-txt" id="subHint">第 1 次點擊聚焦縣市，第 2 次點擊展開行政區圖；點擊行政區擴大介紹，點其他區域縮回</div>
+      <div class="sub-txt" id="subHint">第 1 次點擊聚焦縣市，第 2 次點擊展開行政區圖；點擊行政區展開左側 1/3 大版面介紹</div>
     </div>
 
     <div class="hud-box toolbar">
@@ -224,7 +224,7 @@
       <path d="M62,14 C72,12 80,18 82,26 C84,32 78,40 75,52 C71,68 67,92 61,112 C57,122 52,128 48,128 C44,128 40,118 35,108 C28,94 18,84 14,70 C10,56 13,40 20,26 C28,14 48,16 62,14 Z"
             fill="#7B9E89" stroke="#E8F1F2" stroke-width="2.2"/>
       <polygon points="44,68 51,54 58,68" fill="#13293D"/>
-      <circle cx="12" cy="66" r="4.2" fill="#F0A202" stroke="#E8F1F2" stroke-width="1.2"/>
+      <circle cx="12" cy="66" r="4.2" fill="#FFE19C" stroke="#E8F1F2" stroke-width="1.2"/>
     </svg>
     <span>返回全島</span>
   </div>
@@ -234,8 +234,8 @@
       <svg id="taiwanMap" class="map-svg" viewBox="0 0 980 690">
         <defs>
           <radialGradient id="shoalRing" cx="50%" cy="50%" r="50%">
-            <stop offset="52%" stop-color="#1B98E0" stop-opacity="0.42" />
-            <stop offset="80%" stop-color="#247BA0" stop-opacity="0.18" />
+            <stop offset="52%" stop-color="#1B98E0" stop-opacity="0.38" />
+            <stop offset="80%" stop-color="#247BA0" stop-opacity="0.16" />
             <stop offset="100%" stop-color="#006494" stop-opacity="0" />
           </radialGradient>
         </defs>
@@ -245,73 +245,75 @@
         <ellipse cx="275" cy="396" rx="48" ry="36" fill="url(#shoalRing)" />
 
         <g transform="translate(360, 275)">
-          <ellipse cx="0" cy="14" rx="22" ry="10" fill="#33261D"/><ellipse cx="0" cy="11" rx="22" ry="10" fill="#DB9D47"/>
+          <ellipse cx="0" cy="14" rx="22" ry="10" fill="#33261D"/><ellipse cx="0" cy="11" rx="22" ry="10" fill="#C4B7A6"/>
           <line x1="-6" y1="10" x2="-6" y2="-10" stroke="#E8F1F2" stroke-width="2"/><path d="M-6,-10 L-13,-15 M-6,-10 L1,-15 M-6,-10 L-6,-2" stroke="#E8F1F2" stroke-width="1.5"/>
           <line x1="7" y1="11" x2="7" y2="-7" stroke="#E8F1F2" stroke-width="2"/><path d="M7,-7 L1,-12 M7,-7 L13,-12 M7,-7 L7,0" stroke="#E8F1F2" stroke-width="1.5"/>
         </g>
         <g transform="translate(335, 445)">
-          <ellipse cx="0" cy="6" rx="12" ry="4" fill="rgba(232,241,242,0.4)"/><polygon points="-7,4 7,4 4,8 -4,8" fill="#33261D"/><polygon points="0,-9 0,3 6,3" fill="#E8F1F2"/><polygon points="-1,-6 -1,3 -5,3" fill="#FF784F"/>
+          <ellipse cx="0" cy="6" rx="12" ry="4" fill="rgba(232,241,242,0.4)"/><polygon points="-7,4 7,4 4,8 -4,8" fill="#33261D"/><polygon points="0,-9 0,3 6,3" fill="#E8F1F2"/><polygon points="-1,-6 -1,3 -5,3" fill="#FFE19C"/>
         </g>
         <g transform="translate(712, 295)">
-          <ellipse cx="0" cy="6" rx="12" ry="4" fill="rgba(232,241,242,0.4)"/><polygon points="-7,4 7,4 4,8 -4,8" fill="#33261D"/><polygon points="0,-9 0,3 6,3" fill="#E8F1F2"/><polygon points="-1,-6 -1,3 -5,3" fill="#F0A202"/>
+          <ellipse cx="0" cy="6" rx="12" ry="4" fill="rgba(232,241,242,0.4)"/><polygon points="-7,4 7,4 4,8 -4,8" fill="#33261D"/><polygon points="0,-9 0,3 6,3" fill="#E8F1F2"/><polygon points="-1,-6 -1,3 -5,3" fill="#FCBFB7"/>
         </g>
 
-        <g filter="drop-shadow(0 24px 28px rgba(14,20,40,0.45))">
+        <g filter="drop-shadow(0 24px 28px rgba(14,20,40,0.42))">
           <path d="M585,96 L630,98 L658,106 L674,142 L656,204 L644,248 L616,418 L562,576 L516,646 L474,578 L444,506 L396,494 L376,442 L378,402 L394,354 L424,302 L454,256 L490,200 L512,174 L518,142 L578,104 Z" transform="translate(0, 22)" fill="#33261D" />
           <path d="M585,96 L630,98 L658,106 L674,142 L656,204 L644,248 L616,418 L562,576 L516,646 L474,578 L444,506 L396,494 L376,442 L378,402 L394,354 L424,302 L454,256 L490,200 L512,174 L518,142 L578,104 Z" transform="translate(0, 10)" fill="#E8F1F2" />
         </g>
 
+        <!-- 離島（協調霧松綠與柔霧暖杏） -->
         <g class="county" data-key="lianjiang" data-cx="255" data-cy="140">
           <ellipse cx="255" cy="147" rx="22" ry="12" fill="#33261D"/><ellipse class="c-shape" cx="255" cy="140" rx="22" ry="12" fill="#7B9E89" stroke="#E8F1F2" stroke-width="1.6"/>
-          <rect x="253" y="132" width="4" height="7" fill="#E8F1F2"/><circle cx="255" cy="131" r="2.2" fill="#D95D39"/>
+          <rect x="253" y="132" width="4" height="7" fill="#E8F1F2"/><circle cx="255" cy="131" r="2.2" fill="#33261D"/>
         </g>
         <g class="county" data-key="kinmen" data-cx="225" data-cy="255">
-          <ellipse cx="225" cy="262" rx="26" ry="14" fill="#33261D"/><ellipse class="c-shape" cx="225" cy="255" rx="26" ry="14" fill="#DB9D47" stroke="#E8F1F2" stroke-width="1.6"/>
-          <rect x="220" y="249" width="8" height="6" rx="1" fill="#D95D39"/>
+          <ellipse cx="225" cy="262" rx="26" ry="14" fill="#33261D"/><ellipse class="c-shape" cx="225" cy="255" rx="26" ry="14" fill="#A69888" stroke="#E8F1F2" stroke-width="1.6"/>
+          <rect x="220" y="249" width="8" height="6" rx="1" fill="#33261D"/>
         </g>
         <g class="county" data-key="penghu" data-cx="275" data-cy="392">
-          <ellipse cx="275" cy="401" rx="28" ry="16" fill="#33261D"/><ellipse class="c-shape" cx="275" cy="392" rx="28" ry="16" fill="#F0A202" stroke="#E8F1F2" stroke-width="1.8"/>
+          <ellipse cx="275" cy="401" rx="28" ry="16" fill="#33261D"/><ellipse class="c-shape" cx="275" cy="392" rx="28" ry="16" fill="#FFE19C" stroke="#E8F1F2" stroke-width="1.8"/>
           <polygon points="266,392 272,379 280,382 282,393" fill="#33261D"/>
         </g>
 
-        <g class="county" data-key="keelung" data-cx="644" data-cy="108"><polygon class="c-shape" points="630,98 658,106 650,118 630,116" fill="#7B9E89" stroke="#E8F1F2" stroke-width="1.5"/></g>
-        <g class="county" data-key="taipei" data-cx="615" data-cy="122"><polygon class="c-shape" points="602,110 630,110 630,136 602,136" fill="#FFE19C" stroke="#E8F1F2" stroke-width="1.5"/></g>
+        <!-- 台灣本島 19 縣市：低飽和霧松綠 / 鼠尾草 / 暖沙調和色系，重點縣市搭配溫潤暖杏與柔霧粉陶 -->
+        <g class="county" data-key="keelung" data-cx="644" data-cy="108"><polygon class="c-shape" points="630,98 658,106 650,118 630,116" fill="#8DA399" stroke="#E8F1F2" stroke-width="1.5"/></g>
+        <g class="county" data-key="taipei" data-cx="615" data-cy="122"><polygon class="c-shape" points="602,110 630,110 630,136 602,136" fill="#B5C4B1" stroke="#E8F1F2" stroke-width="1.5"/></g>
         <g class="county" data-key="newtaipei" data-cx="634" data-cy="148"><path class="c-shape" fill-rule="evenodd" d="M585,96 L630,98 L630,116 L650,118 L658,106 L674,142 L646,166 L584,162 L572,134 L578,104 Z M602,110 L602,136 L630,136 L630,110 Z" fill="#7B9E89" stroke="#E8F1F2" stroke-width="1.6"/></g>
-        <g class="county" data-key="taoyuan" data-cx="555" data-cy="158"><polygon class="c-shape" points="518,142 578,104 572,134 584,162 564,194 512,174" fill="#F0A202" stroke="#E8F1F2" stroke-width="1.8"/></g>
-        <g class="county" data-key="hsinchu_city" data-cx="506" data-cy="192"><polygon class="c-shape" points="490,200 512,174 524,186 520,204" fill="#FFE19C" stroke="#E8F1F2" stroke-width="1.5"/></g>
-        <g class="county" data-key="hsinchu_county" data-cx="548" data-cy="208"><polygon class="c-shape" points="512,174 564,194 588,218 544,240 520,204 524,186" fill="#A69888" stroke="#E8F1F2" stroke-width="1.5"/></g>
+        <g class="county" data-key="taoyuan" data-cx="555" data-cy="158"><polygon class="c-shape" points="518,142 578,104 572,134 584,162 564,194 512,174" fill="#FFE19C" stroke="#E8F1F2" stroke-width="1.8"/></g>
+        <g class="county" data-key="hsinchu_city" data-cx="506" data-cy="192"><polygon class="c-shape" points="490,200 512,174 524,186 520,204" fill="#C4B7A6" stroke="#E8F1F2" stroke-width="1.5"/></g>
+        <g class="county" data-key="hsinchu_county" data-cx="548" data-cy="208"><polygon class="c-shape" points="512,174 564,194 588,218 544,240 520,204 524,186" fill="#94B09F" stroke="#E8F1F2" stroke-width="1.5"/></g>
         <g class="county" data-key="yilan" data-cx="625" data-cy="202"><polygon class="c-shape" points="584,162 646,166 674,142 656,204 644,248 588,218 564,194" fill="#FCBFB7" stroke="#E8F1F2" stroke-width="1.6"/></g>
-        <g class="county" data-key="miaoli" data-cx="492" data-cy="242"><polygon class="c-shape" points="490,200 520,204 544,240 524,274 454,256" fill="#DB9D47" stroke="#E8F1F2" stroke-width="1.5"/></g>
-        <g class="county" data-key="taichung" data-cx="495" data-cy="292"><polygon class="c-shape" points="454,256 524,274 582,286 554,324 468,310 424,302" fill="#8fb39d" stroke="#E8F1F2" stroke-width="1.5"/></g>
-        <g class="county" data-key="changhua" data-cx="426" data-cy="334"><polygon class="c-shape" points="424,302 468,310 452,364 394,354" fill="#EDFFD9" stroke="#E8F1F2" stroke-width="1.5"/></g>
+        <g class="county" data-key="miaoli" data-cx="492" data-cy="242"><polygon class="c-shape" points="490,200 520,204 544,240 524,274 454,256" fill="#A69888" stroke="#E8F1F2" stroke-width="1.5"/></g>
+        <g class="county" data-key="taichung" data-cx="495" data-cy="292"><polygon class="c-shape" points="454,256 524,274 582,286 554,324 468,310 424,302" fill="#8DA399" stroke="#E8F1F2" stroke-width="1.5"/></g>
+        <g class="county" data-key="changhua" data-cx="426" data-cy="334"><polygon class="c-shape" points="424,302 468,310 452,364 394,354" fill="#B5C4B1" stroke="#E8F1F2" stroke-width="1.5"/></g>
         <g class="county" data-key="nantou" data-cx="512" data-cy="354"><polygon class="c-shape" points="468,310 554,324 574,352 552,406 452,364" fill="#7B9E89" stroke="#E8F1F2" stroke-width="1.5"/></g>
-        <g class="county" data-key="hualien" data-cx="602" data-cy="332"><polygon class="c-shape" points="544,240 588,218 644,248 616,418 552,406 574,352 554,324 582,286 524,274" fill="#FF784F" stroke="#E8F1F2" stroke-width="1.6"/></g>
-        <g class="county" data-key="yunlin" data-cx="412" data-cy="382"><polygon class="c-shape" points="394,354 452,364 446,408 378,402" fill="#FFE19C" stroke="#E8F1F2" stroke-width="1.5"/></g>
-        <g class="county" data-key="chiayi_city" data-cx="422" data-cy="424"><polygon class="c-shape" points="408,414 436,414 436,434 408,434" fill="#FCBFB7" stroke="#E8F1F2" stroke-width="1.5"/></g>
-        <g class="county" data-key="chiayi_county" data-cx="464" data-cy="424"><path class="c-shape" fill-rule="evenodd" d="M378,402 L446,408 L452,364 L524,394 L504,448 L456,446 L376,442 Z M408,414 L408,434 L436,434 L436,414 Z" fill="#A69888" stroke="#E8F1F2" stroke-width="1.5"/></g>
-        <g class="county" data-key="tainan" data-cx="408" data-cy="474"><polygon class="c-shape" points="376,442 456,446 444,506 396,494" fill="#DB9D47" stroke="#E8F1F2" stroke-width="1.5"/></g>
-        <g class="county" data-key="kaohsiung" data-cx="474" data-cy="492"><polygon class="c-shape" points="456,446 504,448 524,394 536,456 496,556 444,506" fill="#8fb39d" stroke="#E8F1F2" stroke-width="1.5"/></g>
-        <g class="county" data-key="taitung" data-cx="562" data-cy="486"><polygon class="c-shape" points="524,394 552,406 616,418 562,576 526,564 536,456" fill="#A69888" stroke="#E8F1F2" stroke-width="1.5"/></g>
-        <g class="county" data-key="pingtung" data-cx="512" data-cy="584"><polygon class="c-shape" points="444,506 496,556 536,456 526,564 562,576 516,646 474,578" fill="#EDFFD9" stroke="#E8F1F2" stroke-width="1.5"/></g>
+        <g class="county" data-key="hualien" data-cx="602" data-cy="332"><polygon class="c-shape" points="544,240 588,218 644,248 616,418 552,406 574,352 554,324 582,286 524,274" fill="#E5987E" stroke="#E8F1F2" stroke-width="1.6"/></g>
+        <g class="county" data-key="yunlin" data-cx="412" data-cy="382"><polygon class="c-shape" points="394,354 452,364 446,408 378,402" fill="#C4B7A6" stroke="#E8F1F2" stroke-width="1.5"/></g>
+        <g class="county" data-key="chiayi_city" data-cx="422" data-cy="424"><polygon class="c-shape" points="408,414 436,414 436,434 408,434" fill="#FFE19C" stroke="#E8F1F2" stroke-width="1.5"/></g>
+        <g class="county" data-key="chiayi_county" data-cx="464" data-cy="424"><path class="c-shape" fill-rule="evenodd" d="M378,402 L446,408 L452,364 L524,394 L504,448 L456,446 L376,442 Z M408,414 L408,434 L436,434 L436,414 Z" fill="#94B09F" stroke="#E8F1F2" stroke-width="1.5"/></g>
+        <g class="county" data-key="tainan" data-cx="408" data-cy="474"><polygon class="c-shape" points="376,442 456,446 444,506 396,494" fill="#A69888" stroke="#E8F1F2" stroke-width="1.5"/></g>
+        <g class="county" data-key="kaohsiung" data-cx="474" data-cy="492"><polygon class="c-shape" points="456,446 504,448 524,394 536,456 496,556 444,506" fill="#8DA399" stroke="#E8F1F2" stroke-width="1.5"/></g>
+        <g class="county" data-key="taitung" data-cx="562" data-cy="486"><polygon class="c-shape" points="524,394 552,406 616,418 562,576 526,564 536,456" fill="#B5C4B1" stroke="#E8F1F2" stroke-width="1.5"/></g>
+        <g class="county" data-key="pingtung" data-cx="512" data-cy="584"><polygon class="c-shape" points="444,506 496,556 536,456 526,564 562,576 516,646 474,578" fill="#94B09F" stroke="#E8F1F2" stroke-width="1.5"/></g>
 
         <g pointer-events="none">
-          <polygon points="502,354 520,322 538,354" fill="#247BA0"/><polygon points="520,322 538,354 522,354" fill="#13293D"/><polygon points="515,332 520,322 525,332 520,335" fill="#E8F1F2"/>
-          <polygon points="534,276 548,252 562,276" fill="#247BA0"/><polygon points="548,252 562,276 550,276" fill="#13293D"/>
-          <polygon points="492,415 506,390 520,415" fill="#247BA0"/><polygon points="506,390 520,415 508,415" fill="#13293D"/>
+          <polygon points="502,354 520,322 538,354" fill="#334E58"/><polygon points="520,322 538,354 522,354" fill="#13293D"/><polygon points="515,332 520,322 525,332 520,335" fill="#E8F1F2"/>
+          <polygon points="534,276 548,252 562,276" fill="#334E58"/><polygon points="548,252 562,276 550,276" fill="#13293D"/>
+          <polygon points="492,415 506,390 520,415" fill="#334E58"/><polygon points="506,390 520,415 508,415" fill="#13293D"/>
           <circle cx="636" cy="148" r="5.5" fill="#13293D"/><circle cx="645" cy="152" r="4.5" fill="#334E58"/>
-          <circle cx="628" cy="208" r="6" fill="#3A3042"/><circle cx="638" cy="215" r="5" fill="#6B6D76"/>
+          <circle cx="628" cy="208" r="6" fill="#334E58"/><circle cx="638" cy="215" r="5" fill="#6B6D76"/>
           <polygon points="548,166 555,154 563,166" fill="#33261D"/>
           <path d="M592,336 Q604,344 612,356" fill="none" stroke="#E8F1F2" stroke-width="3" stroke-linecap="round"/>
-          <rect x="472" y="294" width="9" height="7" rx="1" fill="#E8F1F2"/><polygon points="471,294 476.5,290 482,294" fill="#D95D39"/>
-          <rect x="412" y="476" width="9" height="7" rx="1" fill="#E8F1F2"/><polygon points="411,476 416.5,472 422,476" fill="#D95D39"/>
-          <rect x="514" y="622" width="4" height="11" rx="1" fill="#E8F1F2"/><circle cx="516" cy="621" r="2.5" fill="#D95D39"/>
+          <rect x="472" y="294" width="9" height="7" rx="1" fill="#E8F1F2"/><polygon points="471,294 476.5,290 482,294" fill="#33261D"/>
+          <rect x="412" y="476" width="9" height="7" rx="1" fill="#E8F1F2"/><polygon points="411,476 416.5,472 422,476" fill="#33261D"/>
+          <rect x="514" y="622" width="4" height="11" rx="1" fill="#E8F1F2"/><circle cx="516" cy="621" r="2.5" fill="#33261D"/>
         </g>
 
-        <g class="pill" data-key="taoyuan"><line x1="552" y1="138" x2="552" y2="154" stroke="#13293D" stroke-width="1.5"/><rect x="512" y="116" width="80" height="22" rx="11" fill="#13293D" stroke="#F0A202" stroke-width="1.6"/><text x="521" y="131" font-size="10" font-weight="800" fill="#F0A202">01</text><text x="539" y="131" font-size="10.5" font-weight="700" fill="#E8F1F2">桃園市</text></g>
+        <g class="pill" data-key="taoyuan"><line x1="552" y1="138" x2="552" y2="154" stroke="#13293D" stroke-width="1.5"/><rect x="512" y="116" width="80" height="22" rx="11" fill="#13293D" stroke="#FFE19C" stroke-width="1.6"/><text x="521" y="131" font-size="10" font-weight="800" fill="#FFE19C">01</text><text x="539" y="131" font-size="10.5" font-weight="700" fill="#E8F1F2">桃園市</text></g>
         <g class="pill" data-key="newtaipei"><line x1="638" y1="116" x2="638" y2="138" stroke="#13293D" stroke-width="1.5"/><rect x="598" y="94" width="80" height="22" rx="11" fill="#13293D" stroke="#7B9E89" stroke-width="1.4"/><text x="607" y="109" font-size="10" font-weight="800" fill="#FFE19C">02</text><text x="625" y="109" font-size="10.5" font-weight="700" fill="#E8F1F2">新北市</text></g>
         <g class="pill" data-key="yilan"><line x1="646" y1="186" x2="636" y2="198" stroke="#13293D" stroke-width="1.5"/><rect x="612" y="164" width="80" height="22" rx="11" fill="#13293D" stroke="#FCBFB7" stroke-width="1.4"/><text x="621" y="179" font-size="10" font-weight="800" fill="#FCBFB7">03</text><text x="639" y="179" font-size="10.5" font-weight="700" fill="#E8F1F2">宜蘭縣</text></g>
-        <g class="pill" data-key="hualien"><line x1="606" y1="318" x2="602" y2="334" stroke="#13293D" stroke-width="1.5"/><rect x="568" y="296" width="80" height="22" rx="11" fill="#13293D" stroke="#FF784F" stroke-width="1.4"/><text x="577" y="311" font-size="10" font-weight="800" fill="#FF784F">04</text><text x="595" y="311" font-size="10.5" font-weight="700" fill="#E8F1F2">花蓮縣</text></g>
-        <g class="pill" data-key="penghu"><line x1="275" y1="366" x2="275" y2="380" stroke="#13293D" stroke-width="1.5"/><rect x="235" y="344" width="80" height="22" rx="11" fill="#13293D" stroke="#F0A202" stroke-width="1.4"/><text x="244" y="359" font-size="10" font-weight="800" fill="#F0A202">05</text><text x="262" y="359" font-size="10.5" font-weight="700" fill="#E8F1F2">澎湖縣</text></g>
+        <g class="pill" data-key="hualien"><line x1="606" y1="318" x2="602" y2="334" stroke="#13293D" stroke-width="1.5"/><rect x="568" y="296" width="80" height="22" rx="11" fill="#13293D" stroke="#E5987E" stroke-width="1.4"/><text x="577" y="311" font-size="10" font-weight="800" fill="#E5987E">04</text><text x="595" y="311" font-size="10.5" font-weight="700" fill="#E8F1F2">花蓮縣</text></g>
+        <g class="pill" data-key="penghu"><line x1="275" y1="366" x2="275" y2="380" stroke="#13293D" stroke-width="1.5"/><rect x="235" y="344" width="80" height="22" rx="11" fill="#13293D" stroke="#FFE19C" stroke-width="1.4"/><text x="244" y="359" font-size="10" font-weight="800" fill="#FFE19C">05</text><text x="262" y="359" font-size="10.5" font-weight="700" fill="#E8F1F2">澎湖縣</text></g>
       </svg>
 
       <svg id="countyDetailMap" class="map-svg hidden-layer" viewBox="0 0 980 690"></svg>
@@ -348,7 +350,7 @@
           { name: "七堵區", cx: 385, cy: 385, pts: "315,365 385,335 445,325 465,440 395,435" },
           { name: "暖暖區", cx: 515, cy: 400, pts: "445,325 495,325 535,365 615,375 515,445 465,440" }
         ],
-        props: `<ellipse cx="475" cy="215" rx="18" ry="8" fill="#33261D"/><ellipse cx="475" cy="211" rx="18" ry="8" fill="#DB9D47"/><polygon points="468,211 475,200 482,211" fill="#33261D"/>`
+        props: `<ellipse cx="475" cy="215" rx="18" ry="8" fill="#33261D"/><ellipse cx="475" cy="211" rx="18" ry="8" fill="#C4B7A6"/><polygon points="468,211 475,200 482,211" fill="#33261D"/>`
       },
       taipei: {
         base: "M365,155 L465,145 L535,235 L625,275 L615,385 L545,445 L515,535 L425,515 L395,425 L355,345 L345,245 Z",
@@ -531,7 +533,7 @@
           { name: "金沙鎮", cx: 545, cy: 295, pts: "485,265 595,255 605,325 485,325" },
           { name: "烏坵鄉", cx: 655, cy: 225, pts: "635,210 675,210 675,240 635,240" }
         ],
-        props: `<rect x="405" y="345" width="12" height="8" rx="1" fill="#D95D39"/>`
+        props: `<rect x="405" y="345" width="12" height="8" rx="1" fill="#33261D"/>`
       },
       lianjiang: {
         base: "M355,295 L535,235 L585,345 L415,435 Z",
@@ -541,7 +543,7 @@
           { name: "南竿鄉", cx: 435, cy: 355, pts: "395,335 475,335 475,375 395,375" },
           { name: "莒光鄉", cx: 415, cy: 435, pts: "385,415 445,415 445,455 385,455" }
         ],
-        props: `<rect x="533" y="212" width="4" height="10" fill="#E8F1F2"/><circle cx="535" cy="211" r="2.5" fill="#D95D39"/>`
+        props: `<rect x="533" y="212" width="4" height="10" fill="#E8F1F2"/><circle cx="535" cy="211" r="2.5" fill="#33261D"/>`
       },
       miaoli: {
         base: "M265,305 L385,175 L525,215 L625,355 L555,505 L375,475 L255,415 Z",
@@ -632,7 +634,7 @@
           { name: "竹塘鄉", cx: 395, cy: 475, pts: "365,445 425,445 425,505 365,495" },
           { name: "溪州鄉", cx: 455, cy: 482, pts: "425,445 485,458 505,475 415,515 425,505" }
         ],
-        props: `<circle cx="465" cy="410" r="6" fill="#FF784F"/><circle cx="473" cy="414" r="5" fill="#13293D"/>`
+        props: `<circle cx="465" cy="410" r="6" fill="#FCBFB7"/><circle cx="473" cy="414" r="5" fill="#13293D"/>`
       },
       nantou: {
         base: "M355,225 L485,175 L615,215 L595,385 L545,535 L415,525 L345,395 Z",
@@ -677,7 +679,7 @@
           { name: "水林鄉", cx: 365, cy: 415, pts: "335,395 395,395 395,442 335,432" },
           { name: "北港鎮", cx: 425, cy: 415, pts: "395,385 455,385 455,440 395,442" }
         ],
-        props: `<rect x="415" y="405" width="12" height="8" rx="1" fill="#D95D39"/>`
+        props: `<rect x="415" y="405" width="12" height="8" rx="1" fill="#33261D"/>`
       },
       chiayi_city: {
         base: "M335,285 L565,275 L585,415 L345,425 Z",
@@ -685,7 +687,7 @@
           { name: "西區", cx: 405, cy: 350, pts: "335,285 455,280 455,420 345,425" },
           { name: "東區", cx: 515, cy: 350, pts: "455,280 565,275 585,415 455,420" }
         ],
-        props: `<rect x="495" y="335" width="14" height="10" rx="1" fill="#33261D"/><polygon points="493,335 502,328 511,335" fill="#D95D39"/>`
+        props: `<rect x="495" y="335" width="14" height="10" rx="1" fill="#33261D"/><polygon points="493,335 502,328 511,335" fill="#13293D"/>`
       },
       chiayi_county: {
         base: "M255,315 L445,255 L645,235 L665,395 L535,475 L345,455 L245,415 Z",
@@ -784,7 +786,7 @@
           { name: "恆春鎮", cx: 455, cy: 555, pts: "435,525 475,525 475,565 485,595 435,545" },
           { name: "琉球鄉", cx: 325, cy: 365, pts: "310,355 340,352 344,375 314,378" }
         ],
-        props: `<rect x="462" y="575" width="4" height="12" fill="#E8F1F2"/><circle cx="464" cy="574" r="2.5" fill="#D95D39"/><ellipse cx="327" cy="372" rx="22" ry="14" fill="#33261D" opacity="0.4"/>`
+        props: `<rect x="462" y="575" width="4" height="12" fill="#E8F1F2"/><circle cx="464" cy="574" r="2.5" fill="#33261D"/><ellipse cx="327" cy="372" rx="22" ry="14" fill="#33261D" opacity="0.4"/>`
       }
     };
 
@@ -814,8 +816,10 @@
     };
 
     const COUNTY_META = { taoyuan: "01", newtaipei: "02", yilan: "03", hualien: "04", penghu: "05" };
-    const CURATED_PALETTE = ["#7B9E89", "#EDFFD9", "#FFE19C", "#A69888", "#DB9D47", "#FCBFB7", "#8fb39d"];
-    const ACCENT_PALETTE = ["#F0A202", "#F18805", "#FF784F", "#D95D39"];
+
+    // 統一低飽和莫蘭迪自然大地色譜（霧松綠、鼠尾草、暖沙、陶米），和深藍海面協調不突兀
+    const CURATED_PALETTE = ["#7B9E89", "#94B09F", "#B5C4B1", "#A69888", "#C4B7A6", "#8DA399"];
+    const ACCENT_PALETTE = ["#FFE19C", "#F6BD60", "#FCBFB7", "#E5987E"];
 
     let viewMode = "taiwan";
     let activeCountyKey = null;
@@ -875,11 +879,10 @@
         const fillCol = hasNote
           ? ACCENT_PALETTE[noteIdx++ % ACCENT_PALETTE.length]
           : CURATED_PALETTE[idx % CURATED_PALETTE.length];
-        const textCol = (hasNote && (fillCol === "#D95D39" || fillCol === "#FF784F")) ? "#E8F1F2" : "#13293D";
         html += `
           <g class="district" data-dname="${d.name}" data-cx="${d.cx}" data-cy="${d.cy}">
             <polygon class="d-shape" points="${d.pts}" fill="${fillCol}" stroke="#E8F1F2" stroke-width="${hasNote ? 2.2 : 1.6}" stroke-linejoin="round"/>
-            <text class="dist-lbl" x="${d.cx}" y="${d.cy + 4}" font-size="${cfg.districts.length > 20 ? 9.5 : 11}" font-weight="800" fill="${textCol}" text-anchor="middle" pointer-events="none">${d.name}</text>
+            <text class="dist-lbl" x="${d.cx}" y="${d.cy + 4}" font-size="${cfg.districts.length > 20 ? 9.5 : 11}" font-weight="800" fill="#13293D" text-anchor="middle" pointer-events="none">${d.name}</text>
           </g>
         `;
       });
@@ -943,17 +946,17 @@
       const cData = TAIWAN_DB[key];
       document.getElementById("brandSub").textContent = `${cData.name} · 行政區真實輪廓微縮圖`;
       document.getElementById("mainTitle").textContent = `${cData.name}（獨立分區大圖）`;
-      document.getElementById("subHint").textContent = "點擊行政區擴大右側介紹；點擊介紹以外的區域即可縮回";
+      document.getElementById("subHint").textContent = "點擊行政區展開左側 1/3 大版面介紹；點擊介紹以外的區域即可縮回";
       populateSelect();
     }
 
-    // 點擊行政區：右側介紹列往左延伸擴大，佔用更多閱讀空間
+    // 點擊行政區：右側介紹列往左延伸至畫面左側 1/3 處，同時將選中區域平滑移至左側 1/3 視窗中央
     function handleDistrictClick(dName) {
       countyDetailMap.querySelectorAll(".district").forEach(d => d.classList.toggle("active", d.dataset.dname === dName));
       const el = countyDetailMap.querySelector(`.district[data-dname="${dName}"]`);
       if (el) {
-        scale = 1.45;
-        panX = (490 - Number(el.dataset.cx)) * scale - 160;
+        scale = 1.25;
+        panX = (320 - Number(el.dataset.cx)) * scale;
         panY = (345 - Number(el.dataset.cy)) * scale;
         applyView();
       }
@@ -991,9 +994,9 @@
       scale = 1; panX = 0; panY = 0;
       applyView();
 
-      document.getElementById("brandSub").textContent = "TAIWAN DIORAMA · 博物誌礦石與山海色譜";
+      document.getElementById("brandSub").textContent = "TAIWAN DIORAMA · 莫蘭迪霧松綠與暖沙調和色譜";
       document.getElementById("mainTitle").textContent = "台灣全島群像（22 縣市）";
-      document.getElementById("subHint").textContent = "第 1 次點擊聚焦縣市，第 2 次點擊展開行政區圖；點擊行政區擴大介紹，點其他區域縮回";
+      document.getElementById("subHint").textContent = "第 1 次點擊聚焦縣市，第 2 次點擊展開行政區圖；點擊行政區展開左側 1/3 大版面介紹";
       populateSelect();
     }
 
