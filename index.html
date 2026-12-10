@@ -83,7 +83,6 @@
     .zoom-hud { position: fixed; bottom: 14px; left: 14px; z-index: 25; display: flex; align-items: center; gap: 6px; padding: 6px 10px; }
     .z-btn { width: 28px; height: 28px; border-radius: 8px; border: 1px solid #7B9E89; background: #fff; color: #13293D; font-weight: 800; cursor: pointer; }
 
-    /* 電腦版：右側介紹抽屜，點擊行政區時往左延伸到畫面左側 1/3 處 */
     .drawer {
       position: fixed;
       top: 82px;
@@ -145,8 +144,20 @@
       50% { transform: translateY(-5px); }
     }
 
-    /* 手機版專屬調整：進入區域地圖時隱藏上方資訊卡空出地圖空間，介紹列由下往上浮出，縮圖在介紹列上方 */
+    /* 手機版專屬配置（電腦版維持原樣） */
     @media (max-width: 768px) {
+      /* 第一格只保留選單在最上面，把多餘標題與介紹文字隱藏讓出最大地圖範圍 */
+      .hud-top > .hud-box:first-child .brand-sub,
+      .hud-top > .hud-box:first-child #mainTitle,
+      .hud-top > .hud-box:first-child .sub-txt {
+        display: none;
+      }
+      .hud-top > .hud-box:first-child {
+        padding: 6px 10px;
+      }
+      .hud-top > .hud-box:first-child .title-row {
+        margin-top: 0;
+      }
       body.county-mode-mobile .hud-top > .hud-box:first-child {
         display: none;
       }
@@ -862,6 +873,14 @@
       return window.innerWidth <= 768;
     }
 
+    // 手機版在「台灣全島總覽」預設 70% 讓金門、馬祖、澎湖同時入鏡；進入縣市區域後恢復 100%
+    function getDefaultOverviewView() {
+      if (isMobileView() && viewMode === "taiwan") {
+        return { scale: 0.7, panX: 48, panY: 16 };
+      }
+      return { scale: 1, panX: 0, panY: 0 };
+    }
+
     function syncMobileMode() {
       if (isMobileView() && viewMode === "county") {
         document.body.classList.add("county-mode-mobile");
@@ -883,7 +902,8 @@
         const cData = TAIWAN_DB[activeCountyKey];
         document.getElementById("mainTitle").textContent = `${cData.name}（獨立分區大圖）`;
         jumpSelect.value = "all";
-        scale = 1; panX = 0; panY = 0;
+        const def = getDefaultOverviewView();
+        scale = def.scale; panX = def.panX; panY = def.panY;
         applyView();
       }
     }
@@ -955,9 +975,15 @@
       document.querySelectorAll(".county").forEach(c => c.classList.toggle("active", c.dataset.key === key));
       const el = document.querySelector(`.county[data-key="${key}"]`);
       if (el) {
-        scale = 1.45;
-        panX = (490 - Number(el.dataset.cx)) * scale - 100;
-        panY = (345 - Number(el.dataset.cy)) * scale;
+        if (isMobileView()) {
+          scale = 1.15;
+          panX = (490 - Number(el.dataset.cx)) * scale;
+          panY = (345 - Number(el.dataset.cy)) * scale - 95;
+        } else {
+          scale = 1.45;
+          panX = (490 - Number(el.dataset.cx)) * scale - 100;
+          panY = (345 - Number(el.dataset.cy)) * scale;
+        }
         applyView();
       }
       jumpSelect.value = key;
@@ -991,6 +1017,7 @@
       closeDrawer();
       syncMobileMode();
 
+      // 進入單獨縣市區域圖時，縮放設為 100% 正常大小方便觀看
       scale = 1; panX = 0; panY = 0;
       applyView();
 
@@ -1052,7 +1079,8 @@
       syncMobileMode();
       document.querySelectorAll(".county").forEach(el => el.classList.remove("active"));
 
-      scale = 1; panX = 0; panY = 0;
+      const def = getDefaultOverviewView();
+      scale = def.scale; panX = def.panX; panY = def.panY;
       applyView();
 
       document.getElementById("brandSub").textContent = "TAIWAN DIORAMA · 莫蘭迪霧松綠與暖沙調和色譜";
@@ -1062,7 +1090,8 @@
     }
 
     function resetCurrentOverview() {
-      scale = 1; panX = 0; panY = 0;
+      const def = getDefaultOverviewView();
+      scale = def.scale; panX = def.panX; panY = def.panY;
       applyView();
       closeDrawer();
       if (viewMode === "taiwan") {
@@ -1103,12 +1132,12 @@
     };
 
     document.getElementById("zIn").onclick = () => { scale = Math.min(2, Number((scale + 0.15).toFixed(2))); applyView(); };
-    document.getElementById("zOut").onclick = () => { scale = Math.max(0.65, Number((scale - 0.15).toFixed(2))); applyView(); };
+    document.getElementById("zOut").onclick = () => { scale = Math.max(0.55, Number((scale - 0.15).toFixed(2))); applyView(); };
 
     document.querySelectorAll("[data-time]").forEach(btn => btn.onclick = () => {
       document.querySelectorAll("[data-time]").forEach(b => b.classList.remove("active"));
       btn.classList.add("active");
-      document.body.className = `time-${btn.dataset.time}`;
+      document.body.className = document.body.className.replace(/time-\w+/, `time-${btn.dataset.time}`);
       syncMobileMode();
     });
 
@@ -1124,9 +1153,14 @@
     });
     window.addEventListener("mousemove", e => { if (!drag) return; panX = e.clientX - sx; panY = e.clientY - sy; applyView(); });
     window.addEventListener("mouseup", () => { drag = false; world.classList.remove("no-anim"); viewport.classList.remove("dragging"); });
-    viewport.addEventListener("wheel", e => { e.preventDefault(); scale = Math.min(2, Math.max(0.65, Number((scale + (e.deltaY < 0 ? 0.12 : -0.12)).toFixed(2)))); applyView(); }, { passive: false });
+    viewport.addEventListener("wheel", e => { e.preventDefault(); scale = Math.min(2, Math.max(0.55, Number((scale + (e.deltaY < 0 ? 0.12 : -0.12)).toFixed(2)))); applyView(); }, { passive: false });
 
+    // 初始化套用手機／電腦預設視角與選單
     populateSelect();
+    const initView = getDefaultOverviewView();
+    scale = initView.scale; panX = initView.panX; panY = initView.panY;
+    applyView();
+    syncMobileMode();
   </script>
 </body>
 </html>
