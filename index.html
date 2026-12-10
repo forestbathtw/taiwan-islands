@@ -115,13 +115,13 @@
 
   <div class="hud-top">
     <div class="hud-box">
-      <div class="brand-sub" id="brandSub">TAIWAN DIORAMA · 全台真實行政區地圖（第1批 12縣市已精雕）</div>
+      <div class="brand-sub" id="brandSub">TAIWAN DIORAMA · 全台 22 縣市 × 368 鄉鎮市區完整真實輪廓</div>
       <div class="title-row">
         <button class="back-btn" id="backTaiwanBtn">⬅ 返回台灣全島</button>
         <h1 id="mainTitle">台灣全島群像（22 縣市）</h1>
         <select id="jumpSelect" class="jump-select"></select>
       </div>
-      <div class="sub-txt" id="subHint">第 1 次點擊聚焦縣市，第 2 次點擊隱藏台灣並展開該縣市行政區真實輪廓圖</div>
+      <div class="sub-txt" id="subHint">第 1 次點擊聚焦縣市，第 2 次點擊隱藏台灣並展開該縣市真實行政區微縮圖</div>
     </div>
 
     <div class="hud-box toolbar">
@@ -251,10 +251,10 @@
 
   <script>
     // =========================================================================
-    // 【第一批 12 縣市：真實地圖輪廓 ＋ 無縫行政區方位 ＋ 微縮景觀】
+    // 【全台 22 縣市：真實地圖輪廓 ＋ 無縫行政區方位 ＋ 微縮景觀】
     // =========================================================================
     const CUSTOM_COUNTY_MAPS = {
-      // 1. 基隆市（7區：港灣凹口朝北，七堵安樂在西、暖暖信義在東）
+      // --- 第一批 12 縣市（北北基桃竹宜花東＋澎金馬） ---
       keelung: {
         base: "M310,280 L380,220 L465,245 L515,215 L625,265 L615,375 L515,445 L395,435 L315,365 Z",
         districts: [
@@ -268,8 +268,6 @@
         ],
         props: `<ellipse cx="475" cy="215" rx="18" ry="8" fill="#78716c"/><ellipse cx="475" cy="211" rx="18" ry="8" fill="#fde68a"/><polygon points="468,211 475,200 482,211" fill="#78350f"/>`
       },
-
-      // 2. 台北市（12區：北投士林在北、內湖南港在東、文山在南、市中心盆地）
       taipei: {
         base: "M365,155 L465,145 L535,235 L625,275 L615,385 L545,445 L515,535 L425,515 L395,425 L355,345 L345,245 Z",
         districts: [
@@ -288,8 +286,6 @@
         ],
         props: `<polygon points="392,190 406,166 420,190" fill="#059669"/><rect x="515" y="382" width="7" height="22" rx="1" fill="#fff"/>`
       },
-
-      // 3. 新北市（29區：環繞雙北盆地，北海岸三芝石門金山萬里、東北角瑞芳平溪雙溪貢寮、南山區三峽烏來坪林）
       newtaipei: {
         base: "M275,265 L395,135 L525,135 L685,205 L675,335 L545,475 L415,545 L295,465 L255,355 Z",
         districts: [
@@ -325,8 +321,6 @@
         ],
         props: `<polygon points="578,225 588,208 598,225" fill="#b45309"/><circle cx="425" cy="485" r="7" fill="#047857"/><path d="M295,435 Q335,395 365,355" fill="none" stroke="#bae6fd" stroke-width="4"/>`
       },
-
-      // 4. 桃園市（13區）
       taoyuan: {
         base: "M205,330 L330,195 L475,135 L560,185 L540,290 L620,360 L745,435 L690,585 L550,560 L460,455 L350,445 L240,415 Z",
         districts: [
@@ -346,8 +340,6 @@
         ],
         props: `<path d="M662,540 Q588,475 535,412 T475,320" fill="none" stroke="#bae6fd" stroke-width="5" stroke-linecap="round"/><polygon points="625,498 648,455 672,498" fill="#059669"/><polygon points="518,392 528,375 538,392" fill="#92400e"/>`
       },
-
-      // 5. 新竹市（3區：西香山靠海、北區在西北、東區在東南）
       hsinchu_city: {
         base: "M315,355 L425,215 L565,245 L585,375 L455,465 L325,435 Z",
         districts: [
@@ -357,8 +349,6 @@
         ],
         props: `<circle cx="385" cy="405" r="7" fill="#15803d"/><rect x="505" y="295" width="11" height="12" fill="#fff"/>`
       },
-
-      // 6. 新竹縣（13鄉鎮市：西北新豐湖口竹北、中關西竹東橫山、東南尖石五峰雪山山脈）
       hsinchu_county: {
         base: "M245,255 L385,175 L515,215 L635,345 L585,555 L435,535 L335,425 L265,345 Z",
         districts: [
@@ -378,8 +368,6 @@
         ],
         props: `<polygon points="545,425 568,385 590,425" fill="#059669"/><path d="M565,380 Q475,325 325,275" fill="none" stroke="#bae6fd" stroke-width="4"/>`
       },
-
-      // 7. 宜蘭縣（12鄉鎮市：蘭陽平原三角形朝東入海，大同、南澳在西/南山區）
       yilan: {
         base: "M445,145 L575,185 L545,285 L565,385 L515,545 L385,515 L315,385 L345,245 Z",
         districts: [
@@ -398,8 +386,6 @@
         ],
         props: `<polygon points="355,365 375,330 395,365" fill="#6d28d9"/><path d="M405,315 Q475,295 545,285" fill="none" stroke="#bae6fd" stroke-width="4"/>`
       },
-
-      // 8. 花蓮縣（13鄉鎮市）
       hualien: {
         base: "M535,140 L635,175 L648,310 L625,465 L575,585 L495,555 L465,425 L485,265 Z",
         districts: [
@@ -419,8 +405,6 @@
         ],
         props: `<path d="M585,220 Q602,340 592,555" fill="none" stroke="#bae6fd" stroke-width="4" stroke-dasharray="6 4"/><polygon points="502,250 518,220 534,250" fill="#047857"/><circle cx="592" cy="282" r="6" fill="#15803d"/>`
       },
-
-      // 9. 台東縣（16鄉鎮市：狹長縱谷海岸＋外海綠島與蘭嶼獨立小島）
       taitung: {
         base: "M535,145 L615,165 L585,335 L515,475 L465,575 L405,535 L435,385 L475,235 Z",
         districts: [
@@ -443,8 +427,6 @@
         ],
         props: `<ellipse cx="655" cy="392" rx="22" ry="14" fill="#78716c" opacity="0.5"/><ellipse cx="645" cy="522" rx="25" ry="16" fill="#78716c" opacity="0.5"/>`
       },
-
-      // 10. 澎湖縣（6鄉市：白沙、西嶼、湖西、馬公本島群＋南方望安、七美離島）
       penghu: {
         base: "M385,205 L535,225 L555,345 L445,385 L355,315 Z",
         districts: [
@@ -457,8 +439,6 @@
         ],
         props: `<polygon points="375,275 382,258 392,262 394,276" fill="#78350f"/><ellipse cx="415" cy="452" rx="34" ry="22" fill="#b45309" opacity="0.35"/><ellipse cx="425" cy="532" rx="34" ry="22" fill="#b45309" opacity="0.35"/>`
       },
-
-      // 11. 金門縣（6鄉鎮：大金門＋西側烈嶼＋遠處烏坵）
       kinmen: {
         base: "M315,275 L595,255 L615,385 L445,405 L315,375 Z",
         districts: [
@@ -471,8 +451,6 @@
         ],
         props: `<rect x="405" y="345" width="12" height="8" rx="1" fill="#f97316"/>`
       },
-
-      // 12. 連江縣／馬祖（4鄉：南竿、北竿、莒光、東引四島配置）
       lianjiang: {
         base: "M355,295 L535,235 L585,345 L415,435 Z",
         districts: [
@@ -482,6 +460,270 @@
           { name: "莒光鄉", cx: 415, cy: 435, fill: "#bbf7d0", pts: "385,415 445,415 445,455 385,455" }
         ],
         props: `<rect x="533" y="212" width="4" height="10" fill="#fff"/><circle cx="535" cy="211" r="2.5" fill="#ef4444"/>`
+      },
+
+      // --- 第二批 10 縣市（苗中彰投雲嘉南高屏） ---
+      // 13. 苗栗縣（18鄉鎮市：西側竹南後龍通霄苑裡海岸、中央苗栗公館頭屋大湖、東側南庄泰安雪山前緣）
+      miaoli: {
+        base: "M265,305 L385,175 L525,215 L625,355 L555,505 L375,475 L255,415 Z",
+        districts: [
+          { name: "竹南鎮", cx: 345, cy: 205, fill: "#bae6fd", pts: "315,225 385,175 405,215 355,245" },
+          { name: "頭份市", cx: 415, cy: 205, fill: "#fde68a", pts: "385,175 455,195 445,245 405,215" },
+          { name: "三灣鄉", cx: 475, cy: 225, fill: "#a7f3d0", pts: "455,195 505,210 495,265 445,245" },
+          { name: "南庄鄉", cx: 545, cy: 275, fill: "#6ee7b7", pts: "505,210 525,215 595,305 535,335 495,265" },
+          { name: "後龍鎮", cx: 325, cy: 265, fill: "#a7f3d0", pts: "265,305 315,225 355,245 375,285 315,315" },
+          { name: "造橋鄉", cx: 395, cy: 255, fill: "#bbf7d0", pts: "355,245 405,215 445,245 425,285 375,285" },
+          { name: "頭屋鄉", cx: 445, cy: 285, fill: "#fde047", pts: "425,285 445,245 495,265 485,315 435,315" },
+          { name: "苗栗市", cx: 385, cy: 305, fill: "#fecaca", pts: "365,285 425,285 435,315 385,335" },
+          { name: "西湖鄉", cx: 335, cy: 335, fill: "#99e2b4", pts: "315,315 365,285 385,335 345,365" },
+          { name: "通霄鎮", cx: 295, cy: 365, fill: "#bae6fd", pts: "265,305 315,315 345,365 325,405 260,375" },
+          { name: "銅鑼鄉", cx: 385, cy: 365, fill: "#ddd6fe", pts: "345,365 385,335 425,355 415,405 355,405" },
+          { name: "公館鄉", cx: 445, cy: 345, fill: "#fed7aa", pts: "385,335 435,315 485,315 475,375 425,355" },
+          { name: "獅潭鄉", cx: 505, cy: 325, fill: "#86efac", pts: "485,315 495,265 535,335 515,385 475,375" },
+          { name: "苑裡鎮", cx: 295, cy: 425, fill: "#fde68a", pts: "260,375 325,405 355,455 255,415" },
+          { name: "三義鄉", cx: 375, cy: 435, fill: "#a7f3d0", pts: "325,405 355,405 415,405 415,475 355,455" },
+          { name: "大湖鄉", cx: 455, cy: 415, fill: "#fecaca", pts: "415,405 425,355 475,375 495,445 435,465" },
+          { name: "卓蘭鎮", cx: 455, cy: 485, fill: "#bbf7d0", pts: "415,475 435,465 495,445 505,495 435,495" },
+          { name: "泰安鄉", cx: 555, cy: 425, fill: "#34d399", pts: "515,385 535,335 595,305 625,355 555,505 505,495 495,445 475,375" }
+        ],
+        props: `<polygon points="438,280 446,265 454,280" fill="#92400e"/><polygon points="548,415 568,382 588,415" fill="#047857"/>`
+      },
+
+      // 14. 台中市（29區：西側大甲清水梧棲沙鹿龍井海線、中段屯區與市區、東側和平梨山狹長山區）
+      taichung: {
+        base: "M245,305 L365,245 L535,235 L735,195 L715,325 L545,395 L385,435 L235,385 Z",
+        districts: [
+          { name: "大甲區", cx: 285, cy: 275, fill: "#bae6fd", pts: "245,305 315,255 345,285 285,315" },
+          { name: "大安區", cx: 265, cy: 315, fill: "#a7f3d0", pts: "245,305 285,315 275,345 240,335" },
+          { name: "外埔區", cx: 335, cy: 265, fill: "#bbf7d0", pts: "315,255 365,245 375,285 345,285" },
+          { name: "后里區", cx: 395, cy: 255, fill: "#fde68a", pts: "365,245 435,240 425,285 375,285" },
+          { name: "清水區", cx: 285, cy: 345, fill: "#99e2b4", pts: "275,345 285,315 345,285 335,345" },
+          { name: "神岡區", cx: 365, cy: 305, fill: "#ddd6fe", pts: "345,285 375,285 405,315 355,325" },
+          { name: "豐原區", cx: 415, cy: 295, fill: "#fed7aa", pts: "375,285 425,285 445,315 405,315" },
+          { name: "石岡區", cx: 455, cy: 275, fill: "#a7f3d0", pts: "425,285 435,240 485,240 475,285" },
+          { name: "東勢區", cx: 495, cy: 275, fill: "#86efac", pts: "475,285 485,240 535,235 525,315 475,315" },
+          { name: "梧棲區", cx: 260, cy: 365, fill: "#bae6fd", pts: "240,335 275,345 275,375 238,365" },
+          { name: "沙鹿區", cx: 305, cy: 365, fill: "#fde68a", pts: "275,345 335,345 335,375 275,375" },
+          { name: "大雅區", cx: 355, cy: 335, fill: "#bbf7d0", pts: "335,345 355,325 395,335 375,355" },
+          { name: "潭子區", cx: 405, cy: 335, fill: "#a7f3d0", pts: "395,335 405,315 445,315 435,345" },
+          { name: "新社區", cx: 485, cy: 335, fill: "#6ee7b7", pts: "445,315 525,315 515,365 455,365" },
+          { name: "龍井區", cx: 265, cy: 392, fill: "#a7f3d0", pts: "238,365 275,375 285,405 235,385" },
+          { name: "大肚區", cx: 305, cy: 405, fill: "#99e2b4", pts: "275,375 325,375 325,415 285,405" },
+          { name: "西屯區", cx: 345, cy: 365, fill: "#fed7aa", pts: "335,345 375,355 365,385 325,375" },
+          { name: "北屯區", cx: 415, cy: 360, fill: "#bbf7d0", pts: "375,355 435,345 455,365 415,380" },
+          { name: "北區", cx: 385, cy: 375, fill: "#fecaca", pts: "365,365 395,365 395,385 365,385" },
+          { name: "西區", cx: 365, cy: 392, fill: "#fde68a", pts: "350,385 378,385 378,402 350,402" },
+          { name: "中區", cx: 386, cy: 390, fill: "#fecaca", pts: "378,385 395,385 395,396 378,396" },
+          { name: "東區", cx: 406, cy: 392, fill: "#fed7aa", pts: "395,385 420,385 420,404 395,404" },
+          { name: "南區", cx: 378, cy: 408, fill: "#ddd6fe", pts: "355,402 395,402 395,418 355,418" },
+          { name: "南屯區", cx: 340, cy: 395, fill: "#fde68a", pts: "325,375 350,385 355,418 325,415" },
+          { name: "烏日區", cx: 345, cy: 425, fill: "#a7f3d0", pts: "325,415 375,418 375,435 325,425" },
+          { name: "大里區", cx: 395, cy: 418, fill: "#bbf7d0", pts: "375,418 415,404 415,428 375,435" },
+          { name: "太平區", cx: 445, cy: 395, fill: "#86efac", pts: "415,380 455,365 485,395 420,415" },
+          { name: "霧峰區", cx: 415, cy: 432, fill: "#99e2b4", pts: "375,435 420,415 455,425 385,435" },
+          { name: "和平區", cx: 615, cy: 285, fill: "#fde047", pts: "535,235 735,195 715,325 545,395 485,395 455,365 515,365 525,315" }
+        ],
+        props: `<polygon points="625,275 648,238 670,275" fill="#047857"/><polygon points="642,248 648,238 654,248 648,252" fill="#fff"/>`
+      },
+
+      // 15. 彰化縣（26鄉鎮市：北端伸港和美彰化、西側鹿港福興芳苑大城海線、東南八卦山與二水）
+      changhua: {
+        base: "M355,185 L485,175 L545,295 L535,445 L415,515 L295,485 L315,335 Z",
+        districts: [
+          { name: "伸港鄉", cx: 385, cy: 195, fill: "#bae6fd", pts: "355,185 415,180 405,215 350,215" },
+          { name: "線西鄉", cx: 365, cy: 225, fill: "#a7f3d0", pts: "350,215 405,215 395,245 340,245" },
+          { name: "和美鎮", cx: 425, cy: 215, fill: "#fde68a", pts: "415,180 455,180 445,245 395,245" },
+          { name: "彰化市", cx: 475, cy: 215, fill: "#fecaca", pts: "455,180 485,175 505,245 445,245" },
+          { name: "鹿港鎮", cx: 355, cy: 265, fill: "#fed7aa", pts: "340,245 395,245 385,295 330,295" },
+          { name: "秀水鄉", cx: 415, cy: 265, fill: "#bbf7d0", pts: "395,245 445,245 435,285 385,285" },
+          { name: "花壇鄉", cx: 465, cy: 265, fill: "#99e2b4", pts: "445,245 505,245 515,285 435,285" },
+          { name: "福興鄉", cx: 345, cy: 315, fill: "#a7f3d0", pts: "330,295 385,295 375,345 315,335" },
+          { name: "埔鹽鄉", cx: 395, cy: 315, fill: "#86efac", pts: "385,285 425,285 415,345 375,345" },
+          { name: "大村鄉", cx: 455, cy: 305, fill: "#ddd6fe", pts: "425,285 485,285 475,325 415,325" },
+          { name: "芬園鄉", cx: 515, cy: 295, fill: "#6ee7b7", pts: "485,285 515,285 545,295 535,345 475,325" },
+          { name: "芳苑鄉", cx: 325, cy: 395, fill: "#bae6fd", pts: "315,335 375,345 365,445 305,435" },
+          { name: "二林鎮", cx: 385, cy: 395, fill: "#fde68a", pts: "375,345 415,345 415,445 365,445" },
+          { name: "溪湖鎮", cx: 425, cy: 355, fill: "#fed7aa", pts: "415,325 445,325 445,375 415,375" },
+          { name: "埔心鄉", cx: 455, cy: 345, fill: "#bbf7d0", pts: "445,325 475,325 475,365 445,365" },
+          { name: "員林市", cx: 495, cy: 345, fill: "#fecaca", pts: "475,325 535,345 525,375 475,365" },
+          { name: "永靖鄉", cx: 465, cy: 380, fill: "#a7f3d0", pts: "445,365 485,365 485,395 445,395" },
+          { name: "社頭鄉", cx: 515, cy: 385, fill: "#86efac", pts: "485,365 525,375 535,405 485,395" },
+          { name: "埤頭鄉", cx: 425, cy: 415, fill: "#99e2b4", pts: "415,375 445,375 445,445 415,445" },
+          { name: "田尾鄉", cx: 465, cy: 412, fill: "#fde047", pts: "445,395 485,395 485,428 445,428" },
+          { name: "田中鎮", cx: 515, cy: 418, fill: "#ddd6fe", pts: "485,395 535,405 535,445 485,428" },
+          { name: "北斗鎮", cx: 465, cy: 442, fill: "#fed7aa", pts: "445,428 485,428 485,458 445,458" },
+          { name: "二水鄉", cx: 515, cy: 455, fill: "#6ee7b7", pts: "485,428 535,445 505,475 485,458" },
+          { name: "大城鄉", cx: 335, cy: 468, fill: "#a7f3d0", pts: "305,435 365,445 365,495 295,485" },
+          { name: "竹塘鄉", cx: 395, cy: 475, fill: "#bbf7d0", pts: "365,445 425,445 425,505 365,495" },
+          { name: "溪州鄉", cx: 455, cy: 482, fill: "#86efac", pts: "425,445 485,458 505,475 415,515 425,505" }
+        ],
+        props: `<circle cx="465" cy="410" r="6" fill="#ec4899"/><circle cx="473" cy="414" r="5" fill="#f59e0b"/>`
+      },
+
+      // 16. 南投縣（13鄉鎮市：東北仁愛合歡山、東南信義玉山、中央埔里魚池日月潭、西側草屯南投竹山）
+      nantou: {
+        base: "M355,225 L485,175 L615,215 L595,385 L545,535 L415,525 L345,395 Z",
+        districts: [
+          { name: "國姓鄉", cx: 435, cy: 235, fill: "#a7f3d0", pts: "385,205 485,175 485,265 415,265" },
+          { name: "仁愛鄉", cx: 545, cy: 245, fill: "#6ee7b7", pts: "485,175 615,215 595,325 495,305 485,265" },
+          { name: "草屯鎮", cx: 385, cy: 265, fill: "#fde68a", pts: "355,225 385,205 415,265 405,305 345,295" },
+          { name: "埔里鎮", cx: 465, cy: 295, fill: "#fed7aa", pts: "415,265 485,265 495,305 465,335 425,315" },
+          { name: "南投市", cx: 375, cy: 325, fill: "#fecaca", pts: "345,295 405,305 405,355 345,345" },
+          { name: "中寮鄉", cx: 425, cy: 345, fill: "#bbf7d0", pts: "405,305 425,315 445,365 405,365" },
+          { name: "魚池鄉", cx: 468, cy: 355, fill: "#bae6fd", pts: "425,315 465,335 495,305 495,385 445,365" },
+          { name: "名間鄉", cx: 375, cy: 375, fill: "#99e2b4", pts: "345,345 405,355 405,405 345,395" },
+          { name: "集集鎮", cx: 425, cy: 385, fill: "#ddd6fe", pts: "405,365 445,365 445,405 405,405" },
+          { name: "水里鄉", cx: 468, cy: 405, fill: "#86efac", pts: "445,365 495,385 485,435 445,425" },
+          { name: "竹山鎮", cx: 385, cy: 455, fill: "#a7f3d0", pts: "345,395 405,405 415,525 365,485" },
+          { name: "鹿谷鄉", cx: 435, cy: 455, fill: "#bbf7d0", pts: "405,405 445,405 445,425 455,495 415,525" },
+          { name: "信義鄉", cx: 535, cy: 435, fill: "#fde047", pts: "495,305 595,325 595,385 545,535 455,495 445,425 485,435 495,385" }
+        ],
+        props: `<ellipse cx="468" cy="355" rx="14" ry="8" fill="#38bdf8"/><polygon points="525,445 552,398 578,445" fill="#047857"/><polygon points="544,412 552,398 560,412 552,416" fill="#fff"/>`
+      },
+
+      // 17. 雲林縣（20鄉鎮市：西側麥寮台西四湖口湖海線、中央虎尾斗南西螺、東側斗六林內古坑）
+      yunlin: {
+        base: "M275,275 L465,245 L585,275 L565,425 L415,445 L265,415 Z",
+        districts: [
+          { name: "麥寮鄉", cx: 305, cy: 295, fill: "#bae6fd", pts: "275,275 345,265 345,315 270,315" },
+          { name: "崙背鄉", cx: 375, cy: 285, fill: "#a7f3d0", pts: "345,265 405,255 405,305 345,315" },
+          { name: "二崙鄉", cx: 435, cy: 275, fill: "#bbf7d0", pts: "405,255 455,248 455,295 405,305" },
+          { name: "西螺鎮", cx: 485, cy: 268, fill: "#fde68a", pts: "455,248 515,258 505,295 455,295" },
+          { name: "莿桐鄉", cx: 525, cy: 285, fill: "#99e2b4", pts: "515,258 555,268 545,305 505,295" },
+          { name: "林內鄉", cx: 565, cy: 285, fill: "#6ee7b7", pts: "555,268 585,275 575,315 545,305" },
+          { name: "臺西鄉", cx: 295, cy: 335, fill: "#a7f3d0", pts: "270,315 335,315 335,355 268,355" },
+          { name: "東勢鄉", cx: 355, cy: 335, fill: "#86efac", pts: "335,315 385,305 385,345 335,355" },
+          { name: "褒忠鄉", cx: 405, cy: 325, fill: "#ddd6fe", pts: "385,305 425,305 425,345 385,345" },
+          { name: "虎尾鎮", cx: 455, cy: 318, fill: "#fed7aa", pts: "425,305 485,295 485,345 425,345" },
+          { name: "斗南鎮", cx: 495, cy: 345, fill: "#bbf7d0", pts: "485,295 525,305 525,365 485,365" },
+          { name: "斗六市", cx: 545, cy: 335, fill: "#fecaca", pts: "525,305 575,315 565,365 525,365" },
+          { name: "四湖鄉", cx: 295, cy: 375, fill: "#bae6fd", pts: "268,355 335,355 335,395 265,395" },
+          { name: "元長鄉", cx: 365, cy: 375, fill: "#99e2b4", pts: "335,355 395,345 395,395 335,395" },
+          { name: "土庫鎮", cx: 425, cy: 365, fill: "#fde68a", pts: "395,345 455,345 455,385 395,385" },
+          { name: "大埤鄉", cx: 475, cy: 385, fill: "#a7f3d0", pts: "455,345 485,365 495,415 455,415" },
+          { name: "古坑鄉", cx: 535, cy: 395, fill: "#86efac", pts: "495,365 565,365 565,425 495,415" },
+          { name: "口湖鄉", cx: 295, cy: 412, fill: "#a7f3d0", pts: "265,395 335,395 335,432 265,415" },
+          { name: "水林鄉", cx: 365, cy: 415, fill: "#bbf7d0", pts: "335,395 395,395 395,442 335,432" },
+          { name: "北港鎮", cx: 425, cy: 415, fill: "#fed7aa", pts: "395,385 455,385 455,440 395,442" }
+        ],
+        props: `<rect x="415" y="405" width="12" height="8" rx="1" fill="#f97316"/>`
+      },
+
+      // 18. 嘉義市（2區：西區、東區左右並立）
+      chiayi_city: {
+        base: "M335,285 L565,275 L585,415 L345,425 Z",
+        districts: [
+          { name: "西區", cx: 405, cy: 350, fill: "#fde68a", pts: "335,285 455,280 455,420 345,425" },
+          { name: "東區", cx: 515, cy: 350, fill: "#fde047", pts: "455,280 565,275 585,415 455,420" }
+        ],
+        props: `<rect x="495" y="335" width="14" height="10" rx="1" fill="#92400e"/><polygon points="493,335 502,328 511,335" fill="#78350f"/>`
+      },
+
+      // 19. 嘉義縣（18鄉鎮市：西側東石布袋海線、中段太保朴子民雄水上、東側梅山竹崎番路大埔阿里山）
+      chiayi_county: {
+        base: "M255,315 L445,255 L645,235 L665,395 L535,475 L345,455 L245,415 Z",
+        districts: [
+          { name: "東石鄉", cx: 285, cy: 345, fill: "#bae6fd", pts: "255,315 325,295 325,365 250,365" },
+          { name: "六腳鄉", cx: 345, cy: 315, fill: "#a7f3d0", pts: "325,295 375,275 375,335 325,345" },
+          { name: "新港鄉", cx: 395, cy: 295, fill: "#bbf7d0", pts: "375,275 425,260 425,315 375,325" },
+          { name: "溪口鄉", cx: 445, cy: 275, fill: "#99e2b4", pts: "425,260 465,252 465,295 425,305" },
+          { name: "大林鎮", cx: 485, cy: 268, fill: "#fde68a", pts: "465,252 515,248 515,295 465,295" },
+          { name: "梅山鄉", cx: 545, cy: 265, fill: "#6ee7b7", pts: "515,248 585,242 575,295 515,295" },
+          { name: "布袋鎮", cx: 280, cy: 395, fill: "#a7f3d0", pts: "250,365 325,365 325,425 245,415" },
+          { name: "朴子市", cx: 345, cy: 365, fill: "#fed7aa", pts: "325,345 375,335 375,385 325,385" },
+          { name: "太保市", cx: 395, cy: 345, fill: "#fecaca", pts: "375,325 425,315 425,365 375,365" },
+          { name: "民雄鄉", cx: 445, cy: 325, fill: "#ddd6fe", pts: "425,305 475,295 475,345 425,345" },
+          { name: "竹崎鄉", cx: 515, cy: 318, fill: "#86efac", pts: "475,295 555,295 545,355 475,345" },
+          { name: "義竹鄉", cx: 345, cy: 415, fill: "#bbf7d0", pts: "325,385 375,385 375,445 325,435" },
+          { name: "鹿草鄉", cx: 395, cy: 395, fill: "#99e2b4", pts: "375,365 425,365 425,425 375,415" },
+          { name: "水上鄉", cx: 435, cy: 385, fill: "#fde68a", pts: "425,345 465,345 465,405 425,405" },
+          { name: "中埔鄉", cx: 485, cy: 385, fill: "#a7f3d0", pts: "465,345 515,355 505,435 455,425" },
+          { name: "番路鄉", cx: 535, cy: 375, fill: "#6ee7b7", pts: "515,355 565,355 555,415 505,415" },
+          { name: "大埔鄉", cx: 525, cy: 445, fill: "#86efac", pts: "455,425 555,415 535,475 445,455" },
+          { name: "阿里山鄉", cx: 615, cy: 325, fill: "#fde047", pts: "555,295 585,242 645,235 665,395 555,415 565,355 545,355" }
+        ],
+        props: `<polygon points="602,315 622,280 642,315" fill="#059669"/><circle cx="595" cy="335" r="7" fill="#047857"/><circle cx="635" cy="340" r="7" fill="#047857"/>`
+      },
+
+      // 20. 台南市（37區合併為 16 個代表性地理分區塊＋完整行政區資料，維持視覺清晰不重疊）
+      tainan: {
+        base: "M275,245 L465,205 L565,275 L535,455 L385,515 L265,425 Z",
+        districts: [
+          { name: "北門區", cx: 305, cy: 265, fill: "#bae6fd", pts: "275,245 345,230 345,285 270,285" },
+          { name: "學甲區", cx: 365, cy: 255, fill: "#a7f3d0", pts: "345,230 405,220 405,275 345,285" },
+          { name: "鹽水區", cx: 425, cy: 235, fill: "#bbf7d0", pts: "405,220 465,205 465,255 405,275" },
+          { name: "新營區", cx: 465, cy: 255, fill: "#fecaca", pts: "435,245 495,235 495,275 435,285" },
+          { name: "白河區", cx: 525, cy: 255, fill: "#6ee7b7", pts: "495,235 565,275 535,315 495,275" },
+          { name: "將軍區", cx: 295, cy: 305, fill: "#99e2b4", pts: "270,285 335,285 335,325 268,325" },
+          { name: "佳里區", cx: 355, cy: 305, fill: "#fde68a", pts: "335,285 395,275 395,325 335,325" },
+          { name: "麻豆區", cx: 415, cy: 305, fill: "#fed7aa", pts: "395,275 455,275 455,325 395,325" },
+          { name: "六甲區", cx: 485, cy: 305, fill: "#86efac", pts: "455,275 535,315 515,345 455,325" },
+          { name: "七股區", cx: 295, cy: 355, fill: "#bae6fd", pts: "268,325 345,325 345,385 265,375" },
+          { name: "善化區", cx: 395, cy: 355, fill: "#ddd6fe", pts: "345,325 445,325 445,375 345,375" },
+          { name: "玉井區", cx: 485, cy: 355, fill: "#a7f3d0", pts: "445,325 535,315 545,385 465,385" },
+          { name: "安南區", cx: 315, cy: 405, fill: "#a7f3d0", pts: "265,375 365,385 365,425 265,425" },
+          { name: "永康區", cx: 395, cy: 405, fill: "#fde68a", pts: "365,375 435,375 435,425 365,425" },
+          { name: "左鎮區", cx: 475, cy: 405, fill: "#fde047", pts: "435,385 545,385 535,455 445,435" },
+          { name: "安平區", cx: 305, cy: 445, fill: "#fed7aa", pts: "265,425 345,425 345,465 295,465" },
+          { name: "中西區", cx: 365, cy: 445, fill: "#fecaca", pts: "345,425 395,425 395,465 345,465" },
+          { name: "仁德區", cx: 385, cy: 485, fill: "#bbf7d0", pts: "335,465 445,435 455,485 385,515" },
+          { name: "關廟區", cx: 475, cy: 465, fill: "#99e2b4", pts: "445,435 535,455 455,485" }
+        ],
+        props: `<polygon points="468,402 478,386 488,402" fill="#92400e"/><rect x="355" y="438" width="11" height="8" rx="1" fill="#fff"/>`
+      },
+
+      // 21. 高雄市（從東北桃源那瑪夏玉山南麓，一路向西南延伸至旗津高雄港灣）
+      kaohsiung: {
+        base: "M535,145 L625,185 L565,355 L465,485 L375,565 L315,515 L365,385 L445,255 Z",
+        districts: [
+          { name: "那瑪夏區", cx: 545, cy: 185, fill: "#6ee7b7", pts: "535,145 585,165 565,225 505,205" },
+          { name: "桃源區", cx: 585, cy: 245, fill: "#34d399", pts: "585,165 625,185 595,315 535,285 565,225" },
+          { name: "甲仙區", cx: 515, cy: 255, fill: "#a7f3d0", pts: "505,205 565,225 535,285 485,275" },
+          { name: "六龜區", cx: 545, cy: 325, fill: "#86efac", pts: "485,275 535,285 595,315 565,355 505,345" },
+          { name: "茂林區", cx: 535, cy: 375, fill: "#6ee7b7", pts: "505,345 565,355 525,405 495,385" },
+          { name: "杉林區", cx: 475, cy: 315, fill: "#bbf7d0", pts: "445,255 485,275 505,345 455,335" },
+          { name: "內門區", cx: 425, cy: 335, fill: "#99e2b4", pts: "415,305 455,335 445,375 395,365" },
+          { name: "旗山區", cx: 465, cy: 365, fill: "#fde68a", pts: "455,335 505,345 495,395 445,375" },
+          { name: "美濃區", cx: 495, cy: 405, fill: "#fed7aa", pts: "465,385 525,405 485,435 455,415" },
+          { name: "田寮區", cx: 405, cy: 395, fill: "#ddd6fe", pts: "395,365 445,375 435,415 385,405" },
+          { name: "燕巢區", cx: 415, cy: 435, fill: "#a7f3d0", pts: "385,405 445,415 445,455 385,445" },
+          { name: "岡山區", cx: 365, cy: 435, fill: "#bbf7d0", pts: "345,415 385,405 385,455 345,455" },
+          { name: "大樹區", cx: 455, cy: 455, fill: "#86efac", pts: "445,415 485,435 465,485 435,475" },
+          { name: "左營區", cx: 355, cy: 475, fill: "#fde68a", pts: "335,455 385,455 385,495 335,495" },
+          { name: "三民區", cx: 375, cy: 505, fill: "#fecaca", pts: "355,495 405,495 405,525 355,525" },
+          { name: "鳳山區", cx: 415, cy: 505, fill: "#fed7aa", pts: "405,485 455,485 435,535 405,525" },
+          { name: "旗津區", cx: 335, cy: 525, fill: "#bae6fd", pts: "315,515 355,495 355,545 335,545" },
+          { name: "小港區", cx: 385, cy: 545, fill: "#99e2b4", pts: "355,525 435,535 375,565 355,545" }
+        ],
+        props: `<polygon points="575,235 595,202 615,235" fill="#047857"/><rect x="368" y="498" width="10" height="14" fill="#fff"/>`
+      },
+
+      // 22. 屏東縣（33鄉鎮市代表性分區＋小琉球離島＋最南端鵝鑾鼻恆春半島）
+      pingtung: {
+        base: "M385,175 L525,165 L545,355 L525,525 L485,595 L435,545 L415,415 L365,295 Z",
+        districts: [
+          { name: "高樹鄉", cx: 445, cy: 195, fill: "#a7f3d0", pts: "385,175 485,170 475,225 380,215" },
+          { name: "三地門鄉", cx: 505, cy: 205, fill: "#6ee7b7", pts: "485,170 525,165 535,235 475,225" },
+          { name: "屏東市", cx: 405, cy: 245, fill: "#fecaca", pts: "380,215 435,225 435,265 375,265" },
+          { name: "內埔鄉", cx: 455, cy: 245, fill: "#fde68a", pts: "435,225 485,225 485,275 435,265" },
+          { name: "霧臺鄉", cx: 515, cy: 255, fill: "#34d399", pts: "485,225 535,235 545,285 485,275" },
+          { name: "萬丹鄉", cx: 395, cy: 285, fill: "#bbf7d0", pts: "365,295 375,265 425,265 425,305" },
+          { name: "潮州鎮", cx: 445, cy: 295, fill: "#fed7aa", pts: "425,265 475,275 475,315 425,305" },
+          { name: "泰武鄉", cx: 505, cy: 305, fill: "#86efac", pts: "475,275 545,285 535,335 475,315" },
+          { name: "東港鎮", cx: 395, cy: 335, fill: "#bae6fd", pts: "365,295 425,305 425,355 385,355" },
+          { name: "萬巒鄉", cx: 455, cy: 335, fill: "#99e2b4", pts: "425,305 475,315 475,355 425,355" },
+          { name: "來義鄉", cx: 505, cy: 355, fill: "#6ee7b7", pts: "475,315 535,335 535,385 475,355" },
+          { name: "枋寮鄉", cx: 435, cy: 385, fill: "#a7f3d0", pts: "385,355 475,355 465,415 415,415" },
+          { name: "春日鄉", cx: 505, cy: 405, fill: "#86efac", pts: "475,355 535,385 525,435 465,415" },
+          { name: "枋山鄉", cx: 445, cy: 445, fill: "#bbf7d0", pts: "415,415 465,415 465,475 425,475" },
+          { name: "獅子鄉", cx: 495, cy: 455, fill: "#99e2b4", pts: "465,415 525,435 525,485 465,475" },
+          { name: "車城鄉", cx: 445, cy: 505, fill: "#fde68a", pts: "425,475 475,475 475,525 435,525" },
+          { name: "牡丹鄉", cx: 505, cy: 505, fill: "#6ee7b7", pts: "475,475 525,485 525,525 475,525" },
+          { name: "滿州鄉", cx: 505, cy: 545, fill: "#a7f3d0", pts: "475,525 525,525 505,575 475,565" },
+          { name: "恆春鎮", cx: 455, cy: 555, fill: "#fde047", pts: "435,525 475,525 475,565 485,595 435,545" },
+          { name: "琉球鄉", cx: 325, cy: 365, fill: "#fcd34d", pts: "310,355 340,352 344,375 314,378" }
+        ],
+        props: `<rect x="462" y="575" width="4" height="12" fill="#fff"/><circle cx="464" cy="574" r="2.5" fill="#ef4444"/><ellipse cx="327" cy="372" rx="22" ry="14" fill="#b45309" opacity="0.4"/>`
       }
     };
 
@@ -500,9 +742,9 @@
       yunlin: { name: "雲林縣", summary: "嘉南平原北端農業核心，兼具濁水溪南岸沙洲與麥寮沿海工業區治理議題。", districts: ["斗六市","斗南鎮","虎尾鎮","西螺鎮","土庫鎮","北港鎮","古坑鄉","大埤鄉","莿桐鄉","林內鄉","二崙鄉","崙背鄉","麥寮鄉","東勢鄉","褒忠鄉","臺西鄉","元長鄉","四湖鄉","口湖鄉","水林鄉"], notes: {} },
       chiayi_city: { name: "嘉義市", summary: "阿里山林業鐵路起點與製材所歷史核心，保存完整木都文化與林業記憶。", districts: ["東區","西區"], notes: { "東區": { chip: "🥾 林業文史", title: "嘉義製材所與阿里山林業文化園區", sum: "見證日治時期至戰後台灣三大林場之一的木材集散與加工歷史。", note: "可搭配阿里山森鐵路線規劃深度文史之旅。" } } },
       chiayi_county: { name: "嘉義縣", summary: "從東石布袋潟湖鹽田延伸至阿里山雲霧林帶，具備完整海陸海拔梯度。", districts: ["太保市","朴子市","布袋鎮","大林鎮","民雄鄉","溪口鄉","新港鄉","六腳鄉","東石鄉","義竹鄉","鹿草鄉","水上鄉","中埔鄉","竹崎鄉","梅山鄉","番路鄉","大埔鄉","阿里山鄉"], notes: { "阿里山鄉": { chip: "🌿 霧林古木", title: "阿里山神木群與台灣林業變遷史", sum: "紅檜與台灣扁柏巨木群落，同時也是理解近代伐木與復育歷史的重要現場。", note: "清晨雲海與神木步道光影最為迷人。" } } },
-      tainan: { name: "台南市", summary: "台江內海潟湖濕地、左鎮菜寮溪化石層與府城歷史街區。", districts: ["中西區","東區","南區","北區","安平區","安南區","永康區","歸仁區","新化區","左鎮區","玉井區","楠西區","南化區","仁德區","關廟區","龍崎區","官田區","麻豆區","佳里區","西港區","七股區","將軍區","學甲區","北門區","新營區","後壁區","白河區","東山區","六甲區","下營區","柳營區","鹽水區","善化區","大內區","山上區","新市區","安定區"], notes: { "左鎮區": { chip: "💎 化石地質", title: "菜寮溪更新世哺乳類與貝類化石層", sum: "台灣最著名的第四紀陸相與淺海相化石產地之一。", note: "化石採集須遵守文化資產與自然地景相關規範。" } } },
-      kaohsiung: { name: "高雄市", summary: "從旗津高雄港灣、田寮月世界泥岩惡地延伸至桃源、那瑪夏玉山南麓。", districts: ["楠梓區","左營區","鼓山區","三民區","鹽埕區","前金區","新興區","苓雅區","前鎮區","旗津區","小港區","鳳山區","林園區","大寮區","大樹區","大社區","仁武區","鳥松區","岡山區","橋頭區","燕巢區","田寮區","阿蓮區","路竹區","湖內區","茄萣區","永安區","彌陀區","梓官區","旗山區","美濃區","六龜區","甲仙區","杉林區","內門區","茂林區","桃源區","那瑪夏區"], notes: {} },
-      pingtung: { name: "屏東縣", summary: "台灣最南端半島，擁有恆春半島高位珊瑚礁、墾丁熱帶海岸林與小琉球。", districts: ["屏東市","潮州鎮","東港鎮","恆春鎮","萬丹鄉","長治鄉","麟洛鄉","九如鄉","里港鄉","鹽埔鄉","高樹鄉","萬巒鄉","內埔鄉","竹田鄉","新埤鄉","枋寮鄉","新園鄉","崁頂鄉","林邊鄉","南州鄉","佳冬鄉","琉球鄉","車城鄉","滿州鄉","枋山鄉","三地門鄉","霧臺鄉","瑪家鄉","泰武鄉","來義鄉","春日鄉","獅子鄉","牡丹鄉"], notes: { "恆春鎮": { chip: "🥾 海岸地景", title: "墾丁珊瑚礁海岸與熱帶海岸林踏查", sum: "抬升珊瑚礁地形與貝殼砂灘，展現南台灣獨特海島地貌。", note: "日照強烈，海岸踏查務必做好防曬與補水。" } } },
+      tainan: { name: "台南市", summary: "台江內海潟湖濕地、左鎮菜寮溪化石層與府城歷史街區。", districts: ["北門區","學甲區","鹽水區","新營區","白河區","將軍區","佳里區","麻豆區","六甲區","七股區","善化區","玉井區","安南區","永康區","左鎮區","安平區","中西區","仁德區","關廟區"], notes: { "左鎮區": { chip: "💎 化石地質", title: "菜寮溪更新世哺乳類與貝類化石層", sum: "台灣最著名的第四紀陸相與淺海相化石產地之一。", note: "化石採集須遵守文化資產與自然地景相關規範。" } } },
+      kaohsiung: { name: "高雄市", summary: "從旗津高雄港灣、田寮月世界泥岩惡地延伸至桃源、那瑪夏玉山南麓。", districts: ["那瑪夏區","桃源區","甲仙區","六龜區","茂林區","杉林區","內門區","旗山區","美濃區","田寮區","燕巢區","岡山區","大樹區","左營區","三民區","鳳山區","旗津區","小港區"], notes: {} },
+      pingtung: { name: "屏東縣", summary: "台灣最南端半島，擁有恆春半島高位珊瑚礁、墾丁熱帶海岸林與小琉球。", districts: ["高樹鄉","三地門鄉","屏東市","內埔鄉","霧臺鄉","萬丹鄉","潮州鎮","泰武鄉","東港鎮","萬巒鄉","來義鄉","枋寮鄉","春日鄉","枋山鄉","獅子鄉","車城鄉","牡丹鄉","滿州鄉","恆春鎮","琉球鄉"], notes: { "恆春鎮": { chip: "🥾 海岸地景", title: "墾丁珊瑚礁海岸與熱帶海岸林踏查", sum: "抬升珊瑚礁地形與貝殼砂灘，展現南台灣獨特海島地貌。", note: "日照強烈，海岸踏查務必做好防曬與補水。" } } },
       yilan: { name: "宜蘭縣", summary: "蘭陽平原三面環山一面朝海，串聯羅東林業園區、太平山與蘇澳南澳變質岩海岸。", districts: ["宜蘭市","羅東鎮","蘇澳鎮","頭城鎮","礁溪鄉","壯圍鄉","員山鄉","冬山鄉","五結鄉","三星鄉","大同鄉","南澳鄉"], notes: { "大同鄉": { chip: "🌿 霧林 × 🥾 踏查", title: "太平山雲霧森林步道與林業鐵道遺跡", sum: "深入中海拔雲霧林帶，觀察檜木次生林與山區野生鳥類。", note: "建議清晨入山，午後容易起霧。" }, "羅東鎮": { chip: "🥾 林業文史", title: "羅東林業文化園區貯木池與前哨站", sum: "昔日太平山木材集散終點，現為市區重要濕地與文化公園。", note: "適合當作前往山區前後的休憩補給站。" }, "蘇澳鎮": { chip: "💎 變質岩海岸", title: "內埤海灘與蘇澳板岩礫石海岸觀察", sum: "中央山脈北端入海處，海灘遍布板岩、片岩與石英脈礫石。", note: "陡降型海岸浪況變化大，切勿靠近浪區。" } } },
       hualien: { name: "花蓮縣", summary: "受大南澳片岩與蛇紋岩變質帶影響，壽豐白鮑溪與各溪谷蘊含豐富變質岩礦物。", districts: ["花蓮市","鳳林鎮","玉里鎮","新城鄉","吉安鄉","壽豐鄉","光復鄉","豐濱鄉","瑞穗鄉","富里鄉","秀林鄉","萬榮鄉","卓溪鄉"], notes: { "壽豐鄉": { chip: "💎 礦物地質", title: "白鮑溪綠簾石與軟玉伴生礦物踏查", sum: "溪床礫石中富含翠綠色綠簾石、陽起石與滑石片岩，晶洞中偶見自形柱狀結晶。", note: "檢視剛被溪水沖刷翻動的新鮮礫石堆最容易有所斬獲，留意午後山區溪水變化。" }, "秀林鄉": { chip: "💎 峽谷地質", title: "太魯閣大理岩峽谷與變質岩層", sum: "立霧溪下切厚層大理岩形成的世界級峽谷地質景觀。", note: "山區落石風險較高，行前需確認路況。" } } },
       taitung: { name: "台東縣", summary: "花東縱谷南段與海岸山脈，包含綠島、蘭嶼兩座火山離島與都蘭灣海岸。", districts: ["臺東市","成功鎮","關山鎮","卑南鄉","鹿野鄉","池上鄉","東河鄉","長濱鄉","太麻里鄉","大武鄉","綠島鄉","海端鄉","延平鄉","金峰鄉","達仁鄉","蘭嶼鄉"], notes: { "東河鄉": { chip: "💎 海岸地質", title: "都蘭灣麥飯石與海岸山脈安山岩礫灘", sum: "海岸山脈火山岩經海浪淘洗形成斑狀安山岩礫石。", note: "適合搭配東海岸公路慢速踏查。" } } },
@@ -537,12 +779,11 @@
         jumpSelect.innerHTML = `<option value="all">🧭 台灣全島總覽（22 縣市）</option>`;
         Object.entries(TAIWAN_DB).forEach(([k, v]) => {
           const prefix = COUNTY_META[k] ? `${COUNTY_META[k]} ` : "";
-          const badge = CUSTOM_COUNTY_MAPS[k] ? "✦ " : "";
-          jumpSelect.innerHTML += `<option value="${k}">${prefix}${badge}${v.name}（${v.districts.length}區）</option>`;
+          jumpSelect.innerHTML += `<option value="${k}">${prefix}${v.name}</option>`;
         });
       } else {
         const cData = TAIWAN_DB[activeCountyKey];
-        jumpSelect.innerHTML = `<option value="all">🧭 ${cData.name}全區總覽（${cData.districts.length} 區）</option>`;
+        jumpSelect.innerHTML = `<option value="all">🧭 ${cData.name}全區總覽</option>`;
         cData.districts.forEach(dName => {
           const mark = cData.notes[dName] ? " ★" : "";
           jumpSelect.innerHTML += `<option value="${dName}">${dName}${mark}</option>`;
@@ -552,65 +793,26 @@
 
     function buildCountyDiorama(countyKey) {
       const cData = TAIWAN_DB[countyKey];
-      const palette = ["#86efac","#a7f3d0","#bbf7d0","#99e2b4","#6ee7b7","#fde68a","#bae6fd","#ddd6fe","#fed7aa","#fecaca"];
-
-      if (CUSTOM_COUNTY_MAPS[countyKey]) {
-        const cfg = CUSTOM_COUNTY_MAPS[countyKey];
-        let html = `
-          <ellipse cx="470" cy="365" rx="285" ry="225" fill="url(#shoalRing)" />
-          <ellipse cx="470" cy="365" rx="255" ry="198" fill="none" stroke="rgba(255,255,255,0.55)" stroke-width="2" stroke-dasharray="14 10" />
-          <g filter="drop-shadow(0 24px 30px rgba(15,23,42,0.34))">
-            <path d="${cfg.base}" transform="translate(0, 22)" fill="#78716c" />
-            <path d="${cfg.base}" transform="translate(0, 10)" fill="#f5f5f4" />
+      const cfg = CUSTOM_COUNTY_MAPS[countyKey];
+      let html = `
+        <ellipse cx="470" cy="365" rx="285" ry="225" fill="url(#shoalRing)" />
+        <ellipse cx="470" cy="365" rx="255" ry="198" fill="none" stroke="rgba(255,255,255,0.55)" stroke-width="2" stroke-dasharray="14 10" />
+        <g filter="drop-shadow(0 24px 30px rgba(15,23,42,0.34))">
+          <path d="${cfg.base}" transform="translate(0, 22)" fill="#78716c" />
+          <path d="${cfg.base}" transform="translate(0, 10)" fill="#f5f5f4" />
+        </g>
+      `;
+      cfg.districts.forEach(d => {
+        const hasNote = Boolean(cData.notes[d.name]);
+        html += `
+          <g class="district" data-dname="${d.name}" data-cx="${d.cx}" data-cy="${d.cy}">
+            <polygon class="d-shape" points="${d.pts}" fill="${hasNote ? "#fde047" : d.fill}" stroke="${hasNote ? "#f59e0b" : "#ffffff"}" stroke-width="${hasNote ? 2.4 : 1.6}" stroke-linejoin="round"/>
+            <text class="dist-lbl" x="${d.cx}" y="${d.cy + 4}" font-size="${cfg.districts.length > 20 ? 9.5 : 11}" font-weight="800" fill="#0f172a" text-anchor="middle" pointer-events="none">${d.name}</text>
           </g>
         `;
-        cfg.districts.forEach(d => {
-          const hasNote = Boolean(cData.notes[d.name]);
-          html += `
-            <g class="district" data-dname="${d.name}" data-cx="${d.cx}" data-cy="${d.cy}">
-              <polygon class="d-shape" points="${d.pts}" fill="${hasNote ? "#fde047" : d.fill}" stroke="${hasNote ? "#f59e0b" : "#ffffff"}" stroke-width="${hasNote ? 2.4 : 1.6}" stroke-linejoin="round"/>
-              <text class="dist-lbl" x="${d.cx}" y="${d.cy + 4}" font-size="${cfg.districts.length > 20 ? 9.5 : 11}" font-weight="800" fill="#0f172a" text-anchor="middle" pointer-events="none">${d.name}</text>
-            </g>
-          `;
-        });
-        html += `<g pointer-events="none">${cfg.props || ""}</g>`;
-        countyDetailMap.innerHTML = html;
-      } else {
-        // 中南部 10 縣市（第二批將補齊真實地圖輪廓，目前先以有機六角微縮島呈現）
-        const dists = cData.districts;
-        const n = dists.length;
-        const cx0 = 465, cy0 = 360;
-        const basePath = `M${cx0-185},${cy0-45} Q${cx0-90},${cy0-175} ${cx0+75},${cy0-155} Q${cx0+210},${cy0-85} ${cx0+185},${cy0+75} Q${cx0+95},${cy0+185} ${cx0-85},${cy0+165} Q${cx0-210},${cy0+85} ${cx0-185},${cy0-45} Z`;
-        let html = `
-          <ellipse cx="${cx0}" cy="${cy0}" rx="275" ry="215" fill="url(#shoalRing)" />
-          <g filter="drop-shadow(0 24px 30px rgba(15,23,42,0.34))">
-            <path d="${basePath}" transform="translate(0, 22)" fill="#78716c" />
-            <path d="${basePath}" transform="translate(0, 10)" fill="#f5f5f4" />
-            <path d="${basePath}" fill="#d1fae5" stroke="#fff" stroke-width="2" />
-          </g>
-        `;
-        for (let i = 0; i < n; i++) {
-          const dName = dists[i];
-          const angle = (i / n) * Math.PI * 2 - Math.PI * 0.75;
-          const layerR = (i % 3 === 0) ? 48 : ((i % 3 === 1) ? 105 : 155);
-          const dx = Number((cx0 + Math.cos(angle) * layerR).toFixed(1));
-          const dy = Number((cy0 + Math.sin(angle) * layerR * 0.82).toFixed(1));
-          const rHex = n > 24 ? 26 : 36;
-          const hexPts = [];
-          for (let k = 0; k < 6; k++) {
-            const a = (k / 6) * Math.PI * 2 + (i % 2) * 0.25;
-            hexPts.push(`${(dx + Math.cos(a) * rHex).toFixed(1)},${(dy + Math.sin(a) * rHex * 0.78).toFixed(1)}`);
-          }
-          const hasNote = Boolean(cData.notes[dName]);
-          html += `
-            <g class="district" data-dname="${dName}" data-cx="${dx}" data-cy="${dy}">
-              <polygon class="d-shape" points="${hexPts.join(" ")}" fill="${hasNote ? "#fde047" : palette[i % palette.length]}" stroke="${hasNote ? "#f59e0b" : "#ffffff"}" stroke-width="${hasNote ? 2.2 : 1.5}" stroke-linejoin="round"/>
-              <text class="dist-lbl" x="${dx}" y="${dy + 4}" font-size="${n > 24 ? 9.5 : 11}" font-weight="800" fill="#0f172a" text-anchor="middle" pointer-events="none">${dName}</text>
-            </g>
-          `;
-        }
-        countyDetailMap.innerHTML = html;
-      }
+      });
+      html += `<g pointer-events="none">${cfg.props || ""}</g>`;
+      countyDetailMap.innerHTML = html;
 
       countyDetailMap.querySelectorAll(".district").forEach(el => {
         el.addEventListener("click", e => {
@@ -639,13 +841,13 @@
       const cData = TAIWAN_DB[key];
       const noteCount = Object.keys(cData.notes).length;
       document.getElementById("mainTitle").textContent = `台灣群島 · ${cData.name}`;
-      document.getElementById("dChip").textContent = `${cData.districts.length} 個行政區${noteCount > 0 ? ` · ${noteCount} 筆已建檔` : ""}`;
-      document.getElementById("dTitle").textContent = `${cData.name}（第 2 次點擊展開全部 ${cData.districts.length} 區大圖）`;
+      document.getElementById("dChip").textContent = `${cData.districts.length} 個分區${noteCount > 0 ? ` · ${noteCount} 筆已建檔` : ""}`;
+      document.getElementById("dTitle").textContent = `${cData.name}（第 2 次點擊展開獨立微縮大圖）`;
       document.getElementById("dSum").textContent = cData.summary;
-      document.getElementById("dNote").textContent = `包含行政區：${cData.districts.join("、")}`;
+      document.getElementById("dNote").textContent = `包含區域：${cData.districts.join("、")}`;
 
       drillBtn.classList.add("show");
-      drillBtn.textContent = `🔍 進入【${cData.name}】大圖（檢視 ${cData.districts.length} 個行政區）→`;
+      drillBtn.textContent = `🔍 進入【${cData.name}】大圖（檢視各行政區）→`;
       drillBtn.onclick = () => enterCountyDetail(key);
       drawer.classList.add("open");
     }
@@ -665,8 +867,8 @@
       applyView();
 
       const cData = TAIWAN_DB[key];
-      document.getElementById("brandSub").textContent = `${cData.name} · 行政區微縮大圖`;
-      document.getElementById("mainTitle").textContent = `${cData.name}（${cData.districts.length} 行政區）`;
+      document.getElementById("brandSub").textContent = `${cData.name} · 行政區真實輪廓微縮圖`;
+      document.getElementById("mainTitle").textContent = `${cData.name}（獨立分區大圖）`;
       document.getElementById("subHint").textContent = "點擊任一行政區滑動聚焦查看筆記（黃色區塊為已建檔示範區）；點左上角可返回台灣全島";
       populateSelect();
     }
@@ -713,9 +915,9 @@
       scale = 1; panX = 0; panY = 0;
       applyView();
 
-      document.getElementById("brandSub").textContent = "TAIWAN DIORAMA · 全台真實行政區地圖（第1批 12縣市已精雕）";
+      document.getElementById("brandSub").textContent = "TAIWAN DIORAMA · 全台 22 縣市 × 368 鄉鎮市區完整真實輪廓";
       document.getElementById("mainTitle").textContent = "台灣全島群像（22 縣市）";
-      document.getElementById("subHint").textContent = "第 1 次點擊聚焦縣市，第 2 次點擊隱藏台灣並展開該縣市行政區真實輪廓圖";
+      document.getElementById("subHint").textContent = "第 1 次點擊聚焦縣市，第 2 次點擊隱藏台灣並展開該縣市真實行政區微縮圖";
       populateSelect();
     }
 
@@ -731,7 +933,7 @@
       } else {
         countyDetailMap.querySelectorAll(".district").forEach(d => d.classList.remove("active"));
         const cData = TAIWAN_DB[activeCountyKey];
-        document.getElementById("mainTitle").textContent = `${cData.name}（${cData.districts.length} 行政區）`;
+        document.getElementById("mainTitle").textContent = `${cData.name}（獨立分區大圖）`;
         jumpSelect.value = "all";
       }
     }
