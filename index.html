@@ -64,7 +64,7 @@
     .t-btn.active { background: #006494; color: #E8F1F2; }
     .sep { width: 1px; height: 18px; background: rgba(107,109,118,0.35); margin: 0 2px; }
 
-    #viewport { position: relative; z-index: 10; width: 100%; height: 100%; cursor: grab; overflow: hidden; }
+    #viewport { position: relative; z-index: 10; width: 100%; height: 100%; cursor: grab; overflow: hidden; touch-action: none; }
     #viewport.dragging { cursor: grabbing; }
     #world { position: absolute; left: 50%; top: 55%; transform: translate(-50%, -50%) scale(1); transform-origin: center center; transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1); }
     #world.no-anim { transition: none; }
@@ -144,9 +144,7 @@
       50% { transform: translateY(-5px); }
     }
 
-    /* 手機版專屬配置（電腦版維持原樣） */
     @media (max-width: 768px) {
-      /* 第一格只保留選單在最上面，把多餘標題與介紹文字隱藏讓出最大地圖範圍 */
       .hud-top > .hud-box:first-child .brand-sub,
       .hud-top > .hud-box:first-child #mainTitle,
       .hud-top > .hud-box:first-child .sub-txt {
@@ -873,7 +871,6 @@
       return window.innerWidth <= 768;
     }
 
-    // 手機版在「台灣全島總覽」預設 70% 讓金門、馬祖、澎湖同時入鏡；進入縣市區域後恢復 100%
     function getDefaultOverviewView() {
       if (isMobileView() && viewMode === "taiwan") {
         return { scale: 0.7, panX: 48, panY: 16 };
@@ -1017,7 +1014,6 @@
       closeDrawer();
       syncMobileMode();
 
-      // 進入單獨縣市區域圖時，縮放設為 100% 正常大小方便觀看
       scale = 1; panX = 0; panY = 0;
       applyView();
 
@@ -1025,7 +1021,7 @@
       document.getElementById("brandSub").textContent = `${cData.name} · 行政區真實輪廓微縮圖`;
       document.getElementById("mainTitle").textContent = `${cData.name}（獨立分區大圖）`;
       document.getElementById("subHint").textContent = isMobileView()
-        ? "點擊行政區於下方展開介紹，縮圖移至上方；點擊空白處可縮回"
+        ? "可用手指滑動地圖查看下方區域；點擊空白處可縮回介紹列"
         : "點擊行政區時地圖左移至左側 1/3 區，方便連續點選其他區域";
       populateSelect();
     }
@@ -1061,7 +1057,7 @@
         document.getElementById("dChip").textContent = `📍 ${cData.name} · ${dName}`;
         document.getElementById("dTitle").textContent = `${dName}（尚未新增踏查紀錄）`;
         document.getElementById("dSum").textContent = `此行政區已納入${cData.name}地圖，未來可在 TAIWAN_DB["${activeCountyKey}"].notes["${dName}"] 填入資料。`;
-        document.getElementById("dNote").textContent = "點擊介紹列以外的區域，介紹列即會縮回並讓地圖回到正中央。";
+        document.getElementById("dNote").textContent = "若區域被下方介紹列擋住，可直接用手指滑動地圖移出點擊，或點空白處縮回介紹列。";
       }
       drillBtn.classList.remove("show");
       drawer.classList.add("open", "expanded");
@@ -1155,7 +1151,29 @@
     window.addEventListener("mouseup", () => { drag = false; world.classList.remove("no-anim"); viewport.classList.remove("dragging"); });
     viewport.addEventListener("wheel", e => { e.preventDefault(); scale = Math.min(2, Math.max(0.55, Number((scale + (e.deltaY < 0 ? 0.12 : -0.12)).toFixed(2)))); applyView(); }, { passive: false });
 
-    // 初始化套用手機／電腦預設視角與選單
+    // 手機觸控滑動平移地圖（電腦版滑鼠拖曳維持不變）
+    viewport.addEventListener("touchstart", e => {
+      if (e.target.closest(".county, .pill, .district")) return;
+      if (e.touches.length !== 1) return;
+      drag = true;
+      world.classList.add("no-anim");
+      sx = e.touches[0].clientX - panX;
+      sy = e.touches[0].clientY - panY;
+    }, { passive: true });
+
+    window.addEventListener("touchmove", e => {
+      if (!drag || e.touches.length !== 1) return;
+      panX = e.touches[0].clientX - sx;
+      panY = e.touches[0].clientY - sy;
+      applyView();
+    }, { passive: true });
+
+    window.addEventListener("touchend", () => {
+      if (!drag) return;
+      drag = false;
+      world.classList.remove("no-anim");
+    });
+
     populateSelect();
     const initView = getDefaultOverviewView();
     scale = initView.scale; panX = initView.panX; panY = initView.panY;
