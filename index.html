@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>台灣微縮群島｜全 22 縣市獨立分區地圖</title>
+  <title>台灣主題群島｜全台 22 縣市與 368 鄉鎮市區微縮地圖</title>
   <style>
     :root {
       --sky-top: #cfe8ef; --sky-bottom: #e8f4f8;
@@ -34,10 +34,16 @@
     .hud-top { position: fixed; top: 14px; left: 14px; right: 14px; z-index: 30; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 10px; pointer-events: none; }
     .hud-box { pointer-events: auto; background: var(--panel-bg); backdrop-filter: blur(10px); border: 1px solid rgba(255,255,255,0.65); border-radius: 16px; box-shadow: 0 8px 24px rgba(15,23,42,0.12); padding: 10px 14px; }
     .brand-sub { font-size: 0.68rem; font-weight: 800; letter-spacing: 1.5px; color: #d97706; }
-    .title-row { display: flex; align-items: center; gap: 8px; margin-top: 1px; }
+    .title-row { display: flex; align-items: center; gap: 8px; margin-top: 2px; flex-wrap: wrap; }
     .title-row h1 { font-size: 1.06rem; font-weight: 800; }
     select.jump-select { border: 1px solid #cbd5e1; background: #fff; color: #0f172a; border-radius: 8px; padding: 3px 8px; font-size: 0.82rem; font-weight: 700; cursor: pointer; }
+    .back-btn {
+      display: none; border: none; background: #f59e0b; color: #fff;
+      padding: 4px 10px; border-radius: 8px; font-size: 0.8rem; font-weight: 800; cursor: pointer;
+    }
+    .back-btn.show { display: inline-flex; align-items: center; gap: 4px; }
     .sub-txt { font-size: 0.74rem; color: var(--muted); margin-top: 3px; }
+
     .toolbar { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
     .t-btn { border: none; background: transparent; color: var(--ink); padding: 6px 9px; border-radius: 10px; font-size: 0.8rem; font-weight: 700; cursor: pointer; }
     .t-btn:hover { background: rgba(15,118,110,0.12); }
@@ -46,19 +52,19 @@
 
     #viewport { position: relative; z-index: 10; width: 100%; height: 100%; cursor: grab; overflow: hidden; }
     #viewport.dragging { cursor: grabbing; }
-    #world { position: absolute; left: 50%; top: 55%; transform: translate(-50%, -50%) scale(1); transform-origin: center center; transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1); }
+    #world { position: absolute; left: 50%; top: 55%; transform: translate(-50%, -50%) scale(1); transform-origin: center center; transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1); }
     #world.no-anim { transition: none; }
-    svg#taiwanMap { width: 980px; height: 690px; overflow: visible; }
+    svg.map-svg { width: 980px; height: 690px; overflow: visible; }
+    .hidden-layer { display: none; }
 
-    /* 22 縣市各自獨立區塊互動樣式 */
-    .county { cursor: pointer; }
-    .county .c-shape { transition: filter 0.18s ease, fill 0.18s ease; }
-    .county:hover .c-shape { filter: brightness(1.07); }
-    .county.active .c-shape { stroke: #f59e0b; stroke-width: 2.6; filter: brightness(1.08); }
+    .county, .district { cursor: pointer; }
+    .county .c-shape, .district .d-shape { transition: filter 0.18s ease, stroke 0.18s ease; }
+    .county:hover .c-shape, .district:hover .d-shape { filter: brightness(1.07); }
+    .county.active .c-shape, .district.active .d-shape { stroke: #f59e0b; stroke-width: 2.8; filter: brightness(1.08); }
 
     .pill { cursor: pointer; transition: opacity 0.2s, transform 0.2s; }
     .pill:hover { transform: translateY(-2px); }
-    .hide-pills .pill { opacity: 0; pointer-events: none; }
+    .hide-pills .pill, .hide-pills .dist-lbl { opacity: 0; pointer-events: none; }
 
     .zoom-hud { position: fixed; bottom: 14px; left: 14px; z-index: 25; display: flex; align-items: center; gap: 6px; padding: 6px 10px; }
     .z-btn { width: 28px; height: 28px; border-radius: 8px; border: 1px solid #cbd5e1; background: #fff; color: #0f172a; font-weight: 800; cursor: pointer; }
@@ -71,6 +77,13 @@
     .d-title { font-size: 1.15rem; font-weight: 800; }
     .d-sum { font-size: 0.88rem; line-height: 1.55; padding: 10px 12px; border-radius: 10px; background: rgba(15,118,110,0.08); border-left: 3px solid var(--accent); }
     .d-note { font-size: 0.86rem; line-height: 1.6; }
+    .drill-cta {
+      border: none; background: #0f766e; color: #fff; padding: 10px 14px;
+      border-radius: 10px; font-size: 0.88rem; font-weight: 800; cursor: pointer;
+      display: none; justify-content: center; align-items: center; gap: 6px;
+    }
+    .drill-cta.show { display: flex; }
+    .drill-cta:hover { background: #115e59; }
   </style>
 </head>
 <body class="time-day">
@@ -102,28 +115,13 @@
 
   <div class="hud-top">
     <div class="hud-box">
-      <div class="brand-sub">TAIWAN DIORAMA · 22 縣市獨立分區</div>
+      <div class="brand-sub" id="brandSub">TAIWAN DIORAMA · 全台 22 縣市雙擊下鑽</div>
       <div class="title-row">
+        <button class="back-btn" id="backTaiwanBtn">⬅ 返回台灣全島</button>
         <h1 id="mainTitle">台灣全島群像（22 縣市）</h1>
-        <select id="jumpSelect" class="jump-select">
-          <option value="all">🧭 全島總覽（22 縣市）</option>
-          <option value="taoyuan">01 桃園市（已建檔）</option>
-          <option value="newtaipei">02 新北市（已建檔）</option>
-          <option value="yilan">03 宜蘭縣（已建檔）</option>
-          <option value="hualien">04 花蓮縣（已建檔）</option>
-          <option value="penghu">05 澎湖縣（已建檔）</option>
-          <option value="keelung">基隆市</option><option value="taipei">台北市</option>
-          <option value="hsinchu_city">新竹市</option><option value="hsinchu_county">新竹縣</option>
-          <option value="miaoli">苗栗縣</option><option value="taichung">台中市</option>
-          <option value="changhua">彰化縣</option><option value="nantou">南投縣</option>
-          <option value="yunlin">雲林縣</option><option value="chiayi_city">嘉義市</option>
-          <option value="chiayi_county">嘉義縣</option><option value="tainan">台南市</option>
-          <option value="kaohsiung">高雄市</option><option value="pingtung">屏東縣</option>
-          <option value="taitung">台東縣</option><option value="kinmen">金門縣</option>
-          <option value="lianjiang">連江縣</option>
-        </select>
+        <select id="jumpSelect" class="jump-select"></select>
       </div>
-      <div class="sub-txt">全 22 縣市各自獨立邊界、密合零破洞：點擊任一縣市區塊滑動聚焦</div>
+      <div class="sub-txt" id="subHint">第 1 次點擊聚焦縣市，第 2 次點擊（全 22 縣市皆可）隱藏台灣並展開該縣市行政區大圖</div>
     </div>
 
     <div class="hud-box toolbar">
@@ -139,7 +137,8 @@
 
   <div id="viewport">
     <div id="world">
-      <svg id="taiwanMap" viewBox="0 0 980 690">
+      <!-- ==================== 第一層：台灣全島 22 縣市地圖 ==================== -->
+      <svg id="taiwanMap" class="map-svg" viewBox="0 0 980 690">
         <defs>
           <radialGradient id="shoalRing" cx="50%" cy="50%" r="50%">
             <stop offset="55%" stop-color="#e0f2fe" stop-opacity="0.55" />
@@ -148,163 +147,52 @@
           </radialGradient>
         </defs>
 
-        <!-- 淺灘光暈與白浪圈 -->
         <ellipse cx="520" cy="368" rx="195" ry="305" transform="rotate(15 520 368)" fill="url(#shoalRing)" />
         <ellipse cx="520" cy="368" rx="168" ry="278" transform="rotate(15 520 368)" fill="none" stroke="rgba(255,255,255,0.5)" stroke-width="2" stroke-dasharray="14 10" />
         <ellipse cx="275" cy="396" rx="48" ry="36" fill="url(#shoalRing)" />
 
-        <!-- 海面小帆船與風機小島 -->
-        <g transform="translate(360, 275)">
-          <ellipse cx="0" cy="14" rx="22" ry="10" fill="#e7e5e4"/><ellipse cx="0" cy="11" rx="22" ry="10" fill="#fde68a"/>
-          <line x1="-6" y1="10" x2="-6" y2="-10" stroke="#fff" stroke-width="2"/><path d="M-6,-10 L-13,-15 M-6,-10 L1,-15 M-6,-10 L-6,-2" stroke="#fff" stroke-width="1.5"/>
-          <line x1="7" y1="11" x2="7" y2="-7" stroke="#fff" stroke-width="2"/><path d="M7,-7 L1,-12 M7,-7 L13,-12 M7,-7 L7,0" stroke="#fff" stroke-width="1.5"/>
-        </g>
-        <g transform="translate(335, 445)">
-          <ellipse cx="0" cy="6" rx="12" ry="4" fill="rgba(255,255,255,0.45)"/><polygon points="-7,4 7,4 4,8 -4,8" fill="#b45309"/><polygon points="0,-9 0,3 6,3" fill="#fff"/>
-        </g>
-        <g transform="translate(712, 295)">
-          <ellipse cx="0" cy="6" rx="12" ry="4" fill="rgba(255,255,255,0.45)"/><polygon points="-7,4 7,4 4,8 -4,8" fill="#b45309"/><polygon points="0,-9 0,3 6,3" fill="#fff"/>
-        </g>
-
-        <!-- 台灣本島立體厚底座（確保底盤立體厚度，上方由 19 個共享邊界縣市無縫覆蓋） -->
+        <!-- 本島立體厚底座 -->
         <g filter="drop-shadow(0 24px 28px rgba(15,23,42,0.32))">
-          <path d="M585,96 L630,98 L658,106 L674,142 L656,204 L644,248 L616,418 L562,576 L516,646 L474,578 L444,506 L396,494 L376,442 L378,402 L394,354 L424,302 L454,256 L490,200 L512,174 L518,142 L578,104 Z"
-                transform="translate(0, 22)" fill="#78716c" />
-          <path d="M585,96 L630,98 L658,106 L674,142 L656,204 L644,248 L616,418 L562,576 L516,646 L474,578 L444,506 L396,494 L376,442 L378,402 L394,354 L424,302 L454,256 L490,200 L512,174 L518,142 L578,104 Z"
-                transform="translate(0, 10)" fill="#f5f5f4" />
+          <path d="M585,96 L630,98 L658,106 L674,142 L656,204 L644,248 L616,418 L562,576 L516,646 L474,578 L444,506 L396,494 L376,442 L378,402 L394,354 L424,302 L454,256 L490,200 L512,174 L518,142 L578,104 Z" transform="translate(0, 22)" fill="#78716c" />
+          <path d="M585,96 L630,98 L658,106 L674,142 L656,204 L644,248 L616,418 L562,576 L516,646 L474,578 L444,506 L396,494 L376,442 L378,402 L394,354 L424,302 L454,256 L490,200 L512,174 L518,142 L578,104 Z" transform="translate(0, 10)" fill="#f5f5f4" />
         </g>
 
-        <!-- 離島（馬祖、金門、澎湖各自獨立） -->
-        <g class="county" data-key="lianjiang" data-cx="255" data-cy="140">
-          <ellipse cx="255" cy="147" rx="22" ry="12" fill="#78716c"/>
-          <ellipse class="c-shape" cx="255" cy="140" rx="22" ry="12" fill="#a7f3d0" stroke="#fff" stroke-width="1.6"/>
-          <rect x="251" y="132" width="4" height="7" fill="#fff"/><circle cx="253" cy="131" r="2" fill="#ef4444"/>
-        </g>
-        <g class="county" data-key="kinmen" data-cx="225" data-cy="255">
-          <ellipse cx="225" cy="262" rx="26" ry="14" fill="#78716c"/>
-          <ellipse class="c-shape" cx="225" cy="255" rx="26" ry="14" fill="#a7f3d0" stroke="#fff" stroke-width="1.6"/>
-          <rect x="218" y="248" width="8" height="6" rx="1" fill="#f97316"/>
-        </g>
-        <g class="county" data-key="penghu" data-cx="275" data-cy="392">
-          <ellipse cx="275" cy="401" rx="28" ry="16" fill="#b45309"/>
-          <ellipse class="c-shape" cx="275" cy="392" rx="28" ry="16" fill="#fcd34d" stroke="#fff" stroke-width="1.8"/>
-          <polygon points="266,392 272,379 280,382 282,393" fill="#78350f"/>
-        </g>
+        <!-- 離島 -->
+        <g class="county" data-key="lianjiang" data-cx="255" data-cy="140"><ellipse cx="255" cy="147" rx="22" ry="12" fill="#78716c"/><ellipse class="c-shape" cx="255" cy="140" rx="22" ry="12" fill="#a7f3d0" stroke="#fff" stroke-width="1.6"/></g>
+        <g class="county" data-key="kinmen" data-cx="225" data-cy="255"><ellipse cx="225" cy="262" rx="26" ry="14" fill="#78716c"/><ellipse class="c-shape" cx="225" cy="255" rx="26" ry="14" fill="#a7f3d0" stroke="#fff" stroke-width="1.6"/></g>
+        <g class="county" data-key="penghu" data-cx="275" data-cy="392"><ellipse cx="275" cy="401" rx="28" ry="16" fill="#b45309"/><ellipse class="c-shape" cx="275" cy="392" rx="28" ry="16" fill="#fcd34d" stroke="#fff" stroke-width="1.8"/></g>
 
-        <!-- 台灣本島 19 縣市（嚴格共享邊界座標，每個縣市完全獨立分開、0 縫隙） -->
-        <!-- 1. 基隆市 -->
-        <g class="county" data-key="keelung" data-cx="644" data-cy="108">
-          <polygon class="c-shape" points="630,98 658,106 650,118 630,116" fill="#86efac" stroke="#ffffff" stroke-width="1.5" stroke-linejoin="round"/>
-        </g>
-        <!-- 2. 台北市 -->
-        <g class="county" data-key="taipei" data-cx="615" data-cy="122">
-          <polygon class="c-shape" points="602,110 630,110 630,136 602,136" fill="#bbf7d0" stroke="#ffffff" stroke-width="1.5" stroke-linejoin="round"/>
-        </g>
-        <!-- 3. 新北市（完整環繞台北市與基隆市） -->
-        <g class="county" data-key="newtaipei" data-cx="634" data-cy="148">
-          <path class="c-shape" fill-rule="evenodd" d="M585,96 L630,98 L630,116 L650,118 L658,106 L674,142 L646,166 L584,162 L572,134 L578,104 Z M602,110 L602,136 L630,136 L630,110 Z" fill="#4ade80" stroke="#ffffff" stroke-width="1.6" stroke-linejoin="round"/>
-        </g>
-        <!-- 4. 桃園市 -->
-        <g class="county" data-key="taoyuan" data-cx="555" data-cy="158">
-          <polygon class="c-shape" points="518,142 578,104 572,134 584,162 564,194 512,174" fill="#fde047" stroke="#ffffff" stroke-width="1.6" stroke-linejoin="round"/>
-        </g>
-        <!-- 5. 新竹市 -->
-        <g class="county" data-key="hsinchu_city" data-cx="506" data-cy="192">
-          <polygon class="c-shape" points="490,200 512,174 524,186 520,204" fill="#bbf7d0" stroke="#ffffff" stroke-width="1.5" stroke-linejoin="round"/>
-        </g>
-        <!-- 6. 新竹縣 -->
-        <g class="county" data-key="hsinchu_county" data-cx="548" data-cy="208">
-          <polygon class="c-shape" points="512,174 564,194 588,218 544,240 520,204 524,186" fill="#86efac" stroke="#ffffff" stroke-width="1.5" stroke-linejoin="round"/>
-        </g>
-        <!-- 7. 宜蘭縣 -->
-        <g class="county" data-key="yilan" data-cx="625" data-cy="202">
-          <polygon class="c-shape" points="584,162 646,166 674,142 656,204 644,248 588,218 564,194" fill="#ddd6fe" stroke="#ffffff" stroke-width="1.6" stroke-linejoin="round"/>
-        </g>
-        <!-- 8. 苗栗縣 -->
-        <g class="county" data-key="miaoli" data-cx="492" data-cy="242">
-          <polygon class="c-shape" points="490,200 520,204 544,240 524,274 454,256" fill="#99e2b4" stroke="#ffffff" stroke-width="1.5" stroke-linejoin="round"/>
-        </g>
-        <!-- 9. 台中市 -->
-        <g class="county" data-key="taichung" data-cx="495" data-cy="292">
-          <polygon class="c-shape" points="454,256 524,274 582,286 554,324 468,310 424,302" fill="#86efac" stroke="#ffffff" stroke-width="1.5" stroke-linejoin="round"/>
-        </g>
-        <!-- 10. 彰化縣 -->
-        <g class="county" data-key="changhua" data-cx="426" data-cy="334">
-          <polygon class="c-shape" points="424,302 468,310 452,364 394,354" fill="#a7f3d0" stroke="#ffffff" stroke-width="1.5" stroke-linejoin="round"/>
-        </g>
-        <!-- 11. 南投縣 -->
-        <g class="county" data-key="nantou" data-cx="512" data-cy="354">
-          <polygon class="c-shape" points="468,310 554,324 574,352 552,406 452,364" fill="#6ee7b7" stroke="#ffffff" stroke-width="1.5" stroke-linejoin="round"/>
-        </g>
-        <!-- 12. 花蓮縣 -->
-        <g class="county" data-key="hualien" data-cx="602" data-cy="332">
-          <polygon class="c-shape" points="544,240 588,218 644,248 616,418 552,406 574,352 554,324 582,286 524,274" fill="#34d399" stroke="#ffffff" stroke-width="1.6" stroke-linejoin="round"/>
-        </g>
-        <!-- 13. 雲林縣 -->
-        <g class="county" data-key="yunlin" data-cx="412" data-cy="382">
-          <polygon class="c-shape" points="394,354 452,364 446,408 378,402" fill="#99e2b4" stroke="#ffffff" stroke-width="1.5" stroke-linejoin="round"/>
-        </g>
-        <!-- 14. 嘉義市 -->
-        <g class="county" data-key="chiayi_city" data-cx="422" data-cy="424">
-          <polygon class="c-shape" points="408,414 436,414 436,434 408,434" fill="#bbf7d0" stroke="#ffffff" stroke-width="1.5" stroke-linejoin="round"/>
-        </g>
-        <!-- 15. 嘉義縣（完整包覆嘉義市） -->
-        <g class="county" data-key="chiayi_county" data-cx="464" data-cy="424">
-          <path class="c-shape" fill-rule="evenodd" d="M378,402 L446,408 L452,364 L524,394 L504,448 L456,446 L376,442 Z M408,414 L408,434 L436,434 L436,414 Z" fill="#86efac" stroke="#ffffff" stroke-width="1.5" stroke-linejoin="round"/>
-        </g>
-        <!-- 16. 台南市 -->
-        <g class="county" data-key="tainan" data-cx="408" data-cy="474">
-          <polygon class="c-shape" points="376,442 456,446 444,506 396,494" fill="#a7f3d0" stroke="#ffffff" stroke-width="1.5" stroke-linejoin="round"/>
-        </g>
-        <!-- 17. 高雄市 -->
-        <g class="county" data-key="kaohsiung" data-cx="474" data-cy="492">
-          <polygon class="c-shape" points="456,446 504,448 524,394 536,456 496,556 444,506" fill="#99e2b4" stroke="#ffffff" stroke-width="1.5" stroke-linejoin="round"/>
-        </g>
-        <!-- 18. 台東縣 -->
-        <g class="county" data-key="taitung" data-cx="562" data-cy="486">
-          <polygon class="c-shape" points="524,394 552,406 616,418 562,576 526,564 536,456" fill="#86efac" stroke="#ffffff" stroke-width="1.5" stroke-linejoin="round"/>
-        </g>
-        <!-- 19. 屏東縣 -->
-        <g class="county" data-key="pingtung" data-cx="512" data-cy="584">
-          <polygon class="c-shape" points="444,506 496,556 536,456 526,564 562,576 516,646 474,578" fill="#a7f3d0" stroke="#ffffff" stroke-width="1.5" stroke-linejoin="round"/>
-        </g>
-
-        <!-- 微縮山脈、森林與聚落裝飾（不阻擋滑鼠點擊縣市） -->
-        <g pointer-events="none">
-          <polygon points="502,354 520,322 538,354" fill="#10b981"/><polygon points="520,322 538,354 522,354" fill="#047857"/><polygon points="515,332 520,322 525,332 520,335" fill="#fff"/>
-          <polygon points="534,276 548,252 562,276" fill="#10b981"/><polygon points="548,252 562,276 550,276" fill="#047857"/>
-          <polygon points="492,415 506,390 520,415" fill="#10b981"/><polygon points="506,390 520,415 508,415" fill="#047857"/>
-          <circle cx="636" cy="148" r="5.5" fill="#15803d"/><circle cx="645" cy="152" r="4.5" fill="#22c55e"/>
-          <circle cx="628" cy="208" r="6" fill="#6d28d9"/><circle cx="638" cy="215" r="5" fill="#8b5cf6"/>
-          <polygon points="548,166 555,154 563,166" fill="#b45309"/>
-          <path d="M592,336 Q604,344 612,356" fill="none" stroke="#e0f2fe" stroke-width="3" stroke-linecap="round"/>
-          <rect x="472" y="294" width="9" height="7" rx="1" fill="#fff"/><polygon points="471,294 476.5,290 482,294" fill="#f59e0b"/>
-          <rect x="412" y="476" width="9" height="7" rx="1" fill="#fff"/><polygon points="411,476 416.5,472 422,476" fill="#ef4444"/>
-          <rect x="514" y="622" width="4" height="11" rx="1" fill="#fff"/><circle cx="516" cy="621" r="2.5" fill="#ef4444"/>
-        </g>
+        <!-- 台灣本島 19 縣市獨立無縫區塊 -->
+        <g class="county" data-key="keelung" data-cx="644" data-cy="108"><polygon class="c-shape" points="630,98 658,106 650,118 630,116" fill="#86efac" stroke="#fff" stroke-width="1.5"/></g>
+        <g class="county" data-key="taipei" data-cx="615" data-cy="122"><polygon class="c-shape" points="602,110 630,110 630,136 602,136" fill="#bbf7d0" stroke="#fff" stroke-width="1.5"/></g>
+        <g class="county" data-key="newtaipei" data-cx="634" data-cy="148"><path class="c-shape" fill-rule="evenodd" d="M585,96 L630,98 L630,116 L650,118 L658,106 L674,142 L646,166 L584,162 L572,134 L578,104 Z M602,110 L602,136 L630,136 L630,110 Z" fill="#4ade80" stroke="#fff" stroke-width="1.6"/></g>
+        <g class="county" data-key="taoyuan" data-cx="555" data-cy="158"><polygon class="c-shape" points="518,142 578,104 572,134 584,162 564,194 512,174" fill="#fde047" stroke="#fff" stroke-width="1.8"/></g>
+        <g class="county" data-key="hsinchu_city" data-cx="506" data-cy="192"><polygon class="c-shape" points="490,200 512,174 524,186 520,204" fill="#bbf7d0" stroke="#fff" stroke-width="1.5"/></g>
+        <g class="county" data-key="hsinchu_county" data-cx="548" data-cy="208"><polygon class="c-shape" points="512,174 564,194 588,218 544,240 520,204 524,186" fill="#86efac" stroke="#fff" stroke-width="1.5"/></g>
+        <g class="county" data-key="yilan" data-cx="625" data-cy="202"><polygon class="c-shape" points="584,162 646,166 674,142 656,204 644,248 588,218 564,194" fill="#ddd6fe" stroke="#fff" stroke-width="1.6"/></g>
+        <g class="county" data-key="miaoli" data-cx="492" data-cy="242"><polygon class="c-shape" points="490,200 520,204 544,240 524,274 454,256" fill="#99e2b4" stroke="#fff" stroke-width="1.5"/></g>
+        <g class="county" data-key="taichung" data-cx="495" data-cy="292"><polygon class="c-shape" points="454,256 524,274 582,286 554,324 468,310 424,302" fill="#86efac" stroke="#fff" stroke-width="1.5"/></g>
+        <g class="county" data-key="changhua" data-cx="426" data-cy="334"><polygon class="c-shape" points="424,302 468,310 452,364 394,354" fill="#a7f3d0" stroke="#fff" stroke-width="1.5"/></g>
+        <g class="county" data-key="nantou" data-cx="512" data-cy="354"><polygon class="c-shape" points="468,310 554,324 574,352 552,406 452,364" fill="#6ee7b7" stroke="#fff" stroke-width="1.5"/></g>
+        <g class="county" data-key="hualien" data-cx="602" data-cy="332"><polygon class="c-shape" points="544,240 588,218 644,248 616,418 552,406 574,352 554,324 582,286 524,274" fill="#34d399" stroke="#fff" stroke-width="1.6"/></g>
+        <g class="county" data-key="yunlin" data-cx="412" data-cy="382"><polygon class="c-shape" points="394,354 452,364 446,408 378,402" fill="#99e2b4" stroke="#fff" stroke-width="1.5"/></g>
+        <g class="county" data-key="chiayi_city" data-cx="422" data-cy="424"><polygon class="c-shape" points="408,414 436,414 436,434 408,434" fill="#bbf7d0" stroke="#fff" stroke-width="1.5"/></g>
+        <g class="county" data-key="chiayi_county" data-cx="464" data-cy="424"><path class="c-shape" fill-rule="evenodd" d="M378,402 L446,408 L452,364 L524,394 L504,448 L456,446 L376,442 Z M408,414 L408,434 L436,434 L436,414 Z" fill="#86efac" stroke="#fff" stroke-width="1.5"/></g>
+        <g class="county" data-key="tainan" data-cx="408" data-cy="474"><polygon class="c-shape" points="376,442 456,446 444,506 396,494" fill="#a7f3d0" stroke="#fff" stroke-width="1.5"/></g>
+        <g class="county" data-key="kaohsiung" data-cx="474" data-cy="492"><polygon class="c-shape" points="456,446 504,448 524,394 536,456 496,556 444,506" fill="#99e2b4" stroke="#fff" stroke-width="1.5"/></g>
+        <g class="county" data-key="taitung" data-cx="562" data-cy="486"><polygon class="c-shape" points="524,394 552,406 616,418 562,576 526,564 536,456" fill="#86efac" stroke="#fff" stroke-width="1.5"/></g>
+        <g class="county" data-key="pingtung" data-cx="512" data-cy="584"><polygon class="c-shape" points="444,506 496,556 536,456 526,564 562,576 516,646 474,578" fill="#a7f3d0" stroke="#fff" stroke-width="1.5"/></g>
 
         <!-- 懸浮編號膠囊標籤 -->
-        <g class="pill" data-key="taoyuan">
-          <line x1="552" y1="138" x2="552" y2="154" stroke="#0f766e" stroke-width="1.5"/>
-          <rect x="512" y="116" width="80" height="22" rx="11" fill="#fff" stroke="#cbd5e1"/><text x="521" y="131" font-size="10" font-weight="800" fill="#d97706">01</text><text x="539" y="131" font-size="10.5" font-weight="700" fill="#0f172a">桃園市</text>
-        </g>
-        <g class="pill" data-key="newtaipei">
-          <line x1="638" y1="116" x2="638" y2="138" stroke="#0f766e" stroke-width="1.5"/>
-          <rect x="598" y="94" width="80" height="22" rx="11" fill="#fff" stroke="#cbd5e1"/><text x="607" y="109" font-size="10" font-weight="800" fill="#d97706">02</text><text x="625" y="109" font-size="10.5" font-weight="700" fill="#0f172a">新北市</text>
-        </g>
-        <g class="pill" data-key="yilan">
-          <line x1="646" y1="186" x2="636" y2="198" stroke="#0f766e" stroke-width="1.5"/>
-          <rect x="612" y="164" width="80" height="22" rx="11" fill="#fff" stroke="#cbd5e1"/><text x="621" y="179" font-size="10" font-weight="800" fill="#d97706">03</text><text x="639" y="179" font-size="10.5" font-weight="700" fill="#0f172a">宜蘭縣</text>
-        </g>
-        <g class="pill" data-key="hualien">
-          <line x1="606" y1="318" x2="602" y2="334" stroke="#0f766e" stroke-width="1.5"/>
-          <rect x="568" y="296" width="80" height="22" rx="11" fill="#fff" stroke="#cbd5e1"/><text x="577" y="311" font-size="10" font-weight="800" fill="#d97706">04</text><text x="595" y="311" font-size="10.5" font-weight="700" fill="#0f172a">花蓮縣</text>
-        </g>
-        <g class="pill" data-key="penghu">
-          <line x1="275" y1="366" x2="275" y2="380" stroke="#0f766e" stroke-width="1.5"/>
-          <rect x="235" y="344" width="80" height="22" rx="11" fill="#fff" stroke="#cbd5e1"/><text x="244" y="359" font-size="10" font-weight="800" fill="#d97706">05</text><text x="262" y="359" font-size="10.5" font-weight="700" fill="#0f172a">澎湖縣</text>
-        </g>
+        <g class="pill" data-key="taoyuan"><line x1="552" y1="138" x2="552" y2="154" stroke="#0f766e" stroke-width="1.5"/><rect x="512" y="116" width="80" height="22" rx="11" fill="#fff" stroke="#f59e0b" stroke-width="1.5"/><text x="521" y="131" font-size="10" font-weight="800" fill="#d97706">01</text><text x="539" y="131" font-size="10.5" font-weight="700" fill="#0f172a">桃園市</text></g>
+        <g class="pill" data-key="newtaipei"><line x1="638" y1="116" x2="638" y2="138" stroke="#0f766e" stroke-width="1.5"/><rect x="598" y="94" width="80" height="22" rx="11" fill="#fff" stroke="#cbd5e1"/><text x="607" y="109" font-size="10" font-weight="800" fill="#d97706">02</text><text x="625" y="109" font-size="10.5" font-weight="700" fill="#0f172a">新北市</text></g>
+        <g class="pill" data-key="yilan"><line x1="646" y1="186" x2="636" y2="198" stroke="#0f766e" stroke-width="1.5"/><rect x="612" y="164" width="80" height="22" rx="11" fill="#fff" stroke="#cbd5e1"/><text x="621" y="179" font-size="10" font-weight="800" fill="#d97706">03</text><text x="639" y="179" font-size="10.5" font-weight="700" fill="#0f172a">宜蘭縣</text></g>
+        <g class="pill" data-key="hualien"><line x1="606" y1="318" x2="602" y2="334" stroke="#0f766e" stroke-width="1.5"/><rect x="568" y="296" width="80" height="22" rx="11" fill="#fff" stroke="#cbd5e1"/><text x="577" y="311" font-size="10" font-weight="800" fill="#d97706">04</text><text x="595" y="311" font-size="10.5" font-weight="700" fill="#0f172a">花蓮縣</text></g>
+        <g class="pill" data-key="penghu"><line x1="275" y1="366" x2="275" y2="380" stroke="#0f766e" stroke-width="1.5"/><rect x="235" y="344" width="80" height="22" rx="11" fill="#fff" stroke="#cbd5e1"/><text x="244" y="359" font-size="10" font-weight="800" fill="#d97706">05</text><text x="262" y="359" font-size="10.5" font-weight="700" fill="#0f172a">澎湖縣</text></g>
       </svg>
+
+      <!-- ==================== 第二層：動態單獨縣市大圖（全台 22 縣市皆可自動生成無縫行政區） ==================== -->
+      <svg id="countyDetailMap" class="map-svg hidden-layer" viewBox="0 0 980 690"></svg>
     </div>
   </div>
 
@@ -321,85 +209,478 @@
     </div>
     <h2 class="d-title" id="dTitle"></h2>
     <div class="d-sum" id="dSum"></div>
+    <button class="drill-cta" id="drillBtn">🔍 進入單獨縣市大圖（檢視各行政區）</button>
     <div class="d-note" id="dNote"></div>
   </aside>
 
   <script>
-    const INFO = {
-      taoyuan: { name: "桃園市", chip: "01 · 💎 礦物 × ⚖️ 政策", title: "大漢溪結核菱鐵礦 ＆ 倉儲消防安全治理", sum: "大漢溪河床露頭常見泥質結核與菱鐵礦；同時關注大型物流倉儲防火區劃與常閉防火門管理。", note: "枯水期河床水位下降時較易觀察結核；倉儲現場則重視異常通報與改善閉環。" },
-      newtaipei: { name: "新北市", chip: "02 · 🌿 植物生態", title: "北台灣低海拔霧林帶與迎風植群", sum: "受東北季風與雲霧影響，東北角與瑞芳山區可見中高海拔植物下移現象。", note: "低海拔受地形抬升與季風冷卻影響，可在較低海拔觀察到霧林帶植物。" },
-      yilan: { name: "宜蘭縣", chip: "03 · 🥾 旅遊踏查", title: "太平山與羅東林業文化軸線踏查", sum: "串聯羅東林業文化園區貯木池歷史與太平山雲霧步道，體驗林業變遷與生態復育。", note: "清晨進入山區步道光線與生態觀察條件較佳，下山後可在羅東休整。" },
-      hualien: { name: "花蓮縣", chip: "04 · 💎 礦物地質", title: "壽豐白鮑溪綠簾石與變質岩溪谷踏查", sum: "受大南澳片岩與變質岩帶影響，溪床礫石中可見翠綠色綠簾石、陽起石與片岩。", note: "沿白鮑溪步道檢視新鮮沖刷礫石堆時，需留意山區天氣與溪水變化。" },
-      penghu: { name: "澎湖縣", chip: "05 · 💎 礦物地質", title: "澎湖玄武岩氣孔文石（霰石）", sum: "玄武岩氣孔中發育同心圓環帶狀文石，部分伴生菱鐵礦與方解石。", note: "保留母岩與原生結晶的原礦標本，適合比對氣孔充填與環帶成因。" }
+    // 全台 22 縣市完整資料庫（含真實行政區清單、島嶼比例 shape、以及已建檔內容）
+    const TAIWAN_DB = {
+      keelung: {
+        name: "基隆市", shape: "compact",
+        summary: "北台灣重要港都與海蝕地形觀察點，和平島與八斗子可見海蝕平台與砂岩結核。",
+        districts: ["仁愛區","信義區","中正區","中山區","安樂區","暖暖區","七堵區"],
+        notes: { "中正區": { chip: "💎 地質 × ⚓ 港灣", title: "和平島與八斗子海蝕平台砂岩層", sum: "東北季風與海浪侵蝕形成豆腐岩、蕈狀岩與生痕化石露頭。", note: "適合觀察沉積岩層理與海蝕地景。" } }
+      },
+      taipei: {
+        name: "台北市", shape: "basin",
+        summary: "盆地地形與大屯火山群交會，陽明山區具備獨特硫氣孔與安山岩地質。",
+        districts: ["中正區","大同區","中山區","松山區","大安區","萬華區","信義區","士林區","北投區","內湖區","南港區","文山區"],
+        notes: { "北投區": { chip: "🥾 健行 × 🌋 火山地質", title: "北投步道與大屯火山群溫泉地熱帶", sum: "結合淺山步道健行與安山岩、硫磺結晶地熱景觀。", note: "適合半日健行與地質觀察。" } }
+      },
+      newtaipei: {
+        name: "新北市", shape: "ring",
+        summary: "環繞雙北盆地，擁有東北角霧林北降植群、瑞芳金瓜石礦山與大漢溪中游河階。",
+        districts: ["板橋區","三重區","中和區","永和區","新莊區","新店區","樹林區","鶯歌區","三峽區","淡水區","汐止區","瑞芳區","土城區","蘆洲區","五股區","泰山區","林口區","深坑區","石碇區","坪林區","三芝區","石門區","八里區","平溪區","雙溪區","貢寮區","金山區","萬里區","烏來區"],
+        notes: {
+          "瑞芳區": { chip: "💎 礦物 × 🌿 霧林植物", title: "金瓜石熱液礦脈與東北季風北降植群", sum: "受東北季風與雲霧影響，中海拔霧林帶植物下移；同時也是台灣重要金屬與脈石礦物產地。", note: "山區多雨起霧，步道濕滑需注意防滑。" },
+          "鶯歌區": { chip: "💎 礦物地質", title: "大漢溪中游河床結核與沉積岩露頭", sum: "與桃園大溪相連的大漢溪河段，枯水期可見砂泥岩結核。", note: "適合配合枯水期沿河床礫石灘觀察。" },
+          "樹林區": { chip: "💎 礦物地質", title: "大漢溪樹林段河床結核與化石層", sum: "中新世海相沉積岩層露頭，偶見貝類化石與菱鐵礦結核。", note: "注意河床水位變化與安全。" }
+        }
+      },
+      taoyuan: {
+        name: "桃園市", shape: "fan",
+        summary: "涵蓋大漢溪河床結核礦物、復興霧林生態、楊梅台地踏查與北桃倉儲安全治理。",
+        districts: ["桃園區","中壢區","平鎮區","八德區","楊梅區","蘆竹區","大溪區","龍潭區","龜山區","大園區","觀音區","新屋區","復興區"],
+        notes: {
+          "大溪區": { chip: "💎 礦物地質 × 歷史老街", title: "大漢溪沿岸泥質結核與菱鐵礦產狀", sum: "大漢溪河床露頭常見紅褐色氧化皮殼結核，內部可見菱鐵礦與方解石結晶。", note: "枯水期水位下降時最適合觀察河床新鮮結核。" },
+          "楊梅區": { chip: "🥾 台地踏查 × 日常綠廊", title: "楊梅台地單車與健行微旅行路線", sum: "結合市區溪畔綠廊、台地起伏與在地補給的半日輕踏查路線。", note: "適合短程單車騎行與慢跑。" },
+          "復興區": { chip: "🌿 霧林植物 × 山林古道", title: "北橫與拉拉山雲霧帶原生林相觀察", sum: "中海拔檜木與闊葉霧林帶交會處，附生蕨類與苔蘚豐富。", note: "山區午後易起霧降雨，建議清晨入山。" },
+          "蘆竹區": { chip: "⚖️ 倉儲安全 × 物流治理", title: "北桃園大型物流倉儲防火區劃管理", sum: "聚焦高架倉儲防火區劃、常閉式防火門狀態監控與數位化異常通報閉環。", note: "結合表單與自動化追蹤，可大幅減少第一線安全巡檢負荷。" }
+        }
+      },
+      hsinchu_city: {
+        name: "新竹市", shape: "compact",
+        summary: "頭前溪沖積扇與香山濕地海岸，兼具科技園區治理與濱海生態。",
+        districts: ["東區","北區","香山區"],
+        notes: { "香山區": { chip: "🌿 濱海濕地", title: "香山濕地紅樹林與招潮蟹生態帶", sum: "北台灣面積最大的濱海泥質灘地，孕育大量底棲生物與候鳥。", note: "適合退潮時沿賞蟹步道觀察。" } }
+      },
+      hsinchu_county: {
+        name: "新竹縣", shape: "fan",
+        summary: "從新豐海岸延伸至尖石、五峰雪山山脈前緣，溪谷地質與林業古道豐富。",
+        districts: ["竹北市","竹東鎮","新埔鎮","關西鎮","湖口鄉","新豐鄉","芎林鄉","橫山鄉","北埔鄉","寶山鄉","峨眉鄉","尖石鄉","五峰鄉"],
+        notes: {
+          "關西鎮": { chip: "💎 礦物地質", title: "關西與馬武督溪谷玄武岩質礦物踏查", sum: "鳳山溪上游與馬武督一帶可見鹼性玄武岩露頭與次生礦物。", note: "溪谷巨石較多，踏查時需留意腳步。" },
+          "尖石鄉": { chip: "💎 礦物 × 🌿 山林", title: "玉峰溪與大漢溪上游變質沉積岩帶", sum: "沿溪谷上行可見石英脈與板岩裂隙結晶。", note: "山區路途較遠，需提前規劃交通與時間。" },
+          "新豐鄉": { chip: "🥾 海岸踏查", title: "新豐海邊防風林與紅樹林生態步道", sum: "結合海岸礫石灘觀察與紅樹林木棧道。", note: "海風較強，適合秋冬或傍晚造訪。" }
+        }
+      },
+      miaoli: {
+        name: "苗栗縣", shape: "fan",
+        summary: "丘陵與火炎山礫岩惡地地形顯著，頭屋一帶沉積岩層可見氧化鐵結核。",
+        districts: ["苗栗市","頭份市","竹南鎮","後龍鎮","通霄鎮","苑裡鎮","卓蘭鎮","大湖鄉","公館鄉","銅鑼鄉","南庄鄉","頭屋鄉","三義鄉","西湖鄉","造橋鄉","三灣鄉","獅潭鄉","泰安鄉"],
+        notes: { "頭屋鄉": { chip: "💎 地質與結核觀察", title: "頭屋露頭暗色頁岩與氧化鐵結核", sum: "暗色泥質岩層中鑲嵌紅褐色氧化鐵結核團塊，呈現典型差異風化與同心氧化特徵。", note: "可觀察結核外殼氧化層與內部岩芯結構差異。" } }
+      },
+      taichung: {
+        name: "台中市", shape: "wide",
+        summary: "從高美濕地、大肚台地一路攀升至梨山與雪山山脈，海拔跨度超過 3,800 公尺。",
+        districts: ["中區","東區","南區","西區","北區","北屯區","西屯區","南屯區","太平區","大里區","霧峰區","烏日區","豐原區","后里區","石岡區","東勢區","和平區","新社區","潭子區","大雅區","神岡區","大肚區","沙鹿區","龍井區","梧棲區","清水區","大甲區","外埔區","大安區"],
+        notes: { "和平區": { chip: "🌿 高山生態", title: "大雪山與武陵中海拔檜木林帶", sum: "台灣重要針闊葉混交林與雲霧帶，林業文化與高山生態資源豐富。", note: "高海拔日夜溫差大，需備妥保暖衣物。" } }
+      },
+      changhua: {
+        name: "彰化縣", shape: "compact",
+        summary: "濁水溪沖積平原與八卦山台地，擁有重要農業水圳與濱海泥灘濕地。",
+        districts: ["彰化市","員林市","和美鎮","鹿港鎮","溪湖鎮","二林鎮","田中鎮","北斗鎮","花壇鄉","芬園鄉","大村鄉","永靖鄉","社頭鄉","二水鄉","田尾鄉","埤頭鄉","芳苑鄉","大城鄉","竹塘鄉","溪州鄉","伸港鄉","線西鄉","福興鄉","秀水鄉","埔心鄉","埔鹽鄉"],
+        notes: {}
+      },
+      nantou: {
+        name: "南投縣", shape: "basin",
+        summary: "台灣唯一不靠海的縣市，坐擁玉山主峰、合歡群峰與日月潭盆地。",
+        districts: ["南投市","埔里鎮","草屯鎮","竹山鎮","集集鎮","名間鄉","鹿谷鄉","中寮鄉","魚池鄉","國姓鄉","水里鄉","信義鄉","仁愛鄉"],
+        notes: { "信義鄉": { chip: "🥾 百岳山林", title: "玉山與中央山脈高海拔高山生態", sum: "台灣最高峰所在地，完整呈現冷杉林、玉山圓柏與高山寒原植群。", note: "需提前申請入園與安排高海拔適應。" } }
+      },
+      yunlin: {
+        name: "雲林縣", shape: "compact",
+        summary: "嘉南平原北端農業核心，兼具濁水溪南岸沙洲與麥寮沿海工業區治理議題。",
+        districts: ["斗六市","斗南鎮","虎尾鎮","西螺鎮","土庫鎮","北港鎮","古坑鄉","大埤鄉","莿桐鄉","林內鄉","二崙鄉","崙背鄉","麥寮鄉","東勢鄉","褒忠鄉","臺西鄉","元長鄉","四湖鄉","口湖鄉","水林鄉"],
+        notes: {}
+      },
+      chiayi_city: {
+        name: "嘉義市", shape: "compact",
+        summary: "阿里山林業鐵路起點與製材所歷史核心，保存完整木都文化與林業記憶。",
+        districts: ["東區","西區"],
+        notes: { "東區": { chip: "🥾 林業文史", title: "嘉義製材所與阿里山林業文化園區", sum: "見證日治時期至戰後台灣三大林場之一的木材集散與加工歷史。", note: "可搭配阿里山森鐵路線規劃深度文史之旅。" } }
+      },
+      chiayi_county: {
+        name: "嘉義縣", shape: "wide",
+        summary: "從東石布袋潟湖鹽田延伸至阿里山雲霧林帶，具備完整海陸海拔梯度。",
+        districts: ["太保市","朴子市","布袋鎮","大林鎮","民雄鄉","溪口鄉","新港鄉","六腳鄉","東石鄉","義竹鄉","鹿草鄉","水上鄉","中埔鄉","竹崎鄉","梅山鄉","番路鄉","大埔鄉","阿里山鄉"],
+        notes: { "阿里山鄉": { chip: "🌿 霧林古木", title: "阿里山神木群與台灣林業變遷史", sum: "紅檜與台灣扁柏巨木群落，同時也是理解近代伐木與復育歷史的重要現場。", note: "清晨雲海與神木步道光影最為迷人。" } }
+      },
+      tainan: {
+        name: "台南市", shape: "wide",
+        summary: "台江內海潟湖濕地、左鎮菜寮溪化石層與府城歷史街區。",
+        districts: ["中西區","東區","南區","北區","安平區","安南區","永康區","歸仁區","新化區","左鎮區","玉井區","楠西區","南化區","仁德區","關廟區","龍崎區","官田區","麻豆區","佳里區","西港區","七股區","將軍區","學甲區","北門區","新營區","後壁區","白河區","東山區","六甲區","下營區","柳營區","鹽水區","善化區","大內區","山上區","新市區","安定區"],
+        notes: { "左鎮區": { chip: "💎 化石地質", title: "菜寮溪更新世哺乳類與貝類化石層", sum: "台灣最著名的第四紀陸相與淺海相化石產地之一。", note: "化石採集須遵守文化資產與自然地景相關規範。" } }
+      },
+      kaohsiung: {
+        name: "高雄市", shape: "tall",
+        summary: "從旗津高雄港灣、田寮月世界泥岩惡地延伸至桃源、那瑪夏玉山南麓。",
+        districts: ["楠梓區","左營區","鼓山區","三民區","鹽埕區","前金區","新興區","苓雅區","前鎮區","旗津區","小港區","鳳山區","林園區","大寮區","大樹區","大社區","仁武區","鳥松區","岡山區","橋頭區","燕巢區","田寮區","阿蓮區","路竹區","湖內區","茄萣區","永安區","彌陀區","梓官區","旗山區","美濃區","六龜區","甲仙區","杉林區","內門區","茂林區","桃源區","那瑪夏區"],
+        notes: {}
+      },
+      pingtung: {
+        name: "屏東縣", shape: "tall",
+        summary: "台灣最南端半島，擁有恆春半島高位珊瑚礁、墾丁熱帶海岸林與小琉球。",
+        districts: ["屏東市","潮州鎮","東港鎮","恆春鎮","萬丹鄉","長治鄉","麟洛鄉","九如鄉","里港鄉","鹽埔鄉","高樹鄉","萬巒鄉","內埔鄉","竹田鄉","新埤鄉","枋寮鄉","新園鄉","崁頂鄉","林邊鄉","南州鄉","佳冬鄉","琉球鄉","車城鄉","滿州鄉","枋山鄉","三地門鄉","霧臺鄉","瑪家鄉","泰武鄉","來義鄉","春日鄉","獅子鄉","牡丹鄉"],
+        notes: { "恆春鎮": { chip: "🥾 海岸地景", title: "墾丁珊瑚礁海岸與熱帶海岸林踏查", sum: "抬升珊瑚礁地形與貝殼砂灘，展現南台灣獨特海島地貌。", note: "日照強烈，海岸踏查務必做好防曬與補水。" } }
+      },
+      yilan: {
+        name: "宜蘭縣", shape: "fan",
+        summary: "蘭陽平原三面環山一面朝海，串聯羅東林業園區、太平山與蘇澳南澳變質岩海岸。",
+        districts: ["宜蘭市","羅東鎮","蘇澳鎮","頭城鎮","礁溪鄉","壯圍鄉","員山鄉","冬山鄉","五結鄉","三星鄉","大同鄉","南澳鄉"],
+        notes: {
+          "大同鄉": { chip: "🌿 霧林 × 🥾 踏查", title: "太平山雲霧森林步道與林業鐵道遺跡", sum: "深入中海拔雲霧林帶，觀察檜木次生林與山區野生鳥類。", note: "建議清晨入山，午後容易起霧。" },
+          "羅東鎮": { chip: "🥾 林業文史", title: "羅東林業文化園區貯木池與前哨站", sum: "昔日太平山木材集散終點，現為市區重要濕地與文化公園。", note: "適合當作前往山區前後的休憩補給站。" },
+          "蘇澳鎮": { chip: "💎 變質岩海岸", title: "內埤海灘與蘇澳板岩礫石海岸觀察", sum: "中央山脈北端入海處，海灘遍布板岩、片岩與石英脈礫石。", note: "陡降型海岸浪況變化大，切勿靠近浪區。" }
+        }
+      },
+      hualien: {
+        name: "花蓮縣", shape: "tall",
+        summary: "受大南澳片岩與蛇紋岩變質帶影響，壽豐白鮑溪與各溪谷蘊含豐富變質岩礦物。",
+        districts: ["花蓮市","鳳林鎮","玉里鎮","新城鄉","吉安鄉","壽豐鄉","光復鄉","豐濱鄉","瑞穗鄉","富里鄉","秀林鄉","萬榮鄉","卓溪鄉"],
+        notes: {
+          "壽豐鄉": { chip: "💎 礦物地質", title: "白鮑溪綠簾石與軟玉伴生礦物踏查", sum: "溪床礫石中富含翠綠色綠簾石、陽起石與滑石片岩，晶洞中偶見自形柱狀結晶。", note: "檢視剛被溪水沖刷翻動的新鮮礫石堆最容易有所斬獲，留意午後山區溪水變化。" },
+          "秀林鄉": { chip: "💎 峽谷地質", title: "太魯閣大理岩峽谷與變質岩層", sum: "立霧溪下切厚層大理岩形成的世界級峽谷地質景觀。", note: "山區落石風險較高，行前需確認路況。" }
+        }
+      },
+      taitung: {
+        name: "台東縣", shape: "tall",
+        summary: "花東縱谷南段與海岸山脈，包含綠島、蘭嶼兩座火山離島與都蘭灣海岸。",
+        districts: ["臺東市","成功鎮","關山鎮","卑南鄉","鹿野鄉","池上鄉","東河鄉","長濱鄉","太麻里鄉","大武鄉","綠島鄉","海端鄉","延平鄉","金峰鄉","達仁鄉","蘭嶼鄉"],
+        notes: { "東河鄉": { chip: "💎 海岸地質", title: "都蘭灣麥飯石與海岸山脈安山岩礫灘", sum: "海岸山脈火山岩經海浪淘洗形成斑狀安山岩礫石。", note: "適合搭配東海岸公路慢速踏查。" } }
+      },
+      penghu: {
+        name: "澎湖縣", shape: "archipelago",
+        summary: "由玄武岩方山群島組成，多孔狀玄武岩氣孔中發育同心圓環帶狀文石與菱鐵礦。",
+        districts: ["馬公市","湖西鄉","白沙鄉","西嶼鄉","望安鄉","七美鄉"],
+        notes: {
+          "西嶼鄉": { chip: "💎 礦物地質", title: "玄武岩氣孔文石（霰石）與葡萄狀菱鐵礦", sum: "鹼性玄武岩氣孔熱液充填形成同心圓眼狀文石，保留母岩的原礦極具收藏價值。", note: "若標本含白鐵礦成分需注意乾燥防潮避免氧化。" },
+          "馬公市": { chip: "🥾 群島踏查", title: "澎湖本島地質館與海島聚落巡禮", sum: "可先於地質展示館比對各島玄武岩柱狀節理與文石產狀。", note: "海風強勁，夏季注意防曬。" }
+        }
+      },
+      kinmen: {
+        name: "金門縣", shape: "archipelago",
+        summary: "花崗片麻岩基底與紅土層地質，兼具戰地坑道與傳統閩南聚落。",
+        districts: ["金城鎮","金沙鎮","金湖鎮","金寧鄉","烈嶼鄉","烏坵鄉"],
+        notes: {}
+      },
+      lianjiang: {
+        name: "連江縣", shape: "archipelago",
+        summary: "閩江口外花崗岩島礁群，海蝕地形與傳統石頭屋聚落保存完整。",
+        districts: ["南竿鄉","北竿鄉","莒光鄉","東引鄉"],
+        notes: {}
+      }
     };
-    const NAMES = { keelung:"基隆市", taipei:"台北市", hsinchu_city:"新竹市", hsinchu_county:"新竹縣", miaoli:"苗栗縣", taichung:"台中市", changhua:"彰化縣", nantou:"南投縣", yunlin:"雲林縣", chiayi_city:"嘉義市", chiayi_county:"嘉義縣", tainan:"台南市", kaohsiung:"高雄市", pingtung:"屏東縣", taitung:"台東縣", kinmen:"金門縣", lianjiang:"連江縣" };
 
+    const COUNTY_META = {
+      taoyuan: { no: "01", chip: "13 行政區" },
+      newtaipei: { no: "02", chip: "29 行政區" },
+      yilan: { no: "03", chip: "12 鄉鎮市" },
+      hualien: { no: "04", chip: "13 鄉鎮市" },
+      penghu: { no: "05", chip: "6 鄉市" }
+    };
+
+    let viewMode = "taiwan";
+    let activeCountyKey = null;
+    let activeDistName = null;
     let scale = 1, panX = 0, panY = 0, drag = false, sx = 0, sy = 0;
-    const world = document.getElementById("world"), viewport = document.getElementById("viewport"), drawer = document.getElementById("drawer"), jumpSelect = document.getElementById("jumpSelect");
+
+    const world = document.getElementById("world");
+    const viewport = document.getElementById("viewport");
+    const taiwanMap = document.getElementById("taiwanMap");
+    const countyDetailMap = document.getElementById("countyDetailMap");
+    const drawer = document.getElementById("drawer");
+    const jumpSelect = document.getElementById("jumpSelect");
+    const backTaiwanBtn = document.getElementById("backTaiwanBtn");
+    const drillBtn = document.getElementById("drillBtn");
 
     function applyView() {
       world.style.transform = `translate(calc(-50% + ${panX}px), calc(-50% + ${panY}px)) scale(${scale})`;
       document.getElementById("zTxt").textContent = `${Math.round(scale * 100)}%`;
     }
 
-    function focusCounty(key) {
-      const el = document.querySelector(`.county[data-key="${key}"]`);
-      if (!el) return;
+    function populateSelect() {
+      jumpSelect.innerHTML = "";
+      if (viewMode === "taiwan") {
+        jumpSelect.innerHTML = `<option value="all">🧭 台灣全島總覽（22 縣市）</option>`;
+        Object.entries(TAIWAN_DB).forEach(([k, v]) => {
+          const prefix = COUNTY_META[k] ? `${COUNTY_META[k].no} ` : "";
+          jumpSelect.innerHTML += `<option value="${k}">${prefix}${v.name}（${v.districts.length}區）</option>`;
+        });
+      } else {
+        const cData = TAIWAN_DB[activeCountyKey];
+        jumpSelect.innerHTML = `<option value="all">🧭 ${cData.name}全區總覽（${cData.districts.length} 區）</option>`;
+        cData.districts.forEach(dName => {
+          const mark = cData.notes[dName] ? " ★" : "";
+          jumpSelect.innerHTML += `<option value="${dName}">${dName}${mark}</option>`;
+        });
+      }
+    }
+
+    // 第一層：點擊台灣全島縣市（第 1 次聚焦，第 2 次展開該縣市行政區大圖）
+    function handleCountyClick(key) {
+      if (viewMode === "taiwan" && activeCountyKey === key) {
+        enterCountyDetail(key);
+        return;
+      }
+
+      activeCountyKey = key;
       document.querySelectorAll(".county").forEach(c => c.classList.toggle("active", c.dataset.key === key));
-      const cx = Number(el.dataset.cx);
-      const cy = Number(el.dataset.cy);
-      scale = 1.45;
-      panX = (490 - cx) * scale - 100;
-      panY = (345 - cy) * scale;
-      applyView();
+      const el = document.querySelector(`.county[data-key="${key}"]`);
+      if (el) {
+        const cx = Number(el.dataset.cx);
+        const cy = Number(el.dataset.cy);
+        scale = 1.45;
+        panX = (490 - cx) * scale - 100;
+        panY = (345 - cy) * scale;
+        applyView();
+      }
       jumpSelect.value = key;
 
-      if (INFO[key]) {
-        const d = INFO[key];
-        document.getElementById("mainTitle").textContent = `台灣群島 · ${d.name}`;
-        document.getElementById("dChip").textContent = d.chip;
-        document.getElementById("dTitle").textContent = d.title;
-        document.getElementById("dSum").textContent = d.sum;
-        document.getElementById("dNote").textContent = d.note;
-      } else {
-        const cname = NAMES[key] || key;
-        document.getElementById("mainTitle").textContent = `台灣群島 · ${cname}`;
-        document.getElementById("dChip").textContent = "🗺️ 尚未建檔";
-        document.getElementById("dTitle").textContent = `${cname}（目前尚無內容）`;
-        document.getElementById("dSum").textContent = "此縣市已獨立劃分邊界並維持零縫隙拼合，未來只要在 INFO 裡新增資料即可點亮！";
-        document.getElementById("dNote").textContent = "";
-      }
+      const cData = TAIWAN_DB[key];
+      const noteCount = Object.keys(cData.notes).length;
+      document.getElementById("mainTitle").textContent = `台灣群島 · ${cData.name}`;
+      document.getElementById("dChip").textContent = `${cData.districts.length} 個行政區${noteCount > 0 ? ` · ${noteCount} 筆已建檔` : ""}`;
+      document.getElementById("dTitle").textContent = `${cData.name}（第 2 次點擊展開全部 ${cData.districts.length} 區大圖）`;
+      document.getElementById("dSum").textContent = cData.summary;
+      document.getElementById("dNote").textContent = `包含行政區：${cData.districts.join("、")}`;
+
+      drillBtn.classList.add("show");
+      drillBtn.textContent = `🔍 進入【${cData.name}】大圖（檢視 ${cData.districts.length} 個行政區）→`;
+      drillBtn.onclick = () => enterCountyDetail(key);
+
       drawer.classList.add("open");
     }
 
-    function resetAll() {
-      document.querySelectorAll(".county").forEach(c => c.classList.remove("active"));
+    // 動態生成任意縣市的「無縫 2.5D 微縮島 ＋ 全部鄉鎮市區拼圖」
+    function buildCountyDiorama(countyKey) {
+      const cData = TAIWAN_DB[countyKey];
+      const dists = cData.districts;
+      const n = dists.length;
+
+      // 依縣市地理形狀設定網格行列比例（狹長型、寬闊型、方正型）
+      let cols = Math.ceil(Math.sqrt(n));
+      if (cData.shape === "tall") cols = Math.max(2, Math.ceil(Math.sqrt(n * 0.55)));
+      if (cData.shape === "wide") cols = Math.max(3, Math.ceil(Math.sqrt(n * 1.6)));
+      const rows = Math.ceil(n / cols);
+
+      // 微縮島中心與整體尺寸（偏左留空間給右側抽屜）
+      const centerX = 435;
+      const centerY = 365;
+      const totalW = Math.min(540, Math.max(320, cols * 86));
+      const totalH = Math.min(430, Math.max(250, rows * 72));
+      const x0 = centerX - totalW / 2;
+      const y0 = centerY - totalH / 2;
+
+      const palette = ["#86efac","#a7f3d0","#bbf7d0","#99e2b4","#6ee7b7","#fde68a","#bae6fd","#ddd6fe","#fed7aa"];
+
+      let svgHtml = `
+        <ellipse cx="${centerX}" cy="${centerY}" rx="${totalW * 0.62}" ry="${totalH * 0.64}" fill="url(#shoalRing)" />
+        <ellipse cx="${centerX}" cy="${centerY}" rx="${totalW * 0.56}" ry="${totalH * 0.58}" fill="none" stroke="rgba(255,255,255,0.55)" stroke-width="2" stroke-dasharray="14 10" />
+        <g filter="drop-shadow(0 24px 30px rgba(15,23,42,0.34))">
+          <rect x="${x0 - 8}" y="${y0 + 16}" width="${totalW + 16}" height="${totalH + 12}" rx="28" fill="#78716c" />
+          <rect x="${x0 - 8}" y="${y0 + 6}" width="${totalW + 16}" height="${totalH + 12}" rx="28" fill="#f5f5f4" />
+        </g>
+      `;
+
+      // 生成共享邊界點網格，確保所有鄉鎮市區 100% 密合零破洞
+      const gridPts = [];
+      for (let r = 0; r <= rows; r++) {
+        const rowArr = [];
+        const itemsInThisRow = (r < rows) ? ((r === rows - 1 && n % cols !== 0) ? (n % cols) : cols) : cols;
+        for (let c = 0; c <= cols; c++) {
+          let px = x0 + (totalW * c) / cols;
+          let py = y0 + (totalH * r) / rows;
+          // 內部節點加入自然有機微幅折角，外框保持齊整貼合底座
+          if (r > 0 && r < rows && c > 0 && c < cols) {
+            px += Math.sin(r * 2.1 + c * 1.7) * 11;
+            py += Math.cos(r * 1.5 + c * 2.3) * 9;
+          }
+          rowArr.push([Number(px.toFixed(1)), Number(py.toFixed(1))]);
+        }
+        gridPts.push(rowArr);
+      }
+
+      let idx = 0;
+      for (let r = 0; r < rows; r++) {
+        const remain = n - idx;
+        const rowCols = Math.min(cols, remain);
+        for (let c = 0; c < rowCols; c++) {
+          const dName = dists[idx];
+          // 最後一列若未滿，最後一格自動向右延伸填滿整列，維持 0 空隙！
+          const cStart = c;
+          const cEnd = (c === rowCols - 1) ? cols : (c + 1);
+
+          const pTL = gridPts[r][cStart];
+          const pTR = gridPts[r][cEnd];
+          const pBR = gridPts[r + 1][cEnd];
+          const pBL = gridPts[r + 1][cStart];
+
+          const cx = Number(((pTL[0] + pTR[0] + pBR[0] + pBL[0]) / 4).toFixed(1));
+          const cy = Number(((pTL[1] + pTR[1] + pBR[1] + pBL[1]) / 4).toFixed(1));
+
+          const hasNote = Boolean(cData.notes[dName]);
+          const fillCol = hasNote ? "#fde047" : palette[(r * 3 + c) % palette.length];
+          const strokeCol = hasNote ? "#f59e0b" : "#ffffff";
+
+          svgHtml += `
+            <g class="district" data-dname="${dName}" data-cx="${cx}" data-cy="${cy}">
+              <polygon class="d-shape" points="${pTL[0]},${pTL[1]} ${pTR[0]},${pTR[1]} ${pBR[0]},${pBR[1]} ${pBL[0]},${pBL[1]}"
+                       fill="${fillCol}" stroke="${strokeCol}" stroke-width="${hasNote ? 2.2 : 1.6}" stroke-linejoin="round" />
+              ${hasNote ? `<circle cx="${cx}" cy="${cy - 14}" r="4.5" fill="#d97706" stroke="#fff" stroke-width="1.5"/>` : ""}
+              <text class="dist-lbl" x="${cx}" y="${cy + 4}" font-size="${n > 25 ? 10 : 11.5}" font-weight="800" fill="#0f172a" text-anchor="middle" pointer-events="none">${dName}</text>
+            </g>
+          `;
+          idx++;
+        }
+      }
+
+      countyDetailMap.innerHTML = svgHtml;
+
+      // 綁定新生成的行政區點擊事件
+      countyDetailMap.querySelectorAll(".district").forEach(el => {
+        el.addEventListener("click", e => {
+          e.stopPropagation();
+          handleDistrictClick(el.dataset.dname);
+        });
+      });
+    }
+
+    // 切換至「單獨縣市大圖」（隱藏台灣地圖，顯示該縣市所有行政區）
+    function enterCountyDetail(key) {
+      viewMode = "county";
+      activeCountyKey = key;
+      activeDistName = null;
+
+      buildCountyDiorama(key);
+
+      taiwanMap.classList.add("hidden-layer");
+      countyDetailMap.classList.remove("hidden-layer");
+      backTaiwanBtn.classList.add("show");
+      drillBtn.classList.remove("show");
+      drawer.classList.remove("open");
+
+      scale = 1; panX = 0; panY = 0;
+      applyView();
+
+      const cData = TAIWAN_DB[key];
+      document.getElementById("brandSub").textContent = `${cData.name} · 全縣市行政區微縮圖`;
+      document.getElementById("mainTitle").textContent = `${cData.name}（${cData.districts.length} 行政區）`;
+      document.getElementById("subHint").textContent = "點擊任一行政區滑動聚焦查看筆記（黃色區塊為已建檔示範區）；點左上角可返回台灣全島";
+      populateSelect();
+    }
+
+    // 點擊行政區聚焦
+    function handleDistrictClick(dName) {
+      activeDistName = dName;
+      countyDetailMap.querySelectorAll(".district").forEach(d => d.classList.toggle("active", d.dataset.dname === dName));
+      const el = countyDetailMap.querySelector(`.district[data-dname="${dName}"]`);
+      if (el) {
+        const cx = Number(el.dataset.cx);
+        const cy = Number(el.dataset.cy);
+        scale = 1.45;
+        panX = (490 - cx) * scale - 100;
+        panY = (345 - cy) * scale;
+        applyView();
+      }
+      jumpSelect.value = dName;
+
+      const cData = TAIWAN_DB[activeCountyKey];
+      const info = cData.notes[dName];
+      document.getElementById("mainTitle").textContent = `${cData.name} · ${dName}`;
+
+      if (info) {
+        document.getElementById("dChip").textContent = info.chip;
+        document.getElementById("dTitle").textContent = info.title;
+        document.getElementById("dSum").textContent = info.sum;
+        document.getElementById("dNote").textContent = info.note;
+      } else {
+        document.getElementById("dChip").textContent = `📍 ${cData.name} · ${dName}`;
+        document.getElementById("dTitle").textContent = `${dName}（尚未新增踏查紀錄）`;
+        document.getElementById("dSum").textContent = `此行政區已納入${cData.name}完整地圖，未來只要在 TAIWAN_DB["${activeCountyKey}"].notes["${dName}"] 填入資料即可顯示。`;
+        document.getElementById("dNote").textContent = "您可以隨時在這裡記錄該區的礦物產狀、植物觀察、地方政策或旅遊路線。";
+      }
+      drillBtn.classList.remove("show");
+      drawer.classList.add("open");
+    }
+
+    function backToTaiwan() {
+      viewMode = "taiwan";
+      activeCountyKey = null;
+      activeDistName = null;
+      countyDetailMap.classList.add("hidden-layer");
+      taiwanMap.classList.remove("hidden-layer");
+      backTaiwanBtn.classList.remove("show");
+      drawer.classList.remove("open");
+      document.querySelectorAll(".county").forEach(el => el.classList.remove("active"));
+
+      scale = 1; panX = 0; panY = 0;
+      applyView();
+
+      document.getElementById("brandSub").textContent = "TAIWAN DIORAMA · 全台 22 縣市雙擊下鑽";
+      document.getElementById("mainTitle").textContent = "台灣全島群像（22 縣市）";
+      document.getElementById("subHint").textContent = "第 1 次點擊聚焦縣市，第 2 次點擊（全 22 縣市皆可）隱藏台灣並展開該縣市行政區大圖";
+      populateSelect();
+    }
+
+    function resetCurrentOverview() {
       scale = 1; panX = 0; panY = 0;
       applyView();
       drawer.classList.remove("open");
-      document.getElementById("mainTitle").textContent = "台灣全島群像（22 縣市）";
-      jumpSelect.value = "all";
+      if (viewMode === "taiwan") {
+        activeCountyKey = null;
+        document.querySelectorAll(".county").forEach(c => c.classList.remove("active"));
+        document.getElementById("mainTitle").textContent = "台灣全島群像（22 縣市）";
+        jumpSelect.value = "all";
+      } else {
+        activeDistName = null;
+        countyDetailMap.querySelectorAll(".district").forEach(d => d.classList.remove("active"));
+        const cData = TAIWAN_DB[activeCountyKey];
+        document.getElementById("mainTitle").textContent = `${cData.name}（${cData.districts.length} 行政區）`;
+        jumpSelect.value = "all";
+      }
     }
 
-    document.querySelectorAll(".county, .pill").forEach(el => el.addEventListener("click", e => { e.stopPropagation(); focusCounty(el.dataset.key); }));
-    jumpSelect.onchange = e => (!e.target.value || e.target.value === "all") ? resetAll() : focusCounty(e.target.value);
-    document.getElementById("allViewBtn").onclick = resetAll;
+    document.querySelectorAll(".county, .pill").forEach(el => {
+      el.addEventListener("click", e => { e.stopPropagation(); handleCountyClick(el.dataset.key); });
+    });
+
+    backTaiwanBtn.onclick = backToTaiwan;
+    document.getElementById("allViewBtn").onclick = resetCurrentOverview;
     document.getElementById("dClose").onclick = () => drawer.classList.remove("open");
+
+    jumpSelect.onchange = e => {
+      const val = e.target.value;
+      if (val === "all") resetCurrentOverview();
+      else if (viewMode === "taiwan") handleCountyClick(val);
+      else handleDistrictClick(val);
+    };
+
     document.getElementById("zIn").onclick = () => { scale = Math.min(2, Number((scale + 0.15).toFixed(2))); applyView(); };
     document.getElementById("zOut").onclick = () => { scale = Math.max(0.65, Number((scale - 0.15).toFixed(2))); applyView(); };
+
     document.querySelectorAll("[data-time]").forEach(btn => btn.onclick = () => {
       document.querySelectorAll("[data-time]").forEach(b => b.classList.remove("active"));
       btn.classList.add("active");
       document.body.className = `time-${btn.dataset.time}`;
     });
+
     document.getElementById("lblToggle").onclick = function() {
       this.classList.toggle("active");
-      document.getElementById("taiwanMap").classList.toggle("hide-pills");
+      taiwanMap.classList.toggle("hide-pills");
+      countyDetailMap.classList.toggle("hide-pills");
     };
-    viewport.addEventListener("mousedown", e => { if (e.target.closest(".county, .pill")) return; drag = true; world.classList.add("no-anim"); sx = e.clientX - panX; sy = e.clientY - panY; viewport.classList.add("dragging"); });
+
+    viewport.addEventListener("mousedown", e => {
+      if (e.target.closest(".county, .pill, .district")) return;
+      drag = true; world.classList.add("no-anim"); sx = e.clientX - panX; sy = e.clientY - panY; viewport.classList.add("dragging");
+    });
     window.addEventListener("mousemove", e => { if (!drag) return; panX = e.clientX - sx; panY = e.clientY - sy; applyView(); });
     window.addEventListener("mouseup", () => { drag = false; world.classList.remove("no-anim"); viewport.classList.remove("dragging"); });
     viewport.addEventListener("wheel", e => { e.preventDefault(); scale = Math.min(2, Math.max(0.65, Number((scale + (e.deltaY < 0 ? 0.12 : -0.12)).toFixed(2)))); applyView(); }, { passive: false });
+
+    populateSelect();
   </script>
 </body>
 </html>
