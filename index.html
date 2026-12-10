@@ -84,6 +84,42 @@
     }
     .drill-cta.show { display: flex; }
     .drill-cta:hover { background: #115e59; }
+    
+    /* 漂浮小小台灣返回鈕（僅在單獨縣市大圖時顯示） */
+    .mini-taiwan-dock {
+      position: fixed;
+      bottom: 62px;
+      left: 16px;
+      z-index: 35;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      background: var(--panel-bg);
+      backdrop-filter: blur(10px);
+      border: 1.5px solid rgba(255, 255, 255, 0.75);
+      border-radius: 18px;
+      padding: 8px 12px;
+      box-shadow: 0 10px 24px rgba(15, 23, 42, 0.2);
+      cursor: pointer;
+      animation: floatMiniTw 3s ease-in-out infinite;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .mini-taiwan-dock.show { display: flex; }
+    .mini-taiwan-dock:hover {
+      transform: translateY(-4px) scale(1.05);
+      box-shadow: 0 14px 28px rgba(15, 118, 110, 0.3);
+      border-color: #f59e0b;
+    }
+    .mini-taiwan-dock span {
+      font-size: 0.72rem;
+      font-weight: 800;
+      color: var(--accent);
+    }
+    @keyframes floatMiniTw {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-5px); }
+    }
   </style>
 </head>
 <body class="time-day">
@@ -135,6 +171,25 @@
     </div>
   </div>
 
+  <!-- 漂浮小小台灣（點擊返回台灣全島） -->
+  <div class="mini-taiwan-dock" id="miniTaiwanBtn" title="點擊返回台灣全島">
+    <svg width="46" height="62" viewBox="0 0 100 135">
+      <!-- 淺灘光暈 -->
+      <ellipse cx="52" cy="68" rx="34" ry="54" transform="rotate(15 52 68)" fill="#bae6fd" opacity="0.5"/>
+      <!-- 立體厚底座 -->
+      <path d="M62,14 C72,12 80,18 82,26 C84,32 78,40 75,52 C71,68 67,92 61,112 C57,122 52,128 48,128 C44,128 40,118 35,108 C28,94 18,84 14,70 C10,56 13,40 20,26 C28,14 48,16 62,14 Z"
+            transform="translate(0, 5)" fill="#78716c"/>
+      <!-- 小小台灣島面 -->
+      <path d="M62,14 C72,12 80,18 82,26 C84,32 78,40 75,52 C71,68 67,92 61,112 C57,122 52,128 48,128 C44,128 40,118 35,108 C28,94 18,84 14,70 C10,56 13,40 20,26 C28,14 48,16 62,14 Z"
+            fill="#4ade80" stroke="#ffffff" stroke-width="2.5"/>
+      <!-- 中央小山峰 -->
+      <polygon points="44,68 51,54 58,68" fill="#047857"/>
+      <!-- 澎湖小點 -->
+      <circle cx="12" cy="66" r="4" fill="#facc15" stroke="#fff" stroke-width="1.2"/>
+    </svg>
+    <span>返回全島</span>
+  </div>
+  
   <div id="viewport">
     <div id="world">
       <!-- ==================== 第一層：台灣全島 22 縣市 + 完整小小景觀 ==================== -->
@@ -852,15 +907,15 @@
       drawer.classList.add("open");
     }
 
-    function enterCountyDetail(key) {
+function enterCountyDetail(key) {
       viewMode = "county";
       activeCountyKey = key;
       buildCountyDiorama(key);
 
       taiwanMap.classList.add("hidden-layer");
       countyDetailMap.classList.remove("hidden-layer");
-      backTaiwanBtn.classList.add("show");
-      drillBtn.classList.remove("show");
+      backTaiwanBtn.classList.add("show");document.getElementById("miniTaiwanBtn").classList.add("show");
+      drillBtn.classList.remove("show");document.getElementById("miniTaiwanBtn").classList.remove("show");
       drawer.classList.remove("open");
 
       scale = 1; panX = 0; panY = 0;
@@ -943,6 +998,7 @@
     });
 
     backTaiwanBtn.onclick = backToTaiwan;
+    document.getElementById("miniTaiwanBtn").onclick = backToTaiwan;
     document.getElementById("allViewBtn").onclick = resetCurrentOverview;
     document.getElementById("dClose").onclick = () => drawer.classList.remove("open");
 
