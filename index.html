@@ -238,7 +238,7 @@
         <h1 id="mainTitle">台灣全島群像（22 縣市）</h1>
         <select id="jumpSelect" class="jump-select"></select>
       </div>
-      <div class="sub-txt" id="subHint">第 1 次點擊聚焦縣市，第 2 次點擊展開行政區圖；點擊行政區時地圖左移方便連續點選</div>
+      <div class="sub-txt" id="subHint">介紹頁開啟時切換區域保留滑動位置；點「歸位」回到預設位置與大小</div>
     </div>
 
     <div class="hud-box toolbar">
@@ -249,6 +249,7 @@
       <div class="sep"></div>
       <button class="t-btn active" id="lblToggle">🏷️ 標籤</button>
       <button class="t-btn" id="allViewBtn">🧭 全覽</button>
+      <button class="t-btn" id="recenterBtn" title="回到預設位置與瀏覽大小">🔄 歸位</button>
     </div>
   </div>
 
@@ -828,7 +829,7 @@
       keelung: { name: "基隆市", summary: "北台灣重要港都與海蝕地形觀察點，和平島與八斗子可見海蝕平台與砂岩結核。", districts: ["仁愛區","信義區","中正區","中山區","安樂區","暖暖區","七堵區"], notes: { "中正區": { chip: "💎 地質 × ⚓ 港灣", title: "和平島與八斗子海蝕平台砂岩層", sum: "東北季風與海浪侵蝕形成豆腐岩、蕈狀岩與生痕化石露頭。", note: "適合觀察沉積岩層理與海蝕地景。" } } },
       taipei: { name: "台北市", summary: "盆地地形與大屯火山群交會，陽明山區具備獨特硫氣孔與安山岩地質。", districts: ["中正區","大同區","中山區","松山區","大安區","萬華區","信義區","士林區","北投區","內湖區","南港區","文山區"], notes: { "北投區": { chip: "🥾 健行 × 🌋 火山地質", title: "北投步道與大屯火山群溫泉地熱帶", sum: "結合淺山步道健行與安山岩、硫磺結晶地熱景觀。", note: "適合半日健行與地質觀察。" } } },
       newtaipei: { name: "新北市", summary: "環繞雙北盆地，擁有東北角霧林北降植群、瑞芳金瓜石礦山與大漢溪中游河階。", districts: ["板橋區","三重區","中和區","永和區","新莊區","新店區","樹林區","鶯歌區","三峽區","淡水區","汐止區","瑞芳區","土城區","蘆洲區","五股區","泰山區","林口區","深坑區","石碇區","坪林區","三芝區","石門區","八里區","平溪區","雙溪區","貢寮區","金山區","萬里區","烏來區"], notes: { "瑞芳區": { chip: "💎 礦物 × 🌿 霧林植物", title: "金瓜石熱液礦脈與東北季風北降植群", sum: "受東北季風與雲霧影響，中海拔霧林帶植物下移；同時也是台灣重要金屬與脈石礦物產地。", note: "山區多雨起霧，步道濕滑需注意防滑。" }, "鶯歌區": { chip: "💎 礦物地質", title: "大漢溪中游河床結核與沉積岩露頭", sum: "與桃園大溪相連的大漢溪河段，枯水期可見砂泥岩結核。", note: "適合配合枯水期沿河床礫石灘觀察。" }, "樹林區": { chip: "💎 礦物地質", title: "大漢溪樹林段河床結核與化石層", sum: "中新世海相沉積岩層露頭，偶見貝類化石與菱鐵礦結核。", note: "注意河床水位變化與安全。" } } },
-      taoyuan: { name: "桃園市", summary: "涵蓋大漢溪河床結核礦物、復興霧林生態、楊梅台地踏查與北桃倉儲安全治理。", districts: ["桃園區","中壢區","平鎮區","八德區","楊梅區","蘆竹區","大溪區","龍潭區","龜山區","大園區","觀音區","新屋區","復興區"], notes: { "大溪區": { chip: "💎 礦物地質 × 歷史老街", title: "大漢溪沿岸泥質結核與菱鐵礦產狀", sum: "大漢溪河床露頭常見紅褐色氧化皮殼結核，內部可見菱鐵礦與方解石結晶。", note: "枯水期水位下降時最適合觀察河床新鮮結核。" }, "楊梅區": { chip: "🥾 台地踏查 × 日常綠廊", title: "楊梅台地單車與健行微旅行路線", sum: "結合市區溪畔綠廊、台地起伏與在地補給的半日輕踏查路線，適合短程單車騎行、慢跑與台地綠廊觀察。", note: "看完介紹後點擊空白處即可縮回介紹列，並讓地圖回到原位。" }, "復興區": { chip: "🌿 霧林植物 × 山林古道", title: "北橫與拉拉山雲霧帶原生林相觀察", sum: "中海拔檜木與闊葉霧林帶交會處，附生蕨類與苔蘚豐富。", note: "山區午後易起霧降雨，建議清晨入山。" }, "蘆竹區": { chip: "⚖️ 倉儲安全 × 物流治理", title: "北桃園大型物流倉儲防火區劃管理", sum: "聚焦高架倉儲防火區劃、常閉式防火門狀態監控與數位化異常通報閉環。", note: "結合表單與自動化追蹤，可大幅減少第一線安全巡檢負荷。" } } },
+      taoyuan: { name: "桃園市", summary: "涵蓋大漢溪河床結核礦物、復興霧林生態、楊梅台地踏查與北桃倉儲安全治理。", districts: ["桃園區","中壢區","平鎮區","八德區","楊梅區","蘆竹區","大溪區","龍潭區","龜山區","大園區","觀音區","新屋區","復興區"], notes: { "大溪區": { chip: "💎 礦物地質 × 歷史老街", title: "大漢溪沿岸泥質結核與菱鐵礦產狀", sum: "大漢溪河床露頭常見紅褐色氧化皮殼結核，內部可見菱鐵礦與方解石結晶。", note: "枯水期水位下降時最適合觀察河床新鮮結核。" }, "楊梅區": { chip: "🥾 台地踏查 × 日常綠廊", title: "楊梅台地單車與健行微旅行路線", sum: "結合市區溪畔綠廊、台地起伏與在地補給的半日輕踏查路線，適合短程單車騎行、慢跑與台地綠廊觀察。", note: "切換其他區域時會保留您滑動的位置，按右上角 × 或「歸位」才會回到預設視角。" }, "復興區": { chip: "🌿 霧林植物 × 山林古道", title: "北橫與拉拉山雲霧帶原生林相觀察", sum: "中海拔檜木與闊葉霧林帶交會處，附生蕨類與苔蘚豐富。", note: "山區午後易起霧降雨，建議清晨入山。" }, "蘆竹區": { chip: "⚖️ 倉儲安全 × 物流治理", title: "北桃園大型物流倉儲防火區劃管理", sum: "聚焦高架倉儲防火區劃、常閉式防火門狀態監控與數位化異常通報閉環。", note: "結合表單與自動化追蹤，可大幅減少第一線安全巡檢負荷。" } } },
       hsinchu_city: { name: "新竹市", summary: "頭前溪沖積扇與香山濕地海岸，兼具科技園區治理與濱海生態。", districts: ["東區","北區","香山區"], notes: { "香山區": { chip: "🌿 濱海濕地", title: "香山濕地紅樹林與招潮蟹生態帶", sum: "北台灣面積最大的濱海泥質灘地，孕育大量底棲生物與候鳥。", note: "適合退潮時沿賞蟹步道觀察。" } } },
       hsinchu_county: { name: "新竹縣", summary: "從新豐海岸延伸至尖石、五峰雪山山脈前緣，溪谷地質與林業古道豐富。", districts: ["竹北市","竹東鎮","新埔鎮","關西鎮","湖口鄉","新豐鄉","芎林鄉","橫山鄉","北埔鄉","寶山鄉","峨眉鄉","尖石鄉","五峰鄉"], notes: { "關西鎮": { chip: "💎 礦物地質", title: "關西與馬武督溪谷玄武岩質礦物踏查", sum: "鳳山溪上游與馬武督一帶可見鹼性玄武岩露頭與次生礦物。", note: "溪谷巨石較多，踏查時需留意腳步。" }, "尖石鄉": { chip: "💎 礦物 × 🌿 山林", title: "玉峰溪與大漢溪上游變質沉積岩帶", sum: "沿溪谷上行可見石英脈與板岩裂隙結晶。", note: "山區路途較遠，需提前規劃交通與時間。" }, "新豐鄉": { chip: "🥾 海岸踏查", title: "新豐海邊防風林與紅樹林生態步道", sum: "結合海岸礫石灘觀察與紅樹林木棧道。", note: "海風較強，適合秋冬或傍晚造訪。" } } },
       miaoli: { name: "苗栗縣", summary: "丘陵與火炎山礫岩惡地地形顯著，頭屋一帶沉積岩層可見氧化鐵結核。", districts: ["苗栗市","頭份市","竹南鎮","後龍鎮","通霄鎮","苑裡鎮","卓蘭鎮","大湖鄉","公館鄉","銅鑼鄉","南庄鄉","頭屋鄉","三義鄉","西湖鄉","造橋鄉","三灣鄉","獅潭鄉","泰安鄉"], notes: { "頭屋鄉": { chip: "💎 地質與結核觀察", title: "頭屋露頭暗色頁岩與氧化鐵結核", sum: "暗色泥質岩層中鑲嵌紅褐色氧化鐵結核團塊，呈現典型差異風化與同心氧化特徵。", note: "可觀察結核外殼氧化層與內部岩芯結構差異。" } } },
@@ -891,7 +892,8 @@
       }
     }
 
-    function closeDrawer() {
+    // 關閉介紹列時，只收合介紹列，不強制重設地圖位置（避免誤觸空白處跳動）
+    function closeDrawerOnly() {
       drawer.classList.remove("open", "expanded");
       syncMobileMode();
       countyDetailMap.querySelectorAll(".district").forEach(d => d.classList.remove("active"));
@@ -899,9 +901,26 @@
         const cData = TAIWAN_DB[activeCountyKey];
         document.getElementById("mainTitle").textContent = `${cData.name}（獨立分區大圖）`;
         jumpSelect.value = "all";
-        const def = getDefaultOverviewView();
-        scale = def.scale; panX = def.panX; panY = def.panY;
-        applyView();
+      }
+    }
+
+    // 「歸位」按鈕：回到當前視圖（台灣全島或區域地圖）的預設位置與預設瀏覽大小
+    function recenterCurrentMap() {
+      const def = getDefaultOverviewView();
+      scale = def.scale;
+      panX = def.panX;
+      panY = def.panY;
+      applyView();
+      closeDrawerOnly();
+      if (viewMode === "taiwan") {
+        activeCountyKey = null;
+        document.querySelectorAll(".county").forEach(c => c.classList.remove("active"));
+        document.getElementById("mainTitle").textContent = "台灣全島群像（22 縣市）";
+        jumpSelect.value = "all";
+      } else {
+        const cData = TAIWAN_DB[activeCountyKey];
+        document.getElementById("mainTitle").textContent = `${cData.name}（獨立分區大圖）`;
+        jumpSelect.value = "all";
       }
     }
 
@@ -1001,6 +1020,7 @@
       syncMobileMode();
     }
 
+    // 從台灣地圖進入區域地圖時，重設為預設位置與 100% 大小
     function enterCountyDetail(key) {
       viewMode = "county";
       activeCountyKey = key;
@@ -1011,7 +1031,7 @@
       backTaiwanBtn.classList.add("show");
       miniTaiwanBtn.classList.add("show");
       drillBtn.classList.remove("show");
-      closeDrawer();
+      closeDrawerOnly();
       syncMobileMode();
 
       scale = 1; panX = 0; panY = 0;
@@ -1020,12 +1040,11 @@
       const cData = TAIWAN_DB[key];
       document.getElementById("brandSub").textContent = `${cData.name} · 行政區真實輪廓微縮圖`;
       document.getElementById("mainTitle").textContent = `${cData.name}（獨立分區大圖）`;
-      document.getElementById("subHint").textContent = isMobileView()
-        ? "可用手指滑動地圖查看下方區域；點擊空白處可縮回介紹列"
-        : "點擊行政區時地圖左移至左側 1/3 區，方便連續點選其他區域";
+      document.getElementById("subHint").textContent = "介紹頁開啟時切換區域保留滑動位置；點「歸位」回到預設位置與大小";
       populateSelect();
     }
 
+    // 在介紹頁開啟時移動到其他區域，停留在剛剛滑動/拖曳的位置不歸位（手機與電腦皆同）
     function handleDistrictClick(dName) {
       const wasDrawerOpen = drawer.classList.contains("open");
       countyDetailMap.querySelectorAll(".district").forEach(d => d.classList.toggle("active", d.dataset.dname === dName));
@@ -1059,7 +1078,7 @@
         document.getElementById("dChip").textContent = `📍 ${cData.name} · ${dName}`;
         document.getElementById("dTitle").textContent = `${dName}（尚未新增踏查紀錄）`;
         document.getElementById("dSum").textContent = `此行政區已納入${cData.name}地圖，未來可在 TAIWAN_DB["${activeCountyKey}"].notes["${dName}"] 填入資料。`;
-        document.getElementById("dNote").textContent = "若區域被下方介紹列擋住，可直接用手指滑動地圖移出點擊，或點空白處縮回介紹列。";
+        document.getElementById("dNote").textContent = "切換其他區域會停留在目前滑動位置；需回到預設視角請按上方「歸位」。";
       }
       drillBtn.classList.remove("show");
       drawer.classList.add("open", "expanded");
@@ -1073,7 +1092,7 @@
       taiwanMap.classList.remove("hidden-layer");
       backTaiwanBtn.classList.remove("show");
       miniTaiwanBtn.classList.remove("show");
-      closeDrawer();
+      closeDrawerOnly();
       syncMobileMode();
       document.querySelectorAll(".county").forEach(el => el.classList.remove("active"));
 
@@ -1083,26 +1102,12 @@
 
       document.getElementById("brandSub").textContent = "TAIWAN DIORAMA · 莫蘭迪霧松綠與暖沙調和色譜";
       document.getElementById("mainTitle").textContent = "台灣全島群像（22 縣市）";
-      document.getElementById("subHint").textContent = "第 1 次點擊聚焦縣市，第 2 次點擊展開行政區圖；點擊行政區時地圖左移方便連續點選";
+      document.getElementById("subHint").textContent = "介紹頁開啟時切換區域保留滑動位置；點「歸位」回到預設位置與大小";
       populateSelect();
     }
 
     function resetCurrentOverview() {
-      const def = getDefaultOverviewView();
-      scale = def.scale; panX = def.panX; panY = def.panY;
-      applyView();
-      closeDrawer();
-      if (viewMode === "taiwan") {
-        activeCountyKey = null;
-        document.querySelectorAll(".county").forEach(c => c.classList.remove("active"));
-        document.getElementById("mainTitle").textContent = "台灣全島群像（22 縣市）";
-        jumpSelect.value = "all";
-      } else {
-        countyDetailMap.querySelectorAll(".district").forEach(d => d.classList.remove("active"));
-        const cData = TAIWAN_DB[activeCountyKey];
-        document.getElementById("mainTitle").textContent = `${cData.name}（獨立分區大圖）`;
-        jumpSelect.value = "all";
-      }
+      recenterCurrentMap();
     }
 
     document.querySelectorAll(".county, .pill").forEach(el => {
@@ -1112,19 +1117,21 @@
     backTaiwanBtn.onclick = backToTaiwan;
     miniTaiwanBtn.onclick = backToTaiwan;
     document.getElementById("allViewBtn").onclick = resetCurrentOverview;
-    document.getElementById("dClose").onclick = e => { e.stopPropagation(); closeDrawer(); };
+    document.getElementById("recenterBtn").onclick = e => { e.stopPropagation(); recenterCurrentMap(); };
+    document.getElementById("dClose").onclick = e => { e.stopPropagation(); closeDrawerOnly(); };
 
+    // 點擊介紹列以外的空白處時，僅收合介紹列，不強制拉回地圖位置
     document.addEventListener("click", e => {
       if (!drawer.classList.contains("open")) return;
       if (e.target.closest("#drawer, .district, .county, .pill, #jumpSelect, .drill-cta")) return;
-      closeDrawer();
+      closeDrawerOnly();
     });
 
     window.addEventListener("resize", syncMobileMode);
 
     jumpSelect.onchange = e => {
       const val = e.target.value;
-      if (val === "all") resetCurrentOverview();
+      if (val === "all") recenterCurrentMap();
       else if (viewMode === "taiwan") handleCountyClick(val);
       else handleDistrictClick(val);
     };
