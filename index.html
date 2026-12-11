@@ -9,7 +9,10 @@
       --sky-top: #9bc9dc; --sky-bottom: #E8F1F2;
       --sea-light: #247BA0; --sea-deep: #006494;
       --mtn-far: #7B9E89; --mtn-near: #334E58;
-      --panel-bg: rgba(232, 241, 242, 0.95);
+      --panel-bg: rgba(232, 241, 242, 0.94);
+      --row-bg: rgba(255, 255, 255, 0.62);
+      --row-hover: rgba(255, 255, 255, 0.92);
+      --border-soft: rgba(123, 158, 137, 0.35);
       --ink: #13293D; --muted: #334E58; --accent: #006494; --highlight: #F6BD60;
     }
     body.time-dawn {
@@ -26,8 +29,11 @@
       --sky-top: #0E1428; --sky-bottom: #13293D;
       --sea-light: #13293D; --sea-deep: #0E1428;
       --mtn-far: #334E58; --mtn-near: #0E1428;
-      --panel-bg: rgba(19, 41, 61, 0.94);
-      --ink: #E8F1F2; --muted: #A69888;
+      --panel-bg: rgba(19, 41, 61, 0.92);
+      --row-bg: rgba(255, 255, 255, 0.07);
+      --row-hover: rgba(255, 255, 255, 0.14);
+      --border-soft: rgba(232, 241, 242, 0.18);
+      --ink: #E8F1F2; --muted: #B5C4B1;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans TC", sans-serif; user-select: none; }
@@ -48,6 +54,7 @@
     .hud-top { position: fixed; top: 10px; left: 14px; right: 14px; z-index: 30; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 8px; pointer-events: none; }
     .hud-box { pointer-events: auto; background: var(--panel-bg); backdrop-filter: blur(12px); border: 1px solid rgba(255,255,255,0.65); border-radius: 16px; box-shadow: 0 10px 28px rgba(14,20,40,0.2); padding: 9px 13px; }
     .brand-sub { font-size: 0.68rem; font-weight: 800; letter-spacing: 1.5px; color: #334E58; }
+    body.time-night .brand-sub { color: #B5C4B1; }
     .title-row { display: flex; align-items: center; gap: 8px; margin-top: 2px; flex-wrap: wrap; }
     .title-row h1 { font-size: 1.06rem; font-weight: 800; }
     select.jump-select { border: 1px solid #7B9E89; background: #fff; color: #13293D; border-radius: 8px; padding: 3px 8px; font-size: 0.82rem; font-weight: 700; cursor: pointer; }
@@ -64,7 +71,39 @@
     .t-btn.active { background: #13293D; color: #FFE19C; }
     .sep { width: 1px; height: 18px; background: rgba(107,109,118,0.35); margin: 0 2px; }
 
-    /* 電腦版分類列：置於頂部並縮小與上方間距 */
+    /* 📖 文章總覽觸發按鈕：電腦版在左上標題框下方綠色區域，手機版在左上黃色區域 */
+    .blog-index-btn {
+      position: fixed;
+      top: 86px;
+      left: 14px;
+      z-index: 32;
+      background: var(--panel-bg);
+      backdrop-filter: blur(12px);
+      border: 1.5px solid rgba(255,255,255,0.72);
+      color: var(--ink);
+      padding: 7px 14px;
+      border-radius: 13px;
+      font-size: 0.84rem;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 8px 22px rgba(14,20,40,0.2);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: transform 0.18s ease, background 0.2s ease, box-shadow 0.2s ease;
+    }
+    .blog-index-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 26px rgba(14,20,40,0.28);
+    }
+    .blog-index-btn.active {
+      background: #13293D;
+      color: #FFE19C;
+      border-color: #F6BD60;
+    }
+    .blog-btn-short { display: none; }
+
+    /* 電腦版分類列 */
     .cat-bar {
       position: fixed;
       top: 10px;
@@ -101,12 +140,192 @@
     .cat-btn.active { background: #13293D; color: #FFE19C; border-color: #F6BD60; }
     .cat-label-mobile { display: none; }
 
-    #viewport { position: relative; z-index: 10; width: 100%; height: 100%; cursor: grab; overflow: hidden; touch-action: none; }
+    #viewport { position: relative; z-index: 10; width: 100%; height: 100%; cursor: grab; overflow: hidden; touch-action: none; transition: opacity 0.35s ease; }
     #viewport.dragging { cursor: grabbing; }
     #world { position: absolute; left: 50%; top: 55%; transform: translate(-50%, -50%) scale(1); transform-origin: center center; transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1); }
     #world.no-anim { transition: none; }
     svg.map-svg { width: 980px; height: 690px; overflow: visible; }
     .hidden-layer { display: none; }
+
+    /* 文章總覽模式：隱藏台灣地圖與區域圖示，保留背景不變 */
+    body.blog-mode #viewport,
+    body.blog-mode .zoom-hud,
+    body.blog-mode #miniTaiwanBtn {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    /* 文章總覽表單面板（網誌列表風格，高質感半透明毛玻璃） */
+    .blog-board {
+      position: fixed;
+      top: 132px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 860px;
+      max-width: calc(100vw - 28px);
+      bottom: 24px;
+      z-index: 38;
+      background: var(--panel-bg);
+      backdrop-filter: blur(16px);
+      border: 1px solid rgba(255,255,255,0.72);
+      border-radius: 22px;
+      box-shadow: 0 22px 54px rgba(14, 20, 40, 0.32);
+      padding: 20px 24px;
+      display: none;
+      flex-direction: column;
+      gap: 14px;
+    }
+    body.blog-mode .blog-board {
+      display: flex;
+      animation: fadeBoardIn 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    @keyframes fadeBoardIn {
+      from { opacity: 0; transform: translate(-50%, 10px); }
+      to { opacity: 1; transform: translate(-50%, 0); }
+    }
+    .blog-board-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border-soft);
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .blog-board-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 1.08rem;
+      font-weight: 800;
+    }
+    .blog-count-badge {
+      font-size: 0.74rem;
+      font-weight: 800;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: #FFE19C;
+      color: #13293D;
+    }
+    .blog-col-header {
+      display: grid;
+      grid-template-columns: 96px 88px 54px 1fr 94px;
+      gap: 12px;
+      padding: 0 14px;
+      font-size: 0.74rem;
+      font-weight: 800;
+      letter-spacing: 0.6px;
+      color: var(--muted);
+    }
+    .blog-list-scroll {
+      flex: 1;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding-right: 4px;
+      touch-action: pan-y;
+    }
+    .blog-list-scroll::-webkit-scrollbar { width: 6px; }
+    .blog-list-scroll::-webkit-scrollbar-thumb { background: rgba(123,158,137,0.45); border-radius: 999px; }
+
+    .blog-row {
+      display: grid;
+      grid-template-columns: 96px 88px 54px 1fr 94px;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 14px;
+      border-radius: 14px;
+      background: var(--row-bg);
+      border: 1px solid var(--border-soft);
+      transition: transform 0.16s ease, background 0.16s ease, box-shadow 0.16s ease;
+    }
+    .blog-row:hover {
+      background: var(--row-hover);
+      transform: translateY(-1px);
+      box-shadow: 0 6px 18px rgba(14,20,40,0.12);
+    }
+    .b-date {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+    .b-region {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 3px 8px;
+      border-radius: 8px;
+      background: rgba(123, 158, 137, 0.24);
+      color: var(--ink);
+      font-size: 0.78rem;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+    .b-thumb {
+      width: 44px;
+      height: 44px;
+      border-radius: 9px;
+      object-fit: cover;
+      border: 1.5px solid rgba(123,158,137,0.45);
+      cursor: pointer;
+      display: block;
+    }
+    .b-title-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+    .b-title {
+      font-size: 0.92rem;
+      font-weight: 800;
+      color: var(--ink);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .b-sub {
+      font-size: 0.72rem;
+      color: var(--muted);
+    }
+    .b-go-btn {
+      border: none;
+      background: #006494;
+      color: #E8F1F2;
+      padding: 6px 10px;
+      border-radius: 9px;
+      font-size: 0.76rem;
+      font-weight: 800;
+      cursor: pointer;
+      text-align: center;
+      white-space: nowrap;
+      transition: background 0.16s ease;
+    }
+    .b-go-btn:hover { background: #13293D; color: #FFE19C; }
+
+    /* 文章總覽模式下專屬的懸浮小小台灣返回按鈕 */
+    .blog-return-tw {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      z-index: 45;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      background: var(--panel-bg);
+      backdrop-filter: blur(12px);
+      border: 1.5px solid #F6BD60;
+      border-radius: 18px;
+      padding: 8px 13px;
+      box-shadow: 0 12px 28px rgba(14, 20, 40, 0.32);
+      cursor: pointer;
+      animation: floatMiniTw 3s ease-in-out infinite;
+    }
+    body.blog-mode .blog-return-tw { display: flex; }
+    .blog-return-tw span { font-size: 0.72rem; font-weight: 800; color: var(--ink); }
 
     .county, .district { cursor: pointer; }
     .county .c-shape, .district .d-shape { transition: filter 0.18s ease, stroke 0.18s ease; }
@@ -184,10 +403,10 @@
     @media (max-width: 1240px) and (min-width: 769px) {
       .cat-bar {
         top: 76px;
-        max-width: calc(100vw - 28px);
+        max-width: calc(100vw - 320px);
       }
       .drawer {
-        top: 122px;
+        top: 126px;
       }
     }
 
@@ -198,7 +417,6 @@
         right: 10px;
         gap: 4px;
       }
-      /* 手機版：隱藏原本獨立的第一格，把全島總覽選單融入下方工具列 */
       .hud-top > .hud-box:first-child {
         display: none;
       }
@@ -219,16 +437,26 @@
         font-size: 0.74rem;
       }
 
-      /* 手機版分類列：縮小與上方工具列間距，靠右上微內縮，純 Emoji */
+      /* 手機版文章總覽按鈕：在整體台灣頁面顯示「📖 文章總覽」，區域頁面僅顯示「📖」 */
+      .blog-index-btn {
+        top: 82px;
+        left: 12px;
+        padding: 5px 10px;
+        font-size: 0.78rem;
+        border-radius: 11px;
+      }
+      body.county-mode-mobile .blog-btn-full { display: none; }
+      body.county-mode-mobile .blog-btn-short { display: inline; }
+
       .cat-bar {
         top: 82px;
         left: auto;
-        right: 14px;
+        right: 12px;
         transform: none;
         flex-direction: row;
         flex-wrap: nowrap;
         justify-content: flex-end;
-        max-width: calc(100vw - 28px);
+        max-width: calc(100vw - 120px);
         gap: 3px;
         padding: 4px 6px;
         border-radius: 11px;
@@ -241,6 +469,47 @@
       }
       .cat-label-desktop { display: none; }
       .cat-label-mobile { display: inline-block; line-height: 1; }
+
+      /* 手機版文章總覽表單排版 */
+      .blog-board {
+        top: 122px;
+        bottom: 84px;
+        padding: 14px 14px;
+        border-radius: 18px;
+      }
+      .blog-col-header { display: none; }
+      .blog-row {
+        grid-template-columns: 44px 1fr auto;
+        grid-template-rows: auto auto;
+        gap: 4px 10px;
+        padding: 9px 10px;
+      }
+      .b-thumb {
+        grid-row: 1 / 3;
+        grid-column: 1;
+      }
+      .b-meta-mobile {
+        grid-row: 1;
+        grid-column: 2;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+      .b-title-wrap {
+        grid-row: 2;
+        grid-column: 2;
+      }
+      .b-go-btn {
+        grid-row: 1 / 3;
+        grid-column: 3;
+        padding: 6px 8px;
+        font-size: 0.72rem;
+      }
+      .blog-return-tw {
+        bottom: 14px;
+        right: 14px;
+        padding: 6px 10px;
+      }
 
       .drawer,
       .drawer.expanded {
@@ -267,6 +536,12 @@
       }
     }
 
+    @media (min-width: 769px) {
+      .b-meta-mobile {
+        display: contents;
+      }
+    }
+
     .drawer-top { display: flex; justify-content: space-between; align-items: center; }
     .chip { font-size: 0.78rem; font-weight: 800; padding: 4px 10px; border-radius: 999px; background: #FFE19C; color: #13293D; }
     .x-btn { width: 30px; height: 30px; border-radius: 50%; border: none; background: rgba(123,158,137,0.28); color: var(--ink); font-weight: 800; cursor: pointer; }
@@ -282,7 +557,6 @@
     .drill-cta.show { display: flex; }
     .drill-cta:hover { background: #13293D; }
 
-    /* 標本縮圖、IG 按鈕與點擊放大燈箱樣式 */
     .photo-grid {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(124px, 140px));
@@ -404,7 +678,13 @@
     </div>
   </div>
 
-  <!-- 貼文分類篩選按鈕（玩具已收進工具列，其餘保留在此） -->
+  <!-- 📖 文章總覽按鈕 -->
+  <button class="blog-index-btn" id="blogIndexBtn" title="檢視所有踏查文章總覽">
+    <span class="blog-btn-full">📖 文章總覽</span>
+    <span class="blog-btn-short">📖</span>
+  </button>
+
+  <!-- 貼文分類篩選按鈕 -->
   <div class="cat-bar" id="catBar" aria-label="貼文分類篩選">
     <button class="cat-btn" data-cat="plant" title="植物">
       <span class="cat-label-desktop">🌱 植物</span>
@@ -426,10 +706,43 @@
       <span class="cat-label-desktop">⛰️ 步道</span>
       <span class="cat-label-mobile">⛰️</span>
     </button>
-    <button class="cat-btn active" data-cat="all" title="全部">
+    <button class="cat-btn active" data-cat="all" title="全部（不含玩具）">
       <span class="cat-label-desktop">🧭 All</span>
       <span class="cat-label-mobile">🧭</span>
     </button>
+  </div>
+
+  <!-- 📖 網誌文章總覽列表 -->
+  <section class="blog-board" id="blogBoard" aria-label="踏查文章總覽列表">
+    <div class="blog-board-head">
+      <div class="blog-board-title">
+        <span>📖 踏查文章總覽</span>
+        <span class="blog-count-badge" id="blogCountBadge">0 篇紀錄</span>
+      </div>
+      <span style="font-size:0.75rem;color:var(--muted);font-weight:700;">點選「前往區域」可直接跳至該地介紹頁</span>
+    </div>
+    <div class="blog-col-header">
+      <span>時間</span>
+      <span>區域</span>
+      <span>縮圖</span>
+      <span>文章標題</span>
+      <span style="text-align:center;">連結</span>
+    </div>
+    <div class="blog-list-scroll" id="blogListScroll"></div>
+  </section>
+
+  <!-- 文章總覽模式下返回地圖的懸浮小小台灣 -->
+  <div class="blog-return-tw" id="blogReturnTwBtn" title="返回地圖模式">
+    <svg width="42" height="56" viewBox="0 0 100 135">
+      <ellipse cx="52" cy="68" rx="34" ry="54" transform="rotate(15 52 68)" fill="#1B98E0" opacity="0.32"/>
+      <path d="M62,14 C72,12 80,18 82,26 C84,32 78,40 75,52 C71,68 67,92 61,112 C57,122 52,128 48,128 C44,128 40,118 35,108 C28,94 18,84 14,70 C10,56 13,40 20,26 C28,14 48,16 62,14 Z"
+            transform="translate(0, 5)" fill="#33261D"/>
+      <path d="M62,14 C72,12 80,18 82,26 C84,32 78,40 75,52 C71,68 67,92 61,112 C57,122 52,128 48,128 C44,128 40,118 35,108 C28,94 18,84 14,70 C10,56 13,40 20,26 C28,14 48,16 62,14 Z"
+            fill="#7B9E89" stroke="#E8F1F2" stroke-width="2.2"/>
+      <polygon points="44,68 51,54 58,68" fill="#13293D"/>
+      <circle cx="12" cy="66" r="4.2" fill="#FFE19C" stroke="#E8F1F2" stroke-width="1.2"/>
+    </svg>
+    <span>回到地圖</span>
   </div>
 
   <div class="mini-taiwan-dock" id="miniTaiwanBtn" title="點擊返回台灣全島">
@@ -1040,6 +1353,7 @@
             note: "轄有崙埤、寒溪、松羅、復興、英士、太平、四季、南山、樂水、茂安共 10 個村。",
             photos: [
               {
+                date: "2026/12/11",
                 src: "images/yilan/datong_1.jpg",
                 caption: "採集標本特寫",
                 category: "mineral",
@@ -1072,6 +1386,7 @@
     };
 
     let viewMode = "taiwan";
+    let isBlogMode = false;
     let activeCountyKey = null;
     let activeDistrictInfo = null;
     let activeCategory = "all";
@@ -1092,9 +1407,22 @@
     const photoLightbox = document.getElementById("photoLightbox");
     const lightboxImg = document.getElementById("lightboxImg");
     const lightboxCaption = document.getElementById("lightboxCaption");
+    const blogIndexBtn = document.getElementById("blogIndexBtn");
+    const blogReturnTwBtn = document.getElementById("blogReturnTwBtn");
+    const blogListScroll = document.getElementById("blogListScroll");
+    const blogCountBadge = document.getElementById("blogCountBadge");
 
+    function isToyCategory(photoCat) {
+      if (!photoCat) return false;
+      const raw = String(photoCat).trim().toLowerCase();
+      return CAT_ALIAS.toy.some(a => raw === String(a).toLowerCase());
+    }
+
+    // 點選全部分類（All）時，不會包括玩具分類
     function matchCategory(photoCat, selectedCat) {
-      if (selectedCat === "all") return true;
+      if (selectedCat === "all") {
+        return !isToyCategory(photoCat);
+      }
       if (!photoCat) return false;
       const raw = String(photoCat).trim().toLowerCase();
       const aliases = CAT_ALIAS[selectedCat] || [selectedCat];
@@ -1179,12 +1507,101 @@
       }
     }
 
+    // 彙整全台灣已建檔的文章／貼文，生成網誌式總覽列表
+    function buildBlogOverviewList() {
+      const items = [];
+      Object.entries(TAIWAN_DB).forEach(([cKey, cData]) => {
+        Object.entries(cData.notes || {}).forEach(([dName, info]) => {
+          if (Array.isArray(info.photos) && info.photos.length > 0) {
+            info.photos.forEach(p => {
+              items.push({
+                date: p.date || info.date || "踏查紀錄",
+                countyKey: cKey,
+                countyName: cData.name,
+                districtName: dName,
+                thumb: p.src,
+                title: p.caption || info.title,
+                category: p.category || "all"
+              });
+            });
+          }
+        });
+      });
+
+      const visibleItems = items.filter(it => matchCategory(it.category, activeCategory));
+      blogCountBadge.textContent = `${visibleItems.length} 篇紀錄`;
+      blogListScroll.innerHTML = "";
+
+      if (visibleItems.length === 0) {
+        blogListScroll.innerHTML = `<div class="empty-cat-tip" style="padding:18px;text-align:center;">此分類目前尚無對應文章，可點上方其他分類或「🧭 All」查看全部。</div>`;
+        return;
+      }
+
+      visibleItems.forEach(it => {
+        const row = document.createElement("div");
+        row.className = "blog-row";
+        row.innerHTML = `
+          <div class="b-meta-mobile">
+            <span class="b-date">${it.date}</span>
+            <span class="b-region">${it.districtName}</span>
+          </div>
+          <img class="b-thumb" src="${it.thumb}" alt="${it.title}" />
+          <div class="b-title-wrap">
+            <div class="b-title">${it.title}</div>
+            <div class="b-sub">${it.countyName} · ${it.districtName}</div>
+          </div>
+          <button class="b-go-btn">前往區域 →</button>
+        `;
+
+        row.querySelector(".b-thumb").addEventListener("click", e => {
+          e.stopPropagation();
+          openLightbox(it.thumb, `${it.countyName} · ${it.districtName}｜${it.title}`);
+        });
+
+        row.querySelector(".b-go-btn").addEventListener("click", e => {
+          e.stopPropagation();
+          closeBlogMode();
+          enterCountyDetail(it.countyKey);
+          handleDistrictClick(it.districtName);
+        });
+
+        blogListScroll.appendChild(row);
+      });
+    }
+
+    function openBlogMode() {
+      isBlogMode = true;
+      document.body.classList.add("blog-mode");
+      blogIndexBtn.classList.add("active");
+      closeDrawerOnly();
+      buildBlogOverviewList();
+    }
+
+    function closeBlogMode() {
+      isBlogMode = false;
+      document.body.classList.remove("blog-mode");
+      blogIndexBtn.classList.remove("active");
+    }
+
+    blogIndexBtn.addEventListener("click", e => {
+      e.stopPropagation();
+      if (isBlogMode) closeBlogMode();
+      else openBlogMode();
+    });
+
+    blogReturnTwBtn.addEventListener("click", e => {
+      e.stopPropagation();
+      closeBlogMode();
+    });
+
     document.querySelectorAll(".cat-btn").forEach(btn => {
       btn.addEventListener("click", e => {
         e.stopPropagation();
         activeCategory = btn.dataset.cat;
         document.querySelectorAll(".cat-btn").forEach(b => b.classList.toggle("active", b.dataset.cat === activeCategory));
-        if (activeDistrictInfo) {
+        if (isBlogMode) {
+          buildBlogOverviewList();
+        } else if (activeDistrictInfo) {
           renderDistrictMedia(activeDistrictInfo);
         }
       });
@@ -1201,7 +1618,6 @@
       return { scale: 1, panX: 0, panY: 0 };
     }
 
-    // 手機版：將全島總覽下拉選單融入工具列並排在「歸位」後方
     function placeSelectForViewport() {
       if (isMobileView()) {
         if (jumpSelect.parentElement !== mainToolbar) {
@@ -1242,6 +1658,7 @@
     }
 
     function recenterCurrentMap() {
+      if (isBlogMode) closeBlogMode();
       const def = getDefaultOverviewView();
       scale = def.scale;
       panX = def.panX;
@@ -1319,6 +1736,7 @@
     }
 
     function handleCountyClick(key) {
+      if (isBlogMode) closeBlogMode();
       if (viewMode === "taiwan" && activeCountyKey === key) {
         enterCountyDetail(key);
         return;
@@ -1359,6 +1777,7 @@
     }
 
     function enterCountyDetail(key) {
+      if (isBlogMode) closeBlogMode();
       viewMode = "county";
       activeCountyKey = key;
       buildCountyDiorama(key);
@@ -1382,6 +1801,7 @@
     }
 
     function handleDistrictClick(dName) {
+      if (isBlogMode) closeBlogMode();
       const wasDrawerOpen = drawer.classList.contains("open");
       countyDetailMap.querySelectorAll(".district").forEach(d => d.classList.toggle("active", d.dataset.dname === dName));
       const el = countyDetailMap.querySelector(`.district[data-dname="${dName}"]`);
@@ -1425,6 +1845,7 @@
     }
 
     function backToTaiwan() {
+      if (isBlogMode) closeBlogMode();
       viewMode = "taiwan";
       activeCountyKey = null;
       countyDetailMap.classList.add("hidden-layer");
@@ -1460,7 +1881,7 @@
 
     document.addEventListener("click", e => {
       if (!drawer.classList.contains("open")) return;
-      if (e.target.closest("#drawer, #photoLightbox, .cat-bar, #toyToolBtn, .district, .county, .pill, #jumpSelect, .drill-cta")) return;
+      if (e.target.closest("#drawer, #photoLightbox, .cat-bar, #toyToolBtn, #blogIndexBtn, .blog-board, .district, .county, .pill, #jumpSelect, .drill-cta")) return;
       closeDrawerOnly();
     });
 
@@ -1479,7 +1900,9 @@
     document.querySelectorAll("[data-time]").forEach(btn => btn.onclick = () => {
       document.querySelectorAll("[data-time]").forEach(b => b.classList.remove("active"));
       btn.classList.add("active");
-      document.body.className = document.body.className.replace(/time-\w+/, `time-${btn.dataset.time}`);
+      const modeClasses = [];
+      if (document.body.classList.contains("blog-mode")) modeClasses.push("blog-mode");
+      document.body.className = [`time-${btn.dataset.time}`, ...modeClasses].join(" ");
       syncMobileMode();
     });
 
