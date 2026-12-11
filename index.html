@@ -64,6 +64,50 @@
     .t-btn.active { background: #006494; color: #E8F1F2; }
     .sep { width: 1px; height: 18px; background: rgba(107,109,118,0.35); margin: 0 2px; }
 
+    /* 分類篩選列：電腦版顯示完整名稱，手機版顯示 Emoji + 後方不同顏色方塊並稍微內縮 */
+    .cat-bar {
+      position: fixed;
+      top: 84px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 28;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 10px;
+      background: var(--panel-bg);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255,255,255,0.65);
+      border-radius: 14px;
+      box-shadow: 0 8px 22px rgba(14,20,40,0.18);
+      flex-wrap: wrap;
+    }
+    .cat-btn {
+      border: 1.5px solid transparent;
+      background: rgba(255,255,255,0.65);
+      color: #13293D;
+      padding: 5px 10px;
+      border-radius: 10px;
+      font-size: 0.8rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      transition: transform 0.15s ease, background 0.15s ease, border-color 0.15s ease;
+    }
+    .cat-btn:hover { transform: translateY(-1px); background: rgba(255,255,255,0.95); }
+    .cat-btn.active { background: #13293D; color: #FFE19C; border-color: #F6BD60; }
+    .cat-swatch {
+      display: inline-block;
+      width: 11px;
+      height: 11px;
+      border-radius: 3px;
+      border: 1px solid rgba(19,41,61,0.25);
+      flex-shrink: 0;
+    }
+    .cat-label-mobile { display: none; }
+
     #viewport { position: relative; z-index: 10; width: 100%; height: 100%; cursor: grab; overflow: hidden; touch-action: none; }
     #viewport.dragging { cursor: grabbing; }
     #world { position: absolute; left: 50%; top: 55%; transform: translate(-50%, -50%) scale(1); transform-origin: center center; transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1); }
@@ -85,7 +129,7 @@
 
     .drawer {
       position: fixed;
-      top: 82px;
+      top: 132px;
       right: 14px;
       bottom: 16px;
       width: 370px;
@@ -162,6 +206,27 @@
       body.county-mode-mobile .hud-top {
         justify-content: flex-end;
       }
+
+      /* 手機版分類按鈕：放在右側略微內縮，只顯示 Emoji + 後方不同顏色方塊 */
+      .cat-bar {
+        top: 52%;
+        left: auto;
+        right: 16px;
+        transform: translateY(-50%);
+        flex-direction: column;
+        gap: 5px;
+        padding: 6px;
+        border-radius: 14px;
+      }
+      .cat-btn {
+        padding: 5px 7px;
+        border-radius: 9px;
+        font-size: 0.86rem;
+        gap: 3px;
+      }
+      .cat-label-desktop { display: none; }
+      .cat-label-mobile { display: inline-flex; align-items: center; }
+
       .drawer,
       .drawer.expanded {
         top: auto;
@@ -170,15 +235,15 @@
         bottom: 10px;
         width: calc(100vw - 20px);
         max-width: calc(100vw - 20px);
-        height: 46vh;
-        max-height: 46vh;
+        height: 44vh;
+        max-height: 44vh;
         border-radius: 20px 20px 16px 16px;
-        padding: 16px 18px;
-        gap: 10px;
+        padding: 14px 16px;
+        gap: 8px;
         box-shadow: 0 -10px 32px rgba(14, 20, 40, 0.32);
       }
       body.drawer-open-mobile .mini-taiwan-dock.show {
-        bottom: calc(46vh + 20px);
+        bottom: calc(44vh + 18px);
         left: 12px;
         padding: 6px 10px;
       }
@@ -202,12 +267,27 @@
     .drill-cta.show { display: flex; }
     .drill-cta:hover { background: #13293D; }
 
-/* 標本縮圖、IG 按鈕與點擊放大燈箱樣式 */
+    /* 標本縮圖、IG 按鈕與點擊放大燈箱樣式 */
     .photo-grid {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(124px, 140px));
       gap: 10px;
       margin-top: 4px;
+    }
+    @media (max-width: 768px) {
+      /* 手機版：貼文多於 2 篇時可橫向左右滑動，不撐高介紹列擋住地圖 */
+      .photo-grid {
+        display: flex;
+        flex-direction: row;
+        overflow-x: auto;
+        scroll-snap-type: x mandatory;
+        gap: 10px;
+        padding-bottom: 4px;
+      }
+      .photo-grid .photo-card {
+        flex: 0 0 132px;
+        scroll-snap-align: start;
+      }
     }
     .photo-card {
       width: 100%;
@@ -236,6 +316,7 @@
       line-height: 1.2;
     }
     .card-ig-link:hover { background: #006494; color: #E8F1F2; }
+    .empty-cat-tip { font-size: 0.8rem; color: var(--muted); padding: 6px 2px; }
 
     .lightbox-backdrop {
       position: fixed; inset: 0; z-index: 60;
@@ -304,6 +385,38 @@
       <button class="t-btn" id="allViewBtn">🧭 全覽</button>
       <button class="t-btn" id="recenterBtn" title="回到預設位置與瀏覽大小">🔄 歸位</button>
     </div>
+  </div>
+
+  <!-- 貼文分類篩選按鈕 -->
+  <div class="cat-bar" id="catBar" aria-label="貼文分類篩選">
+    <button class="cat-btn" data-cat="plant">
+      <span class="cat-label-desktop">🌱 植物</span>
+      <span class="cat-label-mobile">🌱<span class="cat-swatch" style="background:#84cc16;"></span></span>
+    </button>
+    <button class="cat-btn" data-cat="mineral">
+      <span class="cat-label-desktop">🪨 礦石</span>
+      <span class="cat-label-mobile">🪨<span class="cat-swatch" style="background:#f59e0b;"></span></span>
+    </button>
+    <button class="cat-btn" data-cat="animal">
+      <span class="cat-label-desktop">🐒 動物</span>
+      <span class="cat-label-mobile">🐒<span class="cat-swatch" style="background:#fb923c;"></span></span>
+    </button>
+    <button class="cat-btn" data-cat="fish">
+      <span class="cat-label-desktop">🐟 魚類</span>
+      <span class="cat-label-mobile">🐟<span class="cat-swatch" style="background:#38bdf8;"></span></span>
+    </button>
+    <button class="cat-btn" data-cat="trail">
+      <span class="cat-label-desktop">⛰️ 步道</span>
+      <span class="cat-label-mobile">⛰️<span class="cat-swatch" style="background:#a78bfa;"></span></span>
+    </button>
+    <button class="cat-btn" data-cat="toy">
+      <span class="cat-label-desktop">🪀 玩具</span>
+      <span class="cat-label-mobile">🪀<span class="cat-swatch" style="background:#f472b6;"></span></span>
+    </button>
+    <button class="cat-btn active" data-cat="all">
+      <span class="cat-label-desktop">🧭 All</span>
+      <span class="cat-label-mobile">🧭<span class="cat-swatch" style="background:#e2e8f0;"></span></span>
+    </button>
   </div>
 
   <div class="mini-taiwan-dock" id="miniTaiwanBtn" title="點擊返回台灣全島">
@@ -913,9 +1026,13 @@
             sum: "以農林與觀光為主，四季、南山盛產高冷蔬菜，崙埤、松羅、復興等地則有茶葉、生薑、柑桔與李子等作物。",
             note: "轄有崙埤、寒溪、松羅、復興、英士、太平、四季、南山、樂水、茂安共 10 個村。",
             photos: [
-              { src: "images/yilan/datong_1.jpg", caption: "採集標本特寫" }
-            ],
-            igUrl: "https://www.instagram.com/p/Dgw9NK2Enl4/?img_index=6&hvrq=MW0yZzlqem52dWpuMw%3D%3D"
+              {
+                src: "images/yilan/datong_1.jpg",
+                caption: "採集標本特寫",
+                category: "mineral",
+                igUrl: "https://www.instagram.com/p/Dgw9NK2Enl4/?img_index=6&hvrq=MW0yZzlqem52dWpuMw%3D%3D"
+              }
+            ]
           },
           "羅東鎮": { chip: "🥾 林業文史", title: "羅東林業文化園區貯木池與前哨站", sum: "昔日太平山木材集散終點，現為市區重要濕地與文化公園。", note: "適合當作前往山區前後的休憩補給站。" },
           "蘇澳鎮": { chip: "💎 變質岩海岸", title: "內埤海灘與蘇澳板岩礫石海岸觀察", sum: "中央山脈北端入海處，海灘遍布板岩、片岩與石英脈礫石。", note: "陡降型海岸浪況變化大，切勿靠近浪區。" }
@@ -932,8 +1049,19 @@
     const CURATED_PALETTE = ["#7B9E89", "#94B09F", "#B5C4B1", "#A69888", "#C4B7A6", "#8DA399"];
     const ACCENT_PALETTE = ["#FFE19C", "#F6BD60", "#FCBFB7", "#E5987E"];
 
+    const CAT_ALIAS = {
+      plant: ["plant", "植物", "🌱"],
+      mineral: ["mineral", "礦石", "🪨", "礦物"],
+      animal: ["animal", "動物", "🐒"],
+      fish: ["fish", "魚類", "🐟"],
+      trail: ["trail", "步道", "⛰️", "踏查"],
+      toy: ["toy", "玩具", "🪀"]
+    };
+
     let viewMode = "taiwan";
     let activeCountyKey = null;
+    let activeDistrictInfo = null;
+    let activeCategory = "all";
     let scale = 1, panX = 0, panY = 0, drag = false, sx = 0, sy = 0;
 
     const world = document.getElementById("world");
@@ -950,6 +1078,14 @@
     const lightboxImg = document.getElementById("lightboxImg");
     const lightboxCaption = document.getElementById("lightboxCaption");
 
+    function matchCategory(photoCat, selectedCat) {
+      if (selectedCat === "all") return true;
+      if (!photoCat) return false;
+      const raw = String(photoCat).trim().toLowerCase();
+      const aliases = CAT_ALIAS[selectedCat] || [selectedCat];
+      return aliases.some(a => raw === String(a).toLowerCase());
+    }
+
     function openLightbox(src, caption) {
       lightboxImg.src = src;
       lightboxCaption.textContent = caption || "";
@@ -961,14 +1097,23 @@
       lightboxImg.src = "";
     }
 
-function renderDistrictMedia(info) {
+    function renderDistrictMedia(info) {
       dMediaBox.innerHTML = "";
       if (!info) return;
 
       if (Array.isArray(info.photos) && info.photos.length > 0) {
+        const filtered = info.photos.filter(p => matchCategory(p.category, activeCategory));
+        if (filtered.length === 0) {
+          const tip = document.createElement("div");
+          tip.className = "empty-cat-tip";
+          tip.textContent = "此分類目前尚無對應貼文，可切換其他分類或「🧭 All」。";
+          dMediaBox.appendChild(tip);
+          return;
+        }
+
         const grid = document.createElement("div");
         grid.className = "photo-grid";
-        info.photos.forEach(p => {
+        filtered.forEach(p => {
           const card = document.createElement("div");
           card.className = "photo-card";
 
@@ -1007,7 +1152,7 @@ function renderDistrictMedia(info) {
           grid.appendChild(card);
         });
         dMediaBox.appendChild(grid);
-      } else if (info.igUrl) {
+      } else if (info.igUrl && activeCategory === "all") {
         const link = document.createElement("a");
         link.className = "ig-link-btn";
         link.href = info.igUrl;
@@ -1018,6 +1163,18 @@ function renderDistrictMedia(info) {
         dMediaBox.appendChild(link);
       }
     }
+
+    document.querySelectorAll(".cat-btn").forEach(btn => {
+      btn.addEventListener("click", e => {
+        e.stopPropagation();
+        activeCategory = btn.dataset.cat;
+        document.querySelectorAll(".cat-btn").forEach(b => b.classList.toggle("active", b.dataset.cat === activeCategory));
+        if (activeDistrictInfo) {
+          renderDistrictMedia(activeDistrictInfo);
+        }
+      });
+    });
+
     function isMobileView() {
       return window.innerWidth <= 768;
     }
@@ -1044,6 +1201,7 @@ function renderDistrictMedia(info) {
 
     function closeDrawerOnly() {
       drawer.classList.remove("open", "expanded");
+      activeDistrictInfo = null;
       syncMobileMode();
       countyDetailMap.querySelectorAll(".district").forEach(d => d.classList.remove("active"));
       if (viewMode === "county" && activeCountyKey) {
@@ -1154,6 +1312,7 @@ function renderDistrictMedia(info) {
 
       const cData = TAIWAN_DB[key];
       const noteCount = Object.keys(cData.notes).length;
+      activeDistrictInfo = null;
       document.getElementById("mainTitle").textContent = `台灣群島 · ${cData.name}`;
       document.getElementById("dChip").textContent = `${cData.districts.length} 個分區${noteCount > 0 ? ` · ${noteCount} 筆已建檔` : ""}`;
       document.getElementById("dTitle").textContent = `${cData.name}（第 2 次點擊展開獨立微縮大圖）`;
@@ -1214,6 +1373,7 @@ function renderDistrictMedia(info) {
 
       const cData = TAIWAN_DB[activeCountyKey];
       const info = cData.notes[dName];
+      activeDistrictInfo = info || null;
       document.getElementById("mainTitle").textContent = `${cData.name} · ${dName}`;
 
       if (info) {
@@ -1275,7 +1435,7 @@ function renderDistrictMedia(info) {
 
     document.addEventListener("click", e => {
       if (!drawer.classList.contains("open")) return;
-      if (e.target.closest("#drawer, #photoLightbox, .district, .county, .pill, #jumpSelect, .drill-cta")) return;
+      if (e.target.closest("#drawer, #photoLightbox, .cat-bar, .district, .county, .pill, #jumpSelect, .drill-cta")) return;
       closeDrawerOnly();
     });
 
