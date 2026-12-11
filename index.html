@@ -203,18 +203,31 @@
     .drill-cta:hover { background: #13293D; }
 
     /* 標本縮圖、IG 按鈕與點擊放大燈箱樣式 */
-    .photo-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 8px; margin-top: 4px; }
-    .photo-card { border-radius: 10px; overflow: hidden; border: 1.5px solid rgba(123,158,137,0.45); background: rgba(255,255,255,0.65); cursor: pointer; transition: transform 0.2s ease, border-color 0.2s ease; }
-    .photo-card:hover { transform: translateY(-2px); border-color: #006494; }
-    .photo-card img { width: 100%; height: 96px; object-fit: cover; display: block; }
-    .photo-cap { font-size: 0.72rem; padding: 5px 7px; color: #13293D; font-weight: 600; line-height: 1.35; }
-    .ig-link-btn {
-      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-      text-decoration: none; background: #13293D; color: #FFE19C;
-      padding: 9px 12px; border-radius: 10px; font-size: 0.84rem; font-weight: 800;
-      transition: background 0.2s ease;
+.photo-card {
+      display: flex;
+      flex-direction: column;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1.5px solid rgba(123,158,137,0.45);
+      background: rgba(255,255,255,0.72);
+      transition: transform 0.2s ease, border-color 0.2s ease;
     }
-    .ig-link-btn:hover { background: #006494; color: #E8F1F2; }
+    .photo-card:hover { transform: translateY(-2px); border-color: #006494; }
+    .photo-card img { width: 100%; height: 96px; object-fit: cover; display: block; cursor: pointer; }
+    .photo-cap { font-size: 0.72rem; padding: 6px 7px 4px; color: #13293D; font-weight: 700; line-height: 1.35; cursor: pointer; }
+    .card-ig-link {
+      margin: 0 7px 7px;
+      padding: 4px 6px;
+      border-radius: 6px;
+      background: #13293D;
+      color: #FFE19C;
+      font-size: 0.68rem;
+      font-weight: 800;
+      text-decoration: none;
+      text-align: center;
+      line-height: 1.25;
+    }
+    .card-ig-link:hover { background: #006494; color: #E8F1F2; }
 
     .lightbox-backdrop {
       position: fixed; inset: 0; z-index: 60;
@@ -892,7 +905,7 @@
             sum: "以農林與觀光為主，四季、南山盛產高冷蔬菜，崙埤、松羅、復興等地則有茶葉、生薑、柑桔與李子等作物。",
             note: "轄有崙埤、寒溪、松羅、復興、英士、太平、四季、南山、樂水、茂安共 10 個村。",
             photos: [
-              { src: "images/yilan/datong_1.jpg", caption: "大同鄉採集礦石標本特寫" }
+              { src: "images/yilan/datong_1.jpg", caption: "採集標本特寫" }
             ],
             igUrl: "https://www.instagram.com/p/Dgw9NK2Enl4/?img_index=6&hvrq=MW0yZzlqem52dWpuMw%3D%3D"
           },
@@ -940,7 +953,7 @@
       lightboxImg.src = "";
     }
 
-    function renderDistrictMedia(info) {
+function renderDistrictMedia(info) {
       dMediaBox.innerHTML = "";
       if (!info) return;
 
@@ -950,17 +963,43 @@
         info.photos.forEach(p => {
           const card = document.createElement("div");
           card.className = "photo-card";
-          card.innerHTML = `<img src="${p.src}" alt="${p.caption || ""}" />${p.caption ? `<div class="photo-cap">${p.caption}</div>` : ""}`;
-          card.addEventListener("click", e => {
+
+          const imgEl = document.createElement("img");
+          imgEl.src = p.src;
+          imgEl.alt = p.caption || "";
+          imgEl.addEventListener("click", e => {
             e.stopPropagation();
             openLightbox(p.src, p.caption);
           });
+          card.appendChild(imgEl);
+
+          if (p.caption) {
+            const capEl = document.createElement("div");
+            capEl.className = "photo-cap";
+            capEl.textContent = p.caption;
+            capEl.addEventListener("click", e => {
+              e.stopPropagation();
+              openLightbox(p.src, p.caption);
+            });
+            card.appendChild(capEl);
+          }
+
+          const targetUrl = p.igUrl || p.url || info.igUrl;
+          if (targetUrl) {
+            const linkEl = document.createElement("a");
+            linkEl.className = "card-ig-link";
+            linkEl.href = targetUrl;
+            linkEl.target = "_blank";
+            linkEl.rel = "noopener noreferrer";
+            linkEl.textContent = p.linkLabel || "前往連結 →";
+            linkEl.addEventListener("click", e => e.stopPropagation());
+            card.appendChild(linkEl);
+          }
+
           grid.appendChild(card);
         });
         dMediaBox.appendChild(grid);
-      }
-
-      if (info.igUrl) {
+      } else if (info.igUrl) {
         const link = document.createElement("a");
         link.className = "ig-link-btn";
         link.href = info.igUrl;
@@ -971,7 +1010,6 @@
         dMediaBox.appendChild(link);
       }
     }
-
     function isMobileView() {
       return window.innerWidth <= 768;
     }
