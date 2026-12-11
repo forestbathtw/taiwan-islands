@@ -71,12 +71,18 @@
     .t-btn.active { background: #13293D; color: #FFE19C; }
     .sep { width: 1px; height: 18px; background: rgba(107,109,118,0.35); margin: 0 2px; }
 
-    /* 📖 文章總覽觸發按鈕：電腦版在左上標題框下方綠色區域，手機版在左上黃色區域 */
-    .blog-index-btn {
+    /* 📖 文章總覽與小小台灣按鈕群組：靠近但保有間距，不黏在一起 */
+    .blog-nav-group {
       position: fixed;
-      top: 86px;
+      top: 96px;
       left: 14px;
-      z-index: 32;
+      z-index: 34;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      transition: top 0.2s ease, left 0.2s ease;
+    }
+    .blog-index-btn {
       background: var(--panel-bg);
       backdrop-filter: blur(12px);
       border: 1.5px solid rgba(255,255,255,0.72);
@@ -102,6 +108,31 @@
       border-color: #F6BD60;
     }
     .blog-btn-short { display: none; }
+
+    /* 電腦版文章總覽開啟時：隱藏左上縣市下拉選單，小小台灣移至左上與文章總覽按鈕並排 */
+    body.blog-mode #jumpSelect {
+      display: none;
+    }
+    .blog-return-tw {
+      display: none;
+      align-items: center;
+      gap: 6px;
+      background: var(--panel-bg);
+      backdrop-filter: blur(12px);
+      border: 1.5px solid #F6BD60;
+      border-radius: 14px;
+      padding: 5px 11px;
+      box-shadow: 0 8px 22px rgba(14, 20, 40, 0.22);
+      cursor: pointer;
+      transition: transform 0.18s ease, background 0.2s ease;
+    }
+    .blog-return-tw:hover {
+      transform: translateY(-2px);
+    }
+    body.blog-mode .blog-return-tw {
+      display: inline-flex;
+    }
+    .blog-return-tw span { font-size: 0.76rem; font-weight: 800; color: var(--ink); }
 
     /* 電腦版分類列 */
     .cat-bar {
@@ -147,7 +178,6 @@
     svg.map-svg { width: 980px; height: 690px; overflow: visible; }
     .hidden-layer { display: none; }
 
-    /* 文章總覽模式：隱藏台灣地圖與區域圖示，保留背景不變 */
     body.blog-mode #viewport,
     body.blog-mode .zoom-hud,
     body.blog-mode #miniTaiwanBtn {
@@ -155,10 +185,9 @@
       pointer-events: none;
     }
 
-    /* 文章總覽表單面板（網誌列表風格，高質感半透明毛玻璃） */
     .blog-board {
       position: fixed;
-      top: 132px;
+      top: 144px;
       left: 50%;
       transform: translateX(-50%);
       width: 860px;
@@ -305,27 +334,10 @@
     }
     .b-go-btn:hover { background: #13293D; color: #FFE19C; }
 
-    /* 文章總覽模式下專屬的懸浮小小台灣返回按鈕 */
-    .blog-return-tw {
-      position: fixed;
-      bottom: 24px;
-      right: 24px;
-      z-index: 45;
-      display: none;
-      flex-direction: column;
-      align-items: center;
-      gap: 4px;
-      background: var(--panel-bg);
-      backdrop-filter: blur(12px);
-      border: 1.5px solid #F6BD60;
-      border-radius: 18px;
-      padding: 8px 13px;
-      box-shadow: 0 12px 28px rgba(14, 20, 40, 0.32);
-      cursor: pointer;
-      animation: floatMiniTw 3s ease-in-out infinite;
+    @keyframes floatMiniTw {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-5px); }
     }
-    body.blog-mode .blog-return-tw { display: flex; }
-    .blog-return-tw span { font-size: 0.72rem; font-weight: 800; color: var(--ink); }
 
     .county, .district { cursor: pointer; }
     .county .c-shape, .district .d-shape { transition: filter 0.18s ease, stroke 0.18s ease; }
@@ -395,10 +407,6 @@
       font-weight: 800;
       color: var(--ink);
     }
-    @keyframes floatMiniTw {
-      0%, 100% { transform: translateY(0px); }
-      50% { transform: translateY(-5px); }
-    }
 
     @media (max-width: 1240px) and (min-width: 769px) {
       .cat-bar {
@@ -437,16 +445,28 @@
         font-size: 0.74rem;
       }
 
-      /* 手機版文章總覽按鈕：在整體台灣頁面顯示「📖 文章總覽」，區域頁面僅顯示「📖」 */
-      .blog-index-btn {
+      /* 手機版文章總覽按鈕：全島頁顯示「📖 文章總覽」，區域頁僅顯示「📖」 */
+      .blog-nav-group {
         top: 82px;
         left: 12px;
+        gap: 6px;
+      }
+      .blog-index-btn {
         padding: 5px 10px;
         font-size: 0.78rem;
         border-radius: 11px;
       }
       body.county-mode-mobile .blog-btn-full { display: none; }
       body.county-mode-mobile .blog-btn-short { display: inline; }
+
+      /* 手機版看文章總覽時：篩選縣市選單與歸位按鈕消失，玩具按鈕上移至歸位處 */
+      body.blog-mode .toolbar select.jump-select,
+      body.blog-mode #recenterBtn {
+        display: none;
+      }
+      body.blog-mode .blog-return-tw {
+        display: none;
+      }
 
       .cat-bar {
         top: 82px;
@@ -470,10 +490,9 @@
       .cat-label-desktop { display: none; }
       .cat-label-mobile { display: inline-block; line-height: 1; }
 
-      /* 手機版文章總覽表單排版 */
       .blog-board {
-        top: 122px;
-        bottom: 84px;
+        top: 120px;
+        bottom: 20px;
         padding: 14px 14px;
         border-radius: 18px;
       }
@@ -504,11 +523,6 @@
         grid-column: 3;
         padding: 6px 8px;
         font-size: 0.72rem;
-      }
-      .blog-return-tw {
-        bottom: 14px;
-        right: 14px;
-        padding: 6px 10px;
       }
 
       .drawer,
@@ -678,11 +692,22 @@
     </div>
   </div>
 
-  <!-- 📖 文章總覽按鈕 -->
-  <button class="blog-index-btn" id="blogIndexBtn" title="檢視所有踏查文章總覽">
-    <span class="blog-btn-full">📖 文章總覽</span>
-    <span class="blog-btn-short">📖</span>
-  </button>
+  <!-- 📖 文章總覽與小小台灣返回按鈕 -->
+  <div class="blog-nav-group" id="blogNavGroup">
+    <button class="blog-index-btn" id="blogIndexBtn" title="檢視所有踏查文章總覽">
+      <span class="blog-btn-full">📖 文章總覽</span>
+      <span class="blog-btn-short">📖</span>
+    </button>
+    <div class="blog-return-tw" id="blogReturnTwBtn" title="返回地圖模式">
+      <svg width="26" height="36" viewBox="0 0 100 135">
+        <ellipse cx="52" cy="68" rx="34" ry="54" transform="rotate(15 52 68)" fill="#1B98E0" opacity="0.32"/>
+        <path d="M62,14 C72,12 80,18 82,26 C84,32 78,40 75,52 C71,68 67,92 61,112 C57,122 52,128 48,128 C44,128 40,118 35,108 C28,94 18,84 14,70 C10,56 13,40 20,26 C28,14 48,16 62,14 Z"
+              fill="#7B9E89" stroke="#E8F1F2" stroke-width="2.4"/>
+        <polygon points="44,68 51,54 58,68" fill="#13293D"/>
+      </svg>
+      <span>返回地圖</span>
+    </div>
+  </div>
 
   <!-- 貼文分類篩選按鈕 -->
   <div class="cat-bar" id="catBar" aria-label="貼文分類篩選">
@@ -730,20 +755,6 @@
     </div>
     <div class="blog-list-scroll" id="blogListScroll"></div>
   </section>
-
-  <!-- 文章總覽模式下返回地圖的懸浮小小台灣 -->
-  <div class="blog-return-tw" id="blogReturnTwBtn" title="返回地圖模式">
-    <svg width="42" height="56" viewBox="0 0 100 135">
-      <ellipse cx="52" cy="68" rx="34" ry="54" transform="rotate(15 52 68)" fill="#1B98E0" opacity="0.32"/>
-      <path d="M62,14 C72,12 80,18 82,26 C84,32 78,40 75,52 C71,68 67,92 61,112 C57,122 52,128 48,128 C44,128 40,118 35,108 C28,94 18,84 14,70 C10,56 13,40 20,26 C28,14 48,16 62,14 Z"
-            transform="translate(0, 5)" fill="#33261D"/>
-      <path d="M62,14 C72,12 80,18 82,26 C84,32 78,40 75,52 C71,68 67,92 61,112 C57,122 52,128 48,128 C44,128 40,118 35,108 C28,94 18,84 14,70 C10,56 13,40 20,26 C28,14 48,16 62,14 Z"
-            fill="#7B9E89" stroke="#E8F1F2" stroke-width="2.2"/>
-      <polygon points="44,68 51,54 58,68" fill="#13293D"/>
-      <circle cx="12" cy="66" r="4.2" fill="#FFE19C" stroke="#E8F1F2" stroke-width="1.2"/>
-    </svg>
-    <span>回到地圖</span>
-  </div>
 
   <div class="mini-taiwan-dock" id="miniTaiwanBtn" title="點擊返回台灣全島">
     <svg width="46" height="62" viewBox="0 0 100 135">
@@ -1400,6 +1411,7 @@
     const jumpSelect = document.getElementById("jumpSelect");
     const mainToolbar = document.getElementById("mainToolbar");
     const recenterBtn = document.getElementById("recenterBtn");
+    const toyToolBtn = document.getElementById("toyToolBtn");
     const backTaiwanBtn = document.getElementById("backTaiwanBtn");
     const miniTaiwanBtn = document.getElementById("miniTaiwanBtn");
     const drillBtn = document.getElementById("drillBtn");
@@ -1418,7 +1430,6 @@
       return CAT_ALIAS.toy.some(a => raw === String(a).toLowerCase());
     }
 
-    // 點選全部分類（All）時，不會包括玩具分類
     function matchCategory(photoCat, selectedCat) {
       if (selectedCat === "all") {
         return !isToyCategory(photoCat);
@@ -1507,7 +1518,6 @@
       }
     }
 
-    // 彙整全台灣已建檔的文章／貼文，生成網誌式總覽列表
     function buildBlogOverviewList() {
       const items = [];
       Object.entries(TAIWAN_DB).forEach(([cKey, cData]) => {
@@ -1569,11 +1579,32 @@
       });
     }
 
+    function isMobileView() {
+      return window.innerWidth <= 768;
+    }
+
+    // 手機版看文章總覽時，玩具按鈕移至歸位按鈕位置
+    function syncToyButtonPosition() {
+      if (isMobileView() && isBlogMode) {
+        if (toyToolBtn.previousElementSibling !== recenterBtn) {
+          recenterBtn.insertAdjacentElement("afterend", toyToolBtn);
+        }
+      } else {
+        const lblToggle = document.getElementById("lblToggle");
+        if (toyToolBtn.parentElement === mainToolbar && recenterBtn.nextElementSibling === toyToolBtn) {
+          mainToolbar.appendChild(toyToolBtn);
+        } else if (lblToggle && toyToolBtn.parentElement !== mainToolbar) {
+          mainToolbar.appendChild(toyToolBtn);
+        }
+      }
+    }
+
     function openBlogMode() {
       isBlogMode = true;
       document.body.classList.add("blog-mode");
       blogIndexBtn.classList.add("active");
       closeDrawerOnly();
+      syncToyButtonPosition();
       buildBlogOverviewList();
     }
 
@@ -1581,6 +1612,7 @@
       isBlogMode = false;
       document.body.classList.remove("blog-mode");
       blogIndexBtn.classList.remove("active");
+      syncToyButtonPosition();
     }
 
     blogIndexBtn.addEventListener("click", e => {
@@ -1607,10 +1639,6 @@
       });
     });
 
-    function isMobileView() {
-      return window.innerWidth <= 768;
-    }
-
     function getDefaultOverviewView() {
       if (isMobileView() && viewMode === "taiwan") {
         return { scale: 0.7, panX: 48, panY: 16 };
@@ -1633,6 +1661,7 @@
 
     function syncMobileMode() {
       placeSelectForViewport();
+      syncToyButtonPosition();
       if (isMobileView() && viewMode === "county") {
         document.body.classList.add("county-mode-mobile");
       } else {
