@@ -201,6 +201,38 @@
     }
     .drill-cta.show { display: flex; }
     .drill-cta:hover { background: #13293D; }
+
+    /* 標本縮圖、IG 按鈕與點擊放大燈箱樣式 */
+    .photo-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 8px; margin-top: 4px; }
+    .photo-card { border-radius: 10px; overflow: hidden; border: 1.5px solid rgba(123,158,137,0.45); background: rgba(255,255,255,0.65); cursor: pointer; transition: transform 0.2s ease, border-color 0.2s ease; }
+    .photo-card:hover { transform: translateY(-2px); border-color: #006494; }
+    .photo-card img { width: 100%; height: 96px; object-fit: cover; display: block; }
+    .photo-cap { font-size: 0.72rem; padding: 5px 7px; color: #13293D; font-weight: 600; line-height: 1.35; }
+    .ig-link-btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      text-decoration: none; background: #13293D; color: #FFE19C;
+      padding: 9px 12px; border-radius: 10px; font-size: 0.84rem; font-weight: 800;
+      transition: background 0.2s ease;
+    }
+    .ig-link-btn:hover { background: #006494; color: #E8F1F2; }
+
+    .lightbox-backdrop {
+      position: fixed; inset: 0; z-index: 60;
+      background: rgba(14, 20, 40, 0.86); backdrop-filter: blur(6px);
+      display: none; flex-direction: column; align-items: center; justify-content: center;
+      padding: 20px; gap: 12px;
+    }
+    .lightbox-backdrop.open { display: flex; }
+    .lightbox-backdrop img {
+      max-width: 92vw; max-height: 76vh; border-radius: 14px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55); object-fit: contain;
+    }
+    .lightbox-caption { color: #E8F1F2; font-size: 0.92rem; font-weight: 700; text-align: center; max-width: 80vw; }
+    .lightbox-close {
+      position: fixed; top: 18px; right: 18px; width: 38px; height: 38px;
+      border-radius: 50%; border: none; background: rgba(232, 241, 242, 0.2);
+      color: #fff; font-size: 1.2rem; font-weight: 800; cursor: pointer;
+    }
   </style>
 </head>
 <body class="time-day">
@@ -370,7 +402,14 @@
     <div class="d-sum" id="dSum"></div>
     <button class="drill-cta" id="drillBtn">🔍 進入單獨縣市大圖</button>
     <div class="d-note" id="dNote"></div>
+    <div id="dMediaBox" style="display:flex;flex-direction:column;gap:10px;"></div>
   </aside>
+
+  <div class="lightbox-backdrop" id="photoLightbox">
+    <button class="lightbox-close" id="lightboxClose" title="關閉大圖">×</button>
+    <img id="lightboxImg" src="" alt="標本放大預覽" />
+    <div class="lightbox-caption" id="lightboxCaption"></div>
+  </div>
 
   <script>
     const CUSTOM_COUNTY_MAPS = {
@@ -842,16 +881,25 @@
       tainan: { name: "台南市", summary: "台江內海潟湖濕地、左鎮菜寮溪化石層與府城歷史街區。", districts: ["北門區","學甲區","鹽水區","新營區","白河區","將軍區","佳里區","麻豆區","六甲區","七股區","善化區","玉井區","安南區","永康區","左鎮區","安平區","中西區","仁德區","關廟區"], notes: { "左鎮區": { chip: "💎 化石地質", title: "菜寮溪更新世哺乳類與貝類化石層", sum: "台灣最著名的第四紀陸相與淺海相化石產地之一。", note: "化石採集須遵守文化資產與自然地景相關規範。" } } },
       kaohsiung: { name: "高雄市", summary: "從旗津高雄港灣、田寮月世界泥岩惡地延伸至桃源、那瑪夏玉山南麓。", districts: ["那瑪夏區","桃源區","甲仙區","六龜區","茂林區","杉林區","內門區","旗山區","美濃區","田寮區","燕巢區","岡山區","大樹區","左營區","三民區","鳳山區","旗津區","小港區"], notes: {} },
       pingtung: { name: "屏東縣", summary: "台灣最南端半島，擁有恆春半島高位珊瑚礁、墾丁熱帶海岸林與小琉球。", districts: ["高樹鄉","三地門鄉","屏東市","內埔鄉","霧臺鄉","萬丹鄉","潮州鎮","泰武鄉","東港鎮","萬巒鄉","來義鄉","枋寮鄉","春日鄉","枋山鄉","獅子鄉","車城鄉","牡丹鄉","滿州鄉","恆春鎮","琉球鄉"], notes: { "恆春鎮": { chip: "🥾 海岸地景", title: "墾丁珊瑚礁海岸與熱帶海岸林踏查", sum: "抬升珊瑚礁地形與貝殼砂灘，展現南台灣獨特海島地貌。", note: "日照強烈，海岸踏查務必做好防曬與補水。" } } },
-      yilan: { name: "宜蘭縣", summary: "蘭陽平原三面環山一面朝海，串聯羅東林業園區、太平山與蘇澳南澳變質岩海岸。", districts: ["宜蘭市","羅東鎮","蘇澳鎮","頭城鎮","礁溪鄉","壯圍鄉","員山鄉","冬山鄉","五結鄉","三星鄉","大同鄉","南澳鄉"], notes: { "大同鄉": { 
-  chip: "🥾 踏查 × 🌿 霧林", 
-  title: "西瓜田🍉與太平山雲霧森林♨️🌲", 
-  sum: "以農林與觀光為主，四季、南山盛產高冷蔬菜，崙埤、松羅、復興等地則有茶葉、生薑、柑桔與李子等作物。", 
-  note: "轄有崙埤、寒溪、松羅、復興、英士、太平、四季、南山、樂水、茂安共 10 個村。",
-  photos: [
-    { src: "images/yilan/datong_1.jpg", caption: "大同鄉採集礦石標本特寫" },
-  ],
-  igUrl: "https://www.instagram.com/p/Dgw9NK2Enl4/?img_index=6&hvrq=MW0yZzlqem52dWpuMw%3D%3D"
- }, "羅東鎮": { chip: "🥾 林業文史", title: "羅東林業文化園區貯木池與前哨站", sum: "昔日太平山木材集散終點，現為市區重要濕地與文化公園。", note: "適合當作前往山區前後的休憩補給站。" }, "蘇澳鎮": { chip: "💎 變質岩海岸", title: "內埤海灘與蘇澳板岩礫石海岸觀察", sum: "中央山脈北端入海處，海灘遍布板岩、片岩與石英脈礫石。", note: "陡降型海岸浪況變化大，切勿靠近浪區。" } } },
+      yilan: {
+        name: "宜蘭縣",
+        summary: "蘭陽平原三面環山一面朝海，串聯羅東林業園區、太平山與蘇澳南澳變質岩海岸。",
+        districts: ["宜蘭市","羅東鎮","蘇澳鎮","頭城鎮","礁溪鄉","壯圍鄉","員山鄉","冬山鄉","五結鄉","三星鄉","大同鄉","南澳鄉"],
+        notes: {
+          "大同鄉": {
+            chip: "🥾 踏查 × 🌿 霧林",
+            title: "西瓜田🍉與太平山雲霧森林♨️🌲",
+            sum: "以農林與觀光為主，四季、南山盛產高冷蔬菜，崙埤、松羅、復興等地則有茶葉、生薑、柑桔與李子等作物。",
+            note: "轄有崙埤、寒溪、松羅、復興、英士、太平、四季、南山、樂水、茂安共 10 個村。",
+            photos: [
+              { src: "images/yilan/datong_1.jpg", caption: "大同鄉採集礦石標本特寫" }
+            ],
+            igUrl: "https://www.instagram.com/p/Dgw9NK2Enl4/?img_index=6&hvrq=MW0yZzlqem52dWpuMw%3D%3D"
+          },
+          "羅東鎮": { chip: "🥾 林業文史", title: "羅東林業文化園區貯木池與前哨站", sum: "昔日太平山木材集散終點，現為市區重要濕地與文化公園。", note: "適合當作前往山區前後的休憩補給站。" },
+          "蘇澳鎮": { chip: "💎 變質岩海岸", title: "內埤海灘與蘇澳板岩礫石海岸觀察", sum: "中央山脈北端入海處，海灘遍布板岩、片岩與石英脈礫石。", note: "陡降型海岸浪況變化大，切勿靠近浪區。" }
+        }
+      },
       hualien: { name: "花蓮縣", summary: "受大南澳片岩與蛇紋岩變質帶影響，壽豐白鮑溪與各溪谷蘊含豐富變質岩礦物。", districts: ["花蓮市","鳳林鎮","玉里鎮","新城鄉","吉安鄉","壽豐鄉","光復鄉","豐濱鄉","瑞穗鄉","富里鄉","秀林鄉","萬榮鄉","卓溪鄉"], notes: { "壽豐鄉": { chip: "💎 礦物地質", title: "白鮑溪綠簾石與軟玉伴生礦物踏查", sum: "溪床礫石中富含翠綠色綠簾石、陽起石與滑石片岩，晶洞中偶見自形柱狀結晶。", note: "檢視剛被溪水沖刷翻動的新鮮礫石堆最容易有所斬獲，留意午後山區溪水變化。" }, "秀林鄉": { chip: "💎 峽谷地質", title: "太魯閣大理岩峽谷與變質岩層", sum: "立霧溪下切厚層大理岩形成的世界級峽谷地質景觀。", note: "山區落石風險較高，行前需確認路況。" } } },
       taitung: { name: "台東縣", summary: "花東縱谷南段與海岸山脈，包含綠島、蘭嶼兩座火山離島與都蘭灣海岸。", districts: ["臺東市","成功鎮","關山鎮","卑南鄉","鹿野鄉","池上鄉","東河鄉","長濱鄉","太麻里鄉","大武鄉","綠島鄉","海端鄉","延平鄉","金峰鄉","達仁鄉","蘭嶼鄉"], notes: { "東河鄉": { chip: "💎 海岸地質", title: "都蘭灣麥飯石與海岸山脈安山岩礫灘", sum: "海岸山脈火山岩經海浪淘洗形成斑狀安山岩礫石。", note: "適合搭配東海岸公路慢速踏查。" } } },
       penghu: { name: "澎湖縣", summary: "由玄武岩方山群島組成，多孔狀玄武岩氣孔中發育同心圓環帶狀文石與菱鐵礦。", districts: ["馬公市","湖西鄉","白沙鄉","西嶼鄉","望安鄉","七美鄉"], notes: { "西嶼鄉": { chip: "💎 礦物地質", title: "玄武岩氣孔文石（霰石）與葡萄狀菱鐵礦", sum: "鹼性玄武岩氣孔熱液充填形成同心圓眼狀文石，保留母岩的原礦極具收藏價值。", note: "若標本含白鐵礦成分需注意乾燥防潮避免氧化。" }, "馬公市": { chip: "🥾 群島踏查", title: "澎湖本島地質館與海島聚落巡禮", sum: "可先於地質展示館比對各島玄武岩柱狀節理與文石產狀。", note: "海風強勁，夏季注意防曬。" } } },
@@ -876,6 +924,53 @@
     const backTaiwanBtn = document.getElementById("backTaiwanBtn");
     const miniTaiwanBtn = document.getElementById("miniTaiwanBtn");
     const drillBtn = document.getElementById("drillBtn");
+    const dMediaBox = document.getElementById("dMediaBox");
+    const photoLightbox = document.getElementById("photoLightbox");
+    const lightboxImg = document.getElementById("lightboxImg");
+    const lightboxCaption = document.getElementById("lightboxCaption");
+
+    function openLightbox(src, caption) {
+      lightboxImg.src = src;
+      lightboxCaption.textContent = caption || "";
+      photoLightbox.classList.add("open");
+    }
+
+    function closeLightbox() {
+      photoLightbox.classList.remove("open");
+      lightboxImg.src = "";
+    }
+
+    function renderDistrictMedia(info) {
+      dMediaBox.innerHTML = "";
+      if (!info) return;
+
+      if (Array.isArray(info.photos) && info.photos.length > 0) {
+        const grid = document.createElement("div");
+        grid.className = "photo-grid";
+        info.photos.forEach(p => {
+          const card = document.createElement("div");
+          card.className = "photo-card";
+          card.innerHTML = `<img src="${p.src}" alt="${p.caption || ""}" />${p.caption ? `<div class="photo-cap">${p.caption}</div>` : ""}`;
+          card.addEventListener("click", e => {
+            e.stopPropagation();
+            openLightbox(p.src, p.caption);
+          });
+          grid.appendChild(card);
+        });
+        dMediaBox.appendChild(grid);
+      }
+
+      if (info.igUrl) {
+        const link = document.createElement("a");
+        link.className = "ig-link-btn";
+        link.href = info.igUrl;
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+        link.textContent = "📸 前往 IG 檢視完整貼文 →";
+        link.addEventListener("click", e => e.stopPropagation());
+        dMediaBox.appendChild(link);
+      }
+    }
 
     function isMobileView() {
       return window.innerWidth <= 768;
@@ -901,7 +996,6 @@
       }
     }
 
-    // 關閉介紹列時，只收合介紹列，不強制重設地圖位置（避免誤觸空白處跳動）
     function closeDrawerOnly() {
       drawer.classList.remove("open", "expanded");
       syncMobileMode();
@@ -913,7 +1007,6 @@
       }
     }
 
-    // 「歸位」按鈕：回到當前視圖（台灣全島或區域地圖）的預設位置與預設瀏覽大小
     function recenterCurrentMap() {
       const def = getDefaultOverviewView();
       scale = def.scale;
@@ -1020,6 +1113,7 @@
       document.getElementById("dTitle").textContent = `${cData.name}（第 2 次點擊展開獨立微縮大圖）`;
       document.getElementById("dSum").textContent = cData.summary;
       document.getElementById("dNote").textContent = `包含區域：${cData.districts.join("、")}`;
+      dMediaBox.innerHTML = "";
 
       drillBtn.classList.add("show");
       drillBtn.textContent = `🔍 進入【${cData.name}】大圖（檢視各行政區）→`;
@@ -1029,7 +1123,6 @@
       syncMobileMode();
     }
 
-    // 從台灣地圖進入區域地圖時，重設為預設位置與 100% 大小
     function enterCountyDetail(key) {
       viewMode = "county";
       activeCountyKey = key;
@@ -1053,7 +1146,6 @@
       populateSelect();
     }
 
-    // 在介紹頁開啟時移動到其他區域，停留在剛剛滑動/拖曳的位置不歸位（手機與電腦皆同）
     function handleDistrictClick(dName) {
       const wasDrawerOpen = drawer.classList.contains("open");
       countyDetailMap.querySelectorAll(".district").forEach(d => d.classList.toggle("active", d.dataset.dname === dName));
@@ -1083,11 +1175,13 @@
         document.getElementById("dTitle").textContent = info.title;
         document.getElementById("dSum").textContent = info.sum;
         document.getElementById("dNote").textContent = info.note;
+        renderDistrictMedia(info);
       } else {
         document.getElementById("dChip").textContent = `📍 ${cData.name} · ${dName}`;
         document.getElementById("dTitle").textContent = `${dName}（尚未新增踏查紀錄）`;
         document.getElementById("dSum").textContent = `此行政區已納入${cData.name}地圖，未來可在 TAIWAN_DB["${activeCountyKey}"].notes["${dName}"] 填入資料。`;
         document.getElementById("dNote").textContent = "切換其他區域會停留在目前滑動位置；需回到預設視角請按上方「歸位」。";
+        dMediaBox.innerHTML = "";
       }
       drillBtn.classList.remove("show");
       drawer.classList.add("open", "expanded");
@@ -1128,11 +1222,14 @@
     document.getElementById("allViewBtn").onclick = resetCurrentOverview;
     document.getElementById("recenterBtn").onclick = e => { e.stopPropagation(); recenterCurrentMap(); };
     document.getElementById("dClose").onclick = e => { e.stopPropagation(); closeDrawerOnly(); };
+    document.getElementById("lightboxClose").onclick = e => { e.stopPropagation(); closeLightbox(); };
+    photoLightbox.addEventListener("click", e => {
+      if (e.target === photoLightbox) closeLightbox();
+    });
 
-    // 點擊介紹列以外的空白處時，僅收合介紹列，不強制拉回地圖位置
     document.addEventListener("click", e => {
       if (!drawer.classList.contains("open")) return;
-      if (e.target.closest("#drawer, .district, .county, .pill, #jumpSelect, .drill-cta")) return;
+      if (e.target.closest("#drawer, #photoLightbox, .district, .county, .pill, #jumpSelect, .drill-cta")) return;
       closeDrawerOnly();
     });
 
