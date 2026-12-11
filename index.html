@@ -45,8 +45,8 @@
     body.time-dusk .mtn-path { opacity: 0.85; }
     body.time-night .mtn-path { opacity: 0.8; }
 
-    .hud-top { position: fixed; top: 14px; left: 14px; right: 14px; z-index: 30; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 10px; pointer-events: none; }
-    .hud-box { pointer-events: auto; background: var(--panel-bg); backdrop-filter: blur(12px); border: 1px solid rgba(255,255,255,0.65); border-radius: 16px; box-shadow: 0 10px 28px rgba(14,20,40,0.2); padding: 10px 14px; }
+    .hud-top { position: fixed; top: 10px; left: 14px; right: 14px; z-index: 30; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 8px; pointer-events: none; }
+    .hud-box { pointer-events: auto; background: var(--panel-bg); backdrop-filter: blur(12px); border: 1px solid rgba(255,255,255,0.65); border-radius: 16px; box-shadow: 0 10px 28px rgba(14,20,40,0.2); padding: 9px 13px; }
     .brand-sub { font-size: 0.68rem; font-weight: 800; letter-spacing: 1.5px; color: #334E58; }
     .title-row { display: flex; align-items: center; gap: 8px; margin-top: 2px; flex-wrap: wrap; }
     .title-row h1 { font-size: 1.06rem; font-weight: 800; }
@@ -59,35 +59,35 @@
     .sub-txt { font-size: 0.74rem; color: var(--muted); margin-top: 3px; }
 
     .toolbar { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
-    .t-btn { border: none; background: transparent; color: var(--ink); padding: 6px 9px; border-radius: 10px; font-size: 0.8rem; font-weight: 700; cursor: pointer; }
+    .t-btn { border: none; background: transparent; color: var(--ink); padding: 5px 8px; border-radius: 10px; font-size: 0.8rem; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 3px; }
     .t-btn:hover { background: rgba(27,152,224,0.16); }
-    .t-btn.active { background: #006494; color: #E8F1F2; }
+    .t-btn.active { background: #13293D; color: #FFE19C; }
     .sep { width: 1px; height: 18px; background: rgba(107,109,118,0.35); margin: 0 2px; }
 
-    /* 電腦版分類列：置於頂部藍色引導橫條區域，顯示完整名稱 */
+    /* 電腦版分類列：置於頂部並縮小與上方間距 */
     .cat-bar {
       position: fixed;
-      top: 14px;
+      top: 10px;
       left: 50%;
       transform: translateX(-50%);
       z-index: 28;
       display: flex;
       align-items: center;
-      gap: 5px;
-      padding: 6px 10px;
+      gap: 4px;
+      padding: 5px 9px;
       background: var(--panel-bg);
       backdrop-filter: blur(12px);
       border: 1px solid rgba(255,255,255,0.65);
       border-radius: 14px;
       box-shadow: 0 8px 22px rgba(14,20,40,0.18);
       flex-wrap: wrap;
-      max-width: calc(100vw - 640px);
+      max-width: calc(100vw - 660px);
     }
     .cat-btn {
       border: 1.5px solid transparent;
       background: rgba(255,255,255,0.65);
       color: #13293D;
-      padding: 5px 10px;
+      padding: 5px 9px;
       border-radius: 10px;
       font-size: 0.8rem;
       font-weight: 800;
@@ -122,7 +122,7 @@
 
     .drawer {
       position: fixed;
-      top: 82px;
+      top: 78px;
       right: 14px;
       bottom: 16px;
       width: 370px;
@@ -181,53 +181,62 @@
       50% { transform: translateY(-5px); }
     }
 
-    @media (max-width: 1180px) and (min-width: 769px) {
+    @media (max-width: 1240px) and (min-width: 769px) {
       .cat-bar {
-        top: 84px;
+        top: 76px;
         max-width: calc(100vw - 28px);
       }
       .drawer {
-        top: 132px;
+        top: 122px;
       }
     }
 
     @media (max-width: 768px) {
-      .hud-top > .hud-box:first-child .brand-sub,
-      .hud-top > .hud-box:first-child #mainTitle,
-      .hud-top > .hud-box:first-child .sub-txt {
-        display: none;
+      .hud-top {
+        top: 8px;
+        left: 10px;
+        right: 10px;
+        gap: 4px;
       }
+      /* 手機版：隱藏原本獨立的第一格，把全島總覽選單融入下方工具列 */
       .hud-top > .hud-box:first-child {
-        padding: 6px 10px;
-      }
-      .hud-top > .hud-box:first-child .title-row {
-        margin-top: 0;
-      }
-      body.county-mode-mobile .hud-top > .hud-box:first-child {
         display: none;
       }
-      body.county-mode-mobile .hud-top {
-        justify-content: flex-end;
+      .toolbar {
+        width: 100%;
+        padding: 6px 8px;
+        gap: 3px;
+        border-radius: 13px;
+        justify-content: space-between;
+      }
+      .t-btn {
+        padding: 4px 6px;
+        font-size: 0.74rem;
+      }
+      .toolbar select.jump-select {
+        max-width: 132px;
+        padding: 3px 5px;
+        font-size: 0.74rem;
       }
 
-      /* 手機版：移至右上黃色引導記號處，純 Emoji、無方塊、稍微內縮 */
+      /* 手機版分類列：縮小與上方工具列間距，靠右上微內縮，純 Emoji */
       .cat-bar {
-        top: 128px;
+        top: 82px;
         left: auto;
-        right: 16px;
+        right: 14px;
         transform: none;
         flex-direction: row;
-        flex-wrap: wrap;
+        flex-wrap: nowrap;
         justify-content: flex-end;
-        max-width: calc(100vw - 32px);
-        gap: 4px;
-        padding: 5px 7px;
-        border-radius: 12px;
+        max-width: calc(100vw - 28px);
+        gap: 3px;
+        padding: 4px 6px;
+        border-radius: 11px;
       }
       .cat-btn {
-        padding: 4px 7px;
-        border-radius: 8px;
-        font-size: 0.92rem;
+        padding: 3px 6px;
+        border-radius: 7px;
+        font-size: 0.88rem;
         gap: 0;
       }
       .cat-label-desktop { display: none; }
@@ -380,19 +389,22 @@
       <div class="sub-txt" id="subHint">介紹頁開啟時切換區域保留滑動位置；點「歸位」回到預設位置與大小</div>
     </div>
 
-    <div class="hud-box toolbar">
+    <div class="hud-box toolbar" id="mainToolbar">
       <button class="t-btn" data-time="dawn">🌅 晨光</button>
       <button class="t-btn active" data-time="day">☀️ 白天</button>
       <button class="t-btn" data-time="dusk">🌇 黃昏</button>
       <button class="t-btn" data-time="night">🌙 夜晚</button>
       <div class="sep"></div>
       <button class="t-btn active" id="lblToggle">🏷️ 標籤</button>
-      <button class="t-btn" id="allViewBtn">🧭 全覽</button>
       <button class="t-btn" id="recenterBtn" title="回到預設位置與瀏覽大小">🔄 歸位</button>
+      <button class="t-btn cat-btn" data-cat="toy" id="toyToolBtn" title="玩具">
+        <span class="cat-label-desktop">🪀 玩具</span>
+        <span class="cat-label-mobile">🪀</span>
+      </button>
     </div>
   </div>
 
-  <!-- 貼文分類篩選按鈕 -->
+  <!-- 貼文分類篩選按鈕（玩具已收進工具列，其餘保留在此） -->
   <div class="cat-bar" id="catBar" aria-label="貼文分類篩選">
     <button class="cat-btn" data-cat="plant" title="植物">
       <span class="cat-label-desktop">🌱 植物</span>
@@ -413,10 +425,6 @@
     <button class="cat-btn" data-cat="trail" title="步道">
       <span class="cat-label-desktop">⛰️ 步道</span>
       <span class="cat-label-mobile">⛰️</span>
-    </button>
-    <button class="cat-btn" data-cat="toy" title="玩具">
-      <span class="cat-label-desktop">🪀 玩具</span>
-      <span class="cat-label-mobile">🪀</span>
     </button>
     <button class="cat-btn active" data-cat="all" title="全部">
       <span class="cat-label-desktop">🧭 All</span>
@@ -1075,6 +1083,8 @@
     const countyDetailMap = document.getElementById("countyDetailMap");
     const drawer = document.getElementById("drawer");
     const jumpSelect = document.getElementById("jumpSelect");
+    const mainToolbar = document.getElementById("mainToolbar");
+    const recenterBtn = document.getElementById("recenterBtn");
     const backTaiwanBtn = document.getElementById("backTaiwanBtn");
     const miniTaiwanBtn = document.getElementById("miniTaiwanBtn");
     const drillBtn = document.getElementById("drillBtn");
@@ -1191,7 +1201,22 @@
       return { scale: 1, panX: 0, panY: 0 };
     }
 
+    // 手機版：將全島總覽下拉選單融入工具列並排在「歸位」後方
+    function placeSelectForViewport() {
+      if (isMobileView()) {
+        if (jumpSelect.parentElement !== mainToolbar) {
+          recenterBtn.insertAdjacentElement("afterend", jumpSelect);
+        }
+      } else {
+        const titleRow = document.querySelector(".hud-top > .hud-box:first-child .title-row");
+        if (titleRow && jumpSelect.parentElement !== titleRow) {
+          titleRow.appendChild(jumpSelect);
+        }
+      }
+    }
+
     function syncMobileMode() {
+      placeSelectForViewport();
       if (isMobileView() && viewMode === "county") {
         document.body.classList.add("county-mode-mobile");
       } else {
@@ -1420,18 +1445,13 @@
       populateSelect();
     }
 
-    function resetCurrentOverview() {
-      recenterCurrentMap();
-    }
-
     document.querySelectorAll(".county, .pill").forEach(el => {
       el.addEventListener("click", e => { e.stopPropagation(); handleCountyClick(el.dataset.key); });
     });
 
     backTaiwanBtn.onclick = backToTaiwan;
     miniTaiwanBtn.onclick = backToTaiwan;
-    document.getElementById("allViewBtn").onclick = resetCurrentOverview;
-    document.getElementById("recenterBtn").onclick = e => { e.stopPropagation(); recenterCurrentMap(); };
+    recenterBtn.onclick = e => { e.stopPropagation(); recenterCurrentMap(); };
     document.getElementById("dClose").onclick = e => { e.stopPropagation(); closeDrawerOnly(); };
     document.getElementById("lightboxClose").onclick = e => { e.stopPropagation(); closeLightbox(); };
     photoLightbox.addEventListener("click", e => {
@@ -1440,7 +1460,7 @@
 
     document.addEventListener("click", e => {
       if (!drawer.classList.contains("open")) return;
-      if (e.target.closest("#drawer, #photoLightbox, .cat-bar, .district, .county, .pill, #jumpSelect, .drill-cta")) return;
+      if (e.target.closest("#drawer, #photoLightbox, .cat-bar, #toyToolBtn, .district, .county, .pill, #jumpSelect, .drill-cta")) return;
       closeDrawerOnly();
     });
 
