@@ -487,28 +487,54 @@ body.blog-mode .blog-board {
   color: #fff; font-size: 1.2rem; font-weight: 800; cursor: pointer;
 }
 
-/* === 電腦版：工具列改為單層長條 & 修正文章選單 z-index === */
+/* === 調整：生態五項分兩層、右側控制列收緊、選單浮在最上層 === */
 @media (min-width: 1025px) {
-  [class*="toolbar"],
-  [class*="controls"],
-  [class*="top-bar"],
-  [class*="header-bar"] {
-    flex-direction: row !important;
-    flex-wrap: nowrap !important;
-    align-items: center !important;
-    gap: 6px !important;
+  /* 植物、礦石、動物、魚類、步道：改為兩層排列，避免橫向擠壓或被裁切 */
+  [class*="layer"],
+  [class*="filter"],
+  [class*="category"],
+  [class*="ecology"],
+  [class*="species"] {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    max-width: 240px !important;
+    gap: 4px !important;
   }
 
-  [class*="toolbar"] button,
-  [class*="controls"] button,
-  [class*="top-bar"] button {
+  /* 晨光、白天、黃昏、夜晚、標籤、歸位、旅人、玩具：收緊間距與寬度 */
+  [class*="time"],
+  [class*="mode"],
+  [class*="theme"],
+  [class*="sky"],
+  [class*="label"],
+  [class*="reset"],
+  [class*="traveler"],
+  [class*="toy"],
+  [class*="action"] {
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    align-items: center !important;
+    gap: 2px !important;
+    width: auto !important;
+  }
+
+  [class*="time"] button,
+  [class*="mode"] button,
+  [class*="theme"] button,
+  [class*="sky"] button,
+  [class*="label"] button,
+  [class*="reset"] button,
+  [class*="traveler"] button,
+  [class*="toy"] button,
+  [class*="action"] button {
+    padding: 4px 6px !important;
+    margin: 0 !important;
+    font-size: 12px !important;
     white-space: nowrap !important;
-    padding: 5px 9px !important;
-    font-size: 12.5px !important;
   }
 }
 
-/* 確保文章／故事選單列表浮在工具列與地圖上方 */
+/* 確保文章／故事選單列表浮在最上層 */
 [class*="menu-list"],
 [class*="dropdown"],
 [class*="story-list"],
