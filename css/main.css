@@ -487,7 +487,7 @@ body.blog-mode .blog-board {
   color: #fff; font-size: 1.2rem; font-weight: 800; cursor: pointer;
 }
 
-/* === 生態五項（.cat-bar）：僅在文章總覽或鄉鎮市區詳細介紹面板開啟時顯示 === */
+/* === 1. 生態分類列（.cat-bar）：僅在文章總覽或鄉鎮市區介紹頁開啟時顯示 === */
 .cat-bar {
   display: none;
 }
@@ -502,16 +502,16 @@ body.district-drawer-open .cat-bar {
 }
 
 @media (min-width: 1025px) {
+  /* 粉紅色區域：緊貼左上角資訊框右側、留出微隙並自然折行 */
   body.blog-mode .cat-bar,
   body.district-drawer-open .cat-bar {
     position: fixed;
     top: 10px;
-    left: 375px;
+    left: 372px;
     right: auto;
     transform: none;
     z-index: 32;
-    max-width: calc(100vw - 960px);
-    min-width: 180px;
+    max-width: calc(100vw - 392px);
   }
 
   body.blog-mode .cat-btn,
@@ -519,9 +519,61 @@ body.district-drawer-open .cat-bar {
     padding: 4px 8px;
     font-size: 0.78rem;
   }
+
+  /* === 2. 右下角藍色區域：控制列移至右下角、通透毛玻璃與緊湊間距 === */
+  .hud-top {
+    right: auto;
+  }
+
+  .hud-top > .hud-box:nth-child(2),
+  .toolbar {
+    position: fixed;
+    top: auto;
+    bottom: 14px;
+    right: 14px;
+    left: auto;
+    z-index: 35;
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 2px;
+    padding: 5px 8px;
+    border-radius: 14px;
+    background: rgba(232, 241, 242, 0.58);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border: 1px solid rgba(255, 255, 255, 0.55);
+    box-shadow: 0 8px 24px rgba(14, 20, 40, 0.18);
+  }
+
+  body.time-night .hud-top > .hud-box:nth-child(2),
+  body.time-night .toolbar {
+    background: rgba(19, 41, 61, 0.56);
+    border: 1px solid rgba(232, 241, 242, 0.22);
+  }
+
+  .toolbar .t-btn {
+    padding: 4px 7px;
+    font-size: 0.78rem;
+    gap: 3px;
+    border-radius: 8px;
+    white-space: nowrap;
+  }
+
+  .toolbar .sep {
+    height: 14px;
+    margin: 0 3px;
+  }
+
+  /* === 3. 右側介紹面板（.drawer）：底部縮排挪出空間給右下角工具列，內容超出可捲動 === */
+  .drawer {
+    top: 16px;
+    bottom: 72px;
+    overflow-y: auto;
+  }
 }
 
-/* 確保文章總覽面板在最上層，不被上方控制列壓住 */
+/* 確保文章總覽面板在最上層，不被其他控制列壓住 */
 body.blog-mode .blog-board {
   z-index: 45;
 }
