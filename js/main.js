@@ -455,7 +455,7 @@ function enterCountyDetail(key) {
   const cData = TAIWAN_DB[key];
   document.getElementById("brandSub").textContent = `${cData.name} · 行政區真實輪廓微縮圖`;
   document.getElementById("mainTitle").textContent = `${cData.name}（獨立分區大圖）`;
-  document.getElementById("subHint").textContent = "介紹頁開啟時切換區域保留滑動位置；點「歸位」回到預設位置與大小";
+  document.getElementById("subHint").textContent = "點「歸位」回到預設位置與大小";
   populateSelect();
 }
 
