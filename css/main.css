@@ -502,16 +502,22 @@ body.district-drawer-open .cat-bar {
 }
 
 @media (min-width: 1025px) {
-  /* 粉紅色區域：緊貼左上角資訊框右側、留出微隙並自然折行 */
+  /* 粉紅色區域：往左留出與左上角資訊框的縫隙，寬度不足時自然折行 */
   body.blog-mode .cat-bar,
   body.district-drawer-open .cat-bar {
     position: fixed;
     top: 10px;
-    left: 372px;
+    left: 395px;
     right: auto;
     transform: none;
-    z-index: 32;
-    max-width: calc(100vw - 392px);
+    z-index: 42;
+    max-width: calc(100vw - 415px);
+  }
+
+  /* 鄉鎮市區介紹頁展開時，避開右側介紹面板與左上角資訊框，自然折成兩層 */
+  body.district-drawer-open .cat-bar {
+    max-width: calc(66.67vw - 435px);
+    min-width: 190px;
   }
 
   body.blog-mode .cat-btn,
@@ -565,15 +571,17 @@ body.district-drawer-open .cat-bar {
     margin: 0 3px;
   }
 
-  /* === 3. 右側介紹面板（.drawer）：底部縮排挪出空間給右下角工具列，內容超出可捲動 === */
+  /* === 3. 右側介紹面板（.drawer）：維持原本大小，底部往上挪出空間不擋右下角工具列 === */
   .drawer {
-    top: 16px;
-    bottom: 72px;
+    top: 24px;
+    bottom: 76px;
+    z-index: 40;
     overflow-y: auto;
   }
-}
 
-/* 確保文章總覽面板在最上層，不被其他控制列壓住 */
-body.blog-mode .blog-board {
-  z-index: 45;
+  /* 文章總覽底部同樣往上留出與右下角工具列的間距 */
+  body.blog-mode .blog-board {
+    bottom: 76px;
+    z-index: 45;
+  }
 }
