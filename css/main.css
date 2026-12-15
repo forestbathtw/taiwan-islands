@@ -487,58 +487,44 @@ body.blog-mode .blog-board {
   color: #fff; font-size: 1.2rem; font-weight: 800; cursor: pointer;
 }
 
-/* === 調整：生態五項分兩層、右側控制列收緊、選單浮在最上層 === */
+/* === 生態五項（.cat-bar）：僅在文章總覽或區域介紹面板開啟時顯示 === */
+.cat-bar {
+  display: none;
+}
+
+body.blog-mode .cat-bar,
+body.drawer-open .cat-bar,
+body:has(.drawer.open) .cat-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 9px;
+  max-width: 290px;
+}
+
 @media (min-width: 1025px) {
-  /* 植物、礦石、動物、魚類、步道：改為兩層排列，避免橫向擠壓或被裁切 */
-  [class*="layer"],
-  [class*="filter"],
-  [class*="category"],
-  [class*="ecology"],
-  [class*="species"] {
-    display: flex !important;
-    flex-wrap: wrap !important;
-    max-width: 240px !important;
-    gap: 4px !important;
+  body.blog-mode .cat-bar,
+  body.drawer-open .cat-bar,
+  body:has(.drawer.open) .cat-bar {
+    position: fixed;
+    top: 10px;
+    left: 335px;
+    right: auto;
+    transform: none;
+    z-index: 32;
+    max-width: 310px;
   }
 
-  /* 晨光、白天、黃昏、夜晚、標籤、歸位、旅人、玩具：收緊間距與寬度 */
-  [class*="time"],
-  [class*="mode"],
-  [class*="theme"],
-  [class*="sky"],
-  [class*="label"],
-  [class*="reset"],
-  [class*="traveler"],
-  [class*="toy"],
-  [class*="action"] {
-    display: flex !important;
-    flex-wrap: nowrap !important;
-    align-items: center !important;
-    gap: 2px !important;
-    width: auto !important;
-  }
-
-  [class*="time"] button,
-  [class*="mode"] button,
-  [class*="theme"] button,
-  [class*="sky"] button,
-  [class*="label"] button,
-  [class*="reset"] button,
-  [class*="traveler"] button,
-  [class*="toy"] button,
-  [class*="action"] button {
-    padding: 4px 6px !important;
-    margin: 0 !important;
-    font-size: 12px !important;
-    white-space: nowrap !important;
+  body.blog-mode .cat-btn,
+  body.drawer-open .cat-btn,
+  body:has(.drawer.open) .cat-btn {
+    padding: 4px 8px;
+    font-size: 0.78rem;
   }
 }
 
-/* 確保文章／故事選單列表浮在最上層 */
-[class*="menu-list"],
-[class*="dropdown"],
-[class*="story-list"],
-[class*="article-list"],
-[class*="drawer"] {
-  z-index: 9999 !important;
+/* 確保文章總覽面板在最上層，不被上方控制列壓住 */
+body.blog-mode .blog-board {
+  z-index: 45;
 }
