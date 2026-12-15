@@ -701,7 +701,7 @@
         </g>
 
         <g class="pill" data-key="taoyuan"><line x1="552" y1="138" x2="552" y2="154" stroke="#13293D" stroke-width="1.5"/><rect x="512" y="116" width="80" height="22" rx="11" fill="#13293D" stroke="#FFE19C" stroke-width="1.6"/><text x="521" y="131" font-size="10" font-weight="800" fill="#FFE19C">01</text><text x="539" y="131" font-size="10.5" font-weight="700" fill="#E8F1F2">桃園市</text></g>
-<g class="pill" data-key="newtaipei"><line x1="654" y1="126" x2="668" y2="112" stroke="#13293D" stroke-width="1.5"/><rect x="658" y="90" width="80" height="22" rx="11" fill="#13293D" stroke="#7B9E89" stroke-width="1.4"/><text x="667" y="105" font-size="10" font-weight="800" fill="#FFE19C">02</text><text x="685" y="105" font-size="10.5" font-weight="700" fill="#E8F1F2">新北市</text></g>
+        <g class="pill" data-key="newtaipei"><line x1="654" y1="126" x2="668" y2="112" stroke="#13293D" stroke-width="1.5"/><rect x="658" y="90" width="80" height="22" rx="11" fill="#13293D" stroke="#7B9E89" stroke-width="1.4"/><text x="667" y="105" font-size="10" font-weight="800" fill="#FFE19C">02</text><text x="685" y="105" font-size="10.5" font-weight="700" fill="#E8F1F2">新北市</text></g>
         <g class="pill" data-key="yilan"><line x1="646" y1="186" x2="636" y2="198" stroke="#13293D" stroke-width="1.5"/><rect x="612" y="164" width="80" height="22" rx="11" fill="#13293D" stroke="#FCBFB7" stroke-width="1.4"/><text x="621" y="179" font-size="10" font-weight="800" fill="#FCBFB7">03</text><text x="639" y="179" font-size="10.5" font-weight="700" fill="#E8F1F2">宜蘭縣</text></g>
         <g class="pill" data-key="hualien"><line x1="606" y1="318" x2="602" y2="334" stroke="#13293D" stroke-width="1.5"/><rect x="568" y="296" width="80" height="22" rx="11" fill="#13293D" stroke="#E5987E" stroke-width="1.4"/><text x="577" y="311" font-size="10" font-weight="800" fill="#E5987E">04</text><text x="595" y="311" font-size="10.5" font-weight="700" fill="#E8F1F2">花蓮縣</text></g>
         <g class="pill" data-key="penghu"><line x1="275" y1="366" x2="275" y2="380" stroke="#13293D" stroke-width="1.5"/><rect x="235" y="344" width="80" height="22" rx="11" fill="#13293D" stroke="#FFE19C" stroke-width="1.4"/><text x="244" y="359" font-size="10" font-weight="800" fill="#FFE19C">05</text><text x="262" y="359" font-size="10.5" font-weight="700" fill="#E8F1F2">澎湖縣</text></g>
@@ -735,8 +735,8 @@
     <div class="lightbox-caption" id="lightboxCaption"></div>
   </div>
 
+  <script src="./data/categories.js"></script>
   <script>
-    <script src="./data/categories.js">
     const CUSTOM_COUNTY_MAPS = {
       keelung: {
         bases: [
@@ -1336,7 +1336,6 @@
     };
 
     const COUNTY_META = { taoyuan: "01", newtaipei: "02", yilan: "03", hualien: "04", penghu: "05" };
-    };
 
     let viewMode = "taiwan";
     let isBlogMode = false;
