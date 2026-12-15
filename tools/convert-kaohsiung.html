@@ -92,12 +92,12 @@
   <div class="wrap">
     <div class="card">
       <h1>1. 載入 TopoJSON 並預覽高雄 38 區輪廓</h1>
-      <p class="hint">請選取 <code>taiwan-towns-64000.topo-2.json</code>（或含 TopoJSON 結構的檔案），畫面會即時解碼並對齊真實行政區折角。</p>
+      <p class="hint">請選取 <code>taiwan-towns-64000.topo-2.json</code>（或含 TopoJSON 結構的檔案）。若覺得卡頓，可把「簡化閾值」調高到 <code>3.5</code>～<code>5.0</code>。</p>
       <div class="controls">
         <input type="file" id="fileInput" accept=".json,.rtf,.txt" />
         <label>寬 <input type="number" id="wInput" value="980" min="400" max="2000" /></label>
         <label>高 <input type="number" id="hInput" value="690" min="300" max="1600" /></label>
-        <label>簡化閾值 <input type="number" id="simInput" value="1.4" step="0.2" min="0" max="10" /></label>
+        <label>簡化閾值 <input type="number" id="simInput" value="3.5" step="0.5" min="0" max="15" /></label>
         <button id="recalcBtn" type="button">重新計算</button>
       </div>
       <div class="preview-box" id="previewBox"></div>
@@ -106,7 +106,7 @@
 
     <div class="card">
       <h1>2. 產出 CUSTOM_COUNTY_MAPS.kaohsiung 程式碼</h1>
-      <p class="hint">確認左側預覽輪廓符合需求後，按「複製程式碼」貼回你的地圖 JS 檔取代原本的 <code>CUSTOM_COUNTY_MAPS.kaohsiung</code>。</p>
+      <p class="hint">確認左側預覽輪廓符合需求後，按「複製程式碼」或「下載 kaohsiung-map.js」，再貼回你的地圖 JS 檔。</p>
       <div class="controls">
         <button id="copyBtn" type="button">複製程式碼</button>
         <button id="downloadBtn" class="secondary" type="button">下載 kaohsiung-map.js</button>
@@ -200,6 +200,8 @@
       }
 
       const baseSegments = [];
+      let totalPts = 0;
+
       const districts = geoms.map(g => {
         const name = g.properties.name;
         const polys = g.type === "Polygon" ? [g.arcs] : g.arcs;
@@ -217,8 +219,11 @@
 
         ringList.sort((a, b) => b.length - a.length);
         const main = ringList[0] || [];
-        if (main.length >= 3) {
-          baseSegments.push("M " + main.map(p => `${p[0]} ${p[1]}`).join(" L ") + " Z");
+        totalPts += main.length;
+
+        const baseMain = simplifyRing(main, Math.max(simDist * 1.6, 5));
+        if (baseMain.length >= 3) {
+          baseSegments.push("M " + baseMain.map(p => `${p[0]} ${p[1]}`).join(" L ") + " Z");
         }
 
         const cx = main.length
@@ -251,9 +256,12 @@
       });
 
       return {
-        base: baseSegments.join(" "),
-        districts,
-        props: ""
+        mapData: {
+          base: baseSegments.join(" "),
+          districts,
+          props: ""
+        },
+        totalPts
       };
     }
 
@@ -286,12 +294,17 @@
       const height = Number(document.getElementById("hInput").value) || 690;
       const simDist = Number(document.getElementById("simInput").value) || 0;
 
-      const mapData = convertTopo(currentTopo, width, height, simDist);
+      const { mapData, totalPts } = convertTopo(currentTopo, width, height, simDist);
       renderPreview(mapData, width, height);
 
       lastCode = `CUSTOM_COUNTY_MAPS.kaohsiung = ${JSON.stringify(mapData, null, 2)};`;
-      document.getElementById("codeOutput").value = lastCode;
-      document.getElementById("statusText").textContent = `已轉換 ${mapData.districts.length} 個高雄行政區（畫布 ${width}×${height}）`;
+      const outEl = document.getElementById("codeOutput");
+      if (lastCode.length > 250000) {
+        outEl.value = "// 程式碼較長，建議直接點上方「複製程式碼」或「下載 kaohsiung-map.js」，或調高「簡化閾值」減少頂點數。";
+      } else {
+        outEl.value = lastCode;
+      }
+      document.getElementById("statusText").textContent = `已轉換 ${mapData.districts.length} 區（共約 ${totalPts} 個頂點）`;
     }
 
     document.getElementById("fileInput").addEventListener("change", async (e) => {
