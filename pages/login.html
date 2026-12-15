@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>旅人登入｜台灣微縮群島</title>
+  <link rel="stylesheet" href="../css/auth.css" />
+</head>
+<body>
+  <main class="auth-card">
+    <div class="auth-top-nav">
+      <a class="back-home-link" href="../index.html">⬅ 返回微縮群島地圖</a>
+      <span class="brand-tag">TRAVELER AUTH</span>
+    </div>
+
+    <div>
+      <h1 class="auth-title">登入你的探索者帳號</h1>
+      <p class="auth-desc">登入後可檢視專屬人物檔案、裝備欄、收藏櫃與故事完成紀錄。</p>
+    </div>
+
+    <div id="statusMsg" class="status-msg" role="alert"></div>
+
+    <form id="loginForm" class="auth-form">
+      <div class="field-group">
+        <label for="email">電子信箱（Email）</label>
+        <input id="email" type="email" required autocomplete="email" placeholder="traveler@example.com" />
+      </div>
+
+      <div class="field-group">
+        <label for="password">密碼</label>
+        <input id="password" type="password" required minlength="6" autocomplete="current-password" placeholder="請輸入密碼" />
+      </div>
+
+      <button id="submitBtn" class="submit-btn" type="submit">登入探索者檔案</button>
+    </form>
+
+    <div class="auth-footer">
+      還沒有探索者帳號？ <a href="./register.html">建立新帳號</a>
+    </div>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="../js/config.js"></script>
+  <script src="../js/auth.js"></script>
+  <script>
+    const loginForm = document.getElementById("loginForm");
+    const statusMsg = document.getElementById("statusMsg");
+    const submitBtn = document.getElementById("submitBtn");
+
+    function showStatus(text, type) {
+      statusMsg.textContent = text;
+      statusMsg.className = `status-msg show ${type}`;
+    }
+
+    (async () => {
+      try {
+        const user = await getCurrentUser();
+        if (user) {
+          await redirectAfterLogin(user);
+        }
+      } catch (err) {
+        // 尚未設定 config.js 時先不中斷頁面顯示
+      }
+    })();
+
+    loginForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const email = document.getElementById("email").value.trim();
+      const password = document.getElementById("password").value;
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = "驗證身分中...";
+      statusMsg.className = "status-msg";
+
+      try {
+        const { user } = await signInWithEmail(email, password);
+        showStatus("登入成功，正在前往你的旅人檔案...", "success");
+        await redirectAfterLogin(user);
+      } catch (err) {
+        showStatus(`登入失敗：${err.message || "請確認信箱與密碼是否正確"}`, "error");
+        submitBtn.disabled = false;
+        submitBtn.textContent = "登入探索者檔案";
+      }
+    });
+  </script>
+</body>
+</html>
