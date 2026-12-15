@@ -487,38 +487,35 @@ body.blog-mode .blog-board {
   color: #fff; font-size: 1.2rem; font-weight: 800; cursor: pointer;
 }
 
-/* === 生態五項（.cat-bar）：僅在文章總覽或區域介紹面板開啟時顯示 === */
+/* === 生態五項（.cat-bar）：僅在文章總覽或鄉鎮市區詳細介紹面板開啟時顯示 === */
 .cat-bar {
   display: none;
 }
 
 body.blog-mode .cat-bar,
-body.drawer-open .cat-bar,
-body:has(.drawer.open) .cat-bar {
+body.district-drawer-open .cat-bar {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 4px;
-  padding: 5px 9px;
-  max-width: 290px;
+  padding: 5px 8px;
 }
 
 @media (min-width: 1025px) {
   body.blog-mode .cat-bar,
-  body.drawer-open .cat-bar,
-  body:has(.drawer.open) .cat-bar {
+  body.district-drawer-open .cat-bar {
     position: fixed;
     top: 10px;
-    left: 335px;
+    left: 375px;
     right: auto;
     transform: none;
     z-index: 32;
-    max-width: 310px;
+    max-width: calc(100vw - 960px);
+    min-width: 180px;
   }
 
   body.blog-mode .cat-btn,
-  body.drawer-open .cat-btn,
-  body:has(.drawer.open) .cat-btn {
+  body.district-drawer-open .cat-btn {
     padding: 4px 8px;
     font-size: 0.78rem;
   }
