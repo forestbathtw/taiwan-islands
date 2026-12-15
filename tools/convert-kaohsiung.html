@@ -1,1 +1,329 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>高雄 38 區 TopoJSON 轉 CUSTOM_COUNTY_MAPS 工具</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", sans-serif;
+      background: #1b4f72;
+      color: #eef6fa;
+      padding: 20px;
+    }
+    .wrap {
+      max-width: 1280px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1.15fr 1fr;
+      gap: 18px;
+    }
+    @media (max-width: 960px) {
+      .wrap { grid-template-columns: 1fr; }
+    }
+    .card {
+      background: rgba(15, 36, 54, 0.88);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 14px;
+      padding: 16px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.25);
+    }
+    h1 { margin: 0 0 8px; font-size: 1.15rem; }
+    p.hint { margin: 0 0 14px; font-size: 0.88rem; color: #b8d4e3; line-height: 1.5; }
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+    label { font-size: 0.84rem; color: #cde3ef; display: flex; align-items: center; gap: 6px; }
+    input[type="number"] {
+      width: 78px;
+      padding: 5px 8px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      background: #0c2030;
+      color: #fff;
+    }
+    button {
+      padding: 7px 14px;
+      border-radius: 8px;
+      border: none;
+      background: #4ea8de;
+      color: #081b29;
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 0.86rem;
+    }
+    button:hover { background: #72bce8; }
+    button.secondary {
+      background: #2b4c65;
+      color: #e8f4fa;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+    .preview-box {
+      background: #23648e;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      aspect-ratio: 980 / 690;
+    }
+    .preview-box svg { width: 100%; height: 100%; display: block; }
+    textarea {
+      width: 100%;
+      height: 520px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      background: #091824;
+      color: #d7eefb;
+      padding: 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.78rem;
+      line-height: 1.45;
+      resize: vertical;
+    }
+    .status { font-size: 0.84rem; color: #8ce99a; margin-top: 8px; min-height: 1.2em; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <h1>1. 載入 TopoJSON 並預覽高雄 38 區輪廓</h1>
+      <p class="hint">請選取 <code>taiwan-towns-64000.topo-2.json</code>（或含 TopoJSON 結構的檔案），畫面會即時解碼並對齊真實行政區折角。</p>
+      <div class="controls">
+        <input type="file" id="fileInput" accept=".json,.rtf,.txt" />
+        <label>寬 <input type="number" id="wInput" value="980" min="400" max="2000" /></label>
+        <label>高 <input type="number" id="hInput" value="690" min="300" max="1600" /></label>
+        <label>簡化閾值 <input type="number" id="simInput" value="1.4" step="0.2" min="0" max="10" /></label>
+        <button id="recalcBtn" type="button">重新計算</button>
+      </div>
+      <div class="preview-box" id="previewBox"></div>
+      <div class="status" id="statusText">尚未載入檔案</div>
+    </div>
 
+    <div class="card">
+      <h1>2. 產出 CUSTOM_COUNTY_MAPS.kaohsiung 程式碼</h1>
+      <p class="hint">確認左側預覽輪廓符合需求後，按「複製程式碼」貼回你的地圖 JS 檔取代原本的 <code>CUSTOM_COUNTY_MAPS.kaohsiung</code>。</p>
+      <div class="controls">
+        <button id="copyBtn" type="button">複製程式碼</button>
+        <button id="downloadBtn" class="secondary" type="button">下載 kaohsiung-map.js</button>
+      </div>
+      <textarea id="codeOutput" placeholder="載入 TopoJSON 後，這裡會自動產生 CUSTOM_COUNTY_MAPS.kaohsiung = { ... };"></textarea>
+    </div>
+  </div>
+
+  <script>
+    const palette = ["#8ca693", "#9fb39f", "#b6a28e", "#7d9986", "#a7b8a3", "#c2b09c"];
+    const leaderOffsets = {
+      "鼓山區": [-76, -8],
+      "鹽埕區": [-82, 8],
+      "前金區": [-86, 24],
+      "新興區": [-82, 40],
+      "苓雅區": [-72, 56],
+      "前鎮區": [-62, 66],
+      "旗津區": [-64, 52]
+    };
+
+    let currentTopo = null;
+    let lastCode = "";
+
+    function extractJsonObject(text) {
+      const firstBrace = text.indexOf("{");
+      const lastBrace = text.lastIndexOf("}");
+      if (firstBrace === -1 || lastBrace === -1) {
+        throw new Error("找不到有效的 JSON 物件大括號");
+      }
+      return JSON.parse(text.slice(firstBrace, lastBrace + 1));
+    }
+
+    function simplifyRing(pts, minDist) {
+      if (!minDist || pts.length <= 12) return pts;
+      const out = [pts[0]];
+      for (let i = 1; i < pts.length - 1; i++) {
+        const prev = out[out.length - 1];
+        if (Math.hypot(pts[i][0] - prev[0], pts[i][1] - prev[1]) >= minDist) {
+          out.push(pts[i]);
+        }
+      }
+      out.push(pts[pts.length - 1]);
+      return out;
+    }
+
+    function convertTopo(topo, width, height, simDist, pad = 42) {
+      const { scale: [sx, sy], translate: [tx, ty] } = topo.transform;
+
+      const decodedArcs = topo.arcs.map(arc => {
+        let x = 0, y = 0;
+        return arc.map(([dx, dy]) => {
+          x += dx;
+          y += dy;
+          return [tx + x * sx, ty + y * sy];
+        });
+      });
+
+      function getArcCoords(arcIdx) {
+        const isRev = arcIdx < 0;
+        const idx = isRev ? ~arcIdx : arcIdx;
+        const pts = decodedArcs[idx].slice();
+        return isRev ? pts.reverse() : pts;
+      }
+
+      const geoms = topo.objects.map.geometries;
+      const allLonLat = [];
+      geoms.forEach(g => {
+        const rings = g.type === "Polygon" ? g.arcs : g.arcs.flat();
+        rings.forEach(ring => {
+          ring.forEach(idx => getArcCoords(idx).forEach(pt => allLonLat.push(pt)));
+        });
+      });
+
+      const minLon = Math.min(...allLonLat.map(p => p[0]));
+      const maxLon = Math.max(...allLonLat.map(p => p[0]));
+      const minLat = Math.min(...allLonLat.map(p => p[1]));
+      const maxLat = Math.max(...allLonLat.map(p => p[1]));
+      const midLat = (minLat + maxLat) / 2;
+      const lonFactor = Math.cos((midLat * Math.PI) / 180);
+
+      const geoW = (maxLon - minLon) * lonFactor;
+      const geoH = maxLat - minLat;
+      const k = Math.min((width - pad * 2) / geoW, (height - pad * 2) / geoH);
+      const offX = (width - geoW * k) / 2;
+      const offY = (height - geoH * k) / 2;
+
+      function project([lon, lat]) {
+        const px = offX + (lon - minLon) * lonFactor * k;
+        const py = offY + (maxLat - lat) * k;
+        return [Number(px.toFixed(1)), Number(py.toFixed(1))];
+      }
+
+      const baseSegments = [];
+      const districts = geoms.map(g => {
+        const name = g.properties.name;
+        const polys = g.type === "Polygon" ? [g.arcs] : g.arcs;
+        const ringList = polys.map(poly => {
+          const raw = [];
+          poly[0].forEach(arcIdx => {
+            const pts = getArcCoords(arcIdx);
+            pts.forEach((pt, i) => {
+              if (raw.length > 0 && i === 0) return;
+              raw.push(project(pt));
+            });
+          });
+          return simplifyRing(raw, simDist);
+        });
+
+        ringList.sort((a, b) => b.length - a.length);
+        const main = ringList[0] || [];
+        if (main.length >= 3) {
+          baseSegments.push("M " + main.map(p => `${p[0]} ${p[1]}`).join(" L ") + " Z");
+        }
+
+        const cx = main.length
+          ? Number((main.reduce((s, p) => s + p[0], 0) / main.length).toFixed(1))
+          : width / 2;
+        const cy = main.length
+          ? Number((main.reduce((s, p) => s + p[1], 0) / main.length).toFixed(1))
+          : height / 2;
+
+        const item = {
+          name,
+          pts: main.map(p => `${p[0]},${p[1]}`).join(" "),
+          cx,
+          cy
+        };
+
+        if (ringList.length > 1) {
+          item.extraPts = ringList
+            .slice(1)
+            .filter(r => r.length >= 3)
+            .map(r => r.map(p => `${p[0]},${p[1]}`).join(" "));
+        }
+
+        if (leaderOffsets[name]) {
+          item.lx = Number((cx + leaderOffsets[name][0]).toFixed(1));
+          item.ly = Number((cy + leaderOffsets[name][1]).toFixed(1));
+        }
+
+        return item;
+      });
+
+      return {
+        base: baseSegments.join(" "),
+        districts,
+        props: ""
+      };
+    }
+
+    function renderPreview(mapData, width, height) {
+      const polysHtml = mapData.districts.map((d, i) => {
+        const fill = palette[i % palette.length];
+        const extras = (d.extraPts || [])
+          .map(ep => `<polygon points="${ep}" fill="${fill}" stroke="#ffffff" stroke-width="1.2" />`)
+          .join("");
+        const hasLeader = typeof d.lx === "number" && typeof d.ly === "number";
+        const label = hasLeader
+          ? `<circle cx="${d.cx}" cy="${d.cy}" r="2.5" fill="#102536" />
+             <line x1="${d.cx}" y1="${d.cy}" x2="${d.lx}" y2="${d.ly}" stroke="#102536" stroke-width="1.2" />
+             <text x="${d.lx - 4}" y="${d.ly + 4}" text-anchor="end" font-size="11" font-weight="700" fill="#ffffff" stroke="#102536" stroke-width="2.5" paint-order="stroke">${d.name}</text>`
+          : `<text x="${d.cx}" y="${d.cy + 3}" text-anchor="middle" font-size="11" font-weight="700" fill="#102536" stroke="#ffffff" stroke-width="2.5" paint-order="stroke">${d.name}</text>`;
+
+        return `<polygon points="${d.pts}" fill="${fill}" stroke="#ffffff" stroke-width="1.3" />${extras}${label}`;
+      }).join("");
+
+      document.getElementById("previewBox").innerHTML = `
+        <svg viewBox="0 0 ${width} ${height}" xmlns="http://www.w3.org/2000/svg">
+          ${polysHtml}
+        </svg>
+      `;
+    }
+
+    function runConversion() {
+      if (!currentTopo) return;
+      const width = Number(document.getElementById("wInput").value) || 980;
+      const height = Number(document.getElementById("hInput").value) || 690;
+      const simDist = Number(document.getElementById("simInput").value) || 0;
+
+      const mapData = convertTopo(currentTopo, width, height, simDist);
+      renderPreview(mapData, width, height);
+
+      lastCode = `CUSTOM_COUNTY_MAPS.kaohsiung = ${JSON.stringify(mapData, null, 2)};`;
+      document.getElementById("codeOutput").value = lastCode;
+      document.getElementById("statusText").textContent = `已轉換 ${mapData.districts.length} 個高雄行政區（畫布 ${width}×${height}）`;
+    }
+
+    document.getElementById("fileInput").addEventListener("change", async (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      try {
+        const text = await file.text();
+        currentTopo = extractJsonObject(text);
+        runConversion();
+      } catch (err) {
+        document.getElementById("statusText").textContent = `解析失敗：${err.message}`;
+      }
+    });
+
+    document.getElementById("recalcBtn").addEventListener("click", runConversion);
+
+    document.getElementById("copyBtn").addEventListener("click", async () => {
+      if (!lastCode) return;
+      await navigator.clipboard.writeText(lastCode);
+      document.getElementById("statusText").textContent = "已複製 CUSTOM_COUNTY_MAPS.kaohsiung 到剪貼簿！";
+    });
+
+    document.getElementById("downloadBtn").addEventListener("click", () => {
+      if (!lastCode) return;
+      const blob = new Blob([lastCode], { type: "application/javascript;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "kaohsiung-map.js";
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+  </script>
+</body>
+</html>
