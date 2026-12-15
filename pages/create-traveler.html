@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>建立專屬人物｜台灣微縮群島</title>
+  <link rel="stylesheet" href="../css/traveler.css" />
+</head>
+<body>
+  <div class="page-wrap" style="max-width: 540px; margin-top: 24px;">
+    <header class="top-bar">
+      <div class="nav-links">
+        <a class="nav-btn" href="../index.html">⬅ 返回微縮群島地圖</a>
+      </div>
+      <button id="logoutBtn" class="logout-btn" type="button">登出</button>
+    </header>
+
+    <main class="panel-card">
+      <span class="private-badge">🔒 私人探索者檔案 · 一帳號一人物</span>
+      <h1 class="profile-name">建立你的探索者人物</h1>
+      <p style="font-size:0.86rem; color:var(--muted); line-height:1.55;">
+        每個帳號只能建立一位專屬人物，僅限本人登入後檢視，不設公開人物名錄。
+      </p>
+
+      <div id="statusMsg" class="status-msg" role="alert"></div>
+
+      <form id="createForm" style="display:flex; flex-direction:column; gap:14px;">
+        <div class="field-group">
+          <label for="tName">人物名稱 *</label>
+          <input id="tName" type="text" required maxlength="30" placeholder="例如：林間踏查者、溪谷採集員" />
+        </div>
+
+        <div class="field-group">
+          <label for="tAvatar">人物頭像網址（選填）</label>
+          <input id="tAvatar" type="url" placeholder="https://... 或保留空白使用預設徽章" />
+        </div>
+
+        <div class="field-group">
+          <label for="tBio">人物介紹（選填）</label>
+          <textarea id="tBio" maxlength="300" placeholder="寫下這位探索者喜歡觀察的地形、礦石、植物或日常記憶..."></textarea>
+        </div>
+
+        <button id="submitBtn" class="primary-btn" type="submit">建立並進入人物頁</button>
+      </form>
+    </main>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="../js/config.js"></script>
+  <script src="../js/auth.js"></script>
+  <script src="../js/traveler.js"></script>
+  <script>
+    let currentUser = null;
+    const statusMsg = document.getElementById("statusMsg");
+    const createForm = document.getElementById("createForm");
+    const submitBtn = document.getElementById("submitBtn");
+
+    function showStatus(text, type) {
+      statusMsg.textContent = text;
+      statusMsg.className = `status-msg show ${type}`;
+    }
+
+    document.getElementById("logoutBtn").addEventListener("click", async () => {
+      await signOutUser();
+      window.location.href = "./login.html";
+    });
+
+    (async () => {
+      currentUser = await requireAuthenticatedUser();
+      if (!currentUser) return;
+
+      const existing = await getMyTraveler(currentUser.id);
+      if (existing) {
+        window.location.href = "./my-traveler.html";
+      }
+    })();
+
+    createForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!currentUser) return;
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = "建立人物中...";
+      statusMsg.className = "status-msg";
+
+      try {
+        await createTravelerProfile(currentUser.id, {
+          name: document.getElementById("tName").value,
+          avatarUrl: document.getElementById("tAvatar").value,
+          bio: document.getElementById("tBio").value
+        });
+        showStatus("人物建立完成，正在前往個人檔案...", "success");
+        window.location.href = "./my-traveler.html";
+      } catch (err) {
+        showStatus(`建立失敗：${err.message || "請稍後再試"}`, "error");
+        submitBtn.disabled = false;
+        submitBtn.textContent = "建立並進入人物頁";
+      }
+    });
+  </script>
+</body>
+</html>
