@@ -71,7 +71,6 @@
     .t-btn.active { background: #13293D; color: #FFE19C; }
     .sep { width: 1px; height: 18px; background: rgba(107,109,118,0.35); margin: 0 2px; }
 
-    /* 📖 文章總覽與小小台灣按鈕群組：靠近但保有間距，不黏在一起 */
     .blog-nav-group {
       position: fixed;
       top: 96px;
@@ -109,10 +108,7 @@
     }
     .blog-btn-short { display: none; }
 
-    /* 電腦版文章總覽開啟時：隱藏左上縣市下拉選單，小小台灣移至左上與文章總覽按鈕並排 */
-    body.blog-mode #jumpSelect {
-      display: none;
-    }
+    body.blog-mode #jumpSelect { display: none; }
     .blog-return-tw {
       display: none;
       align-items: center;
@@ -126,15 +122,10 @@
       cursor: pointer;
       transition: transform 0.18s ease, background 0.2s ease;
     }
-    .blog-return-tw:hover {
-      transform: translateY(-2px);
-    }
-    body.blog-mode .blog-return-tw {
-      display: inline-flex;
-    }
+    .blog-return-tw:hover { transform: translateY(-2px); }
+    body.blog-mode .blog-return-tw { display: inline-flex; }
     .blog-return-tw span { font-size: 0.76rem; font-weight: 800; color: var(--ink); }
 
-    /* 電腦版分類列 */
     .cat-bar {
       position: fixed;
       top: 10px;
@@ -274,12 +265,7 @@
       transform: translateY(-1px);
       box-shadow: 0 6px 18px rgba(14,20,40,0.12);
     }
-    .b-date {
-      font-size: 0.8rem;
-      font-weight: 700;
-      color: var(--muted);
-      font-variant-numeric: tabular-nums;
-    }
+    .b-date { font-size: 0.8rem; font-weight: 700; color: var(--muted); font-variant-numeric: tabular-nums; }
     .b-region {
       display: inline-flex;
       align-items: center;
@@ -301,24 +287,9 @@
       cursor: pointer;
       display: block;
     }
-    .b-title-wrap {
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
-      min-width: 0;
-    }
-    .b-title {
-      font-size: 0.92rem;
-      font-weight: 800;
-      color: var(--ink);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    .b-sub {
-      font-size: 0.72rem;
-      color: var(--muted);
-    }
+    .b-title-wrap { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+    .b-title { font-size: 0.92rem; font-weight: 800; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .b-sub { font-size: 0.72rem; color: var(--muted); }
     .b-go-btn {
       border: none;
       background: #006494;
@@ -402,32 +373,16 @@
       transform: translateY(-4px) scale(1.05);
       border-color: #FFE19C;
     }
-    .mini-taiwan-dock span {
-      font-size: 0.72rem;
-      font-weight: 800;
-      color: var(--ink);
-    }
+    .mini-taiwan-dock span { font-size: 0.72rem; font-weight: 800; color: var(--ink); }
 
     @media (max-width: 1240px) and (min-width: 769px) {
-      .cat-bar {
-        top: 76px;
-        max-width: calc(100vw - 320px);
-      }
-      .drawer {
-        top: 126px;
-      }
+      .cat-bar { top: 76px; max-width: calc(100vw - 320px); }
+      .drawer { top: 126px; }
     }
 
     @media (max-width: 768px) {
-      .hud-top {
-        top: 8px;
-        left: 10px;
-        right: 10px;
-        gap: 4px;
-      }
-      .hud-top > .hud-box:first-child {
-        display: none;
-      }
+      .hud-top { top: 8px; left: 10px; right: 10px; gap: 4px; }
+      .hud-top > .hud-box:first-child { display: none; }
       .toolbar {
         width: 100%;
         padding: 6px 8px;
@@ -435,38 +390,17 @@
         border-radius: 13px;
         justify-content: space-between;
       }
-      .t-btn {
-        padding: 4px 6px;
-        font-size: 0.74rem;
-      }
-      .toolbar select.jump-select {
-        max-width: 132px;
-        padding: 3px 5px;
-        font-size: 0.74rem;
-      }
+      .t-btn { padding: 4px 6px; font-size: 0.74rem; }
+      .toolbar select.jump-select { max-width: 132px; padding: 3px 5px; font-size: 0.74rem; }
 
-      /* 手機版文章總覽按鈕：全島頁顯示「📖 文章總覽」，區域頁僅顯示「📖」 */
-      .blog-nav-group {
-        top: 82px;
-        left: 12px;
-        gap: 6px;
-      }
-      .blog-index-btn {
-        padding: 5px 10px;
-        font-size: 0.78rem;
-        border-radius: 11px;
-      }
+      .blog-nav-group { top: 82px; left: 12px; gap: 6px; }
+      .blog-index-btn { padding: 5px 10px; font-size: 0.78rem; border-radius: 11px; }
       body.county-mode-mobile .blog-btn-full { display: none; }
       body.county-mode-mobile .blog-btn-short { display: inline; }
 
-      /* 手機版看文章總覽時：篩選縣市選單與歸位按鈕消失，玩具按鈕上移至歸位處 */
       body.blog-mode .toolbar select.jump-select,
-      body.blog-mode #recenterBtn {
-        display: none;
-      }
-      body.blog-mode .blog-return-tw {
-        display: none;
-      }
+      body.blog-mode #recenterBtn,
+      body.blog-mode .blog-return-tw { display: none; }
 
       .cat-bar {
         top: 82px;
@@ -481,79 +415,32 @@
         padding: 4px 6px;
         border-radius: 11px;
       }
-      .cat-btn {
-        padding: 3px 6px;
-        border-radius: 7px;
-        font-size: 0.88rem;
-        gap: 0;
-      }
+      .cat-btn { padding: 3px 6px; border-radius: 7px; font-size: 0.88rem; gap: 0; }
       .cat-label-desktop { display: none; }
       .cat-label-mobile { display: inline-block; line-height: 1; }
 
-      .blog-board {
-        top: 120px;
-        bottom: 20px;
-        padding: 14px 14px;
-        border-radius: 18px;
-      }
+      .blog-board { top: 120px; bottom: 20px; padding: 14px 14px; border-radius: 18px; }
       .blog-col-header { display: none; }
-      .blog-row {
-        grid-template-columns: 44px 1fr auto;
-        grid-template-rows: auto auto;
-        gap: 4px 10px;
-        padding: 9px 10px;
-      }
-      .b-thumb {
-        grid-row: 1 / 3;
-        grid-column: 1;
-      }
-      .b-meta-mobile {
-        grid-row: 1;
-        grid-column: 2;
-        display: flex;
-        align-items: center;
-        gap: 6px;
-      }
-      .b-title-wrap {
-        grid-row: 2;
-        grid-column: 2;
-      }
-      .b-go-btn {
-        grid-row: 1 / 3;
-        grid-column: 3;
-        padding: 6px 8px;
-        font-size: 0.72rem;
-      }
+      .blog-row { grid-template-columns: 44px 1fr auto; grid-template-rows: auto auto; gap: 4px 10px; padding: 9px 10px; }
+      .b-thumb { grid-row: 1 / 3; grid-column: 1; }
+      .b-meta-mobile { grid-row: 1; grid-column: 2; display: flex; align-items: center; gap: 6px; }
+      .b-title-wrap { grid-row: 2; grid-column: 2; }
+      .b-go-btn { grid-row: 1 / 3; grid-column: 3; padding: 6px 8px; font-size: 0.72rem; }
 
       .drawer,
       .drawer.expanded {
-        top: auto;
-        left: 10px;
-        right: 10px;
-        bottom: 10px;
-        width: calc(100vw - 20px);
-        max-width: calc(100vw - 20px);
-        height: 44vh;
-        max-height: 44vh;
-        border-radius: 20px 20px 16px 16px;
-        padding: 14px 16px;
-        gap: 8px;
+        top: auto; left: 10px; right: 10px; bottom: 10px;
+        width: calc(100vw - 20px); max-width: calc(100vw - 20px);
+        height: 44vh; max-height: 44vh;
+        border-radius: 20px 20px 16px 16px; padding: 14px 16px; gap: 8px;
         box-shadow: 0 -10px 32px rgba(14, 20, 40, 0.32);
       }
-      body.drawer-open-mobile .mini-taiwan-dock.show {
-        bottom: calc(44vh + 18px);
-        left: 12px;
-        padding: 6px 10px;
-      }
-      body.drawer-open-mobile .zoom-hud {
-        display: none;
-      }
+      body.drawer-open-mobile .mini-taiwan-dock.show { bottom: calc(44vh + 18px); left: 12px; padding: 6px 10px; }
+      body.drawer-open-mobile .zoom-hud { display: none; }
     }
 
     @media (min-width: 769px) {
-      .b-meta-mobile {
-        display: contents;
-      }
+      .b-meta-mobile { display: contents; }
     }
 
     .drawer-top { display: flex; justify-content: space-between; align-items: center; }
@@ -571,51 +458,23 @@
     .drill-cta.show { display: flex; }
     .drill-cta:hover { background: #13293D; }
 
-    .photo-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(124px, 140px));
-      gap: 10px;
-      margin-top: 4px;
-    }
+    .photo-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(124px, 140px)); gap: 10px; margin-top: 4px; }
     @media (max-width: 768px) {
-      .photo-grid {
-        display: flex;
-        flex-direction: row;
-        overflow-x: auto;
-        scroll-snap-type: x mandatory;
-        gap: 10px;
-        padding-bottom: 4px;
-      }
-      .photo-grid .photo-card {
-        flex: 0 0 132px;
-        scroll-snap-align: start;
-      }
+      .photo-grid { display: flex; flex-direction: row; overflow-x: auto; scroll-snap-type: x mandatory; gap: 10px; padding-bottom: 4px; }
+      .photo-grid .photo-card { flex: 0 0 132px; scroll-snap-align: start; }
     }
     .photo-card {
-      width: 100%;
-      max-width: 140px;
-      display: flex;
-      flex-direction: column;
-      border-radius: 10px;
-      overflow: hidden;
-      border: 1.5px solid rgba(123,158,137,0.45);
-      background: rgba(255,255,255,0.72);
-      transition: transform 0.2s ease, border-color 0.2s ease;
+      width: 100%; max-width: 140px; display: flex; flex-direction: column;
+      border-radius: 10px; overflow: hidden; border: 1.5px solid rgba(123,158,137,0.45);
+      background: rgba(255,255,255,0.72); transition: transform 0.2s ease, border-color 0.2s ease;
     }
     .photo-card:hover { transform: translateY(-2px); border-color: #006494; }
     .photo-card img { width: 100%; height: 92px; object-fit: cover; display: block; cursor: pointer; }
     .photo-cap { font-size: 0.7rem; padding: 5px 6px 3px; color: #13293D; font-weight: 700; line-height: 1.3; cursor: pointer; }
     .card-ig-link {
-      margin: 2px 6px 6px;
-      padding: 3px 5px;
-      border-radius: 5px;
-      background: #13293D;
-      color: #FFE19C;
-      font-size: 0.65rem;
-      font-weight: 800;
-      text-decoration: none;
-      text-align: center;
-      line-height: 1.2;
+      margin: 2px 6px 6px; padding: 3px 5px; border-radius: 5px;
+      background: #13293D; color: #FFE19C; font-size: 0.65rem; font-weight: 800;
+      text-decoration: none; text-align: center; line-height: 1.2;
     }
     .card-ig-link:hover { background: #006494; color: #E8F1F2; }
     .empty-cat-tip { font-size: 0.8rem; color: var(--muted); padding: 6px 2px; }
@@ -627,10 +486,7 @@
       padding: 20px; gap: 12px;
     }
     .lightbox-backdrop.open { display: flex; }
-    .lightbox-backdrop img {
-      max-width: 92vw; max-height: 76vh; border-radius: 14px;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55); object-fit: contain;
-    }
+    .lightbox-backdrop img { max-width: 92vw; max-height: 76vh; border-radius: 14px; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55); object-fit: contain; }
     .lightbox-caption { color: #E8F1F2; font-size: 0.92rem; font-weight: 700; text-align: center; max-width: 80vw; }
     .lightbox-close {
       position: fixed; top: 18px; right: 18px; width: 38px; height: 38px;
@@ -692,7 +548,6 @@
     </div>
   </div>
 
-  <!-- 📖 文章總覽與小小台灣返回按鈕 -->
   <div class="blog-nav-group" id="blogNavGroup">
     <button class="blog-index-btn" id="blogIndexBtn" title="檢視所有踏查文章總覽">
       <span class="blog-btn-full">📖 文章總覽</span>
@@ -709,7 +564,6 @@
     </div>
   </div>
 
-  <!-- 貼文分類篩選按鈕 -->
   <div class="cat-bar" id="catBar" aria-label="貼文分類篩選">
     <button class="cat-btn" data-cat="plant" title="植物">
       <span class="cat-label-desktop">🌱 植物</span>
@@ -737,7 +591,6 @@
     </button>
   </div>
 
-  <!-- 📖 網誌文章總覽列表 -->
   <section class="blog-board" id="blogBoard" aria-label="踏查文章總覽列表">
     <div class="blog-board-head">
       <div class="blog-board-title">
@@ -848,7 +701,7 @@
         </g>
 
         <g class="pill" data-key="taoyuan"><line x1="552" y1="138" x2="552" y2="154" stroke="#13293D" stroke-width="1.5"/><rect x="512" y="116" width="80" height="22" rx="11" fill="#13293D" stroke="#FFE19C" stroke-width="1.6"/><text x="521" y="131" font-size="10" font-weight="800" fill="#FFE19C">01</text><text x="539" y="131" font-size="10.5" font-weight="700" fill="#E8F1F2">桃園市</text></g>
-        <g class="pill" data-key="newtaipei"><line x1="638" y1="116" x2="638" y2="138" stroke="#13293D" stroke-width="1.5"/><rect x="598" y="94" width="80" height="22" rx="11" fill="#13293D" stroke="#7B9E89" stroke-width="1.4"/><text x="607" y="109" font-size="10" font-weight="800" fill="#FFE19C">02</text><text x="625" y="109" font-size="10.5" font-weight="700" fill="#E8F1F2">新北市</text></g>
+<g class="pill" data-key="newtaipei"><line x1="654" y1="126" x2="668" y2="112" stroke="#13293D" stroke-width="1.5"/><rect x="658" y="90" width="80" height="22" rx="11" fill="#13293D" stroke="#7B9E89" stroke-width="1.4"/><text x="667" y="105" font-size="10" font-weight="800" fill="#FFE19C">02</text><text x="685" y="105" font-size="10.5" font-weight="700" fill="#E8F1F2">新北市</text></g>
         <g class="pill" data-key="yilan"><line x1="646" y1="186" x2="636" y2="198" stroke="#13293D" stroke-width="1.5"/><rect x="612" y="164" width="80" height="22" rx="11" fill="#13293D" stroke="#FCBFB7" stroke-width="1.4"/><text x="621" y="179" font-size="10" font-weight="800" fill="#FCBFB7">03</text><text x="639" y="179" font-size="10.5" font-weight="700" fill="#E8F1F2">宜蘭縣</text></g>
         <g class="pill" data-key="hualien"><line x1="606" y1="318" x2="602" y2="334" stroke="#13293D" stroke-width="1.5"/><rect x="568" y="296" width="80" height="22" rx="11" fill="#13293D" stroke="#E5987E" stroke-width="1.4"/><text x="577" y="311" font-size="10" font-weight="800" fill="#E5987E">04</text><text x="595" y="311" font-size="10.5" font-weight="700" fill="#E8F1F2">花蓮縣</text></g>
         <g class="pill" data-key="penghu"><line x1="275" y1="366" x2="275" y2="380" stroke="#13293D" stroke-width="1.5"/><rect x="235" y="344" width="80" height="22" rx="11" fill="#13293D" stroke="#FFE19C" stroke-width="1.4"/><text x="244" y="359" font-size="10" font-weight="800" fill="#FFE19C">05</text><text x="262" y="359" font-size="10.5" font-weight="700" fill="#E8F1F2">澎湖縣</text></g>
@@ -883,9 +736,8 @@
   </div>
 
   <script>
-    
-  const CUSTOM_COUNTY_MAPS = {
-keelung: {
+    const CUSTOM_COUNTY_MAPS = {
+      keelung: {
         bases: [
           "M285,295 L322,258 L358,236 L392,204 L434,226 L466,242 L488,216 L516,198 L548,214 L574,206 L608,228 L646,244 L636,292 L624,348 L576,386 L526,438 L472,434 L416,444 L366,408 L322,374 L292,334 Z",
           "M564,162 L584,154 L592,166 L572,174 Z"
@@ -1029,7 +881,7 @@ keelung: {
         ],
         props: ``
       },
-    taichung: {
+      taichung: {
         base: "M212,356 L236,318 L254,284 L286,238 L328,184 L366,144 L412,174 L464,194 L506,214 L548,224 L592,218 L636,196 L678,162 L724,136 L768,144 L806,178 L792,224 L754,264 L712,296 L668,324 L616,356 L568,384 L524,396 L484,418 L456,456 L424,504 L388,536 L348,518 L314,486 L278,446 L238,408 L216,382 Z",
         districts: [
           { name: "大甲區", cx: 342, cy: 196, pts: "328,184 366,144 392,174 374,208 344,218 318,208" },
@@ -1173,7 +1025,7 @@ keelung: {
         ],
         props: ``
       },
-    tainan: {
+      tainan: {
         base: "M246,238 L296,216 L348,194 L404,174 L464,154 L524,132 L584,124 L644,146 L688,184 L666,234 L688,284 L744,304 L784,334 L754,376 L714,414 L674,454 L634,494 L594,534 L548,554 L496,544 L444,536 L384,524 L324,512 L268,494 L224,454 L204,404 L228,354 L244,304 Z",
         districts: [
           { name: "北門區", cx: 274, cy: 268, pts: "246,238 296,216 318,248 312,288 274,296 244,304" },
@@ -1359,7 +1211,7 @@ keelung: {
         ],
         props: ``
       },
-    penghu: {
+      penghu: {
         bases: [
           "M414,162 L448,144 L486,138 L516,158 L508,194 L524,224 L496,246 L456,238 L424,212 L404,188 Z",
           "M346,192 L374,174 L394,196 L382,236 L396,268 L382,304 L344,324 L308,334 L296,314 L328,288 L322,254 L334,222 Z",
@@ -1431,7 +1283,6 @@ keelung: {
           }
         ],
         props: ``
-      }
       }
     };
 
@@ -1683,7 +1534,6 @@ keelung: {
       return window.innerWidth <= 768;
     }
 
-    // 手機版看文章總覽時，玩具按鈕移至歸位按鈕位置
     function syncToyButtonPosition() {
       if (isMobileView() && isBlogMode) {
         if (toyToolBtn.previousElementSibling !== recenterBtn) {
