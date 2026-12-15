@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>我的探索者檔案｜台灣微縮群島</title>
+  <link rel="stylesheet" href="../css/traveler.css" />
+</head>
+<body>
+  <div class="page-wrap">
+    <header class="top-bar">
+      <div class="nav-links">
+        <a class="nav-btn" href="../index.html">⬅ 返回微縮群島地圖</a>
+        <a class="nav-btn" href="./collection.html">🎒 裝備與收藏櫃</a>
+      </div>
+      <button id="logoutBtn" class="logout-btn" type="button">登出</button>
+    </header>
+
+    <section class="panel-card">
+      <div class="profile-header">
+        <div id="avatarBox" class="avatar-circle">🧭</div>
+        <div class="profile-meta">
+          <span class="private-badge">🔒 僅限本人檢視 · 私人探索者檔案</span>
+          <h1 id="travelerName" class="profile-name">載入中...</h1>
+          <div id="accountEmail" style="font-size:0.78rem; color:var(--muted);"></div>
+        </div>
+        <button id="toggleEditBtn" class="nav-btn" type="button">✏️ 編輯人物資料</button>
+      </div>
+
+      <p id="travelerBio" class="profile-bio">尚未填寫人物介紹。</p>
+
+      <div id="statusMsg" class="status-msg" role="alert"></div>
+
+      <form id="editForm" style="display:none; flex-direction:column; gap:12px; padding-top:8px; border-top:1px solid var(--border-soft);">
+        <div class="field-group">
+          <label for="editName">人物名稱 *</label>
+          <input id="editName" type="text" required maxlength="30" />
+        </div>
+        <div class="field-group">
+          <label for="editAvatar">人物頭像網址</label>
+          <input id="editAvatar" type="url" placeholder="https://..." />
+        </div>
+        <div class="field-group">
+          <label for="editBio">人物介紹</label>
+          <textarea id="editBio" maxlength="300"></textarea>
+        </div>
+        <div style="display:flex; gap:8px;">
+          <button id="saveEditBtn" class="primary-btn" type="submit">儲存修改</button>
+          <button id="cancelEditBtn" class="nav-btn" type="button">取消</button>
+        </div>
+      </form>
+    </section>
+
+    <div class="grid-two">
+      <section class="panel-card">
+        <div class="section-title">
+          <span>🎒 目前穿戴裝備欄</span>
+          <a class="nav-btn" href="./collection.html">管理穿戴 →</a>
+        </div>
+        <div id="slotList" class="slot-list">
+          <div class="empty-tip">尚未穿戴任何裝備。</div>
+        </div>
+      </section>
+
+      <section class="panel-card">
+        <div class="section-title">
+          <span>📖 故事完成紀錄</span>
+          <span id="storyCount" style="font-size:0.78rem; color:var(--muted);">0 篇</span>
+        </div>
+        <div id="storyList" class="story-list">
+          <div class="empty-tip">尚未有完成的故事紀錄，閱讀故事或完成任務即可留下足跡。</div>
+        </div>
+      </section>
+    </div>
+
+    <section class="panel-card">
+      <div class="section-title">
+        <span>🏺 個人收藏櫃（紀念品與裝備）</span>
+        <span id="unlockCount" style="font-size:0.78rem; color:var(--muted);">0 件</span>
+      </div>
+      <div id="unlockGrid" class="item-grid">
+        <div class="empty-tip" style="grid-column:1/-1;">收藏櫃目前空空的，完成故事或特別劇情後可獲得紀念品。</div>
+      </div>
+    </section>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="../js/config.js"></script>
+  <script src="../js/auth.js"></script>
+  <script src="../js/traveler.js"></script>
+  <script>
+    let currentUser = null;
+    let currentTraveler = null;
+
+    const statusMsg = document.getElementById("statusMsg");
+    const editForm = document.getElementById("editForm");
+
+    function showStatus(text, type) {
+      statusMsg.textContent = text;
+      statusMsg.className = `status-msg show ${type}`;
+    }
+
+    function renderTravelerHeader(t) {
+      document.getElementById("travelerName").textContent = t.name;
+      document.getElementById("travelerBio").textContent = t.bio || "尚未填寫人物介紹。";
+      const avatarBox = document.getElementById("avatarBox");
+      if (t.avatar_url) {
+        avatarBox.innerHTML = `<img src="${t.avatar_url}" alt="${t.name}" style="width:100%;height:100%;object-fit:cover;" />`;
+      } else {
+        avatarBox.textContent = "🧭";
+      }
+    }
+
+    document.getElementById("logoutBtn").addEventListener("click", async () => {
+      await signOutUser();
+      window.location.href = "./login.html";
+    });
+
+    document.getElementById("toggleEditBtn").addEventListener("click", () => {
+      if (!currentTraveler) return;
+      document.getElementById("editName").value = currentTraveler.name;
+      document.getElementById("editAvatar").value = currentTraveler.avatar_url || "";
+      document.getElementById("editBio").value = currentTraveler.bio || "";
+      editForm.style.display = editForm.style.display === "none" ? "flex" : "none";
+    });
+
+    document.getElementById("cancelEditBtn").addEventListener("click", () => {
+      editForm.style.display = "none";
+    });
+
+    editForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!currentTraveler) return;
+      const saveBtn = document.getElementById("saveEditBtn");
+      saveBtn.disabled = true;
+      try {
+        currentTraveler = await updateTravelerProfile(currentTraveler.id, {
+          name: document.getElementById("editName").value,
+          avatarUrl: document.getElementById("editAvatar").value,
+          bio: document.getElementById("editBio").value
+        });
+        renderTravelerHeader(currentTraveler);
+        editForm.style.display = "none";
+        showStatus("人物資料已更新。", "success");
+      } catch (err) {
+        showStatus(`更新失敗：${err.message}`, "error");
+      } finally {
+        saveBtn.disabled = false;
+      }
+    });
+
+    (async () => {
+      currentUser = await requireAuthenticatedUser();
+      if (!currentUser) return;
+
+      document.getElementById("accountEmail").textContent = `登入帳號：${currentUser.email}`;
+      currentTraveler = await getMyTraveler(currentUser.id);
+      if (!currentTraveler) {
+        window.location.href = "./create-traveler.html";
+        return;
+      }
+
+      renderTravelerHeader(currentTraveler);
+
+      const state = await fetchTravelerFullState(currentTraveler.id);
+
+      const slotList = document.getElementById("slotList");
+      const activeSlots = state.equipmentSlots.filter(s => s.items);
+      if (activeSlots.length > 0) {
+        slotList.innerHTML = activeSlots.map(s => `
+          <div class="sub-box">
+            <div class="sub-box-title">【${s.slot_type}】${s.items.name}</div>
+            <div class="sub-box-desc">${s.items.description || ""}</div>
+          </div>
+        `).join("");
+      }
+
+      const storyList = document.getElementById("storyList");
+      document.getElementById("storyCount").textContent = `${state.storyProgress.length} 篇`;
+      if (state.storyProgress.length > 0) {
+        storyList.innerHTML = state.storyProgress.map(p => `
+          <div class="sub-box">
+            <div class="sub-box-title">${p.stories ? p.stories.title : p.story_id}</div>
+            <div class="sub-box-desc">狀態：${p.status === "completed" ? "已完成" : "進行中"}</div>
+          </div>
+        `).join("");
+      }
+
+      const unlockGrid = document.getElementById("unlockGrid");
+      document.getElementById("unlockCount").textContent = `${state.unlocks.length} 件`;
+      if (state.unlocks.length > 0) {
+        unlockGrid.innerHTML = state.unlocks.map(u => {
+          const item = u.items || {};
+          const typeTag = item.item_type === "equipment" ? "裝備" : "紀念品";
+          return `
+            <div class="sub-box">
+              <div class="sub-box-title">${item.name || u.item_id}（${typeTag}）</div>
+              <div class="sub-box-desc">${item.description || ""}</div>
+              <div class="sub-box-desc">領取時間：${new Date(u.unlocked_at).toLocaleDateString("zh-TW")}</div>
+            </div>
+          `;
+        }).join("");
+      }
+    })();
+  </script>
+</body>
+</html>
