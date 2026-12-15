@@ -273,6 +273,11 @@ function syncMobileMode() {
   } else {
     document.body.classList.remove("drawer-open-mobile");
   }
+  if (drawer.classList.contains("open") && drawer.classList.contains("expanded")) {
+    document.body.classList.add("district-drawer-open");
+  } else {
+    document.body.classList.remove("district-drawer-open");
+  }
 }
 
 function closeDrawerOnly() {
