@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>裝備與收藏櫃｜台灣微縮群島</title>
+  <link rel="stylesheet" href="../css/traveler.css" />
+</head>
+<body>
+  <div class="page-wrap">
+    <header class="top-bar">
+      <div class="nav-links">
+        <a class="nav-btn" href="../index.html">⬅ 返回微縮群島地圖</a>
+        <a class="nav-btn" href="./my-traveler.html">🧭 返回人物主頁</a>
+      </div>
+      <button id="logoutBtn" class="logout-btn" type="button">登出</button>
+    </header>
+
+    <section class="panel-card">
+      <div class="section-title">
+        <span>🛡️ 目前裝備穿戴欄位</span>
+        <span id="travelerTag" style="font-size:0.78rem; color:var(--muted);">載入中...</span>
+      </div>
+      <div id="statusMsg" class="status-msg" role="alert"></div>
+      <div id="equipSlotGrid" class="item-grid"></div>
+    </section>
+
+    <section class="panel-card">
+      <div class="section-title">
+        <span>🎒 可穿戴裝備庫（已解鎖）</span>
+        <span id="equipCount" style="font-size:0.78rem; color:var(--muted);">0 件</span>
+      </div>
+      <div id="equipmentGrid" class="item-grid">
+        <div class="empty-tip" style="grid-column:1/-1;">目前尚未取得可穿戴裝備。</div>
+      </div>
+    </section>
+
+    <section class="panel-card">
+      <div class="section-title">
+        <span>🏺 紀念品陳列櫃（純收藏）</span>
+        <span id="collectibleCount" style="font-size:0.78rem; color:var(--muted);">0 件</span>
+      </div>
+      <div id="collectibleGrid" class="item-grid">
+        <div class="empty-tip" style="grid-column:1/-1;">目前尚未取得紀念品，完成故事或特別劇情後會自動收錄至此。</div>
+      </div>
+    </section>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="../js/config.js"></script>
+  <script src="../js/auth.js"></script>
+  <script src="../js/traveler.js"></script>
+  <script src="../js/inventory.js"></script>
+  <script>
+    let currentUser = null;
+    let currentTraveler = null;
+
+    const statusMsg = document.getElementById("statusMsg");
+
+    function showStatus(text, type) {
+      statusMsg.textContent = text;
+      statusMsg.className = `status-msg show ${type}`;
+    }
+
+    document.getElementById("logoutBtn").addEventListener("click", async () => {
+      await signOutUser();
+      window.location.href = "./login.html";
+    });
+
+    async function renderAll() {
+      const { unlocks, slots } = await fetchInventoryAndSlots(currentTraveler.id);
+      const equippedMap = new Map();
+      slots.forEach(s => {
+        if (s.item_id && s.items) {
+          equippedMap.set(s.slot_type, s);
+        }
+      });
+      const equippedItemIds = new Set(Array.from(equippedMap.values()).map(s => s.item_id));
+
+      // 1. 渲染所有裝備部位欄位
+      const equipSlotGrid = document.getElementById("equipSlotGrid");
+      equipSlotGrid.innerHTML = Object.entries(EQUIP_SLOT_LABELS).map(([slotKey, label]) => {
+        const active = equippedMap.get(slotKey);
+        if (active) {
+          return `
+            <div class="sub-box">
+              <div class="sub-box-title">【${label}】${active.items.name}</div>
+              <div class="sub-box-desc">${active.items.description || "已穿戴中"}</div>
+              <button class="nav-btn" style="margin-top:6px; width:fit-content;" data-unequip-slot="${slotKey}">卸下裝備</button>
+            </div>
+          `;
+        }
+        return `
+          <div class="sub-box" style="opacity:0.78;">
+            <div class="sub-box-title">【${label}】空欄位</div>
+            <div class="sub-box-desc">尚未穿戴此部位裝備</div>
+          </div>
+        `;
+      }).join("");
+
+      equipSlotGrid.querySelectorAll("[data-unequip-slot]").forEach(btn => {
+        btn.addEventListener("click", async () => {
+          btn.disabled = true;
+          try {
+            await unequipSlot(currentTraveler.id, btn.dataset.unequipSlot);
+            showStatus("已卸下該部位裝備。", "success");
+            await renderAll();
+          } catch (err) {
+            showStatus(`卸下失敗：${err.message}`, "error");
+            btn.disabled = false;
+          }
+        });
+      });
+
+      // 2. 分類已解鎖的裝備與紀念品
+      const equipments = unlocks.filter(u => u.items && u.items.item_type === "equipment");
+      const collectibles = unlocks.filter(u => u.items && u.items.item_type === "collectible");
+
+      const equipmentGrid = document.getElementById("equipmentGrid");
+      document.getElementById("equipCount").textContent = `${equipments.length} 件`;
+      if (equipments.length === 0) {
+        equipmentGrid.innerHTML = `<div class="empty-tip" style="grid-column:1/-1;">目前尚未取得可穿戴裝備。</div>`;
+      } else {
+        equipmentGrid.innerHTML = equipments.map(u => {
+          const item = u.items;
+          const isEquipped = equippedItemIds.has(item.id);
+          const slotLabel = EQUIP_SLOT_LABELS[item.slot_type] || item.slot_type || "隨身飾品";
+          return `
+            <div class="sub-box">
+              <div class="sub-box-title">${item.name}</div>
+              <div class="sub-box-desc">部位：${slotLabel}</div>
+              <div class="sub-box-desc">${item.description || ""}</div>
+              <div class="sub-box-desc">來源：${item.source_text || u.source_story_id || "踏查獎勵"}</div>
+              <button
+                class="${isEquipped ? "nav-btn" : "primary-btn"}"
+                style="margin-top:6px; padding:6px 11px; font-size:0.8rem;"
+                data-equip-id="${item.id}"
+                ${isEquipped ? "disabled" : ""}
+              >
+                ${isEquipped ? "✓ 穿戴中" : "穿戴此裝備"}
+              </button>
+            </div>
+          `;
+        }).join("");
+
+        equipmentGrid.querySelectorAll("[data-equip-id]").forEach(btn => {
+          btn.addEventListener("click", async () => {
+            btn.disabled = true;
+            try {
+              await equipUnlockedItem(currentTraveler.id, btn.dataset.equipId);
+              showStatus("裝備穿戴成功！", "success");
+              await renderAll();
+            } catch (err) {
+              showStatus(`穿戴失敗：${err.message}`, "error");
+              btn.disabled = false;
+            }
+          });
+        });
+      }
+
+      const collectibleGrid = document.getElementById("collectibleGrid");
+      document.getElementById("collectibleCount").textContent = `${collectibles.length} 件`;
+      if (collectibles.length === 0) {
+        collectibleGrid.innerHTML = `<div class="empty-tip" style="grid-column:1/-1;">目前尚未取得紀念品，完成故事或特別劇情後會自動收錄至此。</div>`;
+      } else {
+        collectibleGrid.innerHTML = collectibles.map(u => {
+          const item = u.items;
+          return `
+            <div class="sub-box">
+              <div class="sub-box-title">${item.name}</div>
+              <div class="sub-box-desc">${item.description || ""}</div>
+              <div class="sub-box-desc">來源：${item.source_text || u.source_story_id || "故事紀念"}</div>
+              <div class="sub-box-desc">取得日期：${new Date(u.unlocked_at).toLocaleDateString("zh-TW")}</div>
+            </div>
+          `;
+        }).join("");
+      }
+    }
+
+    (async () => {
+      currentUser = await requireAuthenticatedUser();
+      if (!currentUser) return;
+
+      currentTraveler = await getMyTraveler(currentUser.id);
+      if (!currentTraveler) {
+        window.location.href = "./create-traveler.html";
+        return;
+      }
+
+      document.getElementById("travelerTag").textContent = `探索者：${currentTraveler.name}`;
+      await renderAll();
+    })();
+  </script>
+</body>
+</html>
