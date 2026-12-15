@@ -495,7 +495,7 @@ function handleDistrictClick(dName) {
     document.getElementById("dChip").textContent = `📍 ${cData.name} · ${dName}`;
     document.getElementById("dTitle").textContent = `${dName}（尚未新增踏查紀錄）`;
     document.getElementById("dSum").textContent = `此行政區已納入${cData.name}地圖，未來可在 TAIWAN_DB["${activeCountyKey}"].notes["${dName}"] 填入資料。`;
-    document.getElementById("dNote").textContent = "切換其他區域會停留在目前滑動位置；需回到預設視角請按上方「歸位」。";
+    document.getElementById("dNote").textContent = "需回到預設視角請按上方「歸位」。";
     dMediaBox.innerHTML = "";
   }
   drillBtn.classList.remove("show");
@@ -521,7 +521,7 @@ function backToTaiwan() {
 
   document.getElementById("brandSub").textContent = "TAIWAN DIORAMA · 莫蘭迪霧松綠與暖沙調和色譜";
   document.getElementById("mainTitle").textContent = "台灣全島群像（22 縣市）";
-  document.getElementById("subHint").textContent = "介紹頁開啟時切換區域保留滑動位置；點「歸位」回到預設位置與大小";
+  document.getElementById("subHint").textContent = "點「歸位」回到預設位置與大小";
   populateSelect();
 }
 
