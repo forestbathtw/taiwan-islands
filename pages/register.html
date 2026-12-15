@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>註冊探索者帳號｜台灣微縮群島</title>
+  <link rel="stylesheet" href="../css/auth.css" />
+</head>
+<body>
+  <main class="auth-card">
+    <div class="auth-top-nav">
+      <a class="back-home-link" href="../index.html">⬅ 返回微縮群島地圖</a>
+      <span class="brand-tag">NEW TRAVELER</span>
+    </div>
+
+    <div>
+      <h1 class="auth-title">註冊探索者帳號</h1>
+      <p class="auth-desc">每個帳號可建立一位專屬人物，用來保存旅途裝備、故事記憶與紀念品。</p>
+    </div>
+
+    <div id="statusMsg" class="status-msg" role="alert"></div>
+
+    <form id="registerForm" class="auth-form">
+      <div class="field-group">
+        <label for="email">電子信箱（Email）</label>
+        <input id="email" type="email" required autocomplete="email" placeholder="traveler@example.com" />
+      </div>
+
+      <div class="field-group">
+        <label for="password">設定密碼（至少 6 個字元）</label>
+        <input id="password" type="password" required minlength="6" autocomplete="new-password" placeholder="請輸入至少 6 碼密碼" />
+      </div>
+
+      <div class="field-group">
+        <label for="confirmPassword">再次確認密碼</label>
+        <input id="confirmPassword" type="password" required minlength="6" autocomplete="new-password" placeholder="請再次輸入相同密碼" />
+      </div>
+
+      <button id="submitBtn" class="submit-btn" type="submit">建立帳號</button>
+    </form>
+
+    <div class="auth-footer">
+      已經有帳號了？ <a href="./login.html">前往登入</a>
+    </div>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="../js/config.js"></script>
+  <script src="../js/auth.js"></script>
+  <script>
+    const registerForm = document.getElementById("registerForm");
+    const statusMsg = document.getElementById("statusMsg");
+    const submitBtn = document.getElementById("submitBtn");
+
+    function showStatus(text, type) {
+      statusMsg.textContent = text;
+      statusMsg.className = `status-msg show ${type}`;
+    }
+
+    registerForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const email = document.getElementById("email").value.trim();
+      const password = document.getElementById("password").value;
+      const confirmPassword = document.getElementById("confirmPassword").value;
+
+      if (password !== confirmPassword) {
+        showStatus("兩次輸入的密碼不一致，請重新確認。", "error");
+        return;
+      }
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = "建立帳號中...";
+      statusMsg.className = "status-msg";
+
+      try {
+        const data = await signUpWithEmail(email, password);
+        if (data.session && data.user) {
+          showStatus("帳號建立成功！正在前往建立專屬人物...", "success");
+          await redirectAfterLogin(data.user);
+        } else {
+          showStatus("註冊成功！請前往信箱點擊驗證信，驗證後即可登入建立人物。", "success");
+          submitBtn.textContent = "已送出驗證信";
+        }
+      } catch (err) {
+        showStatus(`註冊失敗：${err.message || "請稍後再試"}`, "error");
+        submitBtn.disabled = false;
+        submitBtn.textContent = "建立帳號";
+      }
+    });
+  </script>
+</body>
+</html>
