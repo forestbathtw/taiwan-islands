@@ -754,8 +754,8 @@
                   </g>
                 </g>
 
-                <!-- 【B. 穩定可見的純粹動物繪製群組】 -->
-                <g id="pureAnimalRigGroup" style="display:none;" transform="translate(120, 224) scale(1.25, 1.25)">
+                <!-- 【B. 純粹動物繪製群組】 -->
+                <g id="pureAnimalRigGroup" style="display:none;" transform="translate(120, 224) scale(1.22, 1.22)">
                   <g id="layerAnimalBackLimbs">
                     <path id="pathBackHindUpper" d="" fill="#1B191E" stroke="#0E0D10" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
                     <path id="pathBackHindLower" d="" fill="#1B191E" stroke="#0E0D10" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
@@ -842,7 +842,7 @@
           <div id="equippedTagsBox" class="equipped-tags"></div>
         </div>
         <div class="preview-hint" id="previewHintText">
-          已修復純動物四肢關節方向、輪廓生成與胸腔厚度乘數，確保動物畫面完整清晰。
+          V4.0 兔子專屬骨架與比例已重構，支援四視角與站立／伏地／坐姿／跳躍。
         </div>
       </section>
 
@@ -1151,7 +1151,7 @@
           </div>
           <div class="control-row">
             <label for="rngEarLength">耳朵大小</label>
-            <input id="rngEarLength" type="range" min="0.70" max="1.40" step="0.05" value="0.95" />
+            <input id="rngEarLength" type="range" min="0.70" max="1.45" step="0.05" value="0.95" />
             <span class="slider-val" id="valEarLength">95%</span>
           </div>
           <div class="control-row">
@@ -1239,10 +1239,11 @@
           <div class="control-row full-chips" id="animalPoseChips">
             <span>可用動作</span>
             <div class="option-chips">
-              <button type="button" class="chip-btn active" data-pose="stand">站立</button>
-              <button type="button" class="chip-btn" data-pose="stride">行走</button>
-              <button type="button" class="chip-btn" data-pose="crouch">伏地</button>
+              <button type="button" class="chip-btn active" data-pose="stand">自然站立</button>
+              <button type="button" class="chip-btn" data-pose="crouch">伏地警戒</button>
+              <button type="button" class="chip-btn" data-pose="sit">坐姿</button>
               <button type="button" class="chip-btn" data-pose="jump">跳躍</button>
+              <button type="button" class="chip-btn" data-pose="stride">行走</button>
               <button type="button" class="chip-btn" data-pose="wave">舉肢</button>
             </div>
           </div>
@@ -1252,7 +1253,6 @@
             <span>規劃中動作</span>
             <div class="option-chips">
               <button type="button" class="chip-btn planned-btn" disabled title="規劃中">奔跑（規劃中）</button>
-              <button type="button" class="chip-btn planned-btn" disabled title="規劃中">坐姿（規劃中）</button>
               <button type="button" class="chip-btn planned-btn" disabled title="規劃中">展翅／飛行（規劃中）</button>
               <button type="button" class="chip-btn planned-btn" disabled title="規劃中">爬行／游泳（規劃中）</button>
             </div>
@@ -1408,16 +1408,16 @@
       rabbit: {
         label: "兔子",
         skeleton: SKELETON_TYPES.QUADRUPED,
-        subLabel: "四足哺乳類（兔類初始比例・兔子）",
+        subLabel: "四足哺乳類（兔類專屬骨架・兔子）",
         fur: "#F3ECE4",
         mat: "fur",
         body: {
-          headLength: 1.14, headWidth: 1.08, muzzleLength: 0.88,
-          chestWidth: 1.00, chestDepth: 1.02, torsoLength: 0.94,
-          waistWidth: 0.98, pelvisWidth: 1.06,
-          frontLegLength: 0.82, hindLegLength: 1.16,
-          upperLimbThickness: 0.86, lowerLimbThickness: 0.96, pawSize: 0.96,
-          neckLength: 0.84, earLength: 1.38, tailLength: 0.60,
+          headLength: 1.12, headWidth: 1.04, muzzleLength: 0.78,
+          chestWidth: 0.94, chestDepth: 0.96, torsoLength: 1.02,
+          waistWidth: 0.92, pelvisWidth: 1.08,
+          frontLegLength: 0.78, hindLegLength: 1.18,
+          upperLimbThickness: 0.84, lowerLimbThickness: 0.94, pawSize: 0.96,
+          neckLength: 0.82, earLength: 1.38, tailLength: 0.55,
           eyeOffsetRatio: -0.14, noseScale: 0.82
         }
       }
@@ -1859,6 +1859,250 @@
       ].join(" ");
     }
 
+    // 細長兔耳輪廓（耳根到耳尖自然收窄，可指定左右傾角）
+    function buildRabbitEarPath(baseX, baseY, earLen, earWidth, tiltDeg) {
+      const rad = (tiltDeg * Math.PI) / 180;
+      const cos = Math.cos(rad);
+      const sin = Math.sin(rad);
+      const rot = (lx, ly) => ({
+        x: baseX + lx * cos - ly * sin,
+        y: baseY + lx * sin + ly * cos
+      });
+
+      const wBase = earWidth * 0.5;
+      const wMid = earWidth * 0.56;
+      const wTip = earWidth * 0.24;
+      const hMid = earLen * 0.52;
+      const hTip = earLen;
+
+      const p0L = rot(-wBase, 0);
+      const c1L = rot(-wMid, -hMid * 0.6);
+      const c2L = rot(-wTip, -hTip * 0.82);
+      const pTip = rot(0, -hTip);
+      const c2R = rot(wTip, -hTip * 0.82);
+      const c1R = rot(wMid, -hMid * 0.6);
+      const p0R = rot(wBase, 0);
+
+      return [
+        `M ${p0L.x.toFixed(1)} ${p0L.y.toFixed(1)}`,
+        `C ${c1L.x.toFixed(1)} ${c1L.y.toFixed(1)}, ${c2L.x.toFixed(1)} ${c2L.y.toFixed(1)}, ${pTip.x.toFixed(1)} ${pTip.y.toFixed(1)}`,
+        `C ${c2R.x.toFixed(1)} ${c2R.y.toFixed(1)}, ${c1R.x.toFixed(1)} ${c1R.y.toFixed(1)}, ${p0R.x.toFixed(1)} ${p0R.y.toFixed(1)} Z`
+      ].join(" ");
+    }
+
+    // 【兔子專屬解剖骨架與比例建構器】
+    function computeRabbitAnatomy(anim, poseKey, viewAngle) {
+      const L = 78 * toFiniteNumber(anim.torsoLength, 1.02);
+      const chestDepth = toFiniteNumber(anim.chestDepth, 0.96);
+      const H = 54 * chestDepth;
+      const chestW = toFiniteNumber(anim.chestWidth, 0.94);
+      const waistW = toFiniteNumber(anim.waistWidth, 0.92);
+      const pelvisW = toFiniteNumber(anim.pelvisWidth, 1.08);
+
+      const frontLegLen = 17 * toFiniteNumber(anim.frontLegLength, 0.78);
+      const hindLegLen = 26 * toFiniteNumber(anim.hindLegLength, 1.18);
+      const upperFrontThick = 5.4 * toFiniteNumber(anim.upperLimbThickness, 0.84);
+      const lowerFrontThick = 4.2 * toFiniteNumber(anim.lowerLimbThickness, 0.94);
+      const upperHindThick = 9.2 * toFiniteNumber(anim.upperLimbThickness, 0.84);
+      const lowerHindThick = 6.2 * toFiniteNumber(anim.lowerLimbThickness, 0.94);
+      const pawR = 5.8 * toFiniteNumber(anim.pawSize, 0.96);
+
+      const neckLen = 13 * toFiniteNumber(anim.neckLength, 0.82);
+      const headLen = 23 * toFiniteNumber(anim.headLength, 1.12);
+      const headW = 18 * toFiniteNumber(anim.headWidth, 1.04);
+      const muzzleLen = 8.5 * toFiniteNumber(anim.muzzleLength, 0.78);
+      const earLen = 24 * toFiniteNumber(anim.earLength, 1.38);
+      const earW = 8.2 * toFiniteNumber(anim.headWidth, 1.04);
+      const tailLen = 9 * toFiniteNumber(anim.tailLength, 0.55);
+      const eyeOffsetRatio = toFiniteNumber(anim.eyeOffsetRatio, -0.14);
+      const noseScale = toFiniteNumber(anim.noseScale, 0.82);
+
+      const isFront = viewAngle === "front";
+      const isBack = viewAngle === "back";
+      const is3Q = viewAngle === "threeQuarter";
+      const dirX = isBack ? -1.0 : 1.0;
+
+      // 依姿勢調整軀幹重心、前肢與發達後腿關節角度
+      let cgOffsetY = 0;
+      let fShAng = 88;
+      let fElAng = 92;
+      let hHipAng = 96;
+      let hKneeAng = 84;
+
+      if (poseKey === "crouch") {
+        // 伏地警戒：軀幹降低、頭部保持抬起、前肢支撐、後肢自然收折、尾巴在後
+        cgOffsetY = 10;
+        fShAng = 102;
+        fElAng = 72;
+        hHipAng = 62;
+        hKneeAng = 114;
+      } else if (poseKey === "sit") {
+        // 坐姿：前肢直立支撐、後肢坐穩下沉
+        cgOffsetY = 6;
+        fShAng = 90;
+        fElAng = 90;
+        hHipAng = 116;
+        hKneeAng = 56;
+      } else if (poseKey === "jump") {
+        // 跳躍：重心上提、前後肢伸展
+        cgOffsetY = -11;
+        fShAng = 56;
+        fElAng = 70;
+        hHipAng = 118;
+        hKneeAng = 82;
+      } else if (poseKey === "stride") {
+        cgOffsetY = -2;
+        fShAng = 66;
+        fElAng = 84;
+        hHipAng = 112;
+        hKneeAng = 94;
+      } else if (poseKey === "wave") {
+        cgOffsetY = -1;
+        fShAng = -38;
+        fElAng = -52;
+      }
+
+      const spanX = isFront ? 0.38 : (is3Q ? 0.76 : 1.0);
+      const chestCenter = { x: dirX * (L * 0.22 * spanX), y: -H * 0.04 + cgOffsetY };
+      const waistCenter = { x: dirX * (L * 0.02 * spanX), y: H * 0.02 + cgOffsetY };
+      const pelvisCenter = { x: -dirX * (L * 0.26 * spanX), y: -H * 0.03 + cgOffsetY };
+
+      const shoulder = { x: chestCenter.x, y: chestCenter.y - H * 0.14 };
+      const hip = { x: pelvisCenter.x, y: pelvisCenter.y - H * 0.10 };
+      const neckJoint = { x: shoulder.x + dirX * 2, y: shoulder.y - H * 0.22 };
+
+      const headLiftY = poseKey === "crouch" ? -4 : (poseKey === "sit" ? -5 : 0);
+      const headCenter = {
+        x: neckJoint.x + dirX * (isFront ? 0 : neckLen * 0.45),
+        y: neckJoint.y - neckLen * 0.65 + headLiftY
+      };
+
+      // 前肢關節：肩 -> 肘 -> 腕（正面視角左右分開不重疊）
+      const fSideOffset = isFront ? -dirX * 9 : 0;
+      const frontShoulder = { x: shoulder.x + fSideOffset, y: shoulder.y + 5 };
+      const frontElbow = jointPoint(frontShoulder.x, frontShoulder.y, frontLegLen * 0.52, fShAng);
+      const frontWrist = jointPoint(frontElbow.x, frontElbow.y, frontLegLen * 0.48, fElAng);
+
+      // 後肢關節：髖 -> 膝 -> 踝（發達後腿，正面視角左右分開）
+      const hSideOffset = isFront ? -dirX * 11 : 0;
+      const hindHip = { x: hip.x + hSideOffset, y: hip.y + 4 };
+      const hindKnee = jointPoint(hindHip.x, hindHip.y, hindLegLen * 0.54, hHipAng);
+      const hindAnkle = jointPoint(hindKnee.x, hindKnee.y, hindLegLen * 0.48, hKneeAng);
+
+      // 尾巴基點（身體後方）
+      const tailBase = { x: pelvisCenter.x - dirX * (L * 0.22), y: pelvisCenter.y - 2 };
+      const tailTip = { x: tailBase.x - dirX * (tailLen * 0.85), y: tailBase.y - tailLen * 0.35 };
+
+      const cRx = (isFront ? 18 : L * 0.22) * chestW;
+      const cRy = H * 0.32;
+      const chestPath = buildEllipseBezierPath(chestCenter.x, chestCenter.y, cRx, cRy);
+
+      const abRx = (isFront ? 19 : L * 0.25) * waistW;
+      const abRy = H * 0.31 * waistW;
+      const abdomenPath = buildEllipseBezierPath(waistCenter.x, waistCenter.y + 2, abRx, abRy);
+
+      const pRx = (isFront ? 19 : L * 0.23) * pelvisW;
+      const pRy = H * 0.35 * pelvisW;
+      const pelvisPath = buildEllipseBezierPath(pelvisCenter.x, pelvisCenter.y, pRx, pRy);
+
+      const bodyContourPath = buildEllipseBezierPath(
+        waistCenter.x,
+        waistCenter.y,
+        Math.max(abRx, cRx * 0.9 + pRx * 0.6),
+        Math.max(abRy, pRy)
+      );
+
+      const neckPath = buildLimbSegmentPath(neckJoint, headCenter, upperFrontThick * 0.95, headW * 0.46);
+
+      const tailPath = buildEllipseBezierPath(
+        (tailBase.x + tailTip.x) * 0.5,
+        (tailBase.y + tailTip.y) * 0.5,
+        tailLen * 0.58,
+        tailLen * 0.52
+      );
+
+      const hRx = isFront ? headW * 0.86 : headLen * 0.52;
+      const hRy = headW * 0.82;
+      const headPath = buildEllipseBezierPath(headCenter.x, headCenter.y, hRx, hRy);
+
+      const mCenterX = isFront ? headCenter.x : headCenter.x + dirX * (hRx * 0.58 + muzzleLen * 0.12);
+      const mCenterY = headCenter.y + hRy * 0.26;
+      const muzzlePath = buildEllipseBezierPath(
+        mCenterX,
+        mCenterY,
+        isFront ? muzzleLen * 0.78 : muzzleLen * 0.55,
+        headW * 0.36
+      );
+
+      // 兔子雙耳（細長耳根至耳尖）
+      let earFrontPath = "";
+      let earBackPath = "";
+      if (isFront || isBack) {
+        const lTilt = isBack ? 14 : -14;
+        const rTilt = isBack ? -14 : 14;
+        earFrontPath = buildRabbitEarPath(headCenter.x - hRx * 0.42, headCenter.y - hRy * 0.78, earLen, earW, lTilt);
+        earBackPath = buildRabbitEarPath(headCenter.x + hRx * 0.42, headCenter.y - hRy * 0.78, earLen, earW, rTilt);
+      } else {
+        earFrontPath = buildRabbitEarPath(headCenter.x - dirX * (hRx * 0.12), headCenter.y - hRy * 0.82, earLen, earW, -dirX * 16);
+        earBackPath = buildRabbitEarPath(headCenter.x - dirX * (hRx * 0.32), headCenter.y - hRy * 0.78, earLen * 0.95, earW * 0.92, -dirX * 26);
+      }
+
+      const depthShift = isFront ? 10 : -3.5;
+
+      const jointNodes = [
+        { label: "頭", x: headCenter.x, y: headCenter.y },
+        { label: "頸", x: neckJoint.x, y: neckJoint.y },
+        { label: "胸", x: chestCenter.x, y: chestCenter.y },
+        { label: "腰", x: waistCenter.x, y: waistCenter.y },
+        { label: "骨", x: pelvisCenter.x, y: pelvisCenter.y },
+        { label: "前肩", x: frontShoulder.x, y: frontShoulder.y },
+        { label: "前肘", x: frontElbow.x, y: frontElbow.y },
+        { label: "前腕", x: frontWrist.x, y: frontWrist.y },
+        { label: "後髖", x: hindHip.x, y: hindHip.y },
+        { label: "後膝", x: hindKnee.x, y: hindKnee.y },
+        { label: "後踝", x: hindAnkle.x, y: hindAnkle.y },
+        { label: "尾", x: tailBase.x, y: tailBase.y }
+      ];
+
+      return {
+        bodyContourPath,
+        chestPath,
+        abdomenPath,
+        pelvisPath,
+        neckPath,
+        tailPath,
+        headPath,
+        muzzlePath,
+        chestVPath: "",
+        earPath: earFrontPath,
+        earBackPath,
+        backFrontUpper: buildLimbSegmentPath({ x: frontShoulder.x + depthShift, y: frontShoulder.y }, { x: frontElbow.x + depthShift, y: frontElbow.y }, upperFrontThick * 0.92, lowerFrontThick * 0.92),
+        backFrontLower: buildLimbSegmentPath({ x: frontElbow.x + depthShift, y: frontElbow.y }, { x: frontWrist.x + depthShift, y: frontWrist.y }, lowerFrontThick * 0.92, lowerFrontThick * 0.85),
+        backHindUpper: buildLimbSegmentPath({ x: hindHip.x + depthShift, y: hindHip.y }, { x: hindKnee.x + depthShift, y: hindKnee.y }, upperHindThick * 0.95, lowerHindThick * 0.92),
+        backHindLower: buildLimbSegmentPath({ x: hindKnee.x + depthShift, y: hindKnee.y }, { x: hindAnkle.x + depthShift, y: hindAnkle.y }, lowerHindThick * 0.92, lowerHindThick * 0.85),
+        frontFrontUpper: buildLimbSegmentPath(frontShoulder, frontElbow, upperFrontThick, lowerFrontThick),
+        frontFrontLower: buildLimbSegmentPath(frontElbow, frontWrist, lowerFrontThick, lowerFrontThick * 0.88),
+        frontHindUpper: buildLimbSegmentPath(hindHip, hindKnee, upperHindThick, lowerHindThick),
+        frontHindLower: buildLimbSegmentPath(hindKnee, hindAnkle, lowerHindThick, lowerHindThick * 0.9),
+        pawFrontR: buildBearPawPath(frontWrist, pawR, dirX),
+        pawHindR: buildBearPawPath(hindAnkle, pawR * 1.15, dirX),
+        pawRimLight: `M ${(hindAnkle.x + dirX * pawR * 1.2).toFixed(1)} ${(hindAnkle.y + pawR * 0.2).toFixed(1)} L ${(hindAnkle.x + dirX * pawR * 1.2).toFixed(1)} ${(hindAnkle.y + pawR * 0.72).toFixed(1)}`,
+        nosePos: {
+          x: isFront ? mCenterX : mCenterX + dirX * (muzzleLen * 0.42),
+          y: mCenterY - headW * 0.08
+        },
+        noseRx: 3.6 * noseScale,
+        noseRy: 2.6 * noseScale,
+        eyePos: {
+          x: isFront ? headCenter.x - hRx * 0.36 : headCenter.x + dirX * (hRx * 0.34),
+          y: headCenter.y + hRy * eyeOffsetRatio
+        },
+        runePos: { x: headCenter.x, y: headCenter.y - hRy * 0.48 },
+        abdomenAoPath: `M ${(waistCenter.x - abRx * 0.85).toFixed(1)} ${(waistCenter.y + abRy * 0.65).toFixed(1)} Q ${waistCenter.x.toFixed(1)} ${(waistCenter.y + abRy * 1.25).toFixed(1)}, ${(waistCenter.x + abRx * 0.85).toFixed(1)} ${(waistCenter.y + abRy * 0.65).toFixed(1)} Z`,
+        jointNodes
+      };
+    }
+
     function computeQuadrupedAnatomy(anim, poseKey, viewAngle) {
       const L = 82 * toFiniteNumber(anim.torsoLength, 0.98);
       const chestDepth = toFiniteNumber(anim.chestDepth, 1.24);
@@ -1904,6 +2148,12 @@
         fLowerAng = 68;
         hUpperAng = 66;
         hLowerAng = 112;
+      } else if (poseKey === "sit") {
+        cgOffsetY = 6;
+        fUpperAng = 90;
+        fLowerAng = 90;
+        hUpperAng = 114;
+        hLowerAng = 60;
       } else if (poseKey === "jump") {
         cgOffsetY = -10;
         fUpperAng = 54;
@@ -1948,7 +2198,6 @@
       const tailEnd = { x: tailStart.x - dirX * (tailLen * 0.85), y: tailStart.y - tailLen * 0.58 };
 
       const cHalfW = (isProfileLike ? L * 0.24 : 22) * chestW;
-      // 胸腔高度單次乘以 chestDepth 基準高度 H，避免重複相乘放大
       const cHalfH = H * 0.35;
       const chestPath = buildEllipseBezierPath(xChest, yChest, cHalfW, cHalfH);
 
@@ -2032,6 +2281,7 @@
         muzzlePath,
         chestVPath,
         earPath,
+        earBackPath: earPath,
         backFrontUpper: buildLimbSegmentPath({ x: fShoulder.x + depthOffset, y: fShoulder.y }, { x: fElbow.x + depthOffset, y: fElbow.y }, upperThick * 0.92, lowerThick * 0.92),
         backFrontLower: buildLimbSegmentPath({ x: fElbow.x + depthOffset, y: fElbow.y }, { x: fWrist.x + depthOffset, y: fWrist.y }, lowerThick * 0.92, lowerThick * 0.85),
         backHindUpper: buildLimbSegmentPath({ x: hHip.x + depthOffset, y: hHip.y }, { x: hKnee.x + depthOffset, y: hKnee.y }, upperThick * 1.02, lowerThick * 0.95),
@@ -2057,6 +2307,14 @@
         abdomenAoPath: `M ${(xAbdomen - abHalfW * 0.88).toFixed(1)} ${(yAbdomen + abHalfH * 0.68).toFixed(1)} Q ${xAbdomen.toFixed(1)} ${(yAbdomen + abHalfH * 1.28).toFixed(1)}, ${(xAbdomen + abHalfW * 0.88).toFixed(1)} ${(yAbdomen + abHalfH * 0.68).toFixed(1)} Z`,
         jointNodes
       };
+    }
+
+    // 物種專屬骨架路由（第一階段先獨立兔子骨架，其餘物種沿用既有四足骨架）
+    function computeAnimalAnatomyBySpecies(speciesKey, anim, poseKey, viewAngle) {
+      if (speciesKey === "rabbit") {
+        return computeRabbitAnatomy(anim, poseKey, viewAngle);
+      }
+      return computeQuadrupedAnatomy(anim, poseKey, viewAngle);
     }
 
     const EYE_CONFIGS = {
@@ -2111,9 +2369,10 @@
 
     const POSE_CONFIGS = {
       stand:  { label: "自然站立", bodyY: 0,   spine: 0,  headTilt: 0,  shL: 4,   elL: -6,  shR: -4,   elR: 6,   hipL: 0,   kneeL: 0,  hipR: 0,   kneeR: 0,  handType: "normal", shadowRx: 58, shadowOp: 1.0 },
-      stride: { label: "邁步走動", bodyY: -2,  spine: 3,  headTilt: 0,  shL: -22, elL: -18, shR: 24,   elR: -24, hipL: 18,  kneeL: -16,hipR: -20, kneeR: 22, handType: "normal", shadowRx: 62, shadowOp: 0.95 },
       crouch: { label: "伏地警戒", bodyY: 16,  spine: 8,  headTilt: -5, shL: 28,  elL: -48, shR: -32,  elR: -12, hipL: -34, kneeL: 64, hipR: 26,  kneeR: -54,handType: "normal", shadowRx: 64, shadowOp: 1.1 },
-      jump:   { label: "躍起歡呼", bodyY: -16, spine: 0,  headTilt: -3, shL: 148, elL: 16,  shR: -148, elR: -16, hipL: -14, kneeL: 26, hipR: 16,  kneeR: -28,handType: "normal", shadowRx: 40, shadowOp: 0.65 },
+      sit:    { label: "坐姿",     bodyY: 10,  spine: -2, headTilt: 0,  shL: 6,   elL: -12, shR: -6,   elR: 12,  hipL: -28, kneeL: 54, hipR: -28, kneeR: 54, handType: "normal", shadowRx: 56, shadowOp: 1.05 },
+      jump:   { label: "跳躍",     bodyY: -16, spine: 0,  headTilt: -3, shL: 148, elL: 16,  shR: -148, elR: -16, hipL: -14, kneeL: 26, hipR: 16,  kneeR: -28,handType: "normal", shadowRx: 40, shadowOp: 0.65 },
+      stride: { label: "邁步走動", bodyY: -2,  spine: 3,  headTilt: 0,  shL: -22, elL: -18, shR: 24,   elR: -24, hipL: 18,  kneeL: -16,hipR: -20, kneeR: 22, handType: "normal", shadowRx: 62, shadowOp: 0.95 },
       wave:   { label: "舉肢致意", bodyY: 0,   spine: -2, headTilt: -5, shL: 8,   elL: -10, shR: -115, elR: -32, hipL: 0,   kneeL: 0,  hipR: 0,   kneeR: 0,  handType: "normal", shadowRx: 56, shadowOp: 1.0 }
     };
 
@@ -2354,16 +2613,16 @@
 
       if (isFullAnimal) {
         if (pureAnimalGroup) {
-          pureAnimalGroup.setAttribute("transform", "translate(120, 224) scale(1.22, 1.22)");
+          pureAnimalGroup.setAttribute("transform", "translate(120, 224) scale(1.18, 1.18)");
         }
 
-        const anat = computeQuadrupedAnatomy(anim, poseKey, angle);
+        const anat = computeAnimalAnatomyBySpecies(id.species, anim, poseKey, angle);
         const furCol = app.fur.color || "#262428";
         const glowCol = app.specialEffects.spiritGlow || "#5EEAD4";
 
         const setD = (idName, dVal) => {
           const node = getEl(idName);
-          if (node) node.setAttribute("d", dVal);
+          if (node) node.setAttribute("d", dVal || "");
         };
         const setFill = (idName, fillVal) => {
           const node = getEl(idName);
@@ -2386,9 +2645,9 @@
 
         const chestVEl = getEl("pathBearChestV");
         if (chestVEl) {
-          const showChestV = id.species === "blackBear" && !isBack;
+          const showChestV = id.species === "blackBear" && !isBack && Boolean(anat.chestVPath);
           chestVEl.style.display = showChestV ? "block" : "none";
-          chestVEl.setAttribute("d", anat.chestVPath);
+          chestVEl.setAttribute("d", anat.chestVPath || "");
         }
 
         setD("pathAnimalAbdomen", anat.abdomenPath);
@@ -2399,7 +2658,7 @@
         setD("pathAnimalNeck", anat.neckPath);
         setFill("pathAnimalNeck", furCol);
 
-        setD("pathAnimalEarBack", anat.earPath);
+        setD("pathAnimalEarBack", anat.earBackPath || anat.earPath);
         setD("pathAnimalEarFront", anat.earPath);
         setFill("pathAnimalEarFront", furCol);
 
@@ -3091,7 +3350,7 @@
           studioState.appearance.materials.surfaceType = profile.mat;
           studioState.appearance.specialEffects.runeStyle = pick(["mountain", "wave", "star", "leaf", "none"]);
           studioState.appearance.specialEffects.spiritGlow = pick(["#5EEAD4", "#FBBF24", "#7DD3FC", "#F9A8D4", "#C4B5FD"]);
-          studioState.animation.current = pick(Object.keys(POSE_CONFIGS));
+          studioState.animation.current = pick(["stand", "crouch", "sit", "jump", "stride", "wave"]);
         } else {
           const nextMode = pick(["male", "female", "animalize"]);
           studioState.identity.characterType = nextMode;
