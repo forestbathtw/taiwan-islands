@@ -3,178 +3,120 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>我的探索者檔案｜台灣微縮群島</title>
+  <title>探索者個人檔案｜台灣微縮群島</title>
   <link rel="stylesheet" href="../css/traveler.css" />
   <style>
-    /* 【背包分類篩選列與裝備操作按鈕樣式】不影響原本 traveler.css 既有版面 */
-    .filter-tabs {
-      display: inline-flex;
-      gap: 6px;
-      flex-wrap: wrap;
-      align-items: center;
-    }
-    .filter-tab-btn {
-      padding: 4px 10px;
-      border-radius: 999px;
-      border: 1px solid var(--border-soft, #cbd5e1);
-      background: transparent;
-      color: inherit;
-      font-size: 0.78rem;
-      cursor: pointer;
-      transition: all 0.15s ease;
-    }
-    .filter-tab-btn.active {
-      background: #2f5d50;
-      color: #fff;
-      border-color: #2f5d50;
-      font-weight: 600;
-    }
-    .slot-row-head {
+    .profile-hero-card {
       display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
+      flex-direction: column;
+      gap: 14px;
     }
-    .equip-controls {
-      margin-top: 8px;
+    .profile-top-split {
+      display: grid;
+      grid-template-columns: 168px 1fr;
+      gap: 16px;
+      align-items: center;
+    }
+    .profile-avatar-box {
+      width: 168px;
+      height: 168px;
+      border-radius: 16px;
+      background: radial-gradient(circle at 30% 20%, #F8FBF9 0%, #DCEAE4 58%, #B6CCC3 100%);
+      border: 1px solid var(--border-soft, #cbd5e1);
       display: flex;
-      gap: 6px;
       align-items: center;
-      flex-wrap: wrap;
-    }
-    .slot-picker {
-      padding: 4px 8px;
-      border-radius: 8px;
-      border: 1px solid var(--border-soft, #cbd5e1);
-      background: transparent;
-      color: inherit;
-      font-size: 0.78rem;
-    }
-    .equip-action-btn {
-      padding: 5px 12px;
-      border-radius: 8px;
-      border: 1px solid #2f5d50;
-      background: #2f5d50;
-      color: #fff;
-      font-size: 0.8rem;
-      cursor: pointer;
-      transition: opacity 0.15s ease;
-    }
-    .equip-action-btn.is-equipped {
-      background: transparent;
-      color: #2f5d50;
-      font-weight: 600;
-    }
-    .equip-action-btn:disabled,
-    .unequip-mini-btn:disabled {
-      opacity: 0.5;
-      cursor: not-allowed;
-    }
-    .unequip-mini-btn {
-      padding: 3px 9px;
-      border-radius: 6px;
-      border: 1px solid var(--border-soft, #cbd5e1);
-      background: transparent;
-      color: inherit;
-      font-size: 0.75rem;
-      cursor: pointer;
+      justify-content: center;
+      overflow: hidden;
       flex-shrink: 0;
     }
-    .unequip-mini-btn:hover {
-      border-color: #b91c1c;
-      color: #b91c1c;
+    .profile-avatar-box svg {
+      width: 100%;
+      height: 100%;
+    }
+    .profile-meta-col {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      min-width: 0;
+    }
+    .profile-actions-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 2px;
+    }
+    .profile-bio-banner {
+      width: 100%;
+      padding: 10px 14px;
+      border-radius: 12px;
+      background: rgba(241, 245, 249, 0.9);
+      border: 1px solid var(--border-soft, #cbd5e1);
+      font-size: 0.9rem;
+      color: var(--ink, #13293D);
+    }
+
+    @media (max-width: 640px) {
+      .profile-top-split {
+        grid-template-columns: 120px 1fr;
+        gap: 12px;
+      }
+      .profile-avatar-box {
+        width: 120px;
+        height: 120px;
+      }
+      .profile-actions-row .nav-btn,
+      .profile-actions-row .primary-btn {
+        font-size: 0.8rem;
+        padding: 7px 10px;
+      }
     }
   </style>
 </head>
 <body>
   <div class="page-wrap">
-    <!-- 【頂部導覽列】返回地圖、前往外觀建模工坊、前往完整裝備櫃與登出 -->
     <header class="top-bar" style="flex-wrap:wrap; gap:8px;">
       <div class="nav-links">
         <a class="nav-btn" href="../index.html">⬅ 返回微縮群島地圖</a>
-        <a class="nav-btn" href="./avatar-studio.html">🧍 外觀與五官建模工坊</a>
-        <a class="nav-btn" href="./collection.html">🎒 裝備與收藏櫃</a>
+        <a class="nav-btn" href="./avatar-studio.html">🎨 外觀與五官建模工坊</a>
+        <a class="nav-btn" href="./inventory.html">🎒 裝備與收藏櫃</a>
       </div>
-      <button id="logoutBtn" class="logout-btn" type="button">登出</button>
+      <button id="logoutBtn" class="danger-btn" type="button">登出</button>
     </header>
 
-    <!-- 【探索者基本資料卡片】顯示頭像、名稱、信箱、自我介紹、建模入口與編輯表單 -->
-    <section class="panel-card">
-      <div class="profile-header" style="flex-wrap:wrap; gap:10px;">
-        <div id="avatarBox" class="avatar-circle">🧭</div>
-        <div class="profile-meta">
-          <span class="private-badge">🔒 僅限本人檢視 · 私人探索者檔案</span>
-          <h1 id="travelerName" class="profile-name">載入中...</h1>
-          <div id="accountEmail" style="font-size:0.78rem; color:var(--muted);"></div>
-        </div>
-        <div style="display:flex; gap:8px; flex-wrap:wrap;">
-          <a class="nav-btn" href="./avatar-studio.html">🎨 調整五官與身形</a>
-          <button id="toggleEditBtn" class="nav-btn" type="button">✏️ 編輯人物資料</button>
+    <div id="statusMsg" class="status-msg" role="alert"></div>
+
+    <section class="panel-card profile-hero-card" id="profileCard" style="display:none;">
+      <div class="profile-top-split">
+        <div class="profile-avatar-box" id="profileAvatarWrap"></div>
+        <div class="profile-meta-col">
+          <div>
+            <span class="badge-pill">🔒 僅限本人檢視・私人探索者檔案</span>
+          </div>
+          <h1 id="travelerName" style="margin:2px 0;">探索者</h1>
+          <div class="muted" id="travelerEmail" style="font-size:0.86rem; word-break:break-all;"></div>
+          <div class="profile-actions-row">
+            <a class="primary-btn" href="./avatar-studio.html">🎨 調整五官與身形</a>
+            <a class="nav-btn" href="./edit-traveler.html">✏️ 編輯人物資料</a>
+          </div>
         </div>
       </div>
-
-      <p id="travelerBio" class="profile-bio">尚未填寫人物介紹。</p>
-      <div id="statusMsg" class="status-msg" role="alert"></div>
-
-      <form id="editForm" style="display:none; flex-direction:column; gap:12px; padding-top:8px; border-top:1px solid var(--border-soft);">
-        <div class="field-group">
-          <label for="editName">人物名稱 *</label>
-          <input id="editName" type="text" required maxlength="30" />
-        </div>
-        <div class="field-group">
-          <label for="editAvatar">人物頭像網址</label>
-          <input id="editAvatar" type="url" placeholder="https://..." />
-        </div>
-        <div class="field-group">
-          <label for="editBio">人物介紹</label>
-          <textarea id="editBio" maxlength="300"></textarea>
-        </div>
-        <div style="display:flex; gap:8px;">
-          <button id="saveEditBtn" class="primary-btn" type="submit">儲存修改</button>
-          <button id="cancelEditBtn" class="nav-btn" type="button">取消</button>
-        </div>
-      </form>
+      <div class="profile-bio-banner" id="travelerBio">尚未填寫人物介紹</div>
     </section>
 
-    <!-- 【雙欄區塊】左側目前穿戴裝備欄（含快速卸下）、右側故事完成紀錄 -->
-    <div class="grid-two">
-      <section class="panel-card">
-        <div class="section-title">
-          <span>🎒 目前穿戴裝備欄</span>
-          <a class="nav-btn" href="./collection.html">完整裝備櫃 →</a>
-        </div>
-        <div id="slotList" class="slot-list">
-          <div class="empty-tip">尚未穿戴任何裝備。</div>
-        </div>
-      </section>
-
-      <section class="panel-card">
-        <div class="section-title">
-          <span>📖 故事完成紀錄</span>
-          <span id="storyCount" style="font-size:0.78rem; color:var(--muted);">0 篇</span>
-        </div>
-        <div id="storyList" class="story-list">
-          <div class="empty-tip">尚未有完成的故事紀錄，閱讀故事或完成任務即可留下足跡。</div>
-        </div>
-      </section>
-    </div>
-
-    <!-- 【個人收藏櫃區塊】支援「全部 / 裝備 / 紀念品」分類篩選與直接穿戴／卸下 -->
-    <section class="panel-card">
-      <div class="section-title" style="flex-wrap:wrap; gap:8px;">
-        <div style="display:flex; align-items:center; gap:8px;">
-          <span>🏺 個人收藏櫃（紀念品與裝備）</span>
-          <span id="unlockCount" style="font-size:0.78rem; color:var(--muted);">0 件</span>
-        </div>
-        <div id="collectionFilterTabs" class="filter-tabs" role="tablist" aria-label="收藏分類篩選">
-          <button type="button" class="filter-tab-btn active" data-filter="all">全部</button>
-          <button type="button" class="filter-tab-btn" data-filter="equipment">裝備</button>
-          <button type="button" class="filter-tab-btn" data-filter="souvenir">紀念品</button>
-        </div>
+    <section class="panel-card" id="equipmentCard" style="display:none;">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+        <h2 style="margin:0;">🎒 目前穿戴裝備欄</h2>
+        <a class="nav-btn" href="./inventory.html">完整裝備櫃 →</a>
       </div>
-      <div id="unlockGrid" class="item-grid">
-        <div class="empty-tip" style="grid-column:1/-1;">收藏櫃目前空空的，完成故事或特別劇情後可獲得紀念品。</div>
+      <div id="equippedList" class="equip-grid" style="margin-top:12px;"></div>
+    </section>
+
+    <section class="panel-card" id="storyCard" style="display:none;">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <h2 style="margin:0;">📖 故事完成紀錄</h2>
+        <span class="muted" id="storyCount">0 篇</span>
       </div>
+      <div id="storyList" class="story-list" style="margin-top:12px;"></div>
     </section>
   </div>
 
@@ -183,291 +125,124 @@
   <script src="../js/auth.js"></script>
   <script src="../js/traveler.js"></script>
   <script>
-    // 【全域狀態管理】保存當前登入帳號、旅人資料、完整狀態與目前背包篩選分類
-    let currentUser = null;
-    let currentTraveler = null;
-    let currentFullState = null;
-    let currentFilter = "all";
-    let isUpdatingEquip = false;
-
-    const statusMsg = document.getElementById("statusMsg");
-    const editForm = document.getElementById("editForm");
-
-    // 【顯示提示訊息】顯示操作成功或錯誤訊息並於 3.5 秒後自動淡出
     function showStatus(text, type) {
-      statusMsg.textContent = text;
-      statusMsg.className = `status-msg show ${type}`;
-      clearTimeout(showStatus._timer);
-      showStatus._timer = setTimeout(() => {
-        statusMsg.classList.remove("show");
-      }, 3500);
+      const el = document.getElementById("statusMsg");
+      el.textContent = text;
+      el.className = `status-msg show ${type}`;
     }
 
-    // 【渲染旅人標頭資訊】更新人物名稱、自我介紹與大頭貼（未設定自訂頭像時依已儲存性別顯示預設圖示）
-    function renderTravelerHeader(t) {
-      document.getElementById("travelerName").textContent = t.name;
-      document.getElementById("travelerBio").textContent = t.bio || "尚未填寫人物介紹。";
-      const avatarBox = document.getElementById("avatarBox");
-      if (t.avatar_url) {
-        avatarBox.innerHTML = `<img src="${t.avatar_url}" alt="${t.name}" style="width:100%;height:100%;object-fit:cover;" />`;
-      } else {
-        const isFemale = t.appearance && t.appearance.gender === "female";
-        avatarBox.textContent = isFemale ? "👧" : "🧭";
-      }
-    }
+    function renderProfileAvatarSvg(appData) {
+      const app = appData && typeof appData === "object" ? appData : {};
+      const id = app.identity && typeof app.identity === "object" ? app.identity : {};
+      const f = app.face && typeof app.face === "object" ? app.face : {};
+      const e = app.eyes && typeof app.eyes === "object" ? app.eyes : {};
+      const h = app.hair && typeof app.hair === "object" ? app.hair : {};
+      const sk = app.skin && typeof app.skin === "object" ? app.skin : {};
 
-    // 【取得可用裝備槽位名稱清單】優先讀取資料庫既有槽位，若無則提供預設槽位
-    function getAvailableSlotTypes() {
-      const existing = (currentFullState?.equipmentSlots || []).map(s => s.slot_type).filter(Boolean);
-      const baseSlots = ["head", "hand", "back", "accessory"];
-      return Array.from(new Set([...existing, ...baseSlots]));
-    }
+      const mode = id.characterType || app.characterMode || "male";
+      const skinColor = sk.color || app.skinColor || "#F3D2B3";
+      const hairColor = h.color || app.hairColor || "#3A322C";
+      const eyeColor = e.color || app.eyeColor || "#2C3E50";
+      const isFemale = mode === "female";
 
-    // 【渲染目前穿戴裝備欄】顯示已穿戴裝備與「卸下」按鈕，點擊即可快速解除該槽位裝備
-    function renderEquippedSlots() {
-      const slotList = document.getElementById("slotList");
-      const activeSlots = (currentFullState?.equipmentSlots || []).filter(s => s.items);
-
-      if (activeSlots.length === 0) {
-        slotList.innerHTML = `<div class="empty-tip">尚未穿戴任何裝備，可從下方收藏櫃選擇裝備穿戴。</div>`;
-        return;
+      if (mode === "animal") {
+        const sp = id.species || app.species || "blackBear";
+        const furColor = app.fur?.color || app.furColor || "#2B2827";
+        const isBear = sp === "blackBear";
+        return `<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="38" cy="40" r="12" fill="${furColor}" stroke="#1E293B" stroke-width="2" />
+          <circle cx="82" cy="40" r="12" fill="${furColor}" stroke="#1E293B" stroke-width="2" />
+          <ellipse cx="60" cy="66" rx="34" ry="30" fill="${furColor}" stroke="#1E293B" stroke-width="2" />
+          ${isBear ? `<path d="M 42 78 L 60 92 L 78 78 L 74 84 L 60 96 L 46 84 Z" fill="#F8FAFC" />` : ""}
+          <circle cx="48" cy="60" r="4" fill="#FFFFFF" /><circle cx="48.5" cy="60" r="2.2" fill="#0F172A" />
+          <circle cx="72" cy="60" r="4" fill="#FFFFFF" /><circle cx="72.5" cy="60" r="2.2" fill="#0F172A" />
+          <ellipse cx="60" cy="70" rx="10" ry="7" fill="#FFF8F0" opacity="0.85" />
+          <circle cx="60" cy="67" r="2.5" fill="#0F172A" />
+        </svg>`;
       }
 
-      slotList.innerHTML = activeSlots.map(s => `
-        <div class="sub-box">
-          <div class="slot-row-head">
-            <div class="sub-box-title">【${s.slot_type}】${s.items.name}</div>
-            <button
-              type="button"
-              class="unequip-mini-btn"
-              data-action="unequip-slot"
-              data-slot="${s.slot_type}"
-              ${isUpdatingEquip ? "disabled" : ""}
-            >卸下</button>
-          </div>
-          <div class="sub-box-desc">${s.items.description || ""}</div>
-        </div>
-      `).join("");
+      return `<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+        <path d="M 32 110 C 32 88 44 82 60 82 C 76 82 88 88 88 110 Z" fill="${isFemale ? "#7B9E89" : "#52796F"}" stroke="#2F4842" stroke-width="2" />
+        <rect x="53" y="68" width="14" height="16" rx="5" fill="${skinColor}" />
+        <ellipse cx="60" cy="52" rx="24" ry="27" fill="${skinColor}" stroke="#C9A282" stroke-width="1.8" />
+        <circle cx="50" cy="52" r="4" fill="${eyeColor}" /><circle cx="70" cy="52" r="4" fill="${eyeColor}" />
+        <path d="M 54 64 Q 60 68 66 64" fill="none" stroke="#9E5A4C" stroke-width="2" stroke-linecap="round" />
+        <path d="M 36 48 C 36 22 84 22 84 48 C 76 34 44 34 36 48 Z" fill="${hairColor}" />
+      </svg>`;
     }
 
-    // 【渲染個人收藏櫃】依目前分類（全部／裝備／紀念品）過濾並顯示穿戴／卸下互動按鈕
-    function renderCollectionGrid() {
-      const unlockGrid = document.getElementById("unlockGrid");
-      const allUnlocks = currentFullState?.unlocks || [];
-      const equippedSlots = currentFullState?.equipmentSlots || [];
-      const availableSlots = getAvailableSlotTypes();
-
-      const equippedMap = new Map();
-      equippedSlots.forEach(s => {
-        if (s.items) {
-          equippedMap.set(String(s.items.id || s.item_id), s.slot_type);
-        }
-      });
-
-      const emptySlotObj = equippedSlots.find(s => !s.items);
-      const defaultTargetSlot = emptySlotObj ? emptySlotObj.slot_type : availableSlots[0];
-
-      const filtered = allUnlocks.filter(u => {
-        const type = u.items?.item_type || "souvenir";
-        if (currentFilter === "equipment") return type === "equipment";
-        if (currentFilter === "souvenir") return type !== "equipment";
-        return true;
-      });
-
-      document.getElementById("unlockCount").textContent = `${filtered.length} / ${allUnlocks.length} 件`;
-
-      if (allUnlocks.length === 0) {
-        unlockGrid.innerHTML = `<div class="empty-tip" style="grid-column:1/-1;">收藏櫃目前空空的，完成故事或特別劇情後可獲得紀念品。</div>`;
-        return;
-      }
-
-      if (filtered.length === 0) {
-        unlockGrid.innerHTML = `<div class="empty-tip" style="grid-column:1/-1;">此分類目前尚無收藏道具。</div>`;
-        return;
-      }
-
-      unlockGrid.innerHTML = filtered.map(u => {
-        const item = u.items || {};
-        const itemId = String(item.id || u.item_id);
-        const isEquip = item.item_type === "equipment";
-        const equippedSlot = equippedMap.get(itemId);
-        const isEquipped = Boolean(equippedSlot);
-        const typeTag = isEquip ? (isEquipped ? `裝備 · 已穿戴於 ${equippedSlot}` : "裝備") : "紀念品";
-
-        let actionControlsHtml = "";
-        if (isEquip) {
-          if (isEquipped) {
-            actionControlsHtml = `
-              <div class="equip-controls">
-                <button
-                  type="button"
-                  class="equip-action-btn is-equipped"
-                  data-action="unequip-item"
-                  data-item-id="${itemId}"
-                  data-slot="${equippedSlot}"
-                  ${isUpdatingEquip ? "disabled" : ""}
-                >卸下（穿戴中）</button>
-              </div>
-            `;
-          } else {
-            actionControlsHtml = `
-              <div class="equip-controls">
-                <select class="slot-picker" data-slot-select="${itemId}" ${isUpdatingEquip ? "disabled" : ""}>
-                  ${availableSlots.map(st => `<option value="${st}" ${st === defaultTargetSlot ? "selected" : ""}>槽位：${st}</option>`).join("")}
-                </select>
-                <button
-                  type="button"
-                  class="equip-action-btn"
-                  data-action="equip-item"
-                  data-item-id="${itemId}"
-                  data-default-slot="${defaultTargetSlot}"
-                  ${isUpdatingEquip ? "disabled" : ""}
-                >穿戴</button>
-              </div>
-            `;
-          }
-        }
-
-        return `
-          <div class="sub-box">
-            <div class="sub-box-title">${item.name || u.item_id}（${typeTag}）</div>
-            <div class="sub-box-desc">${item.description || ""}</div>
-            <div class="sub-box-desc">領取時間：${new Date(u.unlocked_at).toLocaleDateString("zh-TW")}</div>
-            ${actionControlsHtml}
-          </div>
-        `;
-      }).join("");
-    }
-
-    // 【統一處理穿戴與卸下動作】呼叫 updateEquipmentSlot 寫入 Supabase 並同步重繪畫面
-    async function handleEquipmentToggle(slotType, nextItemId, labelText) {
-      if (isUpdatingEquip || !currentTraveler) return;
-      isUpdatingEquip = true;
-      renderEquippedSlots();
-      renderCollectionGrid();
-
-      try {
-        await updateEquipmentSlot(currentTraveler.id, slotType, nextItemId);
-        currentFullState = await fetchTravelerFullState(currentTraveler.id);
-        showStatus(labelText, "success");
-      } catch (err) {
-        showStatus(`裝備狀態更新失敗：${err.message}`, "error");
-      } finally {
-        isUpdatingEquip = false;
-        renderEquippedSlots();
-        renderCollectionGrid();
-      }
-    }
-
-    // 【登出按鈕事件】登出帳號並導回登入頁
     document.getElementById("logoutBtn").addEventListener("click", async () => {
       await signOutUser();
-      window.location.href = "./login.html";
+      window.location.href = "../index.html";
     });
 
-    // 【切換編輯表單顯示】展開或收合人物資料編輯表單並預填目前內容
-    document.getElementById("toggleEditBtn").addEventListener("click", () => {
-      if (!currentTraveler) return;
-      document.getElementById("editName").value = currentTraveler.name;
-      document.getElementById("editAvatar").value = currentTraveler.avatar_url || "";
-      document.getElementById("editBio").value = currentTraveler.bio || "";
-      editForm.style.display = editForm.style.display === "none" ? "flex" : "none";
-    });
-
-    // 【取消編輯事件】隱藏人物資料編輯表單
-    document.getElementById("cancelEditBtn").addEventListener("click", () => {
-      editForm.style.display = "none";
-    });
-
-    // 【送出人物資料修改】儲存名稱、頭像與自我介紹至 Supabase
-    editForm.addEventListener("submit", async (e) => {
-      e.preventDefault();
-      if (!currentTraveler) return;
-      const saveBtn = document.getElementById("saveEditBtn");
-      saveBtn.disabled = true;
-      try {
-        currentTraveler = await updateTravelerProfile(currentTraveler.id, {
-          name: document.getElementById("editName").value,
-          avatarUrl: document.getElementById("editAvatar").value,
-          bio: document.getElementById("editBio").value
-        });
-        renderTravelerHeader(currentTraveler);
-        editForm.style.display = "none";
-        showStatus("人物資料已更新。", "success");
-      } catch (err) {
-        showStatus(`更新失敗：${err.message}`, "error");
-      } finally {
-        saveBtn.disabled = false;
-      }
-    });
-
-    // 【背包分類篩選標籤點擊事件】切換「全部 / 裝備 / 紀念品」並即時重繪收藏櫃
-    document.getElementById("collectionFilterTabs").addEventListener("click", (e) => {
-      const btn = e.target.closest(".filter-tab-btn");
-      if (!btn) return;
-      currentFilter = btn.dataset.filter;
-      document.querySelectorAll(".filter-tab-btn").forEach(b => {
-        b.classList.toggle("active", b.dataset.filter === currentFilter);
-      });
-      renderCollectionGrid();
-    });
-
-    // 【目前穿戴裝備欄點擊委託】點擊槽位旁的「卸下」按鈕解除裝備
-    document.getElementById("slotList").addEventListener("click", (e) => {
-      const btn = e.target.closest("[data-action='unequip-slot']");
-      if (!btn) return;
-      const slotType = btn.dataset.slot;
-      handleEquipmentToggle(slotType, null, `已卸下【${slotType}】裝備。`);
-    });
-
-    // 【個人收藏櫃點擊委託】點擊裝備卡片上的「穿戴」或「卸下（穿戴中）」按鈕
-    document.getElementById("unlockGrid").addEventListener("click", (e) => {
-      const btn = e.target.closest("[data-action]");
-      if (!btn) return;
-      const action = btn.dataset.action;
-      const itemId = btn.dataset.itemId;
-
-      if (action === "equip-item") {
-        const card = btn.closest(".sub-box");
-        const selectEl = card ? card.querySelector(`[data-slot-select="${itemId}"]`) : null;
-        const targetSlot = selectEl ? selectEl.value : btn.dataset.defaultSlot;
-        handleEquipmentToggle(targetSlot, itemId, `已穿戴至【${targetSlot}】槽位。`);
-      } else if (action === "unequip-item") {
-        const slotType = btn.dataset.slot;
-        handleEquipmentToggle(slotType, null, `已卸下【${slotType}】裝備。`);
-      }
-    });
-
-    // 【頁面初始化流程】驗證登入身份、載入探索者資料、裝備槽位、故事進度與個人收藏櫃
     (async () => {
-      currentUser = await requireAuthenticatedUser();
-      if (!currentUser) return;
+      const user = await requireAuthenticatedUser();
+      if (!user) return;
 
-      document.getElementById("accountEmail").textContent = `登入帳號：${currentUser.email}`;
-      currentTraveler = await getMyTraveler(currentUser.id);
-      if (!currentTraveler) {
-        window.location.href = "./create-traveler.html";
-        return;
+      try {
+        const traveler = await getMyTraveler(user.id);
+        if (!traveler) {
+          window.location.href = "./create-traveler.html";
+          return;
+        }
+
+        const fullState = await fetchTravelerFullState(traveler.id);
+        document.getElementById("travelerName").textContent = traveler.character_name;
+        document.getElementById("travelerEmail").textContent = `登入帳號：${user.email || ""}`;
+        document.getElementById("travelerBio").textContent = traveler.bio || "尚未填寫人物介紹";
+        document.getElementById("profileAvatarWrap").innerHTML = renderProfileAvatarSvg(traveler.appearance);
+        document.getElementById("profileCard").style.display = "block";
+
+        const equippedListEl = document.getElementById("equippedList");
+        const activeSlots = (fullState.equipmentSlots || []).filter(s => s.items);
+        if (activeSlots.length === 0) {
+          equippedListEl.innerHTML = `<p class="muted">目前尚未穿戴任何裝備，可前往裝備櫃穿戴。</p>`;
+        } else {
+          equippedListEl.innerHTML = activeSlots.map(slot => `
+            <div class="equip-card">
+              <div class="equip-slot-label">【${slot.slot_type}】</div>
+              <div class="equip-name">${slot.items.name}</div>
+              <div class="muted" style="font-size:0.84rem;">${slot.items.description || ""}</div>
+              <button class="nav-btn" style="margin-top:8px;" type="button" onclick="handleUnequip('${slot.slot_type}')">卸下</button>
+            </div>
+          `).join("");
+        }
+        document.getElementById("equipmentCard").style.display = "block";
+
+        const storyListEl = document.getElementById("storyList");
+        const stories = fullState.storyProgress || [];
+        document.getElementById("storyCount").textContent = `${stories.length} 篇`;
+        if (stories.length === 0) {
+          storyListEl.innerHTML = `<p class="muted">尚未有故事完成紀錄，快去微縮群島地圖探索吧！</p>`;
+        } else {
+          storyListEl.innerHTML = stories.map(st => `
+            <div class="story-item">
+              <div>
+                <strong>${st.story_title || st.story_slug}</strong>
+                <div class="muted" style="font-size:0.82rem;">狀態：${st.status || "已完成"}</div>
+              </div>
+              <span class="badge-pill">已探索</span>
+            </div>
+          `).join("");
+        }
+        document.getElementById("storyCard").style.display = "block";
+      } catch (err) {
+        showStatus(`讀取探索者資料失敗：${err.message}`, "error");
       }
-
-      renderTravelerHeader(currentTraveler);
-      currentFullState = await fetchTravelerFullState(currentTraveler.id);
-
-      renderEquippedSlots();
-
-      const storyList = document.getElementById("storyList");
-      document.getElementById("storyCount").textContent = `${currentFullState.storyProgress.length} 篇`;
-      if (currentFullState.storyProgress.length > 0) {
-        storyList.innerHTML = currentFullState.storyProgress.map(p => `
-          <div class="sub-box">
-            <div class="sub-box-title">${p.stories ? p.stories.title : p.story_id}</div>
-            <div class="sub-box-desc">狀態：${p.status === "completed" ? "已完成" : "進行中"}</div>
-          </div>
-        `).join("");
-      }
-
-      renderCollectionGrid();
     })();
+
+    async function handleUnequip(slotType) {
+      try {
+        const user = await getCurrentUser();
+        const traveler = await getMyTraveler(user.id);
+        await unequipSlot(traveler.id, slotType);
+        showStatus(`已卸下【${slotType}】裝備`, "success");
+        setTimeout(() => window.location.reload(), 500);
+      } catch (err) {
+        showStatus(`卸下失敗：${err.message}`, "error");
+      }
+    }
   </script>
 </body>
 </html>
