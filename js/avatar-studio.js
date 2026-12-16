@@ -15,6 +15,88 @@ function toFiniteNumber(val, fallback) {
   return Number.isFinite(n) ? n : fallback;
 }
 
+const SAFE_COAT_ZONES = typeof COAT_ZONES !== "undefined" ? COAT_ZONES : {
+  saddle: {
+    twoD: "M -28 2 C -22 -8 -6 -10 8 -4 C 18 1 26 8 30 13 C 20 20 -8 21 -24 14 Z",
+    threeD: "M -26 -12 C -20 -18 -10 -18 -5 -13 C -9 -7 -19 -6 -26 -12 M 6 -12 C 12 -17 20 -15 24 -9 C 19 -4 11 -5 6 -12",
+    sockF: "",
+    sockH: ""
+  },
+  chestBelly: {
+    twoD: "M -14 7 C -4 16 14 16 26 6 C 22 15 10 20 -6 19 C -12 18 -16 13 -14 7 Z",
+    threeD: "M 18 -10 C 24 -12 31 -8 32 -2 C 26 2 20 0 18 -10 M -28 4 C -23 0 -18 4 -20 10 C -25 12 -30 8 -28 4",
+    sockF: "M 12 27 L 22 27 L 22 38 L 13 38 Z M 22 27 L 32 27 L 32 38 L 23 38 Z",
+    sockH: "M -29 28 L -17 28 L -17 39 L -28 39 Z M -17 28 L -7 28 L -7 39 L -16 39 Z"
+  },
+  maskPatch: {
+    twoD: "M -24 -13 C -16 -18 -4 -16 4 -10 C -2 -4 -16 -4 -24 -13 Z",
+    threeD: "M -14 3 C -8 -1 2 1 8 7 C 2 13 -9 12 -14 3 M 14 4 C 20 2 26 6 28 11 C 22 15 16 12 14 4",
+    sockF: "",
+    sockH: ""
+  }
+};
+
+const SAFE_ANIMAL_ILLUSTRATIONS = typeof ANIMAL_ILLUSTRATIONS !== "undefined" ? ANIMAL_ILLUSTRATIONS : {
+  blackBear: {
+    label: "台灣黑熊",
+    note: "台灣黑熊：厚實肩背、圓耳與胸前白 V 斑紋。",
+    fur: "#2B2827",
+    belly: "#363230",
+    muzzle: "#C69C72",
+    earInner: "#C69C72",
+    hasChestV: true,
+    hasSpots: false,
+    hasAntlers: false,
+    hasBearSmile: true,
+    hasTwoEyes: true,
+    hasWhiskers: false,
+    bodyPath: "M -34 5 C -36 -12 -25 -24 -12 -26 C -5 -29 7 -29 14 -26 C 29 -23 36 -11 34 6 C 34 19 23 27 7 28 C -10 29 -26 23 -32 15 C -34 12 -35 9 -34 5 Z",
+    bellyPath: "M -18 7 C -14 17 -8 22 0 22 C 9 22 16 16 19 7 C 12 12 -11 13 -18 7 Z",
+    chestVPath: "M -19 -12 L -13 -15 L 0 -1 L 13 -15 L 19 -12 L 2 8 L 0 10 L -2 8 Z",
+    spotsPath: "",
+    bearSmilePath: "M -7 -12 Q -4 -7 0 -10 Q 4 -7 7 -12",
+    furStrokes: "",
+    toeBackF: "",
+    toeBackH: "",
+    toeFrontF: "",
+    toeFrontH: "",
+    backLegF: "M -25 12 C -29 19 -28 28 -25 35 Q -18 38 -10 34 C -9 26 -11 17 -13 11 Z",
+    backLegH: "M 13 11 C 11 17 9 26 10 34 Q 18 38 25 35 C 28 28 29 19 25 12 Z",
+    frontLegF: "M -30 -5 C -37 3 -38 15 -33 25 Q -28 30 -20 25 C -18 17 -20 5 -19 -5 Z",
+    frontLegH: "M 19 -5 C 20 5 18 17 20 25 Q 28 30 33 25 C 38 15 37 3 30 -5 Z",
+    tailPath: "M -5 23 C -8 26 -7 31 0 32 C 7 31 8 26 5 23 Z",
+    earBackPath: "M 11 -34 C 10 -44 23 -47 28 -38 C 31 -31 25 -27 18 -28 Z",
+    earFrontPath: "M -28 -38 C -23 -47 -10 -44 -11 -34 L -18 -28 C -25 -27 -31 -31 -28 -38 Z",
+    earInnerPath: "M -25 -37 Q -20 -42 -15 -36 M 15 -36 Q 20 -42 25 -37",
+    headPath: "M -25 -23 C -29 -37 -17 -45 -6 -44 C 0 -47 6 -44 6 -44 C 17 -45 29 -37 25 -23 C 27 -12 17 -5 0 -5 C -17 -5 -27 -12 -25 -23 Z",
+    antlersPath: "",
+    muzzlePos: { x: 0, y: -16 },
+    nosePos: { x: 0, y: -20 },
+    eyePos: { x: -9, y: -27 },
+    eyeRightPos: { x: 9, y: -27 }
+  }
+};
+
+function safeGetAnimalIllustration(speciesKey) {
+  if (typeof getAnimalIllustration === "function") {
+    return getAnimalIllustration(speciesKey);
+  }
+  return SAFE_ANIMAL_ILLUSTRATIONS[speciesKey] || SAFE_ANIMAL_ILLUSTRATIONS.blackBear;
+}
+
+const SAFE_ANIMAL_POSE_MODS = typeof ANIMAL_SIMPLE_POSE_MODS !== "undefined" ? ANIMAL_SIMPLE_POSE_MODS : {
+  stand: {
+    rigTransform: (baseX, baseY, s) => `translate(${baseX}, ${baseY}) scale(${s}, ${s})`,
+    bodyTransform: "",
+    headTransform: "",
+    tailTransform: "",
+    legFTransform: "",
+    legHTransform: "",
+    closedEyes: false,
+    showZzz: false
+  }
+};
+
 const MODE_LABELS = {
   male: "♂ 男生探索者",
   female: "♀ 女生探索者",
@@ -136,13 +218,13 @@ function migrateCharacterData(oldData) {
     || oldData.characterMode
     || (srcIdentity.gender === "female" || srcApp.gender === "female" || oldData.gender === "female" ? "female" : "male");
   const rawSpecies = srcIdentity.species || srcApp.species || oldData.species || "blackBear";
-  const species = ANIMAL_ILLUSTRATIONS[rawSpecies] ? rawSpecies : "blackBear";
+  const species = SAFE_ANIMAL_ILLUSTRATIONS[rawSpecies] || (typeof ANIMAL_ILLUSTRATIONS !== "undefined" && ANIMAL_ILLUSTRATIONS[rawSpecies]) ? rawSpecies : "blackBear";
   const gender = srcIdentity.gender || srcApp.gender || oldData.gender || (inferredMode === "female" ? "female" : "male");
 
   const validCoats = new Set(["single", "bicolor", "tricolor"]);
   const rawCoat = srcApp.fur?.coatPattern ?? srcApp.coatPattern ?? oldData.coatPattern ?? "single";
   const coatPattern = validCoats.has(rawCoat) ? rawCoat : "single";
-  const coatZone = COAT_ZONES[srcApp.fur?.coatZone] ? srcApp.fur.coatZone : "saddle";
+  const coatZone = SAFE_COAT_ZONES[srcApp.fur?.coatZone] ? srcApp.fur.coatZone : "saddle";
 
   base.identity = {
     ...base.identity,
@@ -175,7 +257,7 @@ function migrateCharacterData(oldData) {
     fur: {
       ...base.appearance.fur,
       ...(srcApp.fur || {}),
-      color: srcApp.fur?.color ?? srcApp.furColor ?? oldData.furColor ?? getAnimalIllustration(species).fur,
+      color: srcApp.fur?.color ?? srcApp.furColor ?? oldData.furColor ?? safeGetAnimalIllustration(species).fur,
       traitOverride: srcApp.fur?.traitOverride ?? srcApp.traitOverride ?? oldData.traitOverride ?? base.appearance.fur.traitOverride,
       coatPattern,
       coatZone
@@ -444,6 +526,28 @@ function setCameraMode(mode) {
   if (btnEl) btnEl.textContent = cfg.btnLabel;
 }
 
+function activateStudioPane(paneId, camMode) {
+  if (!paneId) return;
+  const targetPane = getEl(paneId);
+  if (!targetPane) return;
+
+  const isAnimalMode = studioState.identity.characterType === "animal";
+  const tabGroup = isAnimalMode ? getEl("animalStudioTabs") : getEl("humanStudioTabs");
+  if (tabGroup) {
+    tabGroup.querySelectorAll(".studio-tab-btn").forEach(b => {
+      b.classList.toggle("active", b.dataset.pane === paneId);
+    });
+  }
+
+  document.querySelectorAll(".studio-pane").forEach(p => {
+    p.classList.toggle("active", p.id === paneId);
+  });
+
+  if (camMode) {
+    setCameraMode(camMode);
+  }
+}
+
 function updateStudioInterface(characterType) {
   const mode = characterType || "male";
   const isFullAnimal = mode === "animal";
@@ -466,23 +570,16 @@ function updateStudioInterface(characterType) {
     catDogBlock.style.display = (isFullAnimal && (sp === "cat" || sp === "dog")) ? "flex" : "none";
   }
 
-  document.querySelectorAll(".studio-pane").forEach(p => p.classList.remove("active"));
   if (isFullAnimal) {
     studioState.camera.view = "front";
-    const cardPane = getEl("paneAnimalCard");
-    if (cardPane) cardPane.classList.add("active");
-    setCameraMode("full");
+    activateStudioPane("paneAnimalCard", "full");
   } else {
     const activeBtn = humanTabs ? humanTabs.querySelector(".studio-tab-btn.active") : null;
     const targetId = activeBtn ? activeBtn.dataset.pane : "paneFace";
-    const targetPane = getEl(targetId);
-    if (targetPane) targetPane.classList.add("active");
-    if (currentCam === "full" && targetId !== "paneBody") {
-      setCameraMode("bust");
-    }
+    activateStudioPane(targetId, currentCam === "full" && targetId !== "paneBody" ? "bust" : null);
   }
 
-  const ill = getAnimalIllustration(studioState.identity.species);
+  const ill = safeGetAnimalIllustration(studioState.identity.species);
   const noteEl = getEl("animalCardNote");
   if (noteEl) noteEl.textContent = `目前顯示：${ill.label} — ${ill.note}`;
 }
@@ -572,7 +669,7 @@ function renderAvatarSvg() {
   const isAnimalize = mode === "animalize";
   const isFullAnimal = mode === "animal";
 
-  const ill = getAnimalIllustration(id.species);
+  const ill = safeGetAnimalIllustration(id.species);
   const angle = isFullAnimal ? "front" : (studioState.camera.view || "front");
   const isBack = angle === "back";
   const is3Q = angle === "threeQuarter" || angle === "side";
@@ -613,7 +710,7 @@ function renderAvatarSvg() {
 
   if (isFullAnimal) {
     const aScale = toFiniteNumber(studioState.body.animal.scale, 1.0);
-    const poseMod = ANIMAL_SIMPLE_POSE_MODS[poseKey] || ANIMAL_SIMPLE_POSE_MODS.stand;
+    const poseMod = SAFE_ANIMAL_POSE_MODS[poseKey] || SAFE_ANIMAL_POSE_MODS.stand;
 
     if (pureAnimalGroup) {
       pureAnimalGroup.setAttribute("transform", poseMod.rigTransform(120, 226, (aScale * 1.28).toFixed(3)));
@@ -682,7 +779,7 @@ function renderAvatarSvg() {
     setD("animFurStrokes", ill.furStrokes);
 
     const coatMode = (id.species === "cat" || id.species === "dog") ? (app.fur.coatPattern || "single") : "single";
-    const zoneCfg = COAT_ZONES[app.fur.coatZone] || COAT_ZONES.saddle;
+    const zoneCfg = SAFE_COAT_ZONES[app.fur.coatZone] || SAFE_COAT_ZONES.saddle;
     const twoToneEl = getEl("animTwoToneOverlay");
     const threeToneEl = getEl("animThreeToneOverlay");
     const sockBackF = getEl("animSockBackF");
@@ -1150,7 +1247,7 @@ function handleCharacterModeChange(m) {
   studioState.body.skeletonType = resolveSkeletonType(m, studioState.identity.species);
   if (m === "animal") {
     studioState.camera.view = "front";
-    const ill = getAnimalIllustration(studioState.identity.species);
+    const ill = safeGetAnimalIllustration(studioState.identity.species);
     studioState.appearance.fur.color = ill.fur;
     if (!["stand", "crouch", "jump"].includes(studioState.animation.current)) {
       studioState.animation.current = "stand";
@@ -1166,7 +1263,7 @@ function handleCharacterModeChange(m) {
 }
 
 function handleSpeciesSelect(sp) {
-  const ill = getAnimalIllustration(sp);
+  const ill = safeGetAnimalIllustration(sp);
   studioState.identity.species = sp;
   studioState.body.skeletonType = resolveSkeletonType(studioState.identity.characterType, sp);
   studioState.appearance.fur.color = ill.fur;
@@ -1284,20 +1381,10 @@ function initAvatarStudioEvents() {
     });
   }
 
-  document.querySelectorAll(".studio-tab-btn").forEach(btn => {
-    btn.addEventListener("click", () => {
-      const group = btn.parentElement;
-      if (group) {
-        group.querySelectorAll(".studio-tab-btn").forEach(b => b.classList.remove("active"));
-      }
-      document.querySelectorAll(".studio-pane").forEach(p => p.classList.remove("active"));
-      btn.classList.add("active");
-      const targetPane = getEl(btn.dataset.pane);
-      if (targetPane) targetPane.classList.add("active");
-      if (btn.dataset.cam) {
-        setCameraMode(btn.dataset.cam);
-      }
-    });
+  document.addEventListener("click", (e) => {
+    const tabBtn = e.target.closest(".studio-tab-btn");
+    if (!tabBtn) return;
+    activateStudioPane(tabBtn.dataset.pane, tabBtn.dataset.cam);
   });
 
   const modeChips = getEl("modeChips");
@@ -1380,8 +1467,8 @@ function initAvatarStudioEvents() {
       const currentMode = studioState.identity.characterType || "male";
 
       if (currentMode === "animal") {
-        const sp = pick(Object.keys(ANIMAL_ILLUSTRATIONS));
-        const ill = getAnimalIllustration(sp);
+        const sp = pick(Object.keys(SAFE_ANIMAL_ILLUSTRATIONS));
+        const ill = safeGetAnimalIllustration(sp);
         studioState.identity.species = sp;
         studioState.body.skeletonType = resolveSkeletonType("animal", sp);
         studioState.appearance.fur.color = ill.fur;
@@ -1408,8 +1495,8 @@ function initAvatarStudioEvents() {
         studioState.appearance.hair.color = pick(["#3A322C", "#6B4423", "#9E6B3B", "#D6C7B2", "#8C3B3B", "#4B5D67", "#5D736F", "#E2E8F0"]);
         studioState.appearance.markings.specialMark = pick(["none", "none", "tearMole", "mouthMole", "freckles", "bandage", "cheekScar", "browScar"]);
         if (nextMode === "animalize") {
-          const sp = pick(Object.keys(ANIMAL_ILLUSTRATIONS));
-          const ill = getAnimalIllustration(sp);
+          const sp = pick(Object.keys(SAFE_ANIMAL_ILLUSTRATIONS));
+          const ill = safeGetAnimalIllustration(sp);
           studioState.identity.species = sp;
           studioState.appearance.fur.color = ill.fur;
         }
@@ -1471,7 +1558,11 @@ function initAvatarStudioEvents() {
 
 async function initAvatarStudioPage() {
   initAvatarStudioEvents();
+  syncControlsUI();
+  setAnimalMotion("idle");
+  scheduleAvatarRender(true);
 
+  if (typeof requireAuthenticatedUser !== "function") return;
   currentUser = await requireAuthenticatedUser();
   if (!currentUser) return;
 
