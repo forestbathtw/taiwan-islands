@@ -1,0 +1,1490 @@
+const domCache = Object.create(null);
+
+function getEl(id) {
+  if (Object.prototype.hasOwnProperty.call(domCache, id) && domCache[id] && domCache[id].isConnected) {
+    return domCache[id];
+  }
+  const el = document.getElementById(id);
+  if (el) domCache[id] = el;
+  return el;
+}
+
+function toFiniteNumber(val, fallback) {
+  if (val === null || val === undefined || val === "") return fallback;
+  const n = Number(val);
+  return Number.isFinite(n) ? n : fallback;
+}
+
+const MODE_LABELS = {
+  male: "♂ 男生探索者",
+  female: "♀ 女生探索者",
+  animalize: "🐾 動物化探索者",
+  animal: "🦁 動物探索者"
+};
+
+const CAMERA_VIEWS = {
+  bust: { viewBox: "35 22 170 165", btnLabel: "🧍 切換全身檢視" },
+  full: { viewBox: "0 0 240 340",   btnLabel: "🔍 切換半身特寫" }
+};
+
+const DEFAULT_CHARACTER_V3 = {
+  version: 3,
+  identity: {
+    characterName: "",
+    species: "blackBear",
+    characterType: "male",
+    gender: "male"
+  },
+  appearance: {
+    face: { shape: "oval" },
+    eyes: { shape: "round", color: "#2C3E50" },
+    eyebrows: { shape: "natural" },
+    nose: { shape: "small" },
+    mouth: { shape: "smile" },
+    hair: { style: "shortCrop", color: "#3A322C" },
+    skin: { color: "#F3D2B3" },
+    fur: { color: "#2B2827", traitOverride: "auto", coatPattern: "single", coatZone: "saddle" },
+    markings: { specialMark: "none" },
+    colors: {},
+    materials: { surfaceType: "fur" },
+    specialEffects: { runeStyle: "mountain", spiritGlow: "#5EEAD4" }
+  },
+  body: {
+    skeletonType: "humanoid",
+    humanoid: {
+      height: 1.0,
+      shoulderWidth: 1.0,
+      armLength: 1.0,
+      legLength: 1.0,
+      muscleLevel: 20
+    },
+    animal: {
+      scale: 1.0,
+      surfaceType: "fur"
+    },
+    proportions: {
+      headScale: 1.0,
+      bodyThickness: 1.0
+    }
+  },
+  expression: {
+    current: "neutral",
+    eyes: {},
+    eyebrows: {},
+    mouth: {},
+    customSettings: {}
+  },
+  animation: {
+    current: "stand",
+    pose: {},
+    movement: {},
+    customSettings: {}
+  },
+  equipment: {
+    slots: [],
+    appearanceOverrides: {}
+  },
+  camera: {
+    view: "front",
+    zoom: "bust"
+  },
+  metadata: {
+    createdAt: null,
+    updatedAt: null
+  }
+};
+
+function resolveSkeletonType(characterType, species) {
+  if (characterType === "animal") {
+    if (species === "sambarDeer") return "deer";
+    if (species === "rabbit") return "rabbit";
+    if (species === "dog") return "dog";
+    if (species === "cat") return "cat";
+    return "quadruped";
+  }
+  return "humanoid";
+}
+
+function migrateCharacterData(oldData) {
+  const base = JSON.parse(JSON.stringify(DEFAULT_CHARACTER_V3));
+  if (!oldData || typeof oldData !== "object") {
+    return base;
+  }
+
+  const preservedLegacyFields = {};
+  const knownTopKeys = new Set([
+    "version", "identity", "appearance", "body",
+    "expression", "animation", "equipment", "camera", "metadata"
+  ]);
+  Object.keys(oldData).forEach(k => {
+    if (!knownTopKeys.has(k)) {
+      preservedLegacyFields[k] = oldData[k];
+    }
+  });
+
+  const srcApp = oldData.appearance && typeof oldData.appearance === "object" ? oldData.appearance : oldData;
+  const srcBody = oldData.body && typeof oldData.body === "object" ? oldData.body : oldData;
+  const srcIdentity = oldData.identity && typeof oldData.identity === "object" ? oldData.identity : {};
+  const srcExpr = oldData.expression && typeof oldData.expression === "object" ? oldData.expression : {};
+  const srcAnim = oldData.animation && typeof oldData.animation === "object" ? oldData.animation : {};
+  const srcEquip = oldData.equipment && typeof oldData.equipment === "object" ? oldData.equipment : {};
+  const srcCam = oldData.camera && typeof oldData.camera === "object" ? oldData.camera : {};
+  const srcMeta = oldData.metadata && typeof oldData.metadata === "object" ? oldData.metadata : {};
+
+  const inferredMode = srcIdentity.characterType
+    || srcApp.characterMode
+    || oldData.characterMode
+    || (srcIdentity.gender === "female" || srcApp.gender === "female" || oldData.gender === "female" ? "female" : "male");
+  const rawSpecies = srcIdentity.species || srcApp.species || oldData.species || "blackBear";
+  const species = ANIMAL_ILLUSTRATIONS[rawSpecies] ? rawSpecies : "blackBear";
+  const gender = srcIdentity.gender || srcApp.gender || oldData.gender || (inferredMode === "female" ? "female" : "male");
+
+  const validCoats = new Set(["single", "bicolor", "tricolor"]);
+  const rawCoat = srcApp.fur?.coatPattern ?? srcApp.coatPattern ?? oldData.coatPattern ?? "single";
+  const coatPattern = validCoats.has(rawCoat) ? rawCoat : "single";
+  const coatZone = COAT_ZONES[srcApp.fur?.coatZone] ? srcApp.fur.coatZone : "saddle";
+
+  base.identity = {
+    ...base.identity,
+    ...srcIdentity,
+    characterName: srcIdentity.characterName ?? oldData.characterName ?? "",
+    species,
+    characterType: inferredMode,
+    gender
+  };
+
+  base.appearance = {
+    ...base.appearance,
+    face: { ...base.appearance.face, ...(srcApp.face || {}), shape: srcApp.face?.shape ?? srcApp.faceShape ?? oldData.faceShape ?? base.appearance.face.shape },
+    eyes: {
+      ...base.appearance.eyes,
+      ...(srcApp.eyes || {}),
+      shape: srcApp.eyes?.shape ?? srcApp.eyeShape ?? oldData.eyeShape ?? base.appearance.eyes.shape,
+      color: srcApp.eyes?.color ?? srcApp.eyeColor ?? oldData.eyeColor ?? base.appearance.eyes.color
+    },
+    eyebrows: { ...base.appearance.eyebrows, ...(srcApp.eyebrows || {}), shape: srcApp.eyebrows?.shape ?? srcApp.browShape ?? oldData.browShape ?? base.appearance.eyebrows.shape },
+    nose: { ...base.appearance.nose, ...(srcApp.nose || {}), shape: srcApp.nose?.shape ?? srcApp.noseShape ?? oldData.noseShape ?? base.appearance.nose.shape },
+    mouth: { ...base.appearance.mouth, ...(srcApp.mouth || {}), shape: srcApp.mouth?.shape ?? srcApp.mouthShape ?? oldData.mouthShape ?? base.appearance.mouth.shape },
+    hair: {
+      ...base.appearance.hair,
+      ...(srcApp.hair || {}),
+      style: srcApp.hair?.style ?? srcApp.hairStyle ?? oldData.hairStyle ?? base.appearance.hair.style,
+      color: srcApp.hair?.color ?? srcApp.hairColor ?? oldData.hairColor ?? base.appearance.hair.color
+    },
+    skin: { ...base.appearance.skin, ...(srcApp.skin || {}), color: srcApp.skin?.color ?? srcApp.skinColor ?? oldData.skinColor ?? base.appearance.skin.color },
+    fur: {
+      ...base.appearance.fur,
+      ...(srcApp.fur || {}),
+      color: srcApp.fur?.color ?? srcApp.furColor ?? oldData.furColor ?? getAnimalIllustration(species).fur,
+      traitOverride: srcApp.fur?.traitOverride ?? srcApp.traitOverride ?? oldData.traitOverride ?? base.appearance.fur.traitOverride,
+      coatPattern,
+      coatZone
+    },
+    markings: { ...base.appearance.markings, ...(srcApp.markings || {}), specialMark: srcApp.markings?.specialMark ?? srcApp.specialMark ?? oldData.specialMark ?? base.appearance.markings.specialMark },
+    colors: { ...(srcApp.colors || {}) },
+    materials: { ...base.appearance.materials, ...(srcApp.materials || {}) },
+    specialEffects: { ...base.appearance.specialEffects, ...(srcApp.specialEffects || {}) }
+  };
+
+  const height = toFiniteNumber(srcBody.humanoid?.height ?? srcBody.height ?? oldData.height, 1.0);
+  const shoulderWidth = toFiniteNumber(srcBody.humanoid?.shoulderWidth ?? srcBody.shoulderWidth ?? oldData.shoulderWidth, 1.0);
+  const armLength = toFiniteNumber(srcBody.humanoid?.armLength ?? srcBody.armLength ?? oldData.armLength, 1.0);
+  const legLength = toFiniteNumber(srcBody.humanoid?.legLength ?? srcBody.legLength ?? oldData.legLength, 1.0);
+  const muscleLevel = toFiniteNumber(srcBody.humanoid?.muscleLevel ?? srcBody.muscleLevel ?? oldData.muscleLevel, 20);
+  const animalScale = toFiniteNumber(srcBody.animal?.scale ?? srcBody.proportions?.headScale, 1.0);
+
+  base.body = {
+    skeletonType: resolveSkeletonType(inferredMode, species),
+    humanoid: {
+      ...base.body.humanoid,
+      ...(srcBody.humanoid || {}),
+      height,
+      shoulderWidth,
+      armLength,
+      legLength,
+      muscleLevel
+    },
+    animal: {
+      ...base.body.animal,
+      ...(srcBody.animal || {}),
+      scale: animalScale
+    },
+    proportions: {
+      headScale: animalScale,
+      bodyThickness: animalScale
+    }
+  };
+
+  base.expression = {
+    ...base.expression,
+    ...srcExpr,
+    eyes: { ...(srcExpr.eyes || {}) },
+    eyebrows: { ...(srcExpr.eyebrows || {}) },
+    mouth: { ...(srcExpr.mouth || {}) },
+    customSettings: { ...(srcExpr.customSettings || {}) },
+    current: srcExpr.current || base.expression.current
+  };
+
+  const rawPose = srcAnim.current ?? srcBody.pose ?? oldData.pose ?? "stand";
+  const validAnimalPoses = new Set(["stand", "crouch", "jump"]);
+  const poseVal = inferredMode === "animal" && !validAnimalPoses.has(rawPose) ? "stand" : rawPose;
+
+  base.animation = {
+    ...base.animation,
+    ...srcAnim,
+    pose: { ...(srcAnim.pose || {}) },
+    movement: { ...(srcAnim.movement || {}) },
+    customSettings: { ...(srcAnim.customSettings || {}) },
+    current: poseVal
+  };
+
+  base.equipment = {
+    ...base.equipment,
+    ...srcEquip,
+    slots: Array.isArray(srcEquip.slots) ? srcEquip.slots : [],
+    appearanceOverrides: { ...(srcEquip.appearanceOverrides || {}) }
+  };
+
+  const viewVal = inferredMode === "animal" ? "front" : (srcCam.view ?? srcApp.viewAngle ?? oldData.viewAngle ?? "front");
+  base.camera = {
+    ...base.camera,
+    ...srcCam,
+    view: viewVal,
+    zoom: srcCam.zoom || (inferredMode === "animal" ? "full" : "bust")
+  };
+
+  const nowIso = new Date().toISOString();
+  base.metadata = {
+    ...base.metadata,
+    ...srcMeta,
+    createdAt: srcMeta.createdAt || nowIso,
+    updatedAt: srcMeta.updatedAt || nowIso
+  };
+
+  base._legacyExtras = preservedLegacyFields;
+  return base;
+}
+
+function serializeCharacterV3(state, fullState) {
+  const nowIso = new Date().toISOString();
+  const hasLiveSlots = Array.isArray(fullState?.equipmentSlots);
+  const activeSlots = hasLiveSlots
+    ? fullState.equipmentSlots
+        .filter(s => s && s.items)
+        .map(s => ({ slot: s.slot_type, itemId: s.items.id, name: s.items.name }))
+    : (Array.isArray(state.equipment?.slots) ? state.equipment.slots : []);
+
+  const charType = state.identity.characterType;
+  const sp = state.identity.species;
+  const extras = state._legacyExtras && typeof state._legacyExtras === "object" ? state._legacyExtras : {};
+
+  return {
+    ...extras,
+    version: 3,
+    identity: {
+      ...state.identity,
+      gender: charType === "female" ? "female" : "male"
+    },
+    appearance: {
+      ...state.appearance,
+      face: { ...state.appearance.face },
+      eyes: { ...state.appearance.eyes },
+      eyebrows: { ...state.appearance.eyebrows },
+      nose: { ...state.appearance.nose },
+      mouth: { ...state.appearance.mouth },
+      hair: { ...state.appearance.hair },
+      skin: { ...state.appearance.skin },
+      fur: { ...state.appearance.fur },
+      markings: { ...state.appearance.markings },
+      colors: { ...state.appearance.colors },
+      materials: { ...state.appearance.materials },
+      specialEffects: { ...state.appearance.specialEffects }
+    },
+    body: {
+      ...state.body,
+      skeletonType: resolveSkeletonType(charType, sp),
+      humanoid: { ...state.body.humanoid },
+      animal: { ...state.body.animal },
+      proportions: {
+        headScale: state.body.animal.scale,
+        bodyThickness: state.body.animal.scale
+      }
+    },
+    expression: {
+      ...state.expression,
+      eyes: { ...state.expression.eyes },
+      eyebrows: { ...state.expression.eyebrows },
+      mouth: { ...state.expression.mouth },
+      customSettings: { ...state.expression.customSettings }
+    },
+    animation: {
+      ...state.animation,
+      pose: { ...state.animation.pose },
+      movement: { ...state.animation.movement },
+      customSettings: { ...state.animation.customSettings }
+    },
+    equipment: {
+      ...state.equipment,
+      slots: activeSlots,
+      appearanceOverrides: { ...state.equipment.appearanceOverrides }
+    },
+    camera: { ...state.camera },
+    metadata: {
+      ...state.metadata,
+      createdAt: state.metadata.createdAt || nowIso,
+      updatedAt: nowIso
+    }
+  };
+}
+
+const EYE_CONFIGS = {
+  round:  { rx: 7.5, ry: 6.4, irisR: 4.8, lidL: "M -8 -1 Q 0 -7.5 8 -1", lidR: "M -8 -1 Q 0 -7.5 8 -1" },
+  almond: { rx: 8.2, ry: 5.0, irisR: 4.2, lidL: "M -8.5 0 Q 0 -6 8.5 0.5", lidR: "M -8.5 0.5 Q 0 -6 8.5 0" },
+  sharp:  { rx: 8.4, ry: 4.4, irisR: 3.9, lidL: "M -8.5 -2 Q 0 -5 8.5 1.5", lidR: "M -8.5 1.5 Q 0 -5 8.5 -2" },
+  droopy: { rx: 7.8, ry: 5.6, irisR: 4.4, lidL: "M -8 1 Q 0 -6 8 -2", lidR: "M -8 -2 Q 0 -6 8 1" },
+  narrow: { rx: 8.0, ry: 3.6, irisR: 3.4, lidL: "M -8.5 0 Q 0 -3.5 8.5 0", lidR: "M -8.5 0 Q 0 -3.5 8.5 0" }
+};
+
+const BROW_CONFIGS = {
+  natural:  { l: "M 95 79 Q 103 76 111 79", r: "M 129 79 Q 137 76 145 79", w: 2.3 },
+  straight: { l: "M 95 78 L 111 78",       r: "M 129 78 L 145 78",       w: 2.5 },
+  arched:   { l: "M 95 80 Q 103 74 111 76", r: "M 129 76 Q 137 74 145 80", w: 2.3 },
+  gentle:   { l: "M 95 76 Q 103 77 111 80", r: "M 129 80 Q 137 77 145 76", w: 2.2 },
+  thick:    { l: "M 94 79 Q 103 76 112 79", r: "M 128 79 Q 137 76 146 79", w: 3.6 }
+};
+
+const NOSE_PATHS = {
+  small:    "M 120 92 L 118 101 L 122 101",
+  straight: "M 120 88 L 119 102 L 123 102",
+  button:   "M 117 100 Q 120 103 123 100",
+  minimal:  "M 119 100 L 121 100"
+};
+
+const MOUTH_CONFIGS = {
+  smile: { d: "M 112 112 Q 120 117 128 112", fill: "none" },
+  grin:  { d: "M 111 111 Q 120 120 129 111 Z", fill: "#FFFFFF" },
+  calm:  { d: "M 113 114 L 127 114", fill: "none" },
+  cat:   { d: "M 111 113 Q 115.5 117 120 112 Q 124.5 117 129 113", fill: "none" },
+  pout:  { d: "M 115 114 Q 120 112 125 114 Q 120 117 115 114", fill: "#D47A6A" }
+};
+
+const HAIR_MAP = {
+  shortCrop:    { front: "hf_shortCrop",    back: null },
+  sidePart:     { front: "hf_sidePart",     back: null },
+  spiky:        { front: "hf_spiky",        back: null },
+  commaBangs:   { front: "hf_commaBangs",   back: null },
+  centerPart:   { front: "hf_centerPart",   back: null },
+  curlyFluff:   { front: "hf_curlyFluff",   back: null },
+  bowlCut:      { front: "hf_bowlCut",      back: null },
+  buzzCut:      { front: "hf_buzzCut",      back: null },
+  wolfCut:      { front: "hf_wolfCut",      back: "hb_wolfCut" },
+  bobCut:       { front: "hf_bobCut",       back: "hb_bobCut" },
+  himeCut:      { front: "hf_himeCut",      back: "hb_himeCut" },
+  longStraight: { front: "hf_longStraight", back: "hb_longStraight" },
+  longWavy:     { front: "hf_longWavy",     back: "hb_longWavy" },
+  highPonytail: { front: "hf_highPonytail", back: "hb_highPonytail" },
+  lowPonytail:  { front: "hf_softBangs",    back: "hb_lowPonytail" },
+  twintails:    { front: "hf_airyBangs",    back: "hb_twintails" },
+  stubbleBald:  { front: "hf_stubbleBald",  back: null },
+  fullBald:     { front: "hf_fullBald",     back: null }
+};
+
+const POSE_CONFIGS = {
+  stand:  { label: "自然站立", bodyY: 0,   spine: 0,  headTilt: 0,  shL: 4,   elL: -6,  shR: -4,   elR: 6,   hipL: 0,   kneeL: 0,  hipR: 0,   kneeR: 0,  handType: "normal", shadowRx: 58, shadowOp: 1.0 },
+  stride: { label: "邁步走動", bodyY: -2,  spine: 3,  headTilt: 0,  shL: -22, elL: -18, shR: 24,   elR: -24, hipL: 18,  kneeL: -16,hipR: -20, kneeR: 22, handType: "normal", shadowRx: 62, shadowOp: 0.95 },
+  crouch: { label: "蹲下觀察", bodyY: 12,  spine: 4,  headTilt: -2, shL: 20,  elL: -32, shR: -20,  elR: 32,  hipL: -20, kneeL: 38, hipR: -20, kneeR: 38, handType: "normal", shadowRx: 62, shadowOp: 1.08 },
+  jump:   { label: "輕快跳躍", bodyY: -14, spine: 0,  headTilt: -2, shL: 148, elL: 16,  shR: -148, elR: -16, hipL: -12, kneeL: 22, hipR: 12,  kneeR: -22,handType: "normal", shadowRx: 42, shadowOp: 0.7 },
+  wave:   { label: "親切揮手", bodyY: 0,   spine: -2, headTilt: -5, shL: 8,   elL: -10, shR: -115, elR: -32, hipL: 0,   kneeL: 0,  hipR: 0,   kneeR: 0,  handType: "normal", shadowRx: 56, shadowOp: 1.0 }
+};
+
+let currentUser = null;
+let currentTraveler = null;
+let currentFullState = null;
+let currentCam = "bust";
+let svgRafId = null;
+let currentAnimalMotion = "idle";
+let studioState = migrateCharacterData(null);
+
+function setAnimalMotion(mode) {
+  const allowed = ["idle", "walk", "run", "paused"];
+  currentAnimalMotion = allowed.includes(mode) ? mode : "idle";
+  const rig = getEl("pureAnimalRigGroup");
+  if (rig) {
+    rig.classList.remove("animal-motion-idle", "animal-motion-walk", "animal-motion-run", "animal-motion-paused");
+    rig.classList.add(`animal-motion-${currentAnimalMotion}`);
+  }
+  const controls = getEl("animalMotionControls");
+  if (controls) {
+    controls.querySelectorAll("[data-animal-motion]").forEach(btn => {
+      const active = btn.dataset.animalMotion === currentAnimalMotion;
+      btn.classList.toggle("active", active);
+      btn.setAttribute("aria-pressed", active ? "true" : "false");
+    });
+  }
+}
+
+function showStatus(text, type) {
+  const el = getEl("statusMsg");
+  if (!el) return;
+  el.textContent = text;
+  el.className = `status-msg show ${type}`;
+  clearTimeout(showStatus._timer);
+  showStatus._timer = setTimeout(() => {
+    el.classList.remove("show");
+  }, 3500);
+}
+
+function setCameraMode(mode) {
+  currentCam = mode === "full" ? "full" : "bust";
+  studioState.camera.zoom = currentCam;
+  const cfg = CAMERA_VIEWS[currentCam];
+  const svgEl = getEl("avatarSvg");
+  const btnEl = getEl("camToggleBtn");
+  if (svgEl) svgEl.setAttribute("viewBox", cfg.viewBox);
+  if (btnEl) btnEl.textContent = cfg.btnLabel;
+}
+
+function updateStudioInterface(characterType) {
+  const mode = characterType || "male";
+  const isFullAnimal = mode === "animal";
+  const isAnimalize = mode === "animalize";
+
+  const humanTabs = getEl("humanStudioTabs");
+  const animalTabs = getEl("animalStudioTabs");
+  const turnBar = getEl("turnaroundBar");
+
+  if (humanTabs) humanTabs.style.display = isFullAnimal ? "none" : "flex";
+  if (animalTabs) animalTabs.style.display = isFullAnimal ? "flex" : "none";
+  if (turnBar) turnBar.style.display = isFullAnimal ? "none" : "inline-flex";
+
+  const animizeBlock = getEl("animalizeSpeciesBlock");
+  if (animizeBlock) animizeBlock.style.display = isAnimalize ? "flex" : "none";
+
+  const catDogBlock = getEl("catDogColorPatternBlock");
+  const sp = studioState.identity.species;
+  if (catDogBlock) {
+    catDogBlock.style.display = (isFullAnimal && (sp === "cat" || sp === "dog")) ? "flex" : "none";
+  }
+
+  document.querySelectorAll(".studio-pane").forEach(p => p.classList.remove("active"));
+  if (isFullAnimal) {
+    studioState.camera.view = "front";
+    const cardPane = getEl("paneAnimalCard");
+    if (cardPane) cardPane.classList.add("active");
+    setCameraMode("full");
+  } else {
+    const activeBtn = humanTabs ? humanTabs.querySelector(".studio-tab-btn.active") : null;
+    const targetId = activeBtn ? activeBtn.dataset.pane : "paneFace";
+    const targetPane = getEl(targetId);
+    if (targetPane) targetPane.classList.add("active");
+    if (currentCam === "full" && targetId !== "paneBody") {
+      setCameraMode("bust");
+    }
+  }
+
+  const ill = getAnimalIllustration(studioState.identity.species);
+  const noteEl = getEl("animalCardNote");
+  if (noteEl) noteEl.textContent = `目前顯示：${ill.label} — ${ill.note}`;
+}
+
+function buildDynamicFacePath(faceType, chubbyBonus, angle) {
+  const sideShift = (angle === "threeQuarter" || angle === "side") ? 4 : 0;
+  const cheekW = chubbyBonus * 7;
+
+  if (faceType === "round") {
+    return `M ${79 - cheekW * 0.5} 86 C ${79 - cheekW * 0.5} 54 98 48 ${120 + sideShift * 0.5} 48 C 142 48 ${161 + cheekW} 54 ${161 + cheekW} 86 C ${161 + cheekW} 114 144 127 ${120 + sideShift} 127 C 96 127 ${79 - cheekW * 0.5} 114 ${79 - cheekW * 0.5} 86 Z`;
+  }
+  if (faceType === "pointed") {
+    return `M ${83 - cheekW * 0.4} 82 C ${83 - cheekW * 0.4} 54 100 48 ${120 + sideShift * 0.5} 48 C 140 48 ${157 + cheekW * 0.8} 54 ${157 + cheekW * 0.8} 82 C ${157 + cheekW * 0.8} 108 136 131 ${120 + sideShift} 132 C 104 131 ${83 - cheekW * 0.4} 108 ${83 - cheekW * 0.4} 82 Z`;
+  }
+  if (faceType === "square") {
+    return `M ${82 - cheekW * 0.4} 82 C ${82 - cheekW * 0.4} 54 98 48 ${120 + sideShift * 0.5} 48 C 142 48 ${158 + cheekW * 0.8} 54 ${158 + cheekW * 0.8} 82 L ${155 + cheekW * 0.8} 114 C 153 124 140 128 ${120 + sideShift} 128 C 100 128 87 124 ${85 - cheekW * 0.4} 114 Z`;
+  }
+  if (faceType === "heart") {
+    return `M ${80 - cheekW * 0.4} 80 C ${80 - cheekW * 0.4} 52 100 48 120 52 C 140 48 ${160 + cheekW * 0.8} 52 ${160 + cheekW * 0.8} 80 C ${160 + cheekW * 0.8} 108 136 129 ${120 + sideShift} 131 C 104 129 ${80 - cheekW * 0.4} 108 ${80 - cheekW * 0.4} 80 Z`;
+  }
+  return `M ${82 - cheekW * 0.5} 84 C ${82 - cheekW * 0.5} 54 100 48 ${120 + sideShift * 0.5} 48 C 140 48 ${158 + cheekW} 54 ${158 + cheekW} 84 C ${158 + cheekW} 112 142 128 ${120 + sideShift} 128 C 98 128 ${82 - cheekW * 0.5} 112 ${82 - cheekW * 0.5} 84 Z`;
+}
+
+function syncControlsUI() {
+  const id = studioState.identity;
+  const app = studioState.appearance;
+  const hum = studioState.body.humanoid;
+
+  const setChips = (selector, attr, val) => {
+    document.querySelectorAll(selector).forEach(btn => {
+      btn.classList.toggle("active", btn.getAttribute(attr) === String(val));
+    });
+  };
+
+  setChips("#modeChips .chip-btn", "data-mode", id.characterType);
+  setChips("#animalToHumanModeChips .chip-btn", "data-mode", id.characterType);
+  setChips("#speciesChips .chip-btn", "data-species", id.species);
+  setChips("#animalizeSpeciesChips .chip-btn", "data-species", id.species);
+  setChips("#coatPatternChips .chip-btn", "data-coat", app.fur.coatPattern || "single");
+  setChips("#coatZoneChips .chip-btn", "data-zone", app.fur.coatZone || "saddle");
+  setChips("#furSwatches .swatch-btn", "data-fur", app.fur.color);
+  setChips("#turnaroundBar .turn-btn", "data-angle", studioState.camera.view);
+  setChips("#faceShapeChips .chip-btn", "data-face", app.face.shape);
+  setChips("#skinSwatches .swatch-btn", "data-skin", app.skin.color);
+  setChips("#eyeShapeChips .chip-btn", "data-eyeshape", app.eyes.shape);
+  setChips("#eyeColorSwatches .swatch-btn", "data-ecolor", app.eyes.color);
+  setChips("#browShapeChips .chip-btn", "data-brow", app.eyebrows.shape);
+  setChips("#noseShapeChips .chip-btn", "data-nose", app.nose.shape);
+  setChips("#mouthShapeChips .chip-btn", "data-mouth", app.mouth.shape);
+  setChips("#specialMarkChips .chip-btn", "data-mark", app.markings.specialMark);
+  setChips("#hairStyleChips .chip-btn", "data-hair", app.hair.style);
+  setChips("#hairSwatches .swatch-btn", "data-hcolor", app.hair.color);
+  setChips("#humanPoseChips .chip-btn", "data-pose", studioState.animation.current);
+  setChips("#animalPoseChips .chip-btn", "data-pose", studioState.animation.current);
+
+  const bindRatio = (rngId, valId, rawVal) => {
+    const safeVal = toFiniteNumber(rawVal, 1);
+    const el = getEl(rngId);
+    const valEl = getEl(valId);
+    if (el) el.value = safeVal;
+    if (valEl) valEl.textContent = `${Math.round(safeVal * 100)}%`;
+  };
+
+  bindRatio("rngHeight", "valHeight", hum.height);
+  bindRatio("rngShoulder", "valShoulder", hum.shoulderWidth);
+  bindRatio("rngArmLength", "valArmLength", hum.armLength);
+  bindRatio("rngLegLength", "valLegLength", hum.legLength);
+
+  const safeMuscle = toFiniteNumber(hum.muscleLevel, 20);
+  const rngMuscle = getEl("rngMuscle");
+  const valMuscle = getEl("valMuscle");
+  if (rngMuscle) rngMuscle.value = safeMuscle;
+  if (valMuscle) valMuscle.textContent = `${safeMuscle}%`;
+
+  bindRatio("rngAnimalScale", "valAnimalScale", studioState.body.animal.scale);
+
+  updateStudioInterface(id.characterType);
+}
+
+function renderAvatarSvg() {
+  const id = studioState.identity;
+  const app = studioState.appearance;
+  const hum = studioState.body.humanoid;
+
+  const mode = id.characterType || "male";
+  const isFemale = mode === "female";
+  const isAnimalize = mode === "animalize";
+  const isFullAnimal = mode === "animal";
+
+  const ill = getAnimalIllustration(id.species);
+  const angle = isFullAnimal ? "front" : (studioState.camera.view || "front");
+  const isBack = angle === "back";
+  const is3Q = angle === "threeQuarter" || angle === "side";
+  const poseKey = studioState.animation.current || "stand";
+  const poseCfg = POSE_CONFIGS[poseKey] || POSE_CONFIGS.stand;
+
+  const modeBadge = getEl("stageModeLabel");
+  const poseBadge = getEl("stagePoseLabel");
+  if (modeBadge) {
+    modeBadge.textContent = (isAnimalize || isFullAnimal)
+      ? `${MODE_LABELS[mode]} · ${ill.label}`
+      : MODE_LABELS[mode];
+  }
+  if (poseBadge) {
+    poseBadge.textContent = `動作：${poseCfg.label}`;
+  }
+
+  const humanoidGroup = getEl("humanoidRigGroup");
+  const pureAnimalGroup = getEl("pureAnimalRigGroup");
+  if (humanoidGroup) humanoidGroup.style.display = isFullAnimal ? "none" : "block";
+  if (pureAnimalGroup) pureAnimalGroup.style.display = isFullAnimal ? "block" : "none";
+
+  const hScale = toFiniteNumber(hum.height, 1);
+  const fullBodyRig = getEl("fullBodyRig");
+  const bodyPoseVerticalRig = getEl("bodyPoseVerticalRig");
+  if (fullBodyRig) {
+    fullBodyRig.setAttribute("transform", `translate(120, 310) scale(1, ${hScale}) translate(-120, -310)`);
+  }
+  if (bodyPoseVerticalRig) {
+    bodyPoseVerticalRig.setAttribute("transform", `translate(0, ${poseCfg.bodyY})`);
+  }
+
+  const groundShadow = getEl("groundShadow");
+  if (groundShadow) {
+    groundShadow.setAttribute("rx", poseCfg.shadowRx);
+    groundShadow.setAttribute("opacity", poseCfg.shadowOp);
+  }
+
+  if (isFullAnimal) {
+    const aScale = toFiniteNumber(studioState.body.animal.scale, 1.0);
+    const poseMod = ANIMAL_SIMPLE_POSE_MODS[poseKey] || ANIMAL_SIMPLE_POSE_MODS.stand;
+
+    if (pureAnimalGroup) {
+      pureAnimalGroup.setAttribute("transform", poseMod.rigTransform(120, 226, (aScale * 1.28).toFixed(3)));
+    }
+
+    const setGroupTransform = (elId, tf) => {
+      const el = getEl(elId);
+      if (!el) return;
+      if (tf) el.setAttribute("transform", tf);
+      else el.removeAttribute("transform");
+    };
+
+    setGroupTransform("animalBodyLayer", poseMod.bodyTransform);
+    setGroupTransform("animalHeadLayer", poseMod.headTransform);
+    setGroupTransform("animTailPath", poseMod.tailTransform);
+    setGroupTransform("animFrontLegRigF", poseMod.legFTransform);
+    setGroupTransform("animFrontLegRigH", poseMod.legFTransform);
+    setGroupTransform("animBackLegRigF", poseMod.legHTransform);
+    setGroupTransform("animBackLegRigH", poseMod.legHTransform);
+
+    const furCol = app.fur.color || ill.fur;
+    const setD = (idName, dVal) => {
+      const el = getEl(idName);
+      if (el) el.setAttribute("d", dVal || "");
+    };
+    const setFill = (idName, colVal) => {
+      const el = getEl(idName);
+      if (el) el.setAttribute("fill", colVal);
+    };
+
+    setD("animBackLegF", ill.backLegF);
+    setFill("animBackLegF", furCol);
+    setD("animBackLegFShade", ill.backLegF);
+    setD("animToeBackF", ill.toeBackF);
+
+    setD("animBackLegH", ill.backLegH);
+    setFill("animBackLegH", furCol);
+    setD("animBackLegHGrad", ill.backLegH);
+    setD("animToeBackH", ill.toeBackH);
+
+    setD("animFrontLegF", ill.frontLegF);
+    setFill("animFrontLegF", furCol);
+    setD("animFrontLegFShade", ill.frontLegF);
+    setD("animToeFrontF", ill.toeFrontF);
+
+    setD("animFrontLegH", ill.frontLegH);
+    setFill("animFrontLegH", furCol);
+    setD("animFrontLegHGrad", ill.frontLegH);
+    setD("animToeFrontH", ill.toeFrontH);
+
+    setD("animTailPath", ill.tailPath);
+    setFill("animTailPath", furCol);
+    setD("animTailGrad", ill.tailPath);
+
+    const antlersEl = getEl("animAntlersPath");
+    if (antlersEl) {
+      antlersEl.style.display = ill.hasAntlers ? "block" : "none";
+      antlersEl.setAttribute("d", ill.antlersPath || "");
+    }
+
+    setD("animBodyPath", ill.bodyPath);
+    setFill("animBodyPath", furCol);
+    setD("animBodyGrad", ill.bodyPath);
+    setD("animBellyPatch", ill.bellyPath);
+    setFill("animBellyPatch", ill.belly);
+    setD("animFurStrokes", ill.furStrokes);
+
+    const coatMode = (id.species === "cat" || id.species === "dog") ? (app.fur.coatPattern || "single") : "single";
+    const zoneCfg = COAT_ZONES[app.fur.coatZone] || COAT_ZONES.saddle;
+    const twoToneEl = getEl("animTwoToneOverlay");
+    const threeToneEl = getEl("animThreeToneOverlay");
+    const sockBackF = getEl("animSockBackF");
+    const sockBackH = getEl("animSockBackH");
+    const sockFrontF = getEl("animSockFrontF");
+    const sockFrontH = getEl("animSockFrontH");
+
+    const showSocks = (coatMode === "bicolor" || coatMode === "tricolor") && app.fur.coatZone === "chestBelly";
+    [sockBackF, sockBackH, sockFrontF, sockFrontH].forEach(sEl => {
+      if (sEl) sEl.style.display = showSocks ? "block" : "none";
+    });
+    if (showSocks) {
+      setD("animSockBackF", zoneCfg.sockH);
+      setD("animSockBackH", zoneCfg.sockH);
+      setD("animSockFrontF", zoneCfg.sockF);
+      setD("animSockFrontH", zoneCfg.sockF);
+    }
+
+    if (twoToneEl) {
+      const showTwo = coatMode === "bicolor" || coatMode === "tricolor";
+      twoToneEl.style.display = showTwo ? "block" : "none";
+      twoToneEl.setAttribute("d", zoneCfg.twoD);
+      twoToneEl.setAttribute("fill", "#FFF8F0");
+    }
+    if (threeToneEl) {
+      const showThree = coatMode === "tricolor";
+      threeToneEl.style.display = showThree ? "block" : "none";
+      threeToneEl.setAttribute("d", zoneCfg.threeD);
+      threeToneEl.setAttribute("fill", "#2B2827");
+    }
+
+    const chestVEl = getEl("animChestVBadge");
+    if (chestVEl) {
+      chestVEl.style.display = ill.hasChestV ? "block" : "none";
+      chestVEl.setAttribute("d", ill.chestVPath || "");
+    }
+
+    const spotsEl = getEl("animSpotsOverlay");
+    if (spotsEl) {
+      spotsEl.style.display = ill.hasSpots ? "block" : "none";
+      spotsEl.setAttribute("d", ill.spotsPath || "");
+    }
+
+    setD("animEarBackPath", ill.earBackPath);
+    setD("animEarFrontPath", ill.earFrontPath);
+    setFill("animEarFrontPath", furCol);
+    setD("animEarInnerPath", ill.earInnerPath);
+    const earInnerEl = getEl("animEarInnerPath");
+    if (earInnerEl && ill.earInner) {
+      earInnerEl.setAttribute("fill", ill.earInner);
+    }
+
+    setD("animHeadPath", ill.headPath);
+    setFill("animHeadPath", furCol);
+    setD("animHeadGrad", ill.headPath);
+
+    const whiskersEl = getEl("animCatWhiskers");
+    if (whiskersEl) {
+      whiskersEl.style.display = ill.hasWhiskers ? "block" : "none";
+    }
+
+    const muzzleEl = getEl("animMuzzleOval");
+    const bearSmileEl = getEl("animBearSmile");
+    const noseEl = getEl("animNoseDot");
+    const noseShineEl = getEl("animNoseShine");
+    const eyeUnit = getEl("animEyeUnit");
+    const eyeUnitRight = getEl("animEyeUnitRight");
+    const zzzEl = getEl("animRestZzzGroup");
+
+    if (muzzleEl) {
+      muzzleEl.style.display = "block";
+      muzzleEl.setAttribute("cx", ill.muzzlePos.x);
+      muzzleEl.setAttribute("cy", ill.muzzlePos.y);
+      muzzleEl.setAttribute("fill", ill.muzzle);
+    }
+    if (bearSmileEl) {
+      bearSmileEl.style.display = ill.hasBearSmile ? "block" : "none";
+      bearSmileEl.setAttribute("d", ill.bearSmilePath || "");
+    }
+    if (noseEl) {
+      noseEl.style.display = "block";
+      noseEl.setAttribute("cx", ill.nosePos.x);
+      noseEl.setAttribute("cy", ill.nosePos.y);
+    }
+    if (noseShineEl) {
+      noseShineEl.style.display = "block";
+      noseShineEl.setAttribute("cx", ill.nosePos.x - 0.8);
+      noseShineEl.setAttribute("cy", ill.nosePos.y - 0.8);
+    }
+    if (eyeUnit) {
+      eyeUnit.style.display = "block";
+      eyeUnit.setAttribute("transform", `translate(${ill.eyePos.x}, ${ill.eyePos.y})`);
+    }
+    if (eyeUnitRight) {
+      const showRight = Boolean(ill.hasTwoEyes && ill.eyeRightPos);
+      eyeUnitRight.style.display = showRight ? "block" : "none";
+      if (showRight) {
+        eyeUnitRight.setAttribute("transform", `translate(${ill.eyeRightPos.x}, ${ill.eyeRightPos.y})`);
+      }
+    }
+
+    document.querySelectorAll("#pureAnimalRigGroup .eye-open-part").forEach(el => {
+      el.style.display = poseMod.closedEyes ? "none" : "inline";
+    });
+    document.querySelectorAll("#pureAnimalRigGroup .eye-closed-part").forEach(el => {
+      el.style.display = poseMod.closedEyes ? "inline" : "none";
+    });
+    if (zzzEl) {
+      zzzEl.style.display = poseMod.showZzz ? "block" : "none";
+      zzzEl.setAttribute("transform", `translate(${ill.eyePos.x + 14}, ${ill.eyePos.y - 16})`);
+    }
+  } else {
+    const bellyFactor = 0;
+    const slimFactor = 0;
+
+    const outfitMale = getEl("outfitMale");
+    const outfitFemale = getEl("outfitFemale");
+    const maleCollar = getEl("maleCollar");
+    const femaleCollar = getEl("femaleCollar");
+    if (outfitMale) outfitMale.style.display = !isFemale ? "block" : "none";
+    if (outfitFemale) outfitFemale.style.display = isFemale ? "block" : "none";
+    if (maleCollar) maleCollar.style.display = isBack ? "none" : "block";
+    if (femaleCollar) femaleCollar.style.display = isBack ? "none" : "block";
+
+    const animFaceOverlay = getEl("animalizeFaceOverlay");
+    const animFaceTex = getEl("animalizeFaceTexLayer");
+    if (animFaceOverlay) {
+      animFaceOverlay.style.display = isAnimalize ? "block" : "none";
+      animFaceOverlay.setAttribute("fill", app.fur.color);
+    }
+    if (animFaceTex) {
+      animFaceTex.style.display = isAnimalize ? "block" : "none";
+    }
+
+    const animEarRig = getEl("animalizeEarRig");
+    const animMuzzle = getEl("animalizeMuzzleGroup");
+    const animTailLayer = getEl("animalizeTailLayer");
+    const nosePath = getEl("nosePath");
+    if (animEarRig) animEarRig.style.display = isAnimalize ? "block" : "none";
+    if (animMuzzle) animMuzzle.style.display = isAnimalize ? "block" : "none";
+    if (animTailLayer) animTailLayer.style.display = isAnimalize ? "block" : "none";
+    if (nosePath) nosePath.style.display = isAnimalize ? "none" : "block";
+
+    if (isAnimalize) {
+      const earCircleL = getEl("animEarCircleL");
+      const earCircleR = getEl("animEarCircleR");
+      const muzzlePatch = getEl("muzzlePatch");
+      if (earCircleL) earCircleL.setAttribute("fill", app.fur.color);
+      if (earCircleR) earCircleR.setAttribute("fill", app.fur.color);
+      if (muzzlePatch) muzzlePatch.setAttribute("fill", ill.muzzle);
+
+      document.querySelectorAll("#animalizeTailLayer > *").forEach(el => { el.style.display = "none"; });
+      const tailStub = getEl("tailStub");
+      if (tailStub) {
+        tailStub.style.display = "block";
+        tailStub.setAttribute("fill", app.fur.color);
+      }
+      const tailFlipX = isBack ? -1 : 1;
+      const tailOffsetX = isBack ? 120 : (is3Q ? 106 : 120);
+      if (animTailLayer) {
+        animTailLayer.setAttribute("transform", `translate(${tailOffsetX}, 224) scale(${tailFlipX}, 1)`);
+      }
+    }
+
+    const legScaleY = toFiniteNumber(hum.legLength, 1);
+    const legsRig = getEl("legsRig");
+    if (legsRig) {
+      legsRig.setAttribute("transform", `translate(120, 240) scale(1, ${legScaleY}) translate(-120, -240)`);
+    }
+
+    const legLeftHip = getEl("legLeftHip");
+    const legRightHip = getEl("legRightHip");
+    const legLeftKnee = getEl("legLeftKnee");
+    const legRightKnee = getEl("legRightKnee");
+    const leftDepthShade = getEl("legLeftDepthShade");
+    const rightDepthShade = getEl("legRightDepthShade");
+
+    const leftX = is3Q ? 109 : 105;
+    const rightX = is3Q ? 132 : 135;
+    const hipLRot = is3Q && poseKey === "stand" ? 6 : poseCfg.hipL;
+    const kneeLRot = is3Q && poseKey === "stand" ? -6 : poseCfg.kneeL;
+    const hipRRot = is3Q && poseKey === "stand" ? -5 : poseCfg.hipR;
+    const kneeRRot = is3Q && poseKey === "stand" ? 5 : poseCfg.kneeR;
+
+    if (legLeftHip) legLeftHip.setAttribute("transform", `translate(${leftX}, 238) rotate(${hipLRot})`);
+    if (legLeftKnee) legLeftKnee.setAttribute("transform", `translate(0, 32) rotate(${kneeLRot})`);
+    if (legRightHip) legRightHip.setAttribute("transform", `translate(${rightX}, 238) rotate(${hipRRot})`);
+    if (legRightKnee) legRightKnee.setAttribute("transform", `translate(0, 32) rotate(${kneeRRot})`);
+
+    if (leftDepthShade) leftDepthShade.style.display = (poseKey === "stride" || poseKey === "crouch") ? "block" : "none";
+    if (rightDepthShade) rightDepthShade.style.display = is3Q ? "block" : "none";
+
+    const spineRot = isBack ? -poseCfg.spine : poseCfg.spine;
+    const upperBodySpineRig = getEl("upperBodySpineRig");
+    if (upperBodySpineRig) {
+      upperBodySpineRig.setAttribute("transform", `translate(120, 240) rotate(${spineRot}) translate(-120, -240)`);
+    }
+
+    const shoulderW = toFiniteNumber(hum.shoulderWidth, 1);
+    const muscle = toFiniteNumber(hum.muscleLevel, 20);
+    const muscleRatio = muscle / 100;
+
+    const angleWidthScale = is3Q ? 0.88 : 1.0;
+    const chestHalfW = (32 + muscleRatio * 4) * shoulderW * angleWidthScale;
+    const waistHalfW = (33 - slimFactor * 4 + bellyFactor * 10) * angleWidthScale;
+    const frontBulgeRight = is3Q ? bellyFactor * 18 : bellyFactor * 9;
+    const backBulgeLeft = is3Q ? bellyFactor * 4 : bellyFactor * 9;
+
+    const cLeft = (120 - chestHalfW).toFixed(1);
+    const cRight = (120 + chestHalfW).toFixed(1);
+    const bLeft = (120 - waistHalfW - backBulgeLeft).toFixed(1);
+    const bRight = (120 + waistHalfW + frontBulgeRight).toFixed(1);
+    const bellyPeakY = 206;
+    const beltCurveY = 232 + bellyFactor * 7;
+
+    const maleTorsoD = `M ${cLeft} 156 C ${cLeft} 146 ${120 - chestHalfW * 0.65} 142 120 142 C ${120 + chestHalfW * 0.65} 142 ${cRight} 146 ${cRight} 156 C ${Number(cRight) + 2} 178 ${bRight} ${bellyPeakY - 12} ${bRight} ${bellyPeakY} C ${bRight} ${bellyPeakY + 16} ${120 + waistHalfW + frontBulgeRight * 0.6} 234 ${120 + waistHalfW + frontBulgeRight * 0.5} 242 H ${120 - waistHalfW - backBulgeLeft * 0.5} C ${120 - waistHalfW - backBulgeLeft * 0.6} 234 ${bLeft} ${bellyPeakY + 16} ${bLeft} ${bellyPeakY} C ${bLeft} ${bellyPeakY - 12} ${Number(cLeft) - 2} 178 ${cLeft} 156 Z`;
+    const maleTorsoPath = getEl("maleTorsoPath");
+    const maleLightOverlay = getEl("maleLightOverlay");
+    const armpitAoLeftMale = getEl("armpitAoLeftMale");
+    const armpitAoRightMale = getEl("armpitAoRightMale");
+    const maleBeltPath = getEl("maleBeltPath");
+    if (maleTorsoPath) maleTorsoPath.setAttribute("d", maleTorsoD);
+    if (maleLightOverlay) maleLightOverlay.setAttribute("d", maleTorsoD);
+    if (armpitAoLeftMale) armpitAoLeftMale.setAttribute("cx", (Number(cLeft) + 2).toFixed(1));
+    if (armpitAoRightMale) armpitAoRightMale.setAttribute("cx", (Number(cRight) - 2).toFixed(1));
+    if (maleBeltPath) {
+      maleBeltPath.setAttribute(
+        "d",
+        `M ${120 - waistHalfW - backBulgeLeft * 0.55} 231 Q ${120 + (frontBulgeRight - backBulgeLeft) * 0.5} ${beltCurveY} ${120 + waistHalfW + frontBulgeRight * 0.55} 231 L ${120 + waistHalfW + frontBulgeRight * 0.5} 240 Q ${120 + (frontBulgeRight - backBulgeLeft) * 0.5} ${beltCurveY + 9} ${120 - waistHalfW - backBulgeLeft * 0.5} 240 Z`
+      );
+    }
+
+    const fChestW = chestHalfW * 0.92;
+    const fLeft = (120 - fChestW).toFixed(1);
+    const fRight = (120 + fChestW).toFixed(1);
+    const fBellyRight = (120 + fChestW + frontBulgeRight * 0.95).toFixed(1);
+    const fBellyLeft = (120 - fChestW - backBulgeLeft * 0.95).toFixed(1);
+
+    const femaleTopD = `M ${fLeft} 156 C ${fLeft} 146 ${120 - fChestW * 0.65} 142 120 142 C ${120 + fChestW * 0.65} 142 ${fRight} 146 ${fRight} 156 C ${Number(fRight) + 2} 176 ${fBellyRight} 194 ${fBellyRight} 214 H ${fBellyLeft} C ${fBellyLeft} 194 ${Number(fLeft) - 2} 176 ${fLeft} 156 Z`;
+    const femaleTopPath = getEl("femaleTopPath");
+    const femaleLightOverlay = getEl("femaleLightOverlay");
+    const armpitAoLeftFemale = getEl("armpitAoLeftFemale");
+    const armpitAoRightFemale = getEl("armpitAoRightFemale");
+    const femaleSkirtPath = getEl("femaleSkirtPath");
+    if (femaleTopPath) femaleTopPath.setAttribute("d", femaleTopD);
+    if (femaleLightOverlay) femaleLightOverlay.setAttribute("d", femaleTopD);
+    if (armpitAoLeftFemale) armpitAoLeftFemale.setAttribute("cx", (Number(fLeft) + 2).toFixed(1));
+    if (armpitAoRightFemale) armpitAoRightFemale.setAttribute("cx", (Number(fRight) - 2).toFixed(1));
+    if (femaleSkirtPath) {
+      femaleSkirtPath.setAttribute(
+        "d",
+        `M ${fBellyLeft} 212 Q ${120 + (frontBulgeRight - backBulgeLeft) * 0.5} ${214 + bellyFactor * 6} ${fBellyRight} 212 L ${Number(fBellyRight) + 9} 246 Q 120 250 ${Number(fBellyLeft) - 9} 246 Z`
+      );
+    }
+
+    const muscleLinesMale = getEl("muscleLinesMale");
+    const muscleLinesFemale = getEl("muscleLinesFemale");
+    const bicepLeft = getEl("bicepLeft");
+    const bicepRight = getEl("bicepRight");
+    if (muscleLinesMale) muscleLinesMale.setAttribute("opacity", isBack ? "0" : (0.12 + muscleRatio * 0.65).toFixed(2));
+    if (muscleLinesFemale) muscleLinesFemale.setAttribute("opacity", isBack ? "0" : (0.06 + muscleRatio * 0.45).toFixed(2));
+    if (bicepLeft) bicepLeft.setAttribute("opacity", muscleRatio > 0.35 ? (muscleRatio * 0.9).toFixed(2) : "0");
+    if (bicepRight) bicepRight.setAttribute("opacity", muscleRatio > 0.35 ? (muscleRatio * 0.9).toFixed(2) : "0");
+
+    const armLen = toFiniteNumber(hum.armLength, 1);
+    const armThick = (0.92 + bellyFactor * 0.14 + muscleRatio * 0.25).toFixed(3);
+    const leftShoulderX = is3Q ? 120 - chestHalfW * 0.72 : 120 - chestHalfW - 8;
+    const rightShoulderX = is3Q ? 120 + chestHalfW * 0.88 : 120 + chestHalfW + 8;
+
+    const armLeftEl = getEl("armLeftRig");
+    const armRightEl = getEl("armRightRig");
+    const armLeftElbow = getEl("armLeftElbow");
+    const armRightElbow = getEl("armRightElbow");
+    const armLeftScale = getEl("armLeftScale");
+    const armRightScale = getEl("armRightScale");
+    if (armLeftEl) armLeftEl.setAttribute("transform", `translate(${leftShoulderX.toFixed(1)}, 156) rotate(${poseCfg.shL})`);
+    if (armRightEl) armRightEl.setAttribute("transform", `translate(${rightShoulderX.toFixed(1)}, 156) rotate(${poseCfg.shR})`);
+    if (armLeftElbow) armLeftElbow.setAttribute("transform", `translate(0, 30) rotate(${poseCfg.elL})`);
+    if (armRightElbow) armRightElbow.setAttribute("transform", `translate(0, 30) rotate(${poseCfg.elR})`);
+    if (armLeftScale) armLeftScale.setAttribute("transform", `scale(${armThick}, ${armLen})`);
+    if (armRightScale) armRightScale.setAttribute("transform", `scale(${armThick}, ${armLen})`);
+
+    const farArmBox = getEl("farLimbContainer");
+    const nearArmBox = getEl("nearArmContainer");
+    if (armLeftEl && armRightEl && farArmBox && nearArmBox) {
+      if (is3Q) {
+        if (armRightEl.parentElement !== farArmBox) farArmBox.appendChild(armRightEl);
+        if (armLeftEl.parentElement !== nearArmBox) nearArmBox.appendChild(armLeftEl);
+      } else {
+        if (armLeftEl.parentElement !== nearArmBox) nearArmBox.appendChild(armLeftEl);
+        if (armRightEl.parentElement !== nearArmBox) nearArmBox.appendChild(armRightEl);
+      }
+    }
+
+    const headRig = getEl("headRig");
+    if (headRig) {
+      headRig.setAttribute("transform", `translate(120, 142) rotate(${poseCfg.headTilt}) scale(1, 1) translate(-120, -142)`);
+    }
+    const faceD = buildDynamicFacePath(app.face.shape, bellyFactor, angle);
+    const faceShapePath = getEl("faceShapePath");
+    const faceKeyLightPath = getEl("faceKeyLightPath");
+    if (faceShapePath) faceShapePath.setAttribute("d", faceD);
+    if (faceKeyLightPath) faceKeyLightPath.setAttribute("d", faceD);
+    if (!isAnimalize) {
+      if (animFaceOverlay) animFaceOverlay.setAttribute("d", faceD);
+      if (animFaceTex) animFaceTex.setAttribute("d", faceD);
+    }
+
+    document.querySelectorAll("#avatarSvg .skin-fill").forEach(el => el.setAttribute("fill", app.skin.color));
+    document.querySelectorAll("#avatarSvg .hair-fill").forEach(el => el.setAttribute("fill", app.hair.color));
+    document.querySelectorAll("#avatarSvg .hair-stroke").forEach(el => el.setAttribute("stroke", app.hair.color));
+    document.querySelectorAll("#avatarSvg .eye-iris").forEach(el => el.setAttribute("fill", app.eyes.color));
+
+    const faceShadingEl = getEl("faceShadingLayer");
+    const faceFrontGroup = getEl("faceFrontGroup");
+    const backHeadCover = getEl("backHeadHairCover");
+    const backHairBehind = getEl("backHairBehindTorso");
+    const frontHairGroup = getEl("frontHairLayers");
+    const earLeft = getEl("earLeft");
+    const earRight = getEl("earRight");
+
+    document.querySelectorAll("#backHairBehindTorso > *").forEach(el => {
+      el.style.display = "none";
+    });
+    document.querySelectorAll("#frontHairLayers > *").forEach(el => {
+      el.style.display = "none";
+    });
+
+    const hairTarget = HAIR_MAP[app.hair.style] || HAIR_MAP.shortCrop;
+
+    if (isBack) {
+      if (faceShapePath) faceShapePath.style.display = "none";
+      if (animFaceOverlay) animFaceOverlay.style.display = "none";
+      if (animFaceTex) animFaceTex.style.display = "none";
+      if (faceShadingEl) faceShadingEl.style.display = "none";
+      if (faceFrontGroup) faceFrontGroup.style.display = "none";
+      if (frontHairGroup) frontHairGroup.style.display = "none";
+      if (backHeadCover) backHeadCover.style.display = "block";
+      if (backHairBehind) backHairBehind.style.display = "block";
+      if (hairTarget.back) {
+        const bHair = getEl(hairTarget.back);
+        if (bHair) bHair.style.display = "block";
+      }
+      if (earLeft) earLeft.style.display = "block";
+      if (earRight) earRight.style.display = "block";
+    } else {
+      if (faceShapePath) faceShapePath.style.display = "block";
+      if (animFaceOverlay) animFaceOverlay.style.display = isAnimalize ? "block" : "none";
+      if (animFaceTex) animFaceTex.style.display = isAnimalize ? "block" : "none";
+      if (faceShadingEl) faceShadingEl.style.display = "block";
+      if (faceFrontGroup) {
+        faceFrontGroup.style.display = "block";
+        faceFrontGroup.setAttribute("transform", `translate(${is3Q ? 11 : 0}, 0)`);
+      }
+      if (frontHairGroup) {
+        frontHairGroup.style.display = "block";
+        frontHairGroup.setAttribute("transform", `translate(${is3Q ? 4 : 0}, 0)`);
+      }
+      if (backHeadCover) backHeadCover.style.display = "none";
+      if (backHairBehind) backHairBehind.style.display = "block";
+      if (hairTarget.front) {
+        const fHair = getEl(hairTarget.front);
+        if (fHair) fHair.style.display = "block";
+      }
+      if (hairTarget.back) {
+        const bHair = getEl(hairTarget.back);
+        if (bHair) bHair.style.display = "block";
+      }
+      if (earLeft) earLeft.style.display = "block";
+      if (earRight) earRight.style.display = is3Q ? "none" : "block";
+    }
+
+    const eyeCfg = EYE_CONFIGS[app.eyes.shape] || EYE_CONFIGS.round;
+    ["leftEye", "rightEye"].forEach((side, idx) => {
+      const wEl = getEl(`${side}White`);
+      const iEl = getEl(`${side}Iris`);
+      const lEl = getEl(`${side}Lid`);
+      if (wEl) {
+        wEl.setAttribute("rx", eyeCfg.rx);
+        wEl.setAttribute("ry", eyeCfg.ry);
+      }
+      if (iEl) iEl.setAttribute("r", eyeCfg.irisR);
+      if (lEl) lEl.setAttribute("d", idx === 0 ? eyeCfg.lidL : eyeCfg.lidR);
+    });
+
+    const browCfg = BROW_CONFIGS[app.eyebrows.shape] || BROW_CONFIGS.natural;
+    const browL = getEl("browLeft");
+    const browR = getEl("browRight");
+    if (browL) {
+      browL.setAttribute("d", browCfg.l);
+      browL.setAttribute("stroke-width", browCfg.w);
+    }
+    if (browR) {
+      browR.setAttribute("d", browCfg.r);
+      browR.setAttribute("stroke-width", browCfg.w);
+    }
+
+    const noseEl = getEl("nosePath");
+    if (noseEl) noseEl.setAttribute("d", NOSE_PATHS[app.nose.shape] || NOSE_PATHS.small);
+
+    const mouthCfg = MOUTH_CONFIGS[app.mouth.shape] || MOUTH_CONFIGS.smile;
+    const mouthEl = getEl("mouthPath");
+    if (mouthEl) {
+      mouthEl.setAttribute("d", mouthCfg.d);
+      mouthEl.setAttribute("fill", mouthCfg.fill);
+    }
+
+    const markIds = {
+      tearMole: "markTearMole",
+      mouthMole: "markMouthMole",
+      freckles: "markFreckles",
+      bandage: "markBandage",
+      cheekScar: "markCheekScar",
+      browScar: "markBrowScar"
+    };
+    Object.entries(markIds).forEach(([key, elId]) => {
+      const mEl = getEl(elId);
+      if (mEl) mEl.style.display = app.markings.specialMark === key ? "block" : "none";
+    });
+
+    const activeSlots = (currentFullState?.equipmentSlots || []).filter(s => s.items);
+    const slotTypes = new Set(activeSlots.map(s => String(s.slot_type).toLowerCase()));
+    const hasBackEquip = slotTypes.has("back");
+
+    const headEquip = getEl("layerHeadEquip");
+    const handEquip = getEl("layerHandEquip");
+    const backEquipBehind = getEl("layerBackEquipBehind");
+    const backEquipFront = getEl("layerBackEquipFront");
+    const backPackRectBehind = getEl("backPackRectBehind");
+    if (headEquip) headEquip.style.display = slotTypes.has("head") ? "block" : "none";
+    if (handEquip) handEquip.style.display = (slotTypes.has("hand") || slotTypes.has("accessory")) ? "block" : "none";
+    if (backEquipBehind) backEquipBehind.style.display = (hasBackEquip && !isBack) ? "block" : "none";
+    if (backEquipFront) backEquipFront.style.display = (hasBackEquip && isBack) ? "block" : "none";
+    if (backPackRectBehind) backPackRectBehind.setAttribute("x", is3Q ? "66" : "78");
+  }
+
+  const activeSlots = (currentFullState?.equipmentSlots || []).filter(s => s.items);
+  const tagsBox = getEl("equippedTagsBox");
+  if (tagsBox) {
+    tagsBox.innerHTML = activeSlots
+      .map(s => `<span class="equipped-tag-pill">✨ ${s.items.name}</span>`)
+      .join("");
+  }
+}
+
+function scheduleAvatarRender(immediate = false) {
+  if (immediate) {
+    if (svgRafId !== null) {
+      cancelAnimationFrame(svgRafId);
+      svgRafId = null;
+    }
+    renderAvatarSvg();
+    return;
+  }
+  if (svgRafId !== null) return;
+  svgRafId = requestAnimationFrame(() => {
+    svgRafId = null;
+    renderAvatarSvg();
+  });
+}
+
+function handleCharacterModeChange(m) {
+  studioState.identity.characterType = m;
+  studioState.identity.gender = m === "female" ? "female" : "male";
+  studioState.body.skeletonType = resolveSkeletonType(m, studioState.identity.species);
+  if (m === "animal") {
+    studioState.camera.view = "front";
+    const ill = getAnimalIllustration(studioState.identity.species);
+    studioState.appearance.fur.color = ill.fur;
+    if (!["stand", "crouch", "jump"].includes(studioState.animation.current)) {
+      studioState.animation.current = "stand";
+    }
+    setCameraMode("full");
+  } else if (m === "female" && studioState.appearance.hair.style === "shortCrop") {
+    studioState.appearance.hair.style = "longStraight";
+  } else if (m === "male" && studioState.appearance.hair.style === "longStraight") {
+    studioState.appearance.hair.style = "shortCrop";
+  }
+  syncControlsUI();
+  scheduleAvatarRender();
+}
+
+function handleSpeciesSelect(sp) {
+  const ill = getAnimalIllustration(sp);
+  studioState.identity.species = sp;
+  studioState.body.skeletonType = resolveSkeletonType(studioState.identity.characterType, sp);
+  studioState.appearance.fur.color = ill.fur;
+  if (sp !== "cat" && sp !== "dog") {
+    studioState.appearance.fur.coatPattern = "single";
+  }
+  syncControlsUI();
+  scheduleAvatarRender();
+}
+
+function bindSimpleChip(elId, attr, onSelect) {
+  const container = getEl(elId);
+  if (!container) return;
+  container.addEventListener("click", (e) => {
+    const btn = e.target.closest(`[${attr}]`);
+    if (!btn) return;
+    onSelect(btn.getAttribute(attr));
+    syncControlsUI();
+    scheduleAvatarRender();
+  });
+}
+
+function bindPoseGroup(containerId) {
+  const container = getEl(containerId);
+  if (!container) return;
+  container.addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-pose]");
+    if (!btn) return;
+    studioState.animation.current = btn.getAttribute("data-pose");
+    syncControlsUI();
+    scheduleAvatarRender();
+  });
+}
+
+function bindSliderFast(rngId, valId, setter, fallback = 1, formatFn = null) {
+  const rngEl = getEl(rngId);
+  const valEl = getEl(valId);
+  if (!rngEl) return;
+  rngEl.addEventListener("input", (e) => {
+    const parsed = toFiniteNumber(e.target.value, fallback);
+    setter(parsed);
+    if (valEl) {
+      valEl.textContent = formatFn ? formatFn(parsed) : `${Math.round(parsed * 100)}%`;
+    }
+    scheduleAvatarRender();
+  });
+}
+
+function initAvatarStudioEvents() {
+  const helperBar = getEl("stageHelperBar");
+  if (helperBar) {
+    helperBar.addEventListener("click", (e) => {
+      const bgBtn = e.target.closest("[data-bg]");
+      if (!bgBtn) return;
+      const bg = bgBtn.dataset.bg;
+      const stageEl = getEl("avatarStage");
+      if (stageEl) {
+        stageEl.classList.remove("bg-white", "bg-gray", "bg-transparent");
+        if (bg !== "default") stageEl.classList.add(`bg-${bg}`);
+      }
+      document.querySelectorAll("#stageHelperBar [data-bg]").forEach(b => {
+        b.classList.toggle("active", b === bgBtn);
+      });
+    });
+  }
+
+  const toggleGridBtn = getEl("toggleGridBtn");
+  if (toggleGridBtn) {
+    toggleGridBtn.addEventListener("click", (e) => {
+      const el = getEl("guideGridRect");
+      if (!el) return;
+      const next = el.style.display === "none";
+      el.style.display = next ? "block" : "none";
+      e.currentTarget.classList.toggle("active", next);
+    });
+  }
+
+  const toggleCenterBtn = getEl("toggleCenterBtn");
+  if (toggleCenterBtn) {
+    toggleCenterBtn.addEventListener("click", (e) => {
+      const el = getEl("guideCenterLine");
+      if (!el) return;
+      const next = el.style.display === "none";
+      el.style.display = next ? "block" : "none";
+      e.currentTarget.classList.toggle("active", next);
+    });
+  }
+
+  const toggleRatioGuideBtn = getEl("toggleRatioGuideBtn");
+  if (toggleRatioGuideBtn) {
+    toggleRatioGuideBtn.addEventListener("click", (e) => {
+      const el = getEl("guideRatioLines");
+      if (!el) return;
+      const next = el.style.display === "none";
+      el.style.display = next ? "block" : "none";
+      e.currentTarget.classList.toggle("active", next);
+    });
+  }
+
+  const turnaroundBar = getEl("turnaroundBar");
+  if (turnaroundBar) {
+    turnaroundBar.addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-angle]");
+      if (!btn) return;
+      studioState.camera.view = btn.dataset.angle;
+      syncControlsUI();
+      scheduleAvatarRender();
+    });
+  }
+
+  const camToggleBtn = getEl("camToggleBtn");
+  if (camToggleBtn) {
+    camToggleBtn.addEventListener("click", () => {
+      setCameraMode(currentCam === "bust" ? "full" : "bust");
+    });
+  }
+
+  document.querySelectorAll(".studio-tab-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const group = btn.parentElement;
+      if (group) {
+        group.querySelectorAll(".studio-tab-btn").forEach(b => b.classList.remove("active"));
+      }
+      document.querySelectorAll(".studio-pane").forEach(p => p.classList.remove("active"));
+      btn.classList.add("active");
+      const targetPane = getEl(btn.dataset.pane);
+      if (targetPane) targetPane.classList.add("active");
+      if (btn.dataset.cam) {
+        setCameraMode(btn.dataset.cam);
+      }
+    });
+  });
+
+  const modeChips = getEl("modeChips");
+  if (modeChips) {
+    modeChips.addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-mode]");
+      if (!btn) return;
+      handleCharacterModeChange(btn.getAttribute("data-mode"));
+    });
+  }
+
+  const animalToHumanModeChips = getEl("animalToHumanModeChips");
+  if (animalToHumanModeChips) {
+    animalToHumanModeChips.addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-mode]");
+      if (!btn) return;
+      handleCharacterModeChange(btn.getAttribute("data-mode"));
+    });
+  }
+
+  const speciesChips = getEl("speciesChips");
+  if (speciesChips) {
+    speciesChips.addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-species]");
+      if (!btn) return;
+      handleSpeciesSelect(btn.getAttribute("data-species"));
+    });
+  }
+
+  const animalizeSpeciesChips = getEl("animalizeSpeciesChips");
+  if (animalizeSpeciesChips) {
+    animalizeSpeciesChips.addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-species]");
+      if (!btn) return;
+      handleSpeciesSelect(btn.getAttribute("data-species"));
+    });
+  }
+
+  bindSimpleChip("coatPatternChips", "data-coat", coat => { studioState.appearance.fur.coatPattern = coat; });
+  bindSimpleChip("coatZoneChips", "data-zone", zone => { studioState.appearance.fur.coatZone = zone; });
+  bindSimpleChip("furSwatches", "data-fur", fur => { studioState.appearance.fur.color = fur; });
+  bindSimpleChip("faceShapeChips", "data-face", face => { studioState.appearance.face.shape = face; });
+  bindSimpleChip("skinSwatches", "data-skin", skin => { studioState.appearance.skin.color = skin; });
+  bindSimpleChip("eyeShapeChips", "data-eyeshape", es => { studioState.appearance.eyes.shape = es; });
+  bindSimpleChip("eyeColorSwatches", "data-ecolor", ec => { studioState.appearance.eyes.color = ec; });
+  bindSimpleChip("browShapeChips", "data-brow", br => { studioState.appearance.eyebrows.shape = br; });
+  bindSimpleChip("noseShapeChips", "data-nose", ns => { studioState.appearance.nose.shape = ns; });
+  bindSimpleChip("mouthShapeChips", "data-mouth", mt => { studioState.appearance.mouth.shape = mt; });
+  bindSimpleChip("specialMarkChips", "data-mark", mk => { studioState.appearance.markings.specialMark = mk; });
+  bindSimpleChip("hairStyleChips", "data-hair", hr => { studioState.appearance.hair.style = hr; });
+  bindSimpleChip("hairSwatches", "data-hcolor", hc => { studioState.appearance.hair.color = hc; });
+
+  bindPoseGroup("humanPoseChips");
+  bindPoseGroup("animalPoseChips");
+
+  const animalMotionControls = getEl("animalMotionControls");
+  if (animalMotionControls) {
+    animalMotionControls.addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-animal-motion]");
+      if (!btn) return;
+      setAnimalMotion(btn.dataset.animalMotion);
+    });
+  }
+
+  bindSliderFast("rngHeight", "valHeight", v => { studioState.body.humanoid.height = v; });
+  bindSliderFast("rngShoulder", "valShoulder", v => { studioState.body.humanoid.shoulderWidth = v; });
+  bindSliderFast("rngArmLength", "valArmLength", v => { studioState.body.humanoid.armLength = v; });
+  bindSliderFast("rngLegLength", "valLegLength", v => { studioState.body.humanoid.legLength = v; });
+  bindSliderFast("rngMuscle", "valMuscle", v => { studioState.body.humanoid.muscleLevel = v; }, 20, v => `${v}%`);
+  bindSliderFast("rngAnimalScale", "valAnimalScale", v => {
+    studioState.body.animal.scale = v;
+    studioState.body.proportions.headScale = v;
+    studioState.body.proportions.bodyThickness = v;
+  });
+
+  const randomLookBtn = getEl("randomLookBtn");
+  if (randomLookBtn) {
+    randomLookBtn.addEventListener("click", () => {
+      const pick = arr => arr[Math.floor(Math.random() * arr.length)];
+      const currentMode = studioState.identity.characterType || "male";
+
+      if (currentMode === "animal") {
+        const sp = pick(Object.keys(ANIMAL_ILLUSTRATIONS));
+        const ill = getAnimalIllustration(sp);
+        studioState.identity.species = sp;
+        studioState.body.skeletonType = resolveSkeletonType("animal", sp);
+        studioState.appearance.fur.color = ill.fur;
+        if (sp === "cat" || sp === "dog") {
+          studioState.appearance.fur.coatPattern = pick(["single", "bicolor", "tricolor"]);
+          studioState.appearance.fur.coatZone = pick(["saddle", "chestBelly", "maskPatch"]);
+        } else {
+          studioState.appearance.fur.coatPattern = "single";
+        }
+        studioState.animation.current = pick(["stand", "crouch", "jump"]);
+      } else {
+        const nextMode = pick(["male", "female", "animalize"]);
+        studioState.identity.characterType = nextMode;
+        studioState.identity.gender = nextMode === "female" ? "female" : "male";
+        studioState.body.skeletonType = "humanoid";
+        studioState.appearance.face.shape = pick(["oval", "round", "pointed", "square", "heart"]);
+        studioState.appearance.eyes.shape = pick(Object.keys(EYE_CONFIGS));
+        studioState.appearance.eyes.color = pick(["#2C3E50", "#6E472B", "#2F6F5E", "#2B6CB0", "#B7791F", "#6B46C1", "#9B2C2C"]);
+        studioState.appearance.eyebrows.shape = pick(Object.keys(BROW_CONFIGS));
+        studioState.appearance.nose.shape = pick(Object.keys(NOSE_PATHS));
+        studioState.appearance.mouth.shape = pick(Object.keys(MOUTH_CONFIGS));
+        studioState.appearance.skin.color = pick(["#FCE6D4", "#F3D2B3", "#E5BA93", "#D19C6E", "#B57B50"]);
+        studioState.appearance.hair.style = pick(Object.keys(HAIR_MAP));
+        studioState.appearance.hair.color = pick(["#3A322C", "#6B4423", "#9E6B3B", "#D6C7B2", "#8C3B3B", "#4B5D67", "#5D736F", "#E2E8F0"]);
+        studioState.appearance.markings.specialMark = pick(["none", "none", "tearMole", "mouthMole", "freckles", "bandage", "cheekScar", "browScar"]);
+        if (nextMode === "animalize") {
+          const sp = pick(Object.keys(ANIMAL_ILLUSTRATIONS));
+          const ill = getAnimalIllustration(sp);
+          studioState.identity.species = sp;
+          studioState.appearance.fur.color = ill.fur;
+        }
+        studioState.animation.current = pick(Object.keys(POSE_CONFIGS));
+      }
+
+      syncControlsUI();
+      scheduleAvatarRender();
+    });
+  }
+
+  const resetAskBtn = getEl("resetAskBtn");
+  const resetConfirmBox = getEl("resetConfirmBox");
+  const resetConfirmNoBtn = getEl("resetConfirmNoBtn");
+  const resetConfirmYesBtn = getEl("resetConfirmYesBtn");
+
+  if (resetAskBtn && resetConfirmBox) {
+    resetAskBtn.addEventListener("click", () => {
+      resetConfirmBox.classList.add("show");
+    });
+  }
+  if (resetConfirmNoBtn && resetConfirmBox) {
+    resetConfirmNoBtn.addEventListener("click", () => {
+      resetConfirmBox.classList.remove("show");
+    });
+  }
+  if (resetConfirmYesBtn && resetConfirmBox) {
+    resetConfirmYesBtn.addEventListener("click", () => {
+      const preservedCreatedAt = studioState.metadata.createdAt;
+      const preservedExtras = studioState._legacyExtras ? { ...studioState._legacyExtras } : {};
+      studioState = migrateCharacterData(null);
+      if (preservedCreatedAt) studioState.metadata.createdAt = preservedCreatedAt;
+      studioState._legacyExtras = preservedExtras;
+      resetConfirmBox.classList.remove("show");
+      syncControlsUI();
+      scheduleAvatarRender(true);
+      showStatus("已確認重置為預設造型，記得點擊上方「儲存造型設定」。", "success");
+    });
+  }
+
+  const saveLookBtn = getEl("saveLookBtn");
+  if (saveLookBtn) {
+    saveLookBtn.addEventListener("click", async () => {
+      if (!currentTraveler) return;
+      saveLookBtn.disabled = true;
+      try {
+        const payload = serializeCharacterV3(studioState, currentFullState);
+        currentTraveler = await updateTravelerAppearance(currentTraveler.id, payload);
+        studioState = migrateCharacterData(currentTraveler.appearance || payload);
+        showStatus("探索者造型設定已儲存！", "success");
+      } catch (err) {
+        showStatus(`儲存失敗：${err.message}`, "error");
+      } finally {
+        saveLookBtn.disabled = false;
+      }
+    });
+  }
+}
+
+async function initAvatarStudioPage() {
+  initAvatarStudioEvents();
+
+  currentUser = await requireAuthenticatedUser();
+  if (!currentUser) return;
+
+  currentTraveler = await getMyTraveler(currentUser.id);
+  if (!currentTraveler) {
+    window.location.href = "./create-traveler.html";
+    return;
+  }
+
+  studioState = migrateCharacterData(currentTraveler.appearance);
+  currentFullState = await fetchTravelerFullState(currentTraveler.id);
+  setCameraMode(studioState.camera.zoom || (studioState.identity.characterType === "animal" ? "full" : "bust"));
+  syncControlsUI();
+  setAnimalMotion("idle");
+  scheduleAvatarRender(true);
+}
