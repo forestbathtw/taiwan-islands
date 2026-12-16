@@ -89,3 +89,18 @@ async function updateEquipmentSlot(travelerId, slotType, itemId) {
   if (error) throw error;
   return data;
 }
+// 【儲存旅人外觀與五官身形設定】將性別、高矮胖瘦與五官微調 JSON 寫入 travelers.appearance
+async function updateTravelerAppearance(travelerId, appearance) {
+  const sb = getSupabaseClient();
+  const { data, error } = await sb
+    .from("travelers")
+    .update({
+      appearance,
+      updated_at: new Date().toISOString()
+    })
+    .eq("id", travelerId)
+    .select()
+    .single();
+  if (error) throw error;
+  return data;
+}
