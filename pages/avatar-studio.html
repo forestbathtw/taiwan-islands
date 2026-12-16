@@ -355,7 +355,6 @@
       cursor: pointer;
     }
 
-    /* 純動物 2D 動作預覽：只作用於 SVG 動物圖層，不影響人形角色 */
     .animal-motion-controls {
       display: flex;
       flex-wrap: wrap;
@@ -379,8 +378,6 @@
     }
 
     #pureAnimalRigGroup #animalBodyLayer,
-    #pureAnimalRigGroup #animalHeadLayer,
-    #pureAnimalRigGroup #animalTailAndTraits,
     #pureAnimalRigGroup #animBackLegRigF,
     #pureAnimalRigGroup #animBackLegRigH,
     #pureAnimalRigGroup #animFrontLegRigF,
@@ -389,30 +386,28 @@
       transform-origin: center;
     }
     #pureAnimalRigGroup #animalBodyLayer { transform-origin: 50% 55%; }
-    #pureAnimalRigGroup #animalHeadLayer { transform-origin: 50% 92%; }
-    #pureAnimalRigGroup #animalTailAndTraits { transform-origin: 92% 75%; }
     #pureAnimalRigGroup #animBackLegRigF,
     #pureAnimalRigGroup #animBackLegRigH,
     #pureAnimalRigGroup #animFrontLegRigF,
     #pureAnimalRigGroup #animFrontLegRigH { transform-origin: 50% 5%; }
-    #pureAnimalRigGroup #animEyeUnit { transform-box: fill-box; transform-origin: center; }
+
+    #pureAnimalRigGroup #animEyeUnit,
+    #pureAnimalRigGroup #animEyeUnitRight {
+      transform-box: fill-box;
+      transform-origin: center;
+    }
 
     #pureAnimalRigGroup.animal-motion-idle #animalBodyLayer { animation: animalIdleBreath 2.8s ease-in-out infinite; }
-    #pureAnimalRigGroup.animal-motion-idle #animalHeadLayer { animation: animalIdleHead 3.6s ease-in-out infinite; }
-    #pureAnimalRigGroup.animal-motion-idle #animalTailAndTraits { animation: animalIdleTail 2.5s ease-in-out infinite; }
-    #pureAnimalRigGroup.animal-motion-idle #animEyeUnit { animation: animalBlink 4.8s infinite; }
+    #pureAnimalRigGroup.animal-motion-idle #animEyeUnit,
+    #pureAnimalRigGroup.animal-motion-idle #animEyeUnitRight { animation: animalBlink 4.8s infinite; }
 
     #pureAnimalRigGroup.animal-motion-walk #animalBodyLayer { animation: animalWalkBody .72s ease-in-out infinite; }
-    #pureAnimalRigGroup.animal-motion-walk #animalHeadLayer { animation: animalWalkHead .72s ease-in-out infinite; }
-    #pureAnimalRigGroup.animal-motion-walk #animalTailAndTraits { animation: animalWalkTail .72s ease-in-out infinite; }
     #pureAnimalRigGroup.animal-motion-walk #animFrontLegRigF,
     #pureAnimalRigGroup.animal-motion-walk #animBackLegRigH { animation: animalLegForward .72s ease-in-out infinite; }
     #pureAnimalRigGroup.animal-motion-walk #animFrontLegRigH,
     #pureAnimalRigGroup.animal-motion-walk #animBackLegRigF { animation: animalLegBackward .72s ease-in-out infinite; }
 
     #pureAnimalRigGroup.animal-motion-run #animalBodyLayer { animation: animalRunBody .42s ease-in-out infinite; }
-    #pureAnimalRigGroup.animal-motion-run #animalHeadLayer { animation: animalRunHead .42s ease-in-out infinite; }
-    #pureAnimalRigGroup.animal-motion-run #animalTailAndTraits { animation: animalRunTail .42s ease-in-out infinite; }
     #pureAnimalRigGroup.animal-motion-run #animFrontLegRigF,
     #pureAnimalRigGroup.animal-motion-run #animBackLegRigH { animation: animalRunLegA .42s ease-in-out infinite; }
     #pureAnimalRigGroup.animal-motion-run #animFrontLegRigH,
@@ -422,17 +417,11 @@
     #pureAnimalRigGroup.animal-motion-paused *::before { animation-play-state: paused !important; }
 
     @keyframes animalIdleBreath { 0%, 100% { transform: translateY(0) scaleY(1); } 50% { transform: translateY(-.7px) scaleY(1.012); } }
-    @keyframes animalIdleHead { 0%, 100% { transform: rotate(0deg); } 50% { transform: rotate(1.4deg); } }
-    @keyframes animalIdleTail { 0%, 100% { transform: rotate(-1deg); } 50% { transform: rotate(3deg); } }
     @keyframes animalBlink { 0%, 92%, 100% { transform: scaleY(1); } 94%, 96% { transform: scaleY(.12); } }
     @keyframes animalWalkBody { 0%, 100% { transform: translateY(0) rotate(-.6deg); } 50% { transform: translateY(-2px) rotate(.6deg); } }
-    @keyframes animalWalkHead { 0%, 100% { transform: rotate(-1.2deg); } 50% { transform: rotate(1.2deg); } }
-    @keyframes animalWalkTail { 0%, 100% { transform: rotate(-5deg); } 50% { transform: rotate(6deg); } }
     @keyframes animalLegForward { 0%, 100% { transform: rotate(-13deg); } 50% { transform: rotate(13deg); } }
     @keyframes animalLegBackward { 0%, 100% { transform: rotate(13deg); } 50% { transform: rotate(-13deg); } }
     @keyframes animalRunBody { 0%, 100% { transform: translateY(1px) rotate(-2deg) scaleY(.98); } 50% { transform: translateY(-4px) rotate(2deg) scaleY(1.02); } }
-    @keyframes animalRunHead { 0%, 100% { transform: rotate(-3deg); } 50% { transform: rotate(2deg); } }
-    @keyframes animalRunTail { 0%, 100% { transform: rotate(-10deg); } 50% { transform: rotate(12deg); } }
     @keyframes animalRunLegA { 0%, 100% { transform: rotate(-25deg); } 50% { transform: rotate(25deg); } }
     @keyframes animalRunLegB { 0%, 100% { transform: rotate(25deg); } 50% { transform: rotate(-25deg); } }
 
@@ -854,14 +843,17 @@
                     <path id="animBearSmile" style="display:none;" d="" fill="none" stroke="#1E293B" stroke-width="1.5" stroke-linecap="round" pointer-events="none" />
                     <circle id="animNoseDot" cx="0" cy="0" r="2.8" fill="#0F172A" />
                     <circle id="animNoseShine" cx="0" cy="0" r="0.9" fill="#FFFFFF" opacity="0.7" pointer-events="none" />
+
                     <g id="animEyeUnit" transform="translate(0, 0)">
-                      <circle cx="0" cy="0" r="4.4" fill="#FFFFFF" />
-                      <circle id="animEyePupil" cx="0.6" cy="0" r="2.6" fill="#0F172A" />
-                      <circle cx="-0.7" cy="-1.1" r="1.1" fill="#FFFFFF" />
-                      <circle cx="1.2" cy="1.1" r="0.55" fill="#FFFFFF" opacity="0.75" />
+                      <circle cx="0" cy="0" r="3.6" fill="#FFFFFF" />
+                      <circle id="animEyePupil" cx="0.4" cy="0" r="2.2" fill="#0F172A" />
+                      <circle cx="-0.6" cy="-0.9" r="0.9" fill="#FFFFFF" />
                     </g>
-                    <g id="animRuneBadge" filter="url(#spiritGlowFilter)" stroke="#5EEAD4" stroke-width="1.5" fill="none" stroke-linecap="round">
-                      <path d="M -4 2 L 0 -5 L 4 2" />
+
+                    <g id="animEyeUnitRight" style="display:none;" transform="translate(9, -27)">
+                      <circle cx="0" cy="0" r="3.6" fill="#FFFFFF" />
+                      <circle cx="0.4" cy="0" r="2.2" fill="#0F172A" />
+                      <circle cx="-0.6" cy="-0.9" r="0.9" fill="#FFFFFF" />
                     </g>
                   </g>
                 </g>
@@ -873,7 +865,7 @@
           <div id="equippedTagsBox" class="equipped-tags"></div>
         </div>
         <div class="preview-hint" id="previewHintText">
-          純動物 2D 精細插畫模式：黑熊已貼近參考圖圓潤毛茸與白 V 神韻，支援自由換色與動作預覽。
+          純動物 2D 精細插畫模式：黑熊已改為雙眼對稱並修正眼部動畫定位，純動物畫面僅顯示正面。
         </div>
       </section>
 
@@ -1188,11 +1180,10 @@
       return Number.isFinite(n) ? n : fallback;
     }
 
-    // 2D 精細插畫動物立繪資料（台灣黑熊已貼近參考圖圓潤毛茸與白 V 神韻）
     const ANIMAL_ILLUSTRATIONS = {
       blackBear: {
         label: "台灣黑熊",
-        note: "台灣黑熊：厚實肩背、圓耳、寬大頭部與粗壯四肢，胸前具有醒目的白色 V 字斑紋，呈現可愛但有力量感的 2D 卡通造型，可自由換色。",
+        note: "台灣黑熊：厚實肩背、圓耳、寬大頭部與粗壯四肢，胸前具有醒目的白色 V 字斑紋，雙眼對稱呈現可愛 2D 造型，可自由換色。",
         fur: "#2B2827",
         belly: "#363230",
         muzzle: "#C69C72",
@@ -1201,6 +1192,7 @@
         hasSpots: false,
         hasAntlers: false,
         hasBearSmile: true,
+        hasTwoEyes: true,
         bodyPath: "M -34 5 C -36 -12 -25 -24 -12 -26 C -5 -29 7 -29 14 -26 C 29 -23 36 -11 34 6 C 34 19 23 27 7 28 C -10 29 -26 23 -32 15 C -34 12 -35 9 -34 5 Z",
         bellyPath: "M -18 7 C -14 17 -8 22 0 22 C 9 22 16 16 19 7 C 12 12 -11 13 -18 7 Z",
         chestVPath: "M -19 -12 L -13 -15 L 0 -1 L 13 -15 L 19 -12 L 2 8 L 0 10 L -2 8 Z",
@@ -1220,11 +1212,12 @@
         antlersPath: "",
         muzzlePos: { x: 0, y: -16 },
         nosePos: { x: 0, y: -20 },
-        eyePos: { x: -9, y: -27 }
+        eyePos: { x: -9, y: -27 },
+        eyeRightPos: { x: 9, y: -27 }
       },
       leopardCat: {
         label: "石虎",
-        note: "石虎：身體修長、四肢敏捷，具有黃褐色毛皮、深色斑點、額頭條紋與粗短斑紋尾巴，是台灣特有的野生貓科動物，可自由換色。",
+        note: "石虎：身體修長、四肢敏捷，具有黃褐色毛皮、深色斑點、額頭條紋與粗短斑紋尾巴，可自由換色。",
         fur: "#D99B52",
         belly: "#FFF8F0",
         muzzle: "#FFF8F0",
@@ -1233,6 +1226,7 @@
         hasSpots: true,
         hasAntlers: false,
         hasBearSmile: false,
+        hasTwoEyes: false,
         bodyPath: "M -35 4 C -37 -7 -29 -16 -15 -19 C 0 -23 18 -17 29 -9 C 36 -4 36 6 29 13 C 19 20 -10 21 -26 15 C -33 12 -36 8 -35 4 Z",
         bellyPath: "M -19 8 C -10 12 8 14 24 7 C 20 15 11 19 -3 19 C -12 18 -18 14 -19 8 Z",
         chestVPath: "",
@@ -1294,7 +1288,7 @@
       },
       sambarDeer: {
         label: "台灣水鹿",
-        note: "台灣水鹿：高挑修長的身體、優雅長頸、分枝鹿角、靈敏大耳與纖長四肢，呈現穩重優雅的鹿科特徵，可自由換色。",
+        note: "台灣水鹿：高挑修長的身體、優雅長頸、分枝鹿角、靈敏大耳與纖長四肢，可自由換色。",
         fur: "#8C5A32",
         belly: "#F5E6D3",
         muzzle: "#EBD4B8",
@@ -1303,6 +1297,7 @@
         hasSpots: false,
         hasAntlers: true,
         hasBearSmile: false,
+        hasTwoEyes: false,
         bodyPath: `
           M -35 5
           C -37 -6 -29 -17 -16 -21
@@ -1442,7 +1437,7 @@
       },
       rabbit: {
         label: "兔子",
-        note: "兔子：圓潤蓬鬆的身體、飽滿後臀、細長雙耳、短小前肢與絨球尾巴，支援各種毛色自由切換。",
+        note: "兔子：圓潤蓬鬆的身體、飽滿後臀、細長雙耳、短小前肢與絨球尾巴，可自由換色。",
         fur: "#C99A6B",
         belly: "#FFF3E5",
         muzzle: "#FFF8F0",
@@ -1451,6 +1446,7 @@
         hasSpots: false,
         hasAntlers: false,
         hasBearSmile: false,
+        hasTwoEyes: false,
         bodyPath: `
           M -35 5
           C -39 -4 -34 -16 -25 -22
@@ -1572,7 +1568,7 @@
       },
       dog: {
         label: "狗狗",
-        note: "狗狗：圓潤身體、自然垂耳、親切表情與上翹尾巴，支援多種毛色自由切換。",
+        note: "狗狗：圓潤身體、自然垂耳、親切表情與上翹尾巴，可自由換色。",
         fur: "#C99A6B",
         belly: "#FFF3DF",
         muzzle: "#FFF8F0",
@@ -1581,6 +1577,7 @@
         hasSpots: false,
         hasAntlers: false,
         hasBearSmile: false,
+        hasTwoEyes: false,
         bodyPath: `
           M -35 4
           C -38 -7 -30 -19 -19 -22
@@ -1700,7 +1697,7 @@
       },
       cat: {
         label: "貓咪",
-        note: "貓咪：修長優雅的身體、靈敏立耳、圓亮雙眼與高翹長尾巴，支援各種毛色自由切換。",
+        note: "貓咪：修長優雅的身體、靈敏立耳、圓亮雙眼與高翹長尾巴，可自由換色。",
         fur: "#F28C38",
         belly: "#FFF3E5",
         muzzle: "#FFF8F0",
@@ -1709,6 +1706,7 @@
         hasSpots: false,
         hasAntlers: false,
         hasBearSmile: false,
+        hasTwoEyes: false,
         bodyPath: `
           M -34 5
           C -36 -7 -29 -17 -17 -21
@@ -2056,7 +2054,7 @@
         appearanceOverrides: { ...(srcEquip.appearanceOverrides || {}) }
       };
 
-      const viewVal = srcCam.view ?? srcApp.viewAngle ?? oldData.viewAngle ?? "front";
+      const viewVal = inferredMode === "animal" ? "front" : (srcCam.view ?? srcApp.viewAngle ?? oldData.viewAngle ?? "front");
       base.camera = {
         ...base.camera,
         ...srcCam,
@@ -2260,14 +2258,18 @@
 
       const humanTabs = getEl("humanStudioTabs");
       const animalTabs = getEl("animalStudioTabs");
+      const turnBar = getEl("turnaroundBar");
+
       if (humanTabs) humanTabs.style.display = isFullAnimal ? "none" : "flex";
       if (animalTabs) animalTabs.style.display = isFullAnimal ? "flex" : "none";
+      if (turnBar) turnBar.style.display = isFullAnimal ? "none" : "inline-flex";
 
       const animizeBlock = getEl("animalizeSpeciesBlock");
       if (animizeBlock) animizeBlock.style.display = isAnimalize ? "flex" : "none";
 
       document.querySelectorAll(".studio-pane").forEach(p => p.classList.remove("active"));
       if (isFullAnimal) {
+        studioState.camera.view = "front";
         const cardPane = getEl("paneAnimalCard");
         if (cardPane) cardPane.classList.add("active");
         setCameraMode("full");
@@ -2370,7 +2372,7 @@
       const isFullAnimal = mode === "animal";
 
       const ill = getAnimalIllustration(id.species);
-      const angle = studioState.camera.view || "front";
+      const angle = isFullAnimal ? "front" : (studioState.camera.view || "front");
       const isBack = angle === "back";
       const is3Q = angle === "threeQuarter" || angle === "side";
       const poseKey = studioState.animation.current || "stand";
@@ -2410,12 +2412,11 @@
 
       if (isFullAnimal) {
         const aScale = toFiniteNumber(studioState.body.animal.scale, 1.0);
-        const flipX = isBack ? -1 : 1;
         const poseLiftY = poseKey === "jump" ? -10 : (poseKey === "crouch" ? 6 : 0);
         if (pureAnimalGroup) {
           pureAnimalGroup.setAttribute(
             "transform",
-            `translate(120, ${226 + poseLiftY}) scale(${(aScale * 1.28 * flipX).toFixed(3)}, ${(aScale * 1.28).toFixed(3)})`
+            `translate(120, ${226 + poseLiftY}) scale(${(aScale * 1.28).toFixed(3)}, ${(aScale * 1.28).toFixed(3)})`
           );
         }
 
@@ -2456,8 +2457,7 @@
 
         const chestVEl = getEl("animChestVBadge");
         if (chestVEl) {
-          const showV = ill.hasChestV && !isBack;
-          chestVEl.style.display = showV ? "block" : "none";
+          chestVEl.style.display = ill.hasChestV ? "block" : "none";
           chestVEl.setAttribute("d", ill.chestVPath || "");
         }
 
@@ -2485,35 +2485,38 @@
         const noseEl = getEl("animNoseDot");
         const noseShineEl = getEl("animNoseShine");
         const eyeUnit = getEl("animEyeUnit");
-        const runeBadge = getEl("animRuneBadge");
+        const eyeUnitRight = getEl("animEyeUnitRight");
 
         if (muzzleEl) {
-          muzzleEl.style.display = isBack ? "none" : "block";
+          muzzleEl.style.display = "block";
           muzzleEl.setAttribute("cx", ill.muzzlePos.x);
           muzzleEl.setAttribute("cy", ill.muzzlePos.y);
           muzzleEl.setAttribute("fill", ill.muzzle);
         }
         if (bearSmileEl) {
-          const showSmile = Boolean(ill.hasBearSmile) && !isBack;
-          bearSmileEl.style.display = showSmile ? "block" : "none";
+          bearSmileEl.style.display = ill.hasBearSmile ? "block" : "none";
           bearSmileEl.setAttribute("d", ill.bearSmilePath || "");
         }
         if (noseEl) {
-          noseEl.style.display = isBack ? "none" : "block";
+          noseEl.style.display = "block";
           noseEl.setAttribute("cx", ill.nosePos.x);
           noseEl.setAttribute("cy", ill.nosePos.y);
         }
         if (noseShineEl) {
-          noseShineEl.style.display = isBack ? "none" : "block";
+          noseShineEl.style.display = "block";
           noseShineEl.setAttribute("cx", ill.nosePos.x - 0.8);
           noseShineEl.setAttribute("cy", ill.nosePos.y - 0.8);
         }
         if (eyeUnit) {
-          eyeUnit.style.display = isBack ? "none" : "block";
+          eyeUnit.style.display = "block";
           eyeUnit.setAttribute("transform", `translate(${ill.eyePos.x}, ${ill.eyePos.y})`);
         }
-        if (runeBadge) {
-          runeBadge.setAttribute("transform", `translate(${ill.eyePos.x - 4}, ${ill.eyePos.y - 9})`);
+        if (eyeUnitRight) {
+          const showRight = Boolean(ill.hasTwoEyes && ill.eyeRightPos);
+          eyeUnitRight.style.display = showRight ? "block" : "none";
+          if (showRight) {
+            eyeUnitRight.setAttribute("transform", `translate(${ill.eyeRightPos.x}, ${ill.eyeRightPos.y})`);
+          }
         }
       } else {
         const bellyFactor = 0;
@@ -2943,6 +2946,7 @@
       studioState.identity.gender = m === "female" ? "female" : "male";
       studioState.body.skeletonType = resolveSkeletonType(m, studioState.identity.species);
       if (m === "animal") {
+        studioState.camera.view = "front";
         const ill = getAnimalIllustration(studioState.identity.species);
         studioState.appearance.fur.color = ill.fur;
         if (!["stand", "crouch", "jump"].includes(studioState.animation.current)) {
