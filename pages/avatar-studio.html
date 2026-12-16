@@ -1,0 +1,1089 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>探索者外觀建模工坊｜台灣微縮群島</title>
+  <link rel="stylesheet" href="../css/traveler.css" />
+  <style>
+    /* 【獨立建模工坊雙欄版面】左側固定預覽舞台、右側分頁式微調面板 */
+    .studio-layout {
+      display: grid;
+      grid-template-columns: 330px 1fr;
+      gap: 18px;
+      align-items: start;
+    }
+    @media (max-width: 860px) {
+      .studio-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* 【左側紙娃娃預覽舞台】桌機版捲動時固定在視野內方便即時對照 */
+    .preview-card {
+      position: sticky;
+      top: 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+    @media (max-width: 860px) {
+      .preview-card {
+        position: static;
+      }
+    }
+    .avatar-stage {
+      width: 100%;
+      background: linear-gradient(180deg, #E8F1F2 0%, #D5E5E2 74%, #B8CEC5 100%);
+      border: 1px solid var(--border-soft, #cbd5e1);
+      border-radius: 16px;
+      padding: 16px 12px 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      overflow: hidden;
+    }
+    .stage-badges {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin-bottom: 6px;
+    }
+    .stage-badge {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: #2F5D50;
+      background: rgba(255, 255, 255, 0.85);
+      padding: 3px 10px;
+      border-radius: 999px;
+    }
+    #avatarSvg {
+      width: 260px;
+      height: 340px;
+      overflow: visible;
+      filter: drop-shadow(0 8px 14px rgba(19, 41, 61, 0.16));
+    }
+    .equipped-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      justify-content: center;
+      margin-top: 6px;
+      min-height: 22px;
+    }
+    .equipped-tag-pill {
+      font-size: 0.72rem;
+      background: #2F5D50;
+      color: #fff;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    /* 【右側建模控制分頁與項目列樣式】 */
+    .studio-tabs {
+      display: flex;
+      gap: 6px;
+      border-bottom: 1px solid var(--border-soft, #cbd5e1);
+      padding-bottom: 10px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+    .studio-tab-btn {
+      padding: 6px 13px;
+      border-radius: 8px;
+      border: 1px solid var(--border-soft, #cbd5e1);
+      background: transparent;
+      font-size: 0.82rem;
+      cursor: pointer;
+    }
+    .studio-tab-btn.active {
+      background: #13293D;
+      color: #fff;
+      border-color: #13293D;
+      font-weight: 600;
+    }
+    .studio-pane {
+      display: none;
+      flex-direction: column;
+      gap: 13px;
+    }
+    .studio-pane.active {
+      display: flex;
+    }
+    .param-group-title {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #2F5D50;
+      padding-top: 4px;
+      border-top: 1px dashed var(--border-soft, #cbd5e1);
+    }
+    .param-group-title:first-child {
+      border-top: none;
+      padding-top: 0;
+    }
+    .control-row {
+      display: grid;
+      grid-template-columns: 92px 1fr 48px;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.82rem;
+    }
+    .control-row.full-chips {
+      grid-template-columns: 92px 1fr;
+      align-items: start;
+    }
+    .control-row input[type="range"] {
+      width: 100%;
+      accent-color: #2F5D50;
+    }
+    .slider-val {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+      color: var(--muted, #64748b);
+      font-size: 0.78rem;
+    }
+    .option-chips {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .chip-btn {
+      padding: 4px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border-soft, #cbd5e1);
+      background: transparent;
+      font-size: 0.78rem;
+      cursor: pointer;
+      transition: all 0.12s ease;
+    }
+    .chip-btn.active {
+      background: #2F5D50;
+      color: #fff;
+      border-color: #2F5D50;
+      font-weight: 600;
+    }
+    .swatch-btn {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: 2px solid #fff;
+      box-shadow: 0 0 0 1px #94a3b8;
+      cursor: pointer;
+      transition: transform 0.12s ease;
+    }
+    .swatch-btn.active {
+      box-shadow: 0 0 0 2px #2F5D50;
+      transform: scale(1.14);
+    }
+    /* 【16 種髮型網格】 */
+    .hair-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+      gap: 6px;
+      width: 100%;
+    }
+    .hair-grid .chip-btn {
+      text-align: center;
+      padding: 6px 6px;
+    }
+  </style>
+</head>
+<body>
+  <div class="page-wrap">
+    <!-- 【頂部導覽與儲存操作列】 -->
+    <header class="top-bar" style="flex-wrap:wrap; gap:8px;">
+      <div class="nav-links">
+        <a class="nav-btn" href="./my-traveler.html">⬅ 返回探索者檔案</a>
+        <a class="nav-btn" href="../index.html">🗺️ 返回微縮群島地圖</a>
+      </div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button id="randomLookBtn" class="nav-btn" type="button">🎲 隨機搭配</button>
+        <button id="resetLookBtn" class="nav-btn" type="button">↺ 重置預設</button>
+        <button id="saveLookBtn" class="primary-btn" type="button">💾 儲存造型設定</button>
+      </div>
+    </header>
+
+    <div id="statusMsg" class="status-msg" role="alert"></div>
+
+    <div class="studio-layout">
+      <!-- 【左側：即時動態 SVG 紙娃娃預覽舞台】 -->
+      <section class="panel-card preview-card">
+        <div class="avatar-stage">
+          <div class="stage-badges">
+            <span class="stage-badge" id="stageGenderLabel">♂ 男性探索者</span>
+            <span class="stage-badge" id="stagePoseLabel">站姿：自然站立</span>
+          </div>
+
+          <svg id="avatarSvg" viewBox="0 0 240 340" xmlns="http://www.w3.org/2000/svg">
+            <!-- 地面陰影 -->
+            <ellipse cx="120" cy="322" rx="52" ry="10" fill="rgba(19,41,61,0.18)" />
+
+            <!-- 全身骨架群組（控制整體身高比例） -->
+            <g id="fullBodyRig" transform="translate(120, 320) scale(1, 1) translate(-120, -320)">
+
+              <!-- 下半身與腿部群組（控制腿部長度與姿勢） -->
+              <g id="legsRig" transform="translate(120, 240) scale(1, 1) translate(-120, -240)">
+                <g id="legLeftGroup">
+                  <rect x="97" y="238" width="16" height="64" rx="7" fill="#3D4F5F" />
+                  <path d="M 93 296 H 116 V 313 C 116 316 113 318 109 318 H 91 C 88 318 87 315 89 312 Z" fill="#4A3728" />
+                </g>
+                <g id="legRightGroup">
+                  <rect x="127" y="238" width="16" height="64" rx="7" fill="#3D4F5F" />
+                  <path d="M 124 296 H 147 L 151 312 C 153 315 152 318 149 318 H 131 C 127 318 124 316 124 313 Z" fill="#4A3728" />
+                </g>
+              </g>
+
+              <!-- 上半身軀幹與背飾群組（控制體型、肩寬、肌肉程度） -->
+              <g id="torsoRig">
+                <!-- 背部裝備圖層 -->
+                <g id="layerBackEquip" style="display:none;">
+                  <rect x="80" y="154" width="80" height="72" rx="16" fill="#6B4F3B" stroke="#3B2A1E" stroke-width="2" />
+                  <rect x="92" y="168" width="56" height="24" rx="8" fill="#8C6A50" />
+                </g>
+
+                <!-- 軀幹底層（依體型與肌肉線條動態調整） -->
+                <g id="torsoShapeGroup" transform="translate(120, 195) scale(1, 1) translate(-120, -195)">
+                  <!-- 男性探險服 -->
+                  <g id="outfitMale">
+                    <path d="M 86 156 C 86 146 98 142 120 142 C 142 142 154 146 154 156 L 158 242 H 82 Z" fill="#52796F" stroke="#2F4842" stroke-width="2" />
+                    <path d="M 107 142 L 120 166 L 133 142" fill="#E8F1F2" />
+                    <!-- 肌肉線條（隨肌肉程度漸顯） -->
+                    <g id="muscleLinesMale" opacity="0.2" stroke="#2F4842" stroke-width="1.6" fill="none" stroke-linecap="round">
+                      <path d="M 96 174 Q 108 180 118 175" />
+                      <path d="M 144 174 Q 132 180 122 175" />
+                      <path d="M 106 196 H 134" />
+                      <path d="M 108 210 H 132" />
+                    </g>
+                    <rect x="82" y="232" width="76" height="10" rx="3" fill="#3B2A1E" />
+                  </g>
+
+                  <!-- 女性探險服 -->
+                  <g id="outfitFemale" style="display:none;">
+                    <path d="M 90 156 C 90 146 101 142 120 142 C 139 142 150 146 150 156 L 154 214 H 86 Z" fill="#7B9E89" stroke="#3D5A4C" stroke-width="2" />
+                    <path d="M 86 212 H 154 L 162 246 H 78 Z" fill="#C98A63" stroke="#7C4E32" stroke-width="2" />
+                    <path d="M 107 142 L 120 162 L 133 142" fill="#FFF8F0" />
+                    <g id="muscleLinesFemale" opacity="0.15" stroke="#3D5A4C" stroke-width="1.4" fill="none" stroke-linecap="round">
+                      <path d="M 100 176 Q 110 181 118 177" />
+                      <path d="M 140 176 Q 130 181 122 177" />
+                    </g>
+                  </g>
+                </g>
+
+                <!-- 左手臂群組（控制肩寬位置、手臂長度、肌肉粗度與姿勢） -->
+                <g id="armLeftRig" transform="translate(76, 156)">
+                  <g id="armLeftScale" transform="scale(1, 1)">
+                    <rect x="-7" y="0" width="14" height="62" rx="7" fill="#F3D2B3" class="skin-fill" />
+                    <!-- 手臂二頭肌輪廓 -->
+                    <ellipse id="bicepLeft" cx="-3" cy="22" rx="8" ry="12" fill="#F3D2B3" class="skin-fill" opacity="0" />
+                  </g>
+                </g>
+
+                <!-- 右手臂群組（控制肩寬位置、手臂長度、肌肉粗度、姿勢與手持裝備） -->
+                <g id="armRightRig" transform="translate(164, 156)">
+                  <g id="armRightScale" transform="scale(1, 1)">
+                    <rect x="-7" y="0" width="14" height="62" rx="7" fill="#F3D2B3" class="skin-fill" />
+                    <ellipse id="bicepRight" cx="3" cy="22" rx="8" ry="12" fill="#F3D2B3" class="skin-fill" opacity="0" />
+                    <!-- 手持裝備圖層（如羅盤） -->
+                    <g id="layerHandEquip" style="display:none;" transform="translate(2, 58)">
+                      <circle cx="0" cy="0" r="15" fill="#D9A74A" stroke="#6E4E1A" stroke-width="2.5" />
+                      <circle cx="0" cy="0" r="10" fill="#F8FAFC" />
+                      <polygon points="0,-8 3,0 0,8 -3,0" fill="#C0392B" />
+                    </g>
+                  </g>
+                </g>
+              </g>
+
+              <!-- 頭部與五官建模群組（控制頭身比例與頭部微傾姿勢） -->
+              <g id="headRig" transform="translate(120, 142) scale(1, 1) translate(-120, -142)">
+                <!-- 【後髮圖層群組】配合 16 種髮型切換背面髮束 -->
+                <g id="backHairLayers">
+                  <!-- 長直髮背面 -->
+                  <path id="hb_longStraight" style="display:none;" d="M 76 86 C 72 132 76 168 84 180 H 156 C 164 168 168 132 164 86 Z" fill="#3A322C" class="hair-fill" />
+                  <!-- 波浪長捲背面 -->
+                  <path id="hb_longWavy" style="display:none;" d="M 74 86 C 64 108 78 128 68 148 C 62 164 76 178 86 184 H 154 C 164 178 178 164 172 148 C 162 128 176 108 166 86 Z" fill="#3A322C" class="hair-fill" />
+                  <!-- 活力高馬尾背面 -->
+                  <g id="hb_highPonytail" style="display:none;">
+                    <path d="M 146 64 C 176 62 186 104 174 146 C 166 134 158 112 152 92 Z" fill="#3A322C" class="hair-fill" />
+                    <circle cx="152" cy="70" r="5" fill="#C98A63" />
+                  </g>
+                  <!-- 氣質低馬尾背面 -->
+                  <g id="hb_lowPonytail" style="display:none;">
+                    <path d="M 142 108 C 166 116 172 152 160 182 C 152 172 146 150 142 128 Z" fill="#3A322C" class="hair-fill" />
+                    <circle cx="144" cy="112" r="4.5" fill="#C98A63" />
+                  </g>
+                  <!-- 俏麗雙馬尾背面 -->
+                  <g id="hb_twintails" style="display:none;">
+                    <path d="M 80 76 C 54 84 50 128 62 160 C 70 146 76 120 80 98 Z" fill="#3A322C" class="hair-fill" />
+                    <path d="M 160 76 C 186 84 190 128 178 160 C 170 146 164 120 160 98 Z" fill="#3A322C" class="hair-fill" />
+                    <circle cx="78" cy="82" r="4.5" fill="#C98A63" />
+                    <circle cx="162" cy="82" r="4.5" fill="#C98A63" />
+                  </g>
+                  <!-- 雙丸子頭背面 -->
+                  <g id="hb_doubleBuns" style="display:none;">
+                    <circle cx="82" cy="52" r="15" fill="#3A322C" class="hair-fill" />
+                    <circle cx="158" cy="52" r="15" fill="#3A322C" class="hair-fill" />
+                  </g>
+                  <!-- 高丸子頭頂飾 -->
+                  <g id="hb_topBun" style="display:none;">
+                    <circle cx="120" cy="34" r="16" fill="#3A322C" class="hair-fill" />
+                  </g>
+                  <!-- 麻花雙辮背面 -->
+                  <g id="hb_twinBraids" style="display:none;">
+                    <path d="M 82 94 C 72 114 84 132 74 152 C 70 162 78 172 84 176 C 90 168 88 154 84 136 C 92 122 86 106 86 94 Z" fill="#3A322C" class="hair-fill" />
+                    <path d="M 158 94 C 168 114 156 132 166 152 C 170 162 162 172 156 176 C 150 168 152 154 156 136 C 148 122 154 106 154 94 Z" fill="#3A322C" class="hair-fill" />
+                  </g>
+                  <!-- 層次狼尾背面 -->
+                  <path id="hb_wolfCut" style="display:none;" d="M 74 88 L 64 140 L 80 134 L 82 158 L 158 158 L 160 134 L 176 140 L 166 88 Z" fill="#3A322C" class="hair-fill" />
+                  <!-- 內彎鮑伯頭背面 -->
+                  <path id="hb_bobCut" style="display:none;" d="M 76 82 C 72 116 80 138 94 142 H 146 C 160 138 168 116 164 82 Z" fill="#3A322C" class="hair-fill" />
+                  <!-- 公主切背面 -->
+                  <path id="hb_himeCut" style="display:none;" d="M 76 84 V 176 H 164 V 84 Z" fill="#3A322C" class="hair-fill" />
+                </g>
+
+                <!-- 脖子 -->
+                <rect x="111" y="124" width="18" height="20" rx="6" fill="#F3D2B3" class="skin-fill" />
+
+                <!-- 【臉型幾何】可切換圓潤、鵝蛋、瓜子、方毅、心形 -->
+                <path id="faceShapePath" d="M 82 84 C 82 54 100 48 120 48 C 140 48 158 54 158 84 C 158 112 142 128 120 128 C 98 128 82 112 82 84 Z" fill="#F3D2B3" stroke="#C9A282" stroke-width="1.8" class="skin-fill" />
+
+                <!-- 腮紅 -->
+                <ellipse id="cheekLeft" cx="95" cy="102" rx="6" ry="3.5" fill="#E88D8D" opacity="0.35" />
+                <ellipse id="cheekRight" cx="145" cy="102" rx="6" ry="3.5" fill="#E88D8D" opacity="0.35" />
+
+                <!-- 【五官建模群組】眼睛形狀、瞳孔色、眉毛形狀、鼻子、嘴型、特殊特徵 -->
+                <g id="facialFeatures">
+                  <!-- 左眼（依眼型切換幾何） -->
+                  <g id="leftEyeGroup" transform="translate(103, 90)">
+                    <ellipse id="leftEyeWhite" cx="0" cy="0" rx="7.5" ry="6.2" fill="#FFFFFF" />
+                    <circle id="leftEyeIris" cx="0" cy="0.3" r="4.6" fill="#2C3E50" class="eye-iris" />
+                    <circle cx="0" cy="0.4" r="2.2" fill="#0F172A" />
+                    <circle cx="-1.8" cy="-1.8" r="1.6" fill="#FFFFFF" />
+                    <path id="leftEyeLid" d="M -8 -1 Q 0 -7 8 -1" fill="none" stroke="#1E293B" stroke-width="2" stroke-linecap="round" />
+                  </g>
+
+                  <!-- 右眼（依眼型切換幾何） -->
+                  <g id="rightEyeGroup" transform="translate(137, 90)">
+                    <ellipse id="rightEyeWhite" cx="0" cy="0" rx="7.5" ry="6.2" fill="#FFFFFF" />
+                    <circle id="rightEyeIris" cx="0" cy="0.3" r="4.6" fill="#2C3E50" class="eye-iris" />
+                    <circle cx="0" cy="0.4" r="2.2" fill="#0F172A" />
+                    <circle cx="-1.8" cy="-1.8" r="1.6" fill="#FFFFFF" />
+                    <path id="rightEyeLid" d="M -8 -1 Q 0 -7 8 -1" fill="none" stroke="#1E293B" stroke-width="2" stroke-linecap="round" />
+                  </g>
+
+                  <!-- 眉毛（依眉型切換路徑） -->
+                  <path id="browLeft" d="M 95 79 Q 103 76 111 79" fill="none" stroke="#3A322C" stroke-width="2.4" stroke-linecap="round" class="hair-stroke" />
+                  <path id="browRight" d="M 129 79 Q 137 76 145 79" fill="none" stroke="#3A322C" stroke-width="2.4" stroke-linecap="round" class="hair-stroke" />
+
+                  <!-- 鼻子（依鼻型切換路徑） -->
+                  <path id="nosePath" d="M 120 92 L 118 101 L 122 101" fill="none" stroke="#B58969" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+
+                  <!-- 嘴巴（依嘴型切換路徑） -->
+                  <path id="mouthPath" d="M 112 112 Q 120 117 128 112" fill="none" stroke="#9E5A4C" stroke-width="2.3" stroke-linecap="round" />
+
+                  <!-- 【特殊特徵圖層】淚痣、嘴角痣、雀斑、鼻樑貼、臉頰傷疤、眉骨傷疤 -->
+                  <g id="specialMarkLayer">
+                    <circle id="markTearMole" style="display:none;" cx="143" cy="99" r="1.6" fill="#3A2A22" />
+                    <circle id="markMouthMole" style="display:none;" cx="108" cy="115" r="1.6" fill="#3A2A22" />
+                    <g id="markFreckles" style="display:none;" fill="#A66E4E" opacity="0.7">
+                      <circle cx="94" cy="100" r="1.1" /><circle cx="98" cy="103" r="1.1" /><circle cx="91" cy="104" r="1.1" />
+                      <circle cx="146" cy="100" r="1.1" /><circle cx="142" cy="103" r="1.1" /><circle cx="149" cy="104" r="1.1" />
+                    </g>
+                    <g id="markBandage" style="display:none;" transform="translate(120, 96) rotate(-12)">
+                      <rect x="-11" y="-3.5" width="22" height="7" rx="2.5" fill="#E6C9A8" stroke="#B58E65" stroke-width="1" />
+                      <rect x="-4" y="-3" width="8" height="6" fill="#F5E6D3" />
+                    </g>
+                    <g id="markCheekScar" style="display:none;" stroke="#B86B5E" stroke-width="1.6" stroke-linecap="round">
+                      <path d="M 91 98 L 101 106" />
+                      <path d="M 94 97 L 92 101" />
+                      <path d="M 99 102 L 97 106" />
+                    </g>
+                    <g id="markBrowScar" style="display:none;" stroke="#B86B5E" stroke-width="1.8" stroke-linecap="round">
+                      <path d="M 134 73 L 140 84" />
+                    </g>
+                  </g>
+                </g>
+
+                <!-- 【前髮造型圖層（16 種髮型對應）】 -->
+                <g id="frontHairLayers">
+                  <!-- 1. 俐落短髮 -->
+                  <path id="hf_shortCrop" d="M 79 82 C 78 50 98 40 120 40 C 142 40 162 50 161 82 C 154 64 142 60 132 66 C 124 58 114 60 106 68 C 96 60 85 64 79 82 Z" fill="#3A322C" class="hair-fill" />
+                  <!-- 2. 旁分短髮 -->
+                  <path id="hf_sidePart" style="display:none;" d="M 79 84 C 78 48 98 38 120 38 C 142 38 162 48 161 84 C 154 62 134 56 108 72 L 96 62 C 88 66 82 74 79 84 Z" fill="#3A322C" class="hair-fill" />
+                  <!-- 3. 陽光刺蝟頭 -->
+                  <path id="hf_spiky" style="display:none;" d="M 79 82 L 74 62 L 88 56 L 92 38 L 108 46 L 120 30 L 132 46 L 148 38 L 152 56 L 166 62 L 161 82 C 150 64 136 60 120 66 C 104 60 90 64 79 82 Z" fill="#3A322C" class="hair-fill" />
+                  <!-- 4.韓系逗號瀏海 -->
+                  <path id="hf_commaBangs" style="display:none;" d="M 79 84 C 78 48 98 38 120 38 C 142 38 162 48 161 84 C 155 66 144 62 134 68 C 126 74 124 82 116 80 C 120 70 116 62 104 66 C 92 62 84 68 79 84 Z" fill="#3A322C" class="hair-fill" />
+                  <!-- 5. 日系中分微捲 -->
+                  <path id="hf_centerPart" style="display:none;" d="M 78 88 C 76 48 98 38 120 38 C 142 38 164 48 162 88 C 152 72 134 62 120 56 C 106 62 88 72 78 88 Z" fill="#3A322C" class="hair-fill" />
+                  <!-- 6. 蓬鬆自然捲 -->
+                  <path id="hf_curlyFluff" style="display:none;" d="M 75 84 C 68 68 76 48 92 44 C 102 34 138 34 148 44 C 164 48 172 68 165 84 C 154 68 140 64 120 66 C 100 64 86 68 75 84 Z" fill="#3A322C" class="hair-fill" />
+                  <!-- 7. 學院蘑菇頭 -->
+                  <path id="hf_bowlCut" style="display:none;" d="M 76 80 C 76 44 96 36 120 36 C 144 36 164 44 164 80 C 146 72 94 72 76 80 Z" fill="#3A322C" class="hair-fill" />
+                  <!-- 8. 俐落極短寸頭 -->
+                  <path id="hf_buzzCut" style="display:none;" d="M 81 78 C 81 48 98 42 120 42 C 142 42 159 48 159 78 C 152 62 138 56 120 56 C 102 56 88 62 81 78 Z" fill="#3A322C" class="hair-fill" />
+                  <!-- 9. 層次狼尾碎瀏海 -->
+                  <path id="hf_wolfCut" style="display:none;" d="M 76 90 C 75 48 96 38 120 38 C 144 38 165 48 164 90 L 154 72 L 144 82 L 132 66 L 120 80 L 108 66 L 96 82 L 86 72 Z" fill="#3A322C" class="hair-fill" />
+                  <!-- 10. 內彎鮑伯短髮 -->
+                  <path id="hf_bobCut" style="display:none;" d="M 76 96 C 75 48 96 38 120 38 C 144 38 165 48 164 96 C 156 76 142 70 120 72 C 98 70 84 76 76 96 Z" fill="#3A322C" class="hair-fill" />
+                  <!-- 11. 公主切直髮 -->
+                  <path id="hf_himeCut" style="display:none;" d="M 76 114 V 78 C 76 46 96 38 120 38 C 144 38 164 46 164 78 V 114 H 154 V 74 H 86 V 114 Z" fill="#3A322C" class="hair-fill" />
+                  <!-- 12. 披肩長直髮 -->
+                  <path id="hf_longStraight" style="display:none;" d="M 78 88 C 76 48 98 38 120 38 C 142 38 164 48 162 88 C 154 68 138 64 120 70 C 102 64 86 68 78 88 Z" fill="#3A322C" class="hair-fill" />
+                  <!-- 13. 浪漫波浪長捲 -->
+                  <path id="hf_longWavy" style="display:none;" d="M 76 90 C 74 48 96 38 120 38 C 144 38 166 48 164 90 C 152 72 136 66 120 62 C 104 66 88 72 76 90 Z" fill="#3A322C" class="hair-fill" />
+                  <!-- 14. 活力高馬尾 -->
+                  <path id="hf_highPonytail" style="display:none;" d="M 79 80 C 79 48 98 38 120 38 C 142 38 161 48 161 80 C 152 62 136 58 120 64 C 104 58 88 62 79 80 Z" fill="#3A322C" class="hair-fill" />
+                  <!-- 15. 氣質低馬尾／雙丸子共用斜瀏海 -->
+                  <path id="hf_softBangs" style="display:none;" d="M 78 84 C 78 48 98 38 120 38 C 142 38 162 48 162 84 C 154 68 140 66 126 70 L 118 62 L 110 70 C 98 66 86 68 78 84 Z" fill="#3A322C" class="hair-fill" />
+                  <!-- 16. 俏麗雙馬尾／雙辮空氣瀏海 -->
+                  <path id="hf_airyBangs" style="display:none;" d="M 79 84 C 78 48 98 38 120 38 C 142 38 162 48 161 84 C 155 68 144 66 134 68 L 128 62 L 120 68 L 112 62 L 106 68 C 96 66 85 68 79 84 Z" fill="#3A322C" class="hair-fill" />
+                </g>
+
+                <!-- 頭部裝備圖層（如探險帽） -->
+                <g id="layerHeadEquip" style="display:none;">
+                  <ellipse cx="120" cy="46" rx="56" ry="10" fill="#B69168" stroke="#6E4E2E" stroke-width="2" />
+                  <path d="M 92 46 C 92 26 148 26 148 46 Z" fill="#C9A679" stroke="#6E4E2E" stroke-width="2" />
+                  <rect x="92" y="40" width="56" height="5" fill="#2F5D50" />
+                </g>
+              </g>
+            </g>
+          </svg>
+
+          <div id="equippedTagsBox" class="equipped-tags"></div>
+        </div>
+        <div style="font-size:0.76rem; color:var(--muted); text-align:center;">
+          提示：穿戴的裝備會同步顯示在紙娃娃身上，調整完畢請按右上角「儲存造型設定」。
+        </div>
+      </section>
+
+      <!-- 【右側：三大建模分頁控制面板】 -->
+      <section class="panel-card">
+        <div class="studio-tabs">
+          <button type="button" class="studio-tab-btn active" data-pane="paneFace">1. 外觀與五官建模</button>
+          <button type="button" class="studio-tab-btn" data-pane="paneHair">2. 髮型（16款）與配色</button>
+          <button type="button" class="studio-tab-btn" data-pane="paneBody">3. 身體參數與姿勢</button>
+        </div>
+
+        <!-- 分頁 1：外觀與五官建模（臉型、眼型、瞳孔色、眉型、鼻子、嘴型、膚色、特殊特徵） -->
+        <div id="paneFace" class="studio-pane active">
+          <div class="param-group-title">基本臉型與膚色</div>
+
+          <div class="control-row full-chips">
+            <span>臉型輪廓</span>
+            <div class="option-chips" id="faceShapeChips">
+              <button type="button" class="chip-btn active" data-face="oval">標準鵝蛋</button>
+              <button type="button" class="chip-btn" data-face="round">圓潤可愛</button>
+              <button type="button" class="chip-btn" data-face="pointed">精緻瓜子</button>
+              <button type="button" class="chip-btn" data-face="square">方毅輪廓</button>
+              <button type="button" class="chip-btn" data-face="heart">柔和心形</button>
+            </div>
+          </div>
+
+          <div class="control-row full-chips">
+            <span>角色膚色</span>
+            <div class="option-chips" id="skinSwatches">
+              <button type="button" class="swatch-btn" data-skin="#FCE6D4" style="background:#FCE6D4;" title="透亮白皙"></button>
+              <button type="button" class="swatch-btn active" data-skin="#F3D2B3" style="background:#F3D2B3;" title="自然暖白"></button>
+              <button type="button" class="swatch-btn" data-skin="#E5BA93" style="background:#E5BA93;" title="陽光暖膚"></button>
+              <button type="button" class="swatch-btn" data-skin="#D19C6E" style="background:#D19C6E;" title="小麥健康"></button>
+              <button type="button" class="swatch-btn" data-skin="#B57B50" style="background:#B57B50;" title="山林古銅"></button>
+            </div>
+          </div>
+
+          <div class="param-group-title">眼部與眉型</div>
+
+          <div class="control-row full-chips">
+            <span>眼睛形狀</span>
+            <div class="option-chips" id="eyeShapeChips">
+              <button type="button" class="chip-btn active" data-eyeshape="round">圓亮大眼</button>
+              <button type="button" class="chip-btn" data-eyeshape="almond">溫柔杏眼</button>
+              <button type="button" class="chip-btn" data-eyeshape="sharp">銳利鳳眼</button>
+              <button type="button" class="chip-btn" data-eyeshape="droopy">無辜下垂眼</button>
+              <button type="button" class="chip-btn" data-eyeshape="narrow">沉穩細長眼</button>
+            </div>
+          </div>
+
+          <div class="control-row full-chips">
+            <span>瞳孔顏色</span>
+            <div class="option-chips" id="eyeColorSwatches">
+              <button type="button" class="swatch-btn active" data-ecolor="#2C3E50" style="background:#2C3E50;" title="深炭黑"></button>
+              <button type="button" class="swatch-btn" data-ecolor="#6E472B" style="background:#6E472B;" title="栗子棕"></button>
+              <button type="button" class="swatch-btn" data-ecolor="#2F6F5E" style="background:#2F6F5E;" title="霧松綠"></button>
+              <button type="button" class="swatch-btn" data-ecolor="#2B6CB0" style="background:#2B6CB0;" title="深海藍"></button>
+              <button type="button" class="swatch-btn" data-ecolor="#B7791F" style="background:#B7791F;" title="琥珀金"></button>
+              <button type="button" class="swatch-btn" data-ecolor="#6B46C1" style="background:#6B46C1;" title="星夜紫"></button>
+              <button type="button" class="swatch-btn" data-ecolor="#9B2C2C" style="background:#9B2C2C;" title="赤紅瑪瑙"></button>
+            </div>
+          </div>
+
+          <div class="control-row full-chips">
+            <span>眉毛形狀</span>
+            <div class="option-chips" id="browShapeChips">
+              <button type="button" class="chip-btn active" data-brow="natural">自然平彎</button>
+              <button type="button" class="chip-btn" data-brow="straight">英氣一字眉</button>
+              <button type="button" class="chip-btn" data-brow="arched">俐落上挑眉</button>
+              <button type="button" class="chip-btn" data-brow="gentle">柔和八字眉</button>
+              <button type="button" class="chip-btn" data-brow="thick">濃密粗眉</button>
+            </div>
+          </div>
+
+          <div class="param-group-title">鼻型、嘴型與特殊特徵</div>
+
+          <div class="control-row full-chips">
+            <span>鼻子造型</span>
+            <div class="option-chips" id="noseShapeChips">
+              <button type="button" class="chip-btn active" data-nose="small">小巧挺鼻</button>
+              <button type="button" class="chip-btn" data-nose="straight">立體直鼻</button>
+              <button type="button" class="chip-btn" data-nose="button">圓潤鼻頭</button>
+              <button type="button" class="chip-btn" data-nose="minimal">極簡點鼻</button>
+            </div>
+          </div>
+
+          <div class="control-row full-chips">
+            <span>嘴型表情</span>
+            <div class="option-chips" id="mouthShapeChips">
+              <button type="button" class="chip-btn active" data-mouth="smile">自然微笑</button>
+              <button type="button" class="chip-btn" data-mouth="grin">開朗露齒笑</button>
+              <button type="button" class="chip-btn" data-mouth="calm">沉穩平靜</button>
+              <button type="button" class="chip-btn" data-mouth="cat">俏皮貓嘴</button>
+              <button type="button" class="chip-btn" data-mouth="pout">微嘟小嘴</button>
+            </div>
+          </div>
+
+          <div class="control-row full-chips">
+            <span>特殊特徵</span>
+            <div class="option-chips" id="specialMarkChips">
+              <button type="button" class="chip-btn active" data-mark="none">無特徵</button>
+              <button type="button" class="chip-btn" data-mark="tearMole">眼角淚痣</button>
+              <button type="button" class="chip-btn" data-mark="mouthMole">嘴角美人痣</button>
+              <button type="button" class="chip-btn" data-mark="freckles">陽光小雀斑</button>
+              <button type="button" class="chip-btn" data-mark="bandage">鼻樑OK繃</button>
+              <button type="button" class="chip-btn" data-mark="cheekScar">臉頰冒險傷疤</button>
+              <button type="button" class="chip-btn" data-mark="browScar">眉骨切痕傷疤</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 分頁 2：16 種髮型與髮色 -->
+        <div id="paneHair" class="studio-pane">
+          <div class="param-group-title">髮型選擇（共 16 款造型）</div>
+          <div class="hair-grid" id="hairStyleChips">
+            <button type="button" class="chip-btn active" data-hair="shortCrop">1. 俐落短髮</button>
+            <button type="button" class="chip-btn" data-hair="sidePart">2. 旁分短髮</button>
+            <button type="button" class="chip-btn" data-hair="spiky">3. 陽光刺蝟頭</button>
+            <button type="button" class="chip-btn" data-hair="commaBangs">4. 逗號瀏海</button>
+            <button type="button" class="chip-btn" data-hair="centerPart">5. 日系中分</button>
+            <button type="button" class="chip-btn" data-hair="curlyFluff">6. 蓬鬆自然捲</button>
+            <button type="button" class="chip-btn" data-hair="bowlCut">7. 學院蘑菇頭</button>
+            <button type="button" class="chip-btn" data-hair="buzzCut">8. 極短寸頭</button>
+            <button type="button" class="chip-btn" data-hair="wolfCut">9. 層次狼尾</button>
+            <button type="button" class="chip-btn" data-hair="bobCut">10. 內彎鮑伯頭</button>
+            <button type="button" class="chip-btn" data-hair="himeCut">11. 經典公主切</button>
+            <button type="button" class="chip-btn" data-hair="longStraight">12. 披肩長直髮</button>
+            <button type="button" class="chip-btn" data-hair="longWavy">13. 波浪長捲髮</button>
+            <button type="button" class="chip-btn" data-hair="highPonytail">14. 活力高馬尾</button>
+            <button type="button" class="chip-btn" data-hair="lowPonytail">15. 氣質低馬尾</button>
+            <button type="button" class="chip-btn" data-hair="twintails">16. 俏麗雙馬尾</button>
+          </div>
+
+          <div class="param-group-title">髮色色票</div>
+          <div class="control-row full-chips">
+            <span>選擇髮色</span>
+            <div class="option-chips" id="hairSwatches">
+              <button type="button" class="swatch-btn active" data-hcolor="#3A322C" style="background:#3A322C;" title="深炭黑棕"></button>
+              <button type="button" class="swatch-btn" data-hcolor="#6B4423" style="background:#6B4423;" title="栗子深棕"></button>
+              <button type="button" class="swatch-btn" data-hcolor="#9E6B3B" style="background:#9E6B3B;" title="焦糖奶茶"></button>
+              <button type="button" class="swatch-btn" data-hcolor="#D6C7B2" style="background:#D6C7B2;" title="亞麻淺金"></button>
+              <button type="button" class="swatch-btn" data-hcolor="#8C3B3B" style="background:#8C3B3B;" title="楓葉紅棕"></button>
+              <button type="button" class="swatch-btn" data-hcolor="#4B5D67" style="background:#4B5D67;" title="霧松灰藍"></button>
+              <button type="button" class="swatch-btn" data-hcolor="#5D736F" style="background:#5D736F;" title="苔蘚森綠"></button>
+              <button type="button" class="swatch-btn" data-hcolor="#E2E8F0" style="background:#E2E8F0;" title="銀白雪霜"></button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 分頁 3：身體參數與姿勢（性別、身高、肩寬、頭身比、臂長、腿長、體型、肌肉、姿勢） -->
+        <div id="paneBody" class="studio-pane">
+          <div class="param-group-title">基礎性別與姿勢</div>
+
+          <div class="control-row full-chips">
+            <span>角色性別</span>
+            <div class="option-chips" id="genderChips">
+              <button type="button" class="chip-btn active" data-gender="male">♂ 男生</button>
+              <button type="button" class="chip-btn" data-gender="female">♀ 女生</button>
+            </div>
+          </div>
+
+          <div class="control-row full-chips">
+            <span>角色姿勢</span>
+            <div class="option-chips" id="poseChips">
+              <button type="button" class="chip-btn active" data-pose="stand">自然站立</button>
+              <button type="button" class="chip-btn" data-pose="wave">揮手致意</button>
+              <button type="button" class="chip-btn" data-pose="akimbo">雙手叉腰</button>
+              <button type="button" class="chip-btn" data-pose="stride">邁步向前</button>
+            </div>
+          </div>
+
+          <div class="param-group-title">身形比例細調</div>
+
+          <div class="control-row">
+            <label for="rngHeight">身高比例</label>
+            <input id="rngHeight" type="range" min="0.86" max="1.14" step="0.02" value="1" />
+            <span class="slider-val" id="valHeight">100%</span>
+          </div>
+
+          <div class="control-row">
+            <label for="rngHeadRatio">頭身比例</label>
+            <input id="rngHeadRatio" type="range" min="0.82" max="1.22" step="0.02" value="1" />
+            <span class="slider-val" id="valHeadRatio">100%</span>
+          </div>
+
+          <div class="control-row">
+            <label for="rngShoulder">肩寬比例</label>
+            <input id="rngShoulder" type="range" min="0.84" max="1.22" step="0.02" value="1" />
+            <span class="slider-val" id="valShoulder">100%</span>
+          </div>
+
+          <div class="control-row">
+            <label for="rngArmLength">手臂長度</label>
+            <input id="rngArmLength" type="range" min="0.85" max="1.20" step="0.02" value="1" />
+            <span class="slider-val" id="valArmLength">100%</span>
+          </div>
+
+          <div class="control-row">
+            <label for="rngLegLength">腿部長度</label>
+            <input id="rngLegLength" type="range" min="0.85" max="1.22" step="0.02" value="1" />
+            <span class="slider-val" id="valLegLength">100%</span>
+          </div>
+
+          <div class="control-row">
+            <label for="rngBodyBuild">體型胖瘦</label>
+            <input id="rngBodyBuild" type="range" min="0.82" max="1.26" step="0.02" value="1" />
+            <span class="slider-val" id="valBodyBuild">100%</span>
+          </div>
+
+          <div class="control-row">
+            <label for="rngMuscle">肌肉程度</label>
+            <input id="rngMuscle" type="range" min="0" max="100" step="5" value="20" />
+            <span class="slider-val" id="valMuscle">20%</span>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="../js/config.js"></script>
+  <script src="../js/auth.js"></script>
+  <script src="../js/traveler.js"></script>
+  <script>
+    // 【預設完整外觀與身體參數】涵蓋 10 項外觀建模與 8 項身體參數
+    const DEFAULT_APPEARANCE = {
+      gender: "male",
+      faceShape: "oval",
+      eyeShape: "round",
+      eyeColor: "#2C3E50",
+      browShape: "natural",
+      noseShape: "small",
+      mouthShape: "smile",
+      skinColor: "#F3D2B3",
+      hairStyle: "shortCrop",
+      hairColor: "#3A322C",
+      specialMark: "none",
+      height: 1.0,
+      shoulderWidth: 1.0,
+      headRatio: 1.0,
+      armLength: 1.0,
+      legLength: 1.0,
+      bodyBuild: 1.0,
+      muscleLevel: 20,
+      pose: "stand"
+    };
+
+    // 【SVG 幾何路徑對照表】將選項名稱轉為精準 SVG 路徑或參數
+    const FACE_PATHS = {
+      oval: "M 82 84 C 82 54 100 48 120 48 C 140 48 158 54 158 84 C 158 112 142 128 120 128 C 98 128 82 112 82 84 Z",
+      round: "M 79 86 C 79 54 98 48 120 48 C 142 48 161 54 161 86 C 161 114 144 127 120 127 C 96 127 79 114 79 86 Z",
+      pointed: "M 83 82 C 83 54 100 48 120 48 C 140 48 157 54 157 82 C 157 108 136 131 120 132 C 104 131 83 108 83 82 Z",
+      square: "M 82 82 C 82 54 98 48 120 48 C 142 48 158 54 158 82 L 155 114 C 153 124 140 128 120 128 C 100 128 87 124 85 114 Z",
+      heart: "M 80 80 C 80 52 100 48 120 52 C 140 48 160 52 160 80 C 160 108 136 129 120 131 C 104 129 80 108 80 80 Z"
+    };
+
+    const EYE_CONFIGS = {
+      round:  { rx: 7.5, ry: 6.4, irisR: 4.8, lidL: "M -8 -1 Q 0 -7.5 8 -1", lidR: "M -8 -1 Q 0 -7.5 8 -1" },
+      almond: { rx: 8.2, ry: 5.0, irisR: 4.2, lidL: "M -8.5 0 Q 0 -6 8.5 0.5", lidR: "M -8.5 0.5 Q 0 -6 8.5 0" },
+      sharp:  { rx: 8.4, ry: 4.4, irisR: 3.9, lidL: "M -8.5 -2 Q 0 -5 8.5 1.5", lidR: "M -8.5 1.5 Q 0 -5 8.5 -2" },
+      droopy: { rx: 7.8, ry: 5.6, irisR: 4.4, lidL: "M -8 1 Q 0 -6 8 -2", lidR: "M -8 -2 Q 0 -6 8 1" },
+      narrow: { rx: 8.0, ry: 3.6, irisR: 3.4, lidL: "M -8.5 0 Q 0 -3.5 8.5 0", lidR: "M -8.5 0 Q 0 -3.5 8.5 0" }
+    };
+
+    const BROW_CONFIGS = {
+      natural:  { l: "M 95 79 Q 103 76 111 79", r: "M 129 79 Q 137 76 145 79", w: 2.3 },
+      straight: { l: "M 95 78 L 111 78",       r: "M 129 78 L 145 78",       w: 2.5 },
+      arched:   { l: "M 95 80 Q 103 74 111 76", r: "M 129 76 Q 137 74 145 80", w: 2.3 },
+      gentle:   { l: "M 95 76 Q 103 77 111 80", r: "M 129 80 Q 137 77 145 76", w: 2.2 },
+      thick:    { l: "M 94 79 Q 103 76 112 79", r: "M 128 79 Q 137 76 146 79", w: 3.6 }
+    };
+
+    const NOSE_PATHS = {
+      small:    "M 120 92 L 118 101 L 122 101",
+      straight: "M 120 88 L 119 102 L 123 102",
+      button:   "M 117 100 Q 120 103 123 100",
+      minimal:  "M 119 100 L 121 100"
+    };
+
+    const MOUTH_CONFIGS = {
+      smile: { d: "M 112 112 Q 120 117 128 112", fill: "none" },
+      grin:  { d: "M 111 111 Q 120 120 129 111 Z", fill: "#FFFFFF" },
+      calm:  { d: "M 113 114 L 127 114", fill: "none" },
+      cat:   { d: "M 111 113 Q 115.5 117 120 112 Q 124.5 117 129 113", fill: "none" },
+      pout:  { d: "M 115 114 Q 120 112 125 114 Q 120 117 115 114", fill: "#D47A6A" }
+    };
+
+    // 【16 種髮型的前後髮圖層對應】
+    const HAIR_MAP = {
+      shortCrop:    { front: "hf_shortCrop",    back: null },
+      sidePart:     { front: "hf_sidePart",     back: null },
+      spiky:        { front: "hf_spiky",        back: null },
+      commaBangs:   { front: "hf_commaBangs",   back: null },
+      centerPart:   { front: "hf_centerPart",   back: null },
+      curlyFluff:   { front: "hf_curlyFluff",   back: null },
+      bowlCut:      { front: "hf_bowlCut",      back: null },
+      buzzCut:      { front: "hf_buzzCut",      back: null },
+      wolfCut:      { front: "hf_wolfCut",      back: "hb_wolfCut" },
+      bobCut:       { front: "hf_bobCut",       back: "hb_bobCut" },
+      himeCut:      { front: "hf_himeCut",      back: "hb_himeCut" },
+      longStraight: { front: "hf_longStraight", back: "hb_longStraight" },
+      longWavy:     { front: "hf_longWavy",     back: "hb_longWavy" },
+      highPonytail: { front: "hf_highPonytail", back: "hb_highPonytail" },
+      lowPonytail:  { front: "hf_softBangs",    back: "hb_lowPonytail" },
+      twintails:    { front: "hf_airyBangs",    back: "hb_twintails" }
+    };
+
+    const POSE_LABELS = {
+      stand: "自然站立",
+      wave: "揮手致意",
+      akimbo: "雙手叉腰",
+      stride: "邁步向前"
+    };
+
+    let currentUser = null;
+    let currentTraveler = null;
+    let currentFullState = null;
+    let appearance = { ...DEFAULT_APPEARANCE };
+
+    const statusMsg = document.getElementById("statusMsg");
+
+    // 【顯示狀態提示訊息】
+    function showStatus(text, type) {
+      statusMsg.textContent = text;
+      statusMsg.className = `status-msg show ${type}`;
+      clearTimeout(showStatus._timer);
+      showStatus._timer = setTimeout(() => {
+        statusMsg.classList.remove("show");
+      }, 3500);
+    }
+
+    // 【同步 UI 控制項高亮與滑桿數值】
+    function syncControlsUI() {
+      const setChips = (selector, attr, val) => {
+        document.querySelectorAll(selector).forEach(btn => {
+          btn.classList.toggle("active", btn.getAttribute(attr) === String(val));
+        });
+      };
+
+      setChips("#faceShapeChips .chip-btn", "data-face", appearance.faceShape);
+      setChips("#skinSwatches .swatch-btn", "data-skin", appearance.skinColor);
+      setChips("#eyeShapeChips .chip-btn", "data-eyeshape", appearance.eyeShape);
+      setChips("#eyeColorSwatches .swatch-btn", "data-ecolor", appearance.eyeColor);
+      setChips("#browShapeChips .chip-btn", "data-brow", appearance.browShape);
+      setChips("#noseShapeChips .chip-btn", "data-nose", appearance.noseShape);
+      setChips("#mouthShapeChips .chip-btn", "data-mouth", appearance.mouthShape);
+      setChips("#specialMarkChips .chip-btn", "data-mark", appearance.specialMark);
+      setChips("#hairStyleChips .chip-btn", "data-hair", appearance.hairStyle);
+      setChips("#hairSwatches .swatch-btn", "data-hcolor", appearance.hairColor);
+      setChips("#genderChips .chip-btn", "data-gender", appearance.gender);
+      setChips("#poseChips .chip-btn", "data-pose", appearance.pose);
+
+      const bindVal = (rngId, valId, rawVal, suffix = "%") => {
+        document.getElementById(rngId).value = rawVal;
+        document.getElementById(valId).textContent = suffix === "%" ? `${Math.round(rawVal * 100)}%` : `${rawVal}${suffix}`;
+      };
+
+      bindVal("rngHeight", "valHeight", appearance.height, "%");
+      bindVal("rngHeadRatio", "valHeadRatio", appearance.headRatio, "%");
+      bindVal("rngShoulder", "valShoulder", appearance.shoulderWidth, "%");
+      bindVal("rngArmLength", "valArmLength", appearance.armLength, "%");
+      bindVal("rngLegLength", "valLegLength", appearance.legLength, "%");
+      bindVal("rngBodyBuild", "valBodyBuild", appearance.bodyBuild, "%");
+      bindVal("rngMuscle", "valMuscle", appearance.muscleLevel, "%");
+    }
+
+    // 【核心渲染函式：即時更新 SVG 紙娃娃外觀、身體參數、姿勢與穿戴裝備】
+    function renderAvatarSvg() {
+      const isFemale = appearance.gender === "female";
+      document.getElementById("stageGenderLabel").textContent = isFemale ? "♀ 女性探索者" : "♂ 男性探索者";
+      document.getElementById("stagePoseLabel").textContent = `站姿：${POSE_LABELS[appearance.pose] || "自然站立"}`;
+
+      document.getElementById("outfitMale").style.display = isFemale ? "none" : "block";
+      document.getElementById("outfitFemale").style.display = isFemale ? "block" : "none";
+      document.getElementById("cheekLeft").style.opacity = isFemale ? "0.52" : "0.24";
+      document.getElementById("cheekRight").style.opacity = isFemale ? "0.52" : "0.24";
+
+      // 1. 全身身高比例
+      const hScale = Number(appearance.height) || 1;
+      document.getElementById("fullBodyRig").setAttribute(
+        "transform",
+        `translate(120, 320) scale(1, ${hScale}) translate(-120, -320)`
+      );
+
+      // 2. 腿部長度與姿勢
+      const legScaleY = Number(appearance.legLength) || 1;
+      document.getElementById("legsRig").setAttribute(
+        "transform",
+        `translate(120, 240) scale(1, ${legScaleY}) translate(-120, -240)`
+      );
+      const legLeft = document.getElementById("legLeftGroup");
+      const legRight = document.getElementById("legRightGroup");
+      if (appearance.pose === "stride") {
+        legLeft.setAttribute("transform", "translate(105, 240) rotate(12) translate(-105, -240)");
+        legRight.setAttribute("transform", "translate(135, 240) rotate(-14) translate(-135, -240)");
+      } else {
+        legLeft.setAttribute("transform", "");
+        legRight.setAttribute("transform", "");
+      }
+
+      // 3. 體型胖瘦、肩寬、手臂長度、肌肉程度與手臂姿勢
+      const bodyW = Number(appearance.bodyBuild) || 1;
+      const shoulderW = Number(appearance.shoulderWidth) || 1;
+      const armLen = Number(appearance.armLength) || 1;
+      const muscle = Number(appearance.muscleLevel) || 0;
+      const muscleRatio = muscle / 100;
+
+      const torsoScaleX = bodyW * (0.92 + shoulderW * 0.08 + muscleRatio * 0.08);
+      document.getElementById("torsoShapeGroup").setAttribute(
+        "transform",
+        `translate(120, 195) scale(${torsoScaleX.toFixed(3)}, 1) translate(-120, -195)`
+      );
+
+      // 肌肉線條透明度與手臂二頭肌顯示
+      document.getElementById("muscleLinesMale").setAttribute("opacity", (0.1 + muscleRatio * 0.65).toFixed(2));
+      document.getElementById("muscleLinesFemale").setAttribute("opacity", (0.05 + muscleRatio * 0.45).toFixed(2));
+      document.getElementById("bicepLeft").setAttribute("opacity", muscleRatio > 0.35 ? (muscleRatio * 0.9).toFixed(2) : "0");
+      document.getElementById("bicepRight").setAttribute("opacity", muscleRatio > 0.35 ? (muscleRatio * 0.9).toFixed(2) : "0");
+
+      const armThick = (0.9 + bodyW * 0.1 + muscleRatio * 0.25).toFixed(3);
+      const leftShoulderX = 120 - 44 * shoulderW * (0.85 + bodyW * 0.15);
+      const rightShoulderX = 120 + 44 * shoulderW * (0.85 + bodyW * 0.15);
+
+      let leftArmRot = 0;
+      let rightArmRot = 0;
+      if (appearance.pose === "wave") {
+        leftArmRot = 6;
+        rightArmRot = -135;
+      } else if (appearance.pose === "akimbo") {
+        leftArmRot = 24;
+        rightArmRot = -24;
+      } else if (appearance.pose === "stride") {
+        leftArmRot = -16;
+        rightArmRot = 18;
+      }
+
+      document.getElementById("armLeftRig").setAttribute("transform", `translate(${leftShoulderX.toFixed(1)}, 156) rotate(${leftArmRot})`);
+      document.getElementById("armRightRig").setAttribute("transform", `translate(${rightShoulderX.toFixed(1)}, 156) rotate(${rightArmRot})`);
+      document.getElementById("armLeftScale").setAttribute("transform", `scale(${armThick}, ${armLen})`);
+      document.getElementById("armRightScale").setAttribute("transform", `scale(${armThick}, ${armLen})`);
+
+      // 4. 頭身比例（同時微調頭部傾角）
+      const headScale = Number(appearance.headRatio) || 1;
+      const headTilt = appearance.pose === "wave" ? -4 : 0;
+      document.getElementById("headRig").setAttribute(
+        "transform",
+        `translate(120, 142) rotate(${headTilt}) scale(${headScale}, ${headScale}) translate(-120, -142)`
+      );
+
+      // 5. 臉型、膚色、眼型、瞳孔色、眉型、鼻型、嘴型、特殊特徵
+      document.getElementById("faceShapePath").setAttribute("d", FACE_PATHS[appearance.faceShape] || FACE_PATHS.oval);
+
+      document.querySelectorAll("#avatarSvg .skin-fill").forEach(el => el.setAttribute("fill", appearance.skinColor));
+      document.querySelectorAll("#avatarSvg .hair-fill").forEach(el => el.setAttribute("fill", appearance.hairColor));
+      document.querySelectorAll("#avatarSvg .hair-stroke").forEach(el => el.setAttribute("stroke", appearance.hairColor));
+      document.querySelectorAll("#avatarSvg .eye-iris").forEach(el => el.setAttribute("fill", appearance.eyeColor));
+
+      const eyeCfg = EYE_CONFIGS[appearance.eyeShape] || EYE_CONFIGS.round;
+      ["leftEye", "rightEye"].forEach((side, idx) => {
+        document.getElementById(`${side}White`).setAttribute("rx", eyeCfg.rx);
+        document.getElementById(`${side}White`).setAttribute("ry", eyeCfg.ry);
+        document.getElementById(`${side}Iris`).setAttribute("r", eyeCfg.irisR);
+        document.getElementById(`${side}Lid`).setAttribute("d", idx === 0 ? eyeCfg.lidL : eyeCfg.lidR);
+      });
+
+      const browCfg = BROW_CONFIGS[appearance.browShape] || BROW_CONFIGS.natural;
+      document.getElementById("browLeft").setAttribute("d", browCfg.l);
+      document.getElementById("browRight").setAttribute("d", browCfg.r);
+      document.getElementById("browLeft").setAttribute("stroke-width", browCfg.w);
+      document.getElementById("browRight").setAttribute("stroke-width", browCfg.w);
+
+      document.getElementById("nosePath").setAttribute("d", NOSE_PATHS[appearance.noseShape] || NOSE_PATHS.small);
+
+      const mouthCfg = MOUTH_CONFIGS[appearance.mouthShape] || MOUTH_CONFIGS.smile;
+      document.getElementById("mouthPath").setAttribute("d", mouthCfg.d);
+      document.getElementById("mouthPath").setAttribute("fill", mouthCfg.fill);
+
+      const markIds = {
+        tearMole: "markTearMole",
+        mouthMole: "markMouthMole",
+        freckles: "markFreckles",
+        bandage: "markBandage",
+        cheekScar: "markCheekScar",
+        browScar: "markBrowScar"
+      };
+      Object.entries(markIds).forEach(([key, elId]) => {
+        document.getElementById(elId).style.display = appearance.specialMark === key ? "block" : "none";
+      });
+
+      // 6. 16 種髮型前後圖層顯示切換
+      document.querySelectorAll("#frontHairLayers > *, #backHairLayers > *").forEach(el => {
+        el.style.display = "none";
+      });
+      const hairTarget = HAIR_MAP[appearance.hairStyle] || HAIR_MAP.shortCrop;
+      if (hairTarget.front && document.getElementById(hairTarget.front)) {
+        document.getElementById(hairTarget.front).style.display = "block";
+      }
+      if (hairTarget.back && document.getElementById(hairTarget.back)) {
+        document.getElementById(hairTarget.back).style.display = "block";
+      }
+
+      // 7. 同步已穿戴裝備圖層
+      const activeSlots = (currentFullState?.equipmentSlots || []).filter(s => s.items);
+      const slotTypes = new Set(activeSlots.map(s => String(s.slot_type).toLowerCase()));
+      document.getElementById("layerHeadEquip").style.display = slotTypes.has("head") ? "block" : "none";
+      document.getElementById("layerHandEquip").style.display = (slotTypes.has("hand") || slotTypes.has("accessory")) ? "block" : "none";
+      document.getElementById("layerBackEquip").style.display = slotTypes.has("back") ? "block" : "none";
+
+      document.getElementById("equippedTagsBox").innerHTML = activeSlots
+        .map(s => `<span class="equipped-tag-pill">✨ ${s.items.name}</span>`)
+        .join("");
+    }
+
+    // 【綁定分頁切換與所有建模選項事件】
+    document.querySelectorAll(".studio-tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".studio-tab-btn").forEach(b => b.classList.remove("active"));
+        document.querySelectorAll(".studio-pane").forEach(p => p.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById(btn.dataset.pane).classList.add("active");
+      });
+    });
+
+    function bindChipGroup(containerId, attr, stateKey, onChangeExtra) {
+      document.getElementById(containerId).addEventListener("click", (e) => {
+        const btn = e.target.closest(`[${attr}]`);
+        if (!btn) return;
+        appearance[stateKey] = btn.getAttribute(attr);
+        if (onChangeExtra) onChangeExtra(appearance[stateKey]);
+        syncControlsUI();
+        renderAvatarSvg();
+      });
+    }
+
+    bindChipGroup("faceShapeChips", "data-face", "faceShape");
+    bindChipGroup("skinSwatches", "data-skin", "skinColor");
+    bindChipGroup("eyeShapeChips", "data-eyeshape", "eyeShape");
+    bindChipGroup("eyeColorSwatches", "data-ecolor", "eyeColor");
+    bindChipGroup("browShapeChips", "data-brow", "browShape");
+    bindChipGroup("noseShapeChips", "data-nose", "noseShape");
+    bindChipGroup("mouthShapeChips", "data-mouth", "mouthShape");
+    bindChipGroup("specialMarkChips", "data-mark", "specialMark");
+    bindChipGroup("hairStyleChips", "data-hair", "hairStyle");
+    bindChipGroup("hairSwatches", "data-hcolor", "hairColor");
+    bindChipGroup("poseChips", "data-pose", "pose");
+    bindChipGroup("genderChips", "data-gender", "gender", (g) => {
+      if (g === "female" && appearance.hairStyle === "shortCrop") appearance.hairStyle = "longStraight";
+      if (g === "male" && appearance.hairStyle === "longStraight") appearance.hairStyle = "shortCrop";
+    });
+
+    // 【綁定 7 組身體參數滑桿即時預覽】
+    [
+      { id: "rngHeight", key: "height" },
+      { id: "rngHeadRatio", key: "headRatio" },
+      { id: "rngShoulder", key: "shoulderWidth" },
+      { id: "rngArmLength", key: "armLength" },
+      { id: "rngLegLength", key: "legLength" },
+      { id: "rngBodyBuild", key: "bodyBuild" },
+      { id: "rngMuscle", key: "muscleLevel" }
+    ].forEach(({ id, key }) => {
+      document.getElementById(id).addEventListener("input", (e) => {
+        appearance[key] = Number(e.target.value);
+        syncControlsUI();
+        renderAvatarSvg();
+      });
+    });
+
+    // 【隨機搭配造型】
+    document.getElementById("randomLookBtn").addEventListener("click", () => {
+      const pick = arr => arr[Math.floor(Math.random() * arr.length)];
+      appearance.gender = pick(["male", "female"]);
+      appearance.faceShape = pick(Object.keys(FACE_PATHS));
+      appearance.eyeShape = pick(Object.keys(EYE_CONFIGS));
+      appearance.eyeColor = pick(["#2C3E50", "#6E472B", "#2F6F5E", "#2B6CB0", "#B7791F", "#6B46C1", "#9B2C2C"]);
+      appearance.browShape = pick(Object.keys(BROW_CONFIGS));
+      appearance.noseShape = pick(Object.keys(NOSE_PATHS));
+      appearance.mouthShape = pick(Object.keys(MOUTH_CONFIGS));
+      appearance.skinColor = pick(["#FCE6D4", "#F3D2B3", "#E5BA93", "#D19C6E", "#B57B50"]);
+      appearance.hairStyle = pick(Object.keys(HAIR_MAP));
+      appearance.hairColor = pick(["#3A322C", "#6B4423", "#9E6B3B", "#D6C7B2", "#8C3B3B", "#4B5D67", "#5D736F", "#E2E8F0"]);
+      appearance.specialMark = pick(["none", "none", "tearMole", "mouthMole", "freckles", "bandage", "cheekScar", "browScar"]);
+      appearance.pose = pick(Object.keys(POSE_LABELS));
+      syncControlsUI();
+      renderAvatarSvg();
+    });
+
+    // 【重置為預設外觀】
+    document.getElementById("resetLookBtn").addEventListener("click", () => {
+      appearance = { ...DEFAULT_APPEARANCE };
+      syncControlsUI();
+      renderAvatarSvg();
+      showStatus("已重置為預設造型，記得點擊「儲存造型設定」。", "success");
+    });
+
+    // 【儲存造型至 Supabase travelers.appearance】
+    document.getElementById("saveLookBtn").addEventListener("click", async () => {
+      if (!currentTraveler) return;
+      const btn = document.getElementById("saveLookBtn");
+      btn.disabled = true;
+      try {
+        currentTraveler = await updateTravelerAppearance(currentTraveler.id, appearance);
+        showStatus("探索者外觀與身體建模參數已儲存！", "success");
+      } catch (err) {
+        showStatus(`儲存失敗：${err.message}`, "error");
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    // 【頁面初始化】載入帳號、旅人現有外觀與穿戴裝備
+    (async () => {
+      currentUser = await requireAuthenticatedUser();
+      if (!currentUser) return;
+
+      currentTraveler = await getMyTraveler(currentUser.id);
+      if (!currentTraveler) {
+        window.location.href = "./create-traveler.html";
+        return;
+      }
+
+      if (currentTraveler.appearance && typeof currentTraveler.appearance === "object") {
+        appearance = { ...DEFAULT_APPEARANCE, ...currentTraveler.appearance };
+      }
+
+      currentFullState = await fetchTravelerFullState(currentTraveler.id);
+      syncControlsUI();
+      renderAvatarSvg();
+    })();
+  </script>
+</body>
+</html>
