@@ -756,7 +756,6 @@
 
                 <!-- 【B. 穩定可見的純粹動物繪製群組】 -->
                 <g id="pureAnimalRigGroup" style="display:none;" transform="translate(120, 224) scale(1.25, 1.25)">
-                  <!-- 1. 背側肢體（後左腿、前左腿） -->
                   <g id="layerAnimalBackLimbs">
                     <path id="pathBackHindUpper" d="" fill="#1B191E" stroke="#0E0D10" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
                     <path id="pathBackHindLower" d="" fill="#1B191E" stroke="#0E0D10" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
@@ -764,35 +763,29 @@
                     <path id="pathBackFrontLower" d="" fill="#1B191E" stroke="#0E0D10" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
                   </g>
 
-                  <!-- 2. 尾巴 -->
                   <g id="layerAnimalTail">
                     <path id="pathAnimalTail" d="" fill="#262428" stroke="#111013" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
                   </g>
 
-                  <!-- 3. 骨盆 -->
                   <g id="layerAnimalPelvis">
-                    <path id="pathAnimalPelvis" d="" fill="#262428" stroke="none" />
+                    <path id="pathAnimalPelvis" d="" fill="#262428" stroke="#111013" stroke-width="1.4" />
                   </g>
 
-                  <!-- 4. 胸腔（含台灣黑熊胸前 V 字白斑） -->
                   <g id="layerAnimalChest">
-                    <path id="pathAnimalChest" d="" fill="#262428" stroke="none" />
+                    <path id="pathAnimalChest" d="" fill="#262428" stroke="#111013" stroke-width="1.4" />
                     <path id="pathBearChestV" d="" fill="#F4F3EF" opacity="0.92" />
                   </g>
 
-                  <!-- 5. 腹部與連續軀幹外輪廓 -->
                   <g id="layerAnimalAbdomen">
-                    <path id="pathAnimalAbdomen" d="" fill="#262428" stroke="none" />
+                    <path id="pathAnimalAbdomen" d="" fill="#262428" stroke="#111013" stroke-width="1.4" />
                     <path id="pathAnimalBodyContour" d="" fill="none" stroke="#111013" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" />
                     <path id="pathAnimalAbdomenAo" d="" fill="#2C3554" opacity="0.18" filter="url(#softAoBlur)" pointer-events="none" />
                   </g>
 
-                  <!-- 6. 頸部 -->
                   <g id="layerAnimalNeck">
                     <path id="pathAnimalNeck" d="" fill="#262428" stroke="#111013" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
                   </g>
 
-                  <!-- 7. 頭部 -->
                   <g id="layerAnimalHead">
                     <g id="animalHeadEarBack">
                       <path id="pathAnimalEarBack" d="" fill="#1B191E" stroke="#0C0B0D" stroke-width="1.5" />
@@ -818,7 +811,6 @@
                     </g>
                   </g>
 
-                  <!-- 8. 前側肢體 -->
                   <g id="layerAnimalFrontLimbs">
                     <path id="pathFrontHindUpper" d="" fill="#262428" stroke="#111013" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
                     <path id="pathFrontHindLower" d="" fill="#262428" stroke="#111013" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
@@ -826,20 +818,17 @@
                     <path id="pathFrontFrontLower" d="" fill="#262428" stroke="#111013" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
                   </g>
 
-                  <!-- 9. 腳掌 -->
                   <g id="layerAnimalPaws">
                     <path id="pathPawFrontR" d="" fill="#262428" stroke="#111013" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
                     <path id="pathPawHindR" d="" fill="#262428" stroke="#111013" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
                     <path id="pathPawRimLight" d="" fill="none" stroke="#FFF5D6" stroke-width="1.1" opacity="0.45" stroke-linecap="round" />
                   </g>
 
-                  <!-- 10. 表面紋理 -->
                   <g id="layerAnimalSurfaceTexture" pointer-events="none">
                     <path id="pathAnimalBodyTex" d="" fill="url(#texFurPattern)" />
                     <path id="pathAnimalHeadTex" d="" fill="url(#texFurPattern)" />
                   </g>
 
-                  <!-- 關節節點標記 -->
                   <g id="layerAnimalJointNodes" style="display:none;" pointer-events="none">
                     <polyline id="jointBoneChain" points="" fill="none" stroke="#38BDF8" stroke-width="1.4" stroke-dasharray="2 2" />
                     <g id="jointDotsContainer"></g>
@@ -853,7 +842,7 @@
           <div id="equippedTagsBox" class="equipped-tags"></div>
         </div>
         <div class="preview-hint" id="previewHintText">
-          已修復純動物四肢關節方向與輪廓生成，確保動物畫面完整清晰。
+          已修復純動物四肢關節方向、輪廓生成與胸腔厚度乘數，確保動物畫面完整清晰。
         </div>
       </section>
 
@@ -1817,7 +1806,6 @@
       };
     }
 
-    // 【穩定可靠的關節座標計算】SVG y 軸往下為正，90° 為正下方
     function jointPoint(x1, y1, length, angleDeg) {
       const rad = (angleDeg * Math.PI) / 180;
       return {
@@ -1826,7 +1814,6 @@
       };
     }
 
-    // 穩定、不自我交叉的圓滑肢體段路徑（兩端半徑帶圓弧封口）
     function buildLimbSegmentPath(pStart, pEnd, rStart, rEnd) {
       const dx = pEnd.x - pStart.x;
       const dy = pEnd.y - pStart.y;
@@ -1874,7 +1861,8 @@
 
     function computeQuadrupedAnatomy(anim, poseKey, viewAngle) {
       const L = 82 * toFiniteNumber(anim.torsoLength, 0.98);
-      const H = 58 * toFiniteNumber(anim.chestDepth, 1.24);
+      const chestDepth = toFiniteNumber(anim.chestDepth, 1.24);
+      const H = 58 * chestDepth;
       const chestW = toFiniteNumber(anim.chestWidth, 1.22);
       const waistW = toFiniteNumber(anim.waistWidth, 1.16);
       const pelvisW = toFiniteNumber(anim.pelvisWidth, 1.14);
@@ -1895,11 +1883,9 @@
       const noseScale = toFiniteNumber(anim.noseScale, 1.0);
 
       const isProfileLike = viewAngle === "side" || viewAngle === "threeQuarter";
-      // 注意：SVG 裡 x 往右為正，我們讓動物朝向右方（+x），背面視角朝向左方（-x）
       const dirX = viewAngle === "back" ? -1.0 : 1.0;
       const spreadSpan = viewAngle === "side" ? 1.0 : (viewAngle === "threeQuarter" ? 0.78 : 0.34);
 
-      // 重心與姿態關節角度（90° 為垂直向下，往前擺為 <90°，往後擺為 >90°）
       let cgOffsetY = 0;
       let fUpperAng = 88;
       let fLowerAng = 92;
@@ -1930,7 +1916,6 @@
         fLowerAng = -58;
       }
 
-      // 朝右（+x）時，前胸在 +x 方向、骨盆在 -x 方向
       const xChest = dirX * (L * 0.22 * spreadSpan);
       const xAbdomen = -dirX * (L * 0.04 * spreadSpan);
       const xPelvis = -dirX * (L * 0.28 * spreadSpan);
@@ -1942,7 +1927,6 @@
       const yAbdomen = H * 0.03 + (waistW - 1) * 7 + cgOffsetY;
       const yPelvis = -H * 0.06 + (pelvisW - 1) * 5 + cgOffsetY;
 
-      // 頸部起點（胸肩上方）延伸往右上／左上到頭部
       const neckStart = { x: xShoulder, y: yBack + 4 };
       const neckAngle = dirX > 0 ? -42 : -138;
       const neckEnd = jointPoint(neckStart.x, neckStart.y, neckLen, neckAngle);
@@ -1951,22 +1935,20 @@
         y: neckEnd.y - headW * 0.18
       };
 
-      // 前肢關節：肩 -> 肘 -> 腕 -> 掌
       const fShoulder = { x: xShoulder, y: yChest + 6 };
       const fElbow = jointPoint(fShoulder.x, fShoulder.y, frontLegLen * 0.54, fUpperAng);
       const fWrist = jointPoint(fElbow.x, fElbow.y, frontLegLen * 0.48, fLowerAng);
 
-      // 後肢關節：髖 -> 膝 -> 飛節 -> 掌
       const hHip = { x: xHip, y: yPelvis + 6 };
       const hKnee = jointPoint(hHip.x, hHip.y, hindLegLen * 0.54, hUpperAng);
       const hHock = jointPoint(hKnee.x, hKnee.y, hindLegLen * 0.48, hLowerAng);
 
-      // 尾巴起點、控制點、終點
       const tailStart = { x: xPelvis - dirX * (L * 0.16), y: yBack + 5 };
       const tailCtrl = { x: tailStart.x - dirX * (tailLen * 0.55), y: tailStart.y - tailLen * 0.35 };
       const tailEnd = { x: tailStart.x - dirX * (tailLen * 0.85), y: tailStart.y - tailLen * 0.58 };
 
       const cHalfW = (isProfileLike ? L * 0.24 : 22) * chestW;
+      // 胸腔高度單次乘以 chestDepth 基準高度 H，避免重複相乘放大
       const cHalfH = H * 0.35;
       const chestPath = buildEllipseBezierPath(xChest, yChest, cHalfW, cHalfH);
 
@@ -2008,7 +1990,6 @@
       const mrY = headW * 0.44;
       const muzzlePath = buildEllipseBezierPath(mCenterX, mCenterY, mrX, mrY);
 
-      // 台灣黑熊胸前自然毛邊 V 字斑紋
       const vScaleX = viewAngle === "threeQuarter" ? 0.72 : (viewAngle === "side" ? 0.44 : 1.0);
       const vSpanX = 12 * chestW * vScaleX;
       const vDropY = 13 * chestDepth;
