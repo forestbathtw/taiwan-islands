@@ -391,15 +391,14 @@
     #pureAnimalRigGroup #animFrontLegRigF,
     #pureAnimalRigGroup #animFrontLegRigH { transform-origin: 50% 5%; }
 
-    #pureAnimalRigGroup #animEyeUnit,
-    #pureAnimalRigGroup #animEyeUnitRight {
+    /* 眼部定位群組與眨眼縮放群組分離，避免待機動畫拉跑眼睛位置 */
+    #pureAnimalRigGroup .eye-blink-inner {
       transform-box: fill-box;
       transform-origin: center;
     }
 
     #pureAnimalRigGroup.animal-motion-idle #animalBodyLayer { animation: animalIdleBreath 2.8s ease-in-out infinite; }
-    #pureAnimalRigGroup.animal-motion-idle #animEyeUnit,
-    #pureAnimalRigGroup.animal-motion-idle #animEyeUnitRight { animation: animalBlink 4.8s infinite; }
+    #pureAnimalRigGroup.animal-motion-idle .eye-blink-inner { animation: animalBlink 4.8s infinite; }
 
     #pureAnimalRigGroup.animal-motion-walk #animalBodyLayer { animation: animalWalkBody .72s ease-in-out infinite; }
     #pureAnimalRigGroup.animal-motion-walk #animFrontLegRigF,
@@ -807,17 +806,28 @@
 
                 <!-- 【B. 高細緻度 2D 插畫動物立繪群組】 -->
                 <g id="pureAnimalRigGroup" style="display:none;" transform="translate(120, 224) scale(1.28, 1.28)">
+                  <!-- 1. 遠側腿部（較暗）＋各自腳趾線 -->
                   <g id="animalBackLegs">
-                    <g id="animBackLegRigF"><path id="animBackLegF" d="" fill="#1E1C22" stroke="#1E293B" stroke-width="1.6" stroke-linejoin="round" /></g>
-                    <g id="animBackLegRigH"><path id="animBackLegH" d="" fill="#1E1C22" stroke="#1E293B" stroke-width="1.6" stroke-linejoin="round" /></g>
+                    <g id="animBackLegRigF">
+                      <path id="animBackLegF" d="" fill="#1E1C22" stroke="#1E293B" stroke-width="1.6" stroke-linejoin="round" />
+                      <path id="animBackLegFShade" d="" fill="#0F172A" opacity="0.24" pointer-events="none" />
+                      <path id="animToeBackF" d="" fill="none" stroke="#0F172A" stroke-width="1.2" opacity="0.52" stroke-linecap="round" pointer-events="none" />
+                    </g>
+                    <g id="animBackLegRigH">
+                      <path id="animBackLegH" d="" fill="#1E1C22" stroke="#1E293B" stroke-width="1.6" stroke-linejoin="round" />
+                      <path id="animBackLegHShade" d="" fill="#0F172A" opacity="0.24" pointer-events="none" />
+                      <path id="animToeBackH" d="" fill="none" stroke="#0F172A" stroke-width="1.2" opacity="0.52" stroke-linecap="round" pointer-events="none" />
+                    </g>
                   </g>
 
+                  <!-- 2. 尾巴與特殊配件 -->
                   <g id="animalTailAndTraits">
                     <path id="animTailPath" d="" fill="#262428" stroke="#1E293B" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
                     <path id="animTailGrad" d="" fill="url(#animal2dFurGrad)" pointer-events="none" />
                     <path id="animAntlersPath" style="display:none;" d="" fill="none" stroke="#8C5A32" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" />
                   </g>
 
+                  <!-- 3. 2D 插畫身體 -->
                   <g id="animalBodyLayer">
                     <path id="animBodyPath" d="" fill="#262428" stroke="#1E293B" stroke-width="2" stroke-linejoin="round" />
                     <path id="animBodyGrad" d="" fill="url(#animal2dFurGrad)" pointer-events="none" />
@@ -827,12 +837,21 @@
                     <path id="animFurStrokes" d="" fill="none" stroke="#FFFFFF" stroke-width="1.0" opacity="0.22" stroke-linecap="round" pointer-events="none" />
                   </g>
 
+                  <!-- 4. 近側腿部（較亮）＋各自腳趾線 -->
                   <g id="animalFrontLegs">
-                    <g id="animFrontLegRigF"><path id="animFrontLegF" d="" fill="#262428" stroke="#1E293B" stroke-width="1.8" stroke-linejoin="round" /></g>
-                    <g id="animFrontLegRigH"><path id="animFrontLegH" d="" fill="#262428" stroke="#1E293B" stroke-width="1.8" stroke-linejoin="round" /></g>
-                    <path id="animPawToeLines" d="" fill="none" stroke="#0F172A" stroke-width="1.2" opacity="0.48" stroke-linecap="round" pointer-events="none" />
+                    <g id="animFrontLegRigF">
+                      <path id="animFrontLegF" d="" fill="#262428" stroke="#1E293B" stroke-width="1.8" stroke-linejoin="round" />
+                      <path id="animFrontLegFGrad" d="" fill="url(#animal2dFurGrad)" pointer-events="none" />
+                      <path id="animToeFrontF" d="" fill="none" stroke="#0F172A" stroke-width="1.2" opacity="0.52" stroke-linecap="round" pointer-events="none" />
+                    </g>
+                    <g id="animFrontLegRigH">
+                      <path id="animFrontLegH" d="" fill="#262428" stroke="#1E293B" stroke-width="1.8" stroke-linejoin="round" />
+                      <path id="animFrontLegHGrad" d="" fill="url(#animal2dFurGrad)" pointer-events="none" />
+                      <path id="animToeFrontH" d="" fill="none" stroke="#0F172A" stroke-width="1.2" opacity="0.52" stroke-linecap="round" pointer-events="none" />
+                    </g>
                   </g>
 
+                  <!-- 5. 2D 插畫頭部、耳內襯、吻部與雙眼（定位與眨眼分離） -->
                   <g id="animalHeadLayer">
                     <path id="animEarBackPath" d="" fill="#1E1C22" stroke="#1E293B" stroke-width="1.6" stroke-linejoin="round" />
                     <path id="animHeadPath" d="" fill="#262428" stroke="#1E293B" stroke-width="2" stroke-linejoin="round" />
@@ -845,15 +864,19 @@
                     <circle id="animNoseShine" cx="0" cy="0" r="0.9" fill="#FFFFFF" opacity="0.7" pointer-events="none" />
 
                     <g id="animEyeUnit" transform="translate(0, 0)">
-                      <circle cx="0" cy="0" r="3.6" fill="#FFFFFF" />
-                      <circle id="animEyePupil" cx="0.4" cy="0" r="2.2" fill="#0F172A" />
-                      <circle cx="-0.6" cy="-0.9" r="0.9" fill="#FFFFFF" />
+                      <g class="eye-blink-inner">
+                        <circle cx="0" cy="0" r="3.6" fill="#FFFFFF" />
+                        <circle id="animEyePupil" cx="0.4" cy="0" r="2.2" fill="#0F172A" />
+                        <circle cx="-0.6" cy="-0.9" r="0.9" fill="#FFFFFF" />
+                      </g>
                     </g>
 
                     <g id="animEyeUnitRight" style="display:none;" transform="translate(9, -27)">
-                      <circle cx="0" cy="0" r="3.6" fill="#FFFFFF" />
-                      <circle cx="0.4" cy="0" r="2.2" fill="#0F172A" />
-                      <circle cx="-0.6" cy="-0.9" r="0.9" fill="#FFFFFF" />
+                      <g class="eye-blink-inner">
+                        <circle cx="0" cy="0" r="3.6" fill="#FFFFFF" />
+                        <circle cx="0.4" cy="0" r="2.2" fill="#0F172A" />
+                        <circle cx="-0.6" cy="-0.9" r="0.9" fill="#FFFFFF" />
+                      </g>
                     </g>
                   </g>
                 </g>
@@ -865,7 +888,7 @@
           <div id="equippedTagsBox" class="equipped-tags"></div>
         </div>
         <div class="preview-hint" id="previewHintText">
-          純動物 2D 精細插畫模式：黑熊已改為雙眼對稱並修正眼部動畫定位，純動物畫面僅顯示正面。
+          遠側腿較暗、近側腿較亮；四肢趾線隨步態連動；待機眨眼不再偏移臉部座標。
         </div>
       </section>
 
@@ -1199,7 +1222,10 @@
         spotsPath: "",
         bearSmilePath: "M -7 -12 Q -4 -7 0 -10 Q 4 -7 7 -12",
         furStrokes: "M -29 -20 Q -25 -18 -26 -13 M -32 -12 Q -28 -10 -29 -6 M 29 -20 Q 25 -18 26 -13 M 32 -12 Q 28 -10 29 -6",
-        pawToeLines: "M -25 29 V 34 M -20 29 V 34 M -15 29 V 34 M 15 29 V 34 M 20 29 V 34 M 25 29 V 34",
+        toeBackF: "M -25 29 V 34 M -20 29 V 34 M -15 29 V 34",
+        toeBackH: "M 15 29 V 34 M 20 29 V 34 M 25 29 V 34",
+        toeFrontF: "M -31 20 L -33 25 M -28 21 L -29 26 M -25 21 L -25 26",
+        toeFrontH: "M 25 21 L 25 26 M 28 21 L 29 26 M 31 20 L 33 25",
         backLegF: "M -25 12 C -29 19 -28 28 -25 35 Q -18 38 -10 34 C -9 26 -11 17 -13 11 Z",
         backLegH: "M 13 11 C 11 17 9 26 10 34 Q 18 38 25 35 C 28 28 29 19 25 12 Z",
         frontLegF: "M -30 -5 C -37 3 -38 15 -33 25 Q -28 30 -20 25 C -18 17 -20 5 -19 -5 Z",
@@ -1268,14 +1294,14 @@
           "M -5 -17 Q -2 -14 -4 -11 " +
           "M 12 -14 Q 16 -11 14 -7 " +
           "M -27 10 Q -24 12 -22 11",
-        pawToeLines:
-          "M -24 36 V 40 M -21 36 V 40 " +
-          "M -18 36 V 40 M 21 36 V 40 " +
-          "M 24 36 V 40 M 27 36 V 40",
+        toeBackF: "M -24 36 V 40 M -21 36 V 40 M -18 36 V 40",
+        toeBackH: "M -29 36 V 40 M -26 36 V 40 M -23 36 V 40",
+        toeFrontF: "M 21 36 V 40 M 24 36 V 40 M 27 36 V 40",
+        toeFrontH: "M 28 36 V 40 M 31 36 V 40 M 34 36 V 40",
         backLegF: "M -23 9 C -22 15 -20 20 -21 26 L -24 35 Q -24 38 -20 38 L -16 38 Q -14 37 -16 33 L -14 23 C -13 17 -12 13 -10 10 Z",
         backLegH: "M -31 9 C -29 15 -28 20 -29 26 L -30 35 Q -30 38 -26 38 L -22 38 Q -20 37 -22 33 L -22 23 C -21 17 -21 13 -20 10 Z",
-        frontLegF: "M 23 8 C 24 15 25 20 26 25 L 27 35 Q 27 38 31 38 L 35 38 Q 37 37 35 33 L 33 23 C 31 17 30 12 29 9 Z",
-        frontLegH: "M 15 10 C 17 16 18 21 18 26 L 19 35 Q 19 38 23 38 L 26 38 Q 28 37 26 33 L 24 23 C 23 17 22 13 21 10 Z",
+        frontLegF: "M 15 10 C 17 16 18 21 18 26 L 19 35 Q 19 38 23 38 L 26 38 Q 28 37 26 33 L 24 23 C 23 17 22 13 21 10 Z",
+        frontLegH: "M 23 8 C 24 15 25 20 26 25 L 27 35 Q 27 38 31 38 L 35 38 Q 37 37 35 33 L 33 23 C 31 17 30 12 29 9 Z",
         tailPath: "M -33 4 C -43 0 -53 -6 -56 -14 C -59 -22 -55 -30 -49 -30 C -43 -30 -42 -24 -46 -19 C -50 -13 -43 -6 -34 -2 C -30 0 -28 1 -27 3 Z",
         earBackPath: "M 16 -28 C 13 -33 14 -40 18 -43 C 22 -45 27 -38 27 -30 C 24 -28 20 -27 16 -28 Z",
         earFrontPath: "M 9 -28 C 7 -34 8 -41 12 -43 C 16 -44 21 -37 21 -29 C 17 -28 13 -27 9 -28 Z",
@@ -1328,16 +1354,10 @@
           M 25 -8 Q 28 -4 25 0
           M -19 14 Q -15 17 -16 19
         `,
-        pawToeLines: `
-          M -22 40 L -23 44
-          M -18 40 L -18 44
-          M -13 40 L -13 44
-          M -9 40 L -9 44
-          M 19 40 L 19 44
-          M 23 40 L 23 44
-          M 28 40 L 28 44
-          M 32 40 L 32 44
-        `,
+        toeBackF: "M -22 40 L -23 44 M -18 40 L -18 44 M -13 40 L -13 44",
+        toeBackH: "M -26 42 L -27 46 M -22 42 L -22 46 M -18 42 L -18 46",
+        toeFrontF: "M 19 40 L 19 44 M 23 40 L 23 44",
+        toeFrontH: "M 28 40 L 28 44 M 32 40 L 32 44",
         backLegF: `
           M -20 11
           C -24 15 -25 23 -22 29
@@ -1476,16 +1496,10 @@
           M 24 -12 Q 27 -8 24 -4
           M -18 14 Q -14 17 -16 19
         `,
-        pawToeLines: `
-          M -27 35 V 38
-          M -23 35 V 38
-          M -18 35 V 38
-          M -14 35 V 38
-          M 15 35 V 38
-          M 19 35 V 38
-          M 24 35 V 38
-          M 28 35 V 38
-        `,
+        toeBackF: "M -27 35 V 38 M -23 35 V 38 M -18 35 V 38",
+        toeBackH: "M -17 35 V 38 M -13 35 V 38 M -9 35 V 38",
+        toeFrontF: "M 15 35 V 38 M 19 35 V 38",
+        toeFrontH: "M 25 35 V 38 M 29 35 V 38",
         backLegF: `
           M -25 10
           C -31 13 -32 20 -29 27
@@ -1606,16 +1620,10 @@
           M 20 -15 Q 24 -11 21 -7
           M -16 14 Q -12 17 -14 19
         `,
-        pawToeLines: `
-          M -25 34 V 37
-          M -21 34 V 37
-          M -13 34 V 37
-          M -9 34 V 37
-          M 17 34 V 37
-          M 21 34 V 37
-          M 27 34 V 37
-          M 31 34 V 37
-        `,
+        toeBackF: "M -25 34 V 37 M -21 34 V 37",
+        toeBackH: "M -13 34 V 37 M -9 34 V 37",
+        toeFrontF: "M 17 34 V 37 M 21 34 V 37",
+        toeFrontH: "M 27 34 V 37 M 31 34 V 37",
         backLegF: `
           M -25 10
           C -31 13 -32 21 -29 29
@@ -1734,16 +1742,10 @@
           M 19 -15 Q 23 -11 20 -7
           M -17 14 Q -13 17 -15 19
         `,
-        pawToeLines: `
-          M -23 33 V 36
-          M -19 33 V 36
-          M -14 33 V 36
-          M -10 33 V 36
-          M 18 33 V 36
-          M 22 33 V 36
-          M 27 33 V 36
-          M 31 33 V 36
-        `,
+        toeBackF: "M -23 33 V 36 M -19 33 V 36",
+        toeBackH: "M -14 33 V 36 M -10 33 V 36",
+        toeFrontF: "M 18 33 V 36 M 22 33 V 36",
+        toeFrontH: "M 27 33 V 36 M 31 33 V 36",
         backLegF: `
           M -23 10
           C -27 14 -28 22 -25 29
@@ -2430,13 +2432,26 @@
           if (el) el.setAttribute("fill", colVal);
         };
 
+        // 遠側腿較暗、近側腿較亮；每隻腿各自帶趾部線條
         setD("animBackLegF", ill.backLegF);
+        setFill("animBackLegF", furCol);
+        setD("animBackLegFShade", ill.backLegF);
+        setD("animToeBackF", ill.toeBackF);
+
         setD("animBackLegH", ill.backLegH);
+        setFill("animBackLegH", furCol);
+        setD("animBackLegHShade", ill.backLegH);
+        setD("animToeBackH", ill.toeBackH);
+
         setD("animFrontLegF", ill.frontLegF);
         setFill("animFrontLegF", furCol);
+        setD("animFrontLegFGrad", ill.frontLegF);
+        setD("animToeFrontF", ill.toeFrontF);
+
         setD("animFrontLegH", ill.frontLegH);
         setFill("animFrontLegH", furCol);
-        setD("animPawToeLines", ill.pawToeLines);
+        setD("animFrontLegHGrad", ill.frontLegH);
+        setD("animToeFrontH", ill.toeFrontH);
 
         setD("animTailPath", ill.tailPath);
         setFill("animTailPath", furCol);
