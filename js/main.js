@@ -3,7 +3,6 @@ let viewMode = "taiwan";
 let isBlogMode = false;
 let activeCountyKey = null;
 let activeDistrictInfo = null;
-let activeBlogArticle = null; // 記錄從「踏查文章總覽」點進來的單篇文章資料
 let activeCategory = "all";
 let scale = 1, panX = 0, panY = 0, drag = false, sx = 0, sy = 0;
 let userAdjustedZoom = false;
@@ -61,52 +60,14 @@ function closeLightbox() {
   lightboxImg.src = "";
 }
 
-// 【渲染行政區媒體卡片】在右側／下方介紹面板中，依目前分類顯示該行政區的踏查照片卡片與外部連結（並將指定文章置頂高亮）
-function renderDistrictMedia(info, preferredArticle = null) {
+// 【渲染行政區媒體卡片】在右側／下方介紹面板中，依目前分類顯示該行政區的踏查照片卡片與外部連結
+function renderDistrictMedia(info) {
   dMediaBox.innerHTML = "";
   if (!info) return;
 
-  // 若是從文章總覽點進來的單篇文章，先在媒體區最上方渲染該篇完整文章焦點卡，確保原本的文章不會被蓋掉
-  if (preferredArticle) {
-    const focusCard = document.createElement("div");
-    focusCard.className = "photo-card focused-article-card";
-    focusCard.style.border = "2px solid #2F5D50";
-    focusCard.style.background = "rgba(47, 93, 80, 0.06)";
-
-    if (preferredArticle.thumb) {
-      const fImg = document.createElement("img");
-      fImg.src = preferredArticle.thumb;
-      fImg.alt = preferredArticle.title || "";
-      fImg.addEventListener("click", e => {
-        e.stopPropagation();
-        openLightbox(preferredArticle.thumb, preferredArticle.title);
-      });
-      focusCard.appendChild(fImg);
-    }
-
-    const fMeta = document.createElement("div");
-    fMeta.className = "photo-cap";
-    fMeta.innerHTML = `<strong>📌 選取文章：${preferredArticle.title || ""}</strong><div style="font-size:0.78rem;opacity:0.8;margin-top:2px;">${preferredArticle.date || ""}</div>`;
-    focusCard.appendChild(fMeta);
-
-    const fUrl = preferredArticle.igUrl || preferredArticle.url || info.igUrl;
-    if (fUrl) {
-      const fLink = document.createElement("a");
-      fLink.className = "card-ig-link";
-      fLink.href = fUrl;
-      fLink.target = "_blank";
-      fLink.rel = "noopener noreferrer";
-      fLink.textContent = preferredArticle.linkLabel || "前往連結 →";
-      fLink.addEventListener("click", e => e.stopPropagation());
-      focusCard.appendChild(fLink);
-    }
-
-    dMediaBox.appendChild(focusCard);
-  }
-
   if (Array.isArray(info.photos) && info.photos.length > 0) {
     const filtered = info.photos.filter(p => matchCategory(p.category, activeCategory));
-    if (filtered.length === 0 && !preferredArticle) {
+    if (filtered.length === 0) {
       const tip = document.createElement("div");
       tip.className = "empty-cat-tip";
       tip.textContent = "此分類目前尚無對應貼文，可切換其他分類或「🧭 All」。";
@@ -114,49 +75,47 @@ function renderDistrictMedia(info, preferredArticle = null) {
       return;
     }
 
-    if (filtered.length > 0) {
-      const grid = document.createElement("div");
-      grid.className = "photo-grid";
-      filtered.forEach(p => {
-        const card = document.createElement("div");
-        card.className = "photo-card";
+    const grid = document.createElement("div");
+    grid.className = "photo-grid";
+    filtered.forEach(p => {
+      const card = document.createElement("div");
+      card.className = "photo-card";
 
-        const imgEl = document.createElement("img");
-        imgEl.src = p.src;
-        imgEl.alt = p.caption || "";
-        imgEl.addEventListener("click", e => {
+      const imgEl = document.createElement("img");
+      imgEl.src = p.src;
+      imgEl.alt = p.caption || "";
+      imgEl.addEventListener("click", e => {
+        e.stopPropagation();
+        openLightbox(p.src, p.caption);
+      });
+      card.appendChild(imgEl);
+
+      if (p.caption) {
+        const capEl = document.createElement("div");
+        capEl.className = "photo-cap";
+        capEl.textContent = p.caption;
+        capEl.addEventListener("click", e => {
           e.stopPropagation();
           openLightbox(p.src, p.caption);
         });
-        card.appendChild(imgEl);
+        card.appendChild(capEl);
+      }
 
-        if (p.caption) {
-          const capEl = document.createElement("div");
-          capEl.className = "photo-cap";
-          capEl.textContent = p.caption;
-          capEl.addEventListener("click", e => {
-            e.stopPropagation();
-            openLightbox(p.src, p.caption);
-          });
-          card.appendChild(capEl);
-        }
+      const targetUrl = p.igUrl || p.url || info.igUrl;
+      if (targetUrl) {
+        const linkEl = document.createElement("a");
+        linkEl.className = "card-ig-link";
+        linkEl.href = targetUrl;
+        linkEl.target = "_blank";
+        linkEl.rel = "noopener noreferrer";
+        linkEl.textContent = p.linkLabel || "前往連結 →";
+        linkEl.addEventListener("click", e => e.stopPropagation());
+        card.appendChild(linkEl);
+      }
 
-        const targetUrl = p.igUrl || p.url || info.igUrl;
-        if (targetUrl) {
-          const linkEl = document.createElement("a");
-          linkEl.className = "card-ig-link";
-          linkEl.href = targetUrl;
-          linkEl.target = "_blank";
-          linkEl.rel = "noopener noreferrer";
-          linkEl.textContent = p.linkLabel || "前往連結 →";
-          linkEl.addEventListener("click", e => e.stopPropagation());
-          card.appendChild(linkEl);
-        }
-
-        grid.appendChild(card);
-      });
-      dMediaBox.appendChild(grid);
-    }
+      grid.appendChild(card);
+    });
+    dMediaBox.appendChild(grid);
   } else if (info.igUrl && activeCategory === "all") {
     const link = document.createElement("a");
     link.className = "ig-link-btn";
@@ -183,9 +142,7 @@ function buildBlogOverviewList() {
             districtName: dName,
             thumb: p.src,
             title: p.caption || info.title,
-            category: p.category || "all",
-            igUrl: p.igUrl || p.url || info.igUrl || "",
-            linkLabel: p.linkLabel || ""
+            category: p.category || "all"
           });
         });
       }
@@ -224,10 +181,9 @@ function buildBlogOverviewList() {
 
     row.querySelector(".b-go-btn").addEventListener("click", e => {
       e.stopPropagation();
-      activeBlogArticle = it;
       closeBlogMode();
       enterCountyDetail(it.countyKey, { keepDrawer: true });
-      handleDistrictClick(it.districtName, it);
+      handleDistrictClick(it.districtName);
     });
 
     blogListScroll.appendChild(row);
@@ -295,7 +251,7 @@ document.querySelectorAll(".cat-btn").forEach(btn => {
     if (isBlogMode) {
       buildBlogOverviewList();
     } else if (activeDistrictInfo) {
-      renderDistrictMedia(activeDistrictInfo, activeBlogArticle);
+      renderDistrictMedia(activeDistrictInfo);
     }
   });
 });
@@ -347,7 +303,6 @@ function syncMobileMode() {
 function closeDrawerOnly() {
   drawer.classList.remove("open", "expanded");
   activeDistrictInfo = null;
-  activeBlogArticle = null;
   syncMobileMode();
   countyDetailMap.querySelectorAll(".district").forEach(d => d.classList.remove("active"));
   if (viewMode === "county" && activeCountyKey) {
@@ -534,10 +489,9 @@ function enterCountyDetail(key, opts = {}) {
   populateSelect();
 }
 
-// 【點擊單一行政區】開啟該區介紹面板與踏查內容；若從文章總覽跳轉則保留該篇文章標題與內容不被蓋掉
-function handleDistrictClick(dName, articleObj = null) {
+// 【點擊單一行政區】開啟該區介紹面板與踏查內容；若使用者已手動縮放則保留其縮放倍率不被蓋回預設值
+function handleDistrictClick(dName) {
   if (isBlogMode) closeBlogMode();
-  const targetArticle = articleObj || activeBlogArticle;
   const wasDrawerOpen = drawer.classList.contains("open");
   countyDetailMap.querySelectorAll(".district").forEach(d => d.classList.toggle("active", d.dataset.dname === dName));
   const el = countyDetailMap.querySelector(`.district[data-dname="${dName}"]`);
@@ -562,18 +516,12 @@ function handleDistrictClick(dName, articleObj = null) {
   activeDistrictInfo = info || null;
   document.getElementById("mainTitle").textContent = `${cData.name} · ${dName}`;
 
-  if (targetArticle) {
-    document.getElementById("dChip").textContent = info?.chip || `📍 ${cData.name} · ${dName}`;
-    document.getElementById("dTitle").textContent = targetArticle.title || info?.title || dName;
-    document.getElementById("dSum").textContent = info?.sum || `踏查紀錄日期：${targetArticle.date || ""}`;
-    document.getElementById("dNote").textContent = info?.note || "";
-    renderDistrictMedia(info || { photos: [{ src: targetArticle.thumb, caption: targetArticle.title, date: targetArticle.date, category: targetArticle.category, igUrl: targetArticle.igUrl }] }, targetArticle);
-  } else if (info) {
+  if (info) {
     document.getElementById("dChip").textContent = info.chip;
     document.getElementById("dTitle").textContent = info.title;
     document.getElementById("dSum").textContent = info.sum;
     document.getElementById("dNote").textContent = info.note;
-    renderDistrictMedia(info, null);
+    renderDistrictMedia(info);
   } else {
     document.getElementById("dChip").textContent = `📍 ${cData.name} · ${dName}`;
     document.getElementById("dTitle").textContent = `${dName}（尚未新增踏查紀錄）`;
