@@ -391,7 +391,6 @@
     #pureAnimalRigGroup #animFrontLegRigF,
     #pureAnimalRigGroup #animFrontLegRigH { transform-origin: 50% 5%; }
 
-    /* 眼部定位群組與眨眼縮放群組分離，避免待機動畫拉跑眼睛位置 */
     #pureAnimalRigGroup .eye-blink-inner {
       transform-box: fill-box;
       transform-origin: center;
@@ -555,6 +554,40 @@
                   </g>
 
                   <g id="upperBodySpineRig" transform="translate(120, 240) rotate(0) translate(-120, -240)">
+                    <!-- 後髮垂髮層放在軀幹與衣領後方，正面不會蓋住衣服 -->
+                    <g id="backHairBehindTorso">
+                      <path id="hb_longStraight" style="display:none;" d="M 76 74 C 76 44 96 36 120 36 C 144 36 164 44 164 74 C 166 116 164 156 158 176 H 82 C 76 156 74 116 76 74 Z" fill="#3A322C" class="hair-fill" />
+                      <path id="hb_longWavy" style="display:none;" d="M 76 74 C 76 44 96 36 120 36 C 144 36 164 44 164 74 C 174 100 162 122 170 144 C 175 160 164 174 155 178 H 85 C 76 174 65 160 70 144 C 78 122 66 100 76 74 Z" fill="#3A322C" class="hair-fill" />
+                      <g id="hb_highPonytail" style="display:none;">
+                        <path d="M 146 64 C 176 62 186 104 174 146 C 166 134 158 112 152 92 Z" fill="#3A322C" class="hair-fill" />
+                        <circle cx="152" cy="70" r="5" fill="#C98A63" />
+                      </g>
+                      <g id="hb_lowPonytail" style="display:none;">
+                        <path d="M 142 108 C 166 116 172 152 160 182 C 152 172 146 150 142 128 Z" fill="#3A322C" class="hair-fill" />
+                        <circle cx="144" cy="112" r="4.5" fill="#C98A63" />
+                      </g>
+                      <g id="hb_twintails" style="display:none;">
+                        <path d="M 80 76 C 54 84 50 128 62 160 C 70 146 76 120 80 98 Z" fill="#3A322C" class="hair-fill" />
+                        <path d="M 160 76 C 186 84 190 128 178 160 C 170 146 164 120 160 98 Z" fill="#3A322C" class="hair-fill" />
+                        <circle cx="78" cy="82" r="4.5" fill="#C98A63" />
+                        <circle cx="162" cy="82" r="4.5" fill="#C98A63" />
+                      </g>
+                      <g id="hb_doubleBuns" style="display:none;">
+                        <circle cx="82" cy="52" r="15" fill="#3A322C" class="hair-fill" />
+                        <circle cx="158" cy="52" r="15" fill="#3A322C" class="hair-fill" />
+                      </g>
+                      <g id="hb_topBun" style="display:none;">
+                        <circle cx="120" cy="34" r="16" fill="#3A322C" class="hair-fill" />
+                      </g>
+                      <g id="hb_twinBraids" style="display:none;">
+                        <path d="M 82 94 C 72 114 84 132 74 152 C 70 162 78 172 84 176 C 90 168 88 154 84 136 C 92 122 86 106 86 94 Z" fill="#3A322C" class="hair-fill" />
+                        <path d="M 158 94 C 168 114 156 132 166 152 C 170 162 162 172 156 176 C 150 168 152 154 156 136 C 148 122 154 106 154 94 Z" fill="#3A322C" class="hair-fill" />
+                      </g>
+                      <path id="hb_wolfCut" style="display:none;" d="M 74 84 C 74 44 96 36 120 36 C 144 36 166 44 166 84 L 176 140 L 160 134 L 158 158 H 82 L 80 134 L 64 140 Z" fill="#3A322C" class="hair-fill" />
+                      <path id="hb_bobCut" style="display:none;" d="M 74 84 C 74 44 96 36 120 36 C 144 36 166 44 166 84 C 168 118 160 140 146 144 H 94 C 80 140 72 118 74 84 Z" fill="#3A322C" class="hair-fill" />
+                      <path id="hb_himeCut" style="display:none;" d="M 74 84 C 74 44 96 36 120 36 C 144 36 166 44 166 84 V 176 H 74 Z" fill="#3A322C" class="hair-fill" />
+                    </g>
+
                     <g id="animalizeTailLayer" style="display:none;" transform="translate(120, 224) scale(1, 1)">
                       <circle id="tailStub" style="display:none;" cx="-36" cy="2" r="10" fill="#A67B5B" stroke="#4A3525" stroke-width="1.6" />
                       <path id="tailLongCat" style="display:none;" d="M -32 4 C -62 -2 -76 -26 -64 -44 C -58 -52 -48 -46 -52 -36 C -58 -24 -48 -10 -28 -4 Z" fill="#D99B52" stroke="#5C3D1E" stroke-width="1.6" />
@@ -664,39 +697,6 @@
                         </g>
                       </g>
 
-                      <g id="backHairLayers">
-                        <path id="hb_longStraight" style="display:none;" d="M 74 84 C 74 44 96 36 120 36 C 144 36 166 44 166 84 C 168 130 166 168 158 182 H 82 C 74 168 72 130 74 84 Z" fill="#3A322C" class="hair-fill" />
-                        <path id="hb_longWavy" style="display:none;" d="M 74 84 C 74 44 96 36 120 36 C 144 36 166 44 166 84 C 176 108 162 128 172 148 C 178 164 164 178 154 184 H 86 C 76 178 62 164 68 148 C 78 128 64 108 74 84 Z" fill="#3A322C" class="hair-fill" />
-                        <g id="hb_highPonytail" style="display:none;">
-                          <path d="M 146 64 C 176 62 186 104 174 146 C 166 134 158 112 152 92 Z" fill="#3A322C" class="hair-fill" />
-                          <circle cx="152" cy="70" r="5" fill="#C98A63" />
-                        </g>
-                        <g id="hb_lowPonytail" style="display:none;">
-                          <path d="M 142 108 C 166 116 172 152 160 182 C 152 172 146 150 142 128 Z" fill="#3A322C" class="hair-fill" />
-                          <circle cx="144" cy="112" r="4.5" fill="#C98A63" />
-                        </g>
-                        <g id="hb_twintails" style="display:none;">
-                          <path d="M 80 76 C 54 84 50 128 62 160 C 70 146 76 120 80 98 Z" fill="#3A322C" class="hair-fill" />
-                          <path d="M 160 76 C 186 84 190 128 178 160 C 170 146 164 120 160 98 Z" fill="#3A322C" class="hair-fill" />
-                          <circle cx="78" cy="82" r="4.5" fill="#C98A63" />
-                          <circle cx="162" cy="82" r="4.5" fill="#C98A63" />
-                        </g>
-                        <g id="hb_doubleBuns" style="display:none;">
-                          <circle cx="82" cy="52" r="15" fill="#3A322C" class="hair-fill" />
-                          <circle cx="158" cy="52" r="15" fill="#3A322C" class="hair-fill" />
-                        </g>
-                        <g id="hb_topBun" style="display:none;">
-                          <circle cx="120" cy="34" r="16" fill="#3A322C" class="hair-fill" />
-                        </g>
-                        <g id="hb_twinBraids" style="display:none;">
-                          <path d="M 82 94 C 72 114 84 132 74 152 C 70 162 78 172 84 176 C 90 168 88 154 84 136 C 92 122 86 106 86 94 Z" fill="#3A322C" class="hair-fill" />
-                          <path d="M 158 94 C 168 114 156 132 166 152 C 170 162 162 172 156 176 C 150 168 152 154 156 136 C 148 122 154 106 154 94 Z" fill="#3A322C" class="hair-fill" />
-                        </g>
-                        <path id="hb_wolfCut" style="display:none;" d="M 74 84 C 74 44 96 36 120 36 C 144 36 166 44 166 84 L 176 140 L 160 134 L 158 158 H 82 L 80 134 L 64 140 Z" fill="#3A322C" class="hair-fill" />
-                        <path id="hb_bobCut" style="display:none;" d="M 74 84 C 74 44 96 36 120 36 C 144 36 166 44 166 84 C 168 118 160 140 146 144 H 94 C 80 140 72 118 74 84 Z" fill="#3A322C" class="hair-fill" />
-                        <path id="hb_himeCut" style="display:none;" d="M 74 84 C 74 44 96 36 120 36 C 144 36 166 44 166 84 V 176 H 74 Z" fill="#3A322C" class="hair-fill" />
-                      </g>
-
                       <rect x="111" y="124" width="18" height="20" rx="6" fill="#F3D2B3" class="skin-fill" />
                       <ellipse cx="120" cy="130" rx="11" ry="4.5" fill="#2C3554" opacity="0.25" filter="url(#softAoBlur)" />
 
@@ -770,9 +770,10 @@
                         </g>
                       </g>
 
+                      <!-- 背面視角完整後髮蓋，確保後頸不會露出空洞 -->
                       <g id="backHeadHairCover" style="display:none;">
-                        <path d="M 75 84 C 75 44 96 36 120 36 C 144 36 165 44 165 84 C 165 112 148 126 120 126 C 92 126 75 112 75 84 Z" fill="#3A322C" class="hair-fill" />
-                        <path d="M 96 121 Q 120 127 144 121" fill="none" stroke="#2C3554" stroke-width="2.2" opacity="0.26" stroke-linecap="round" />
+                        <path id="backHeadCoverShape" d="M 75 84 C 75 44 96 36 120 36 C 144 36 165 44 165 84 C 165 116 156 144 152 162 H 88 C 84 144 75 116 75 84 Z" fill="#3A322C" class="hair-fill" />
+                        <path d="M 96 124 Q 120 130 144 124" fill="none" stroke="#2C3554" stroke-width="2.2" opacity="0.22" stroke-linecap="round" />
                       </g>
 
                       <g id="frontHairLayers">
@@ -806,7 +807,6 @@
 
                 <!-- 【B. 高細緻度 2D 插畫動物立繪群組】 -->
                 <g id="pureAnimalRigGroup" style="display:none;" transform="translate(120, 224) scale(1.28, 1.28)">
-                  <!-- 1. 遠側腿部（較暗）＋各自腳趾線 -->
                   <g id="animalBackLegs">
                     <g id="animBackLegRigF">
                       <path id="animBackLegF" d="" fill="#1E1C22" stroke="#1E293B" stroke-width="1.6" stroke-linejoin="round" />
@@ -820,14 +820,12 @@
                     </g>
                   </g>
 
-                  <!-- 2. 尾巴與特殊配件 -->
                   <g id="animalTailAndTraits">
                     <path id="animTailPath" d="" fill="#262428" stroke="#1E293B" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
                     <path id="animTailGrad" d="" fill="url(#animal2dFurGrad)" pointer-events="none" />
                     <path id="animAntlersPath" style="display:none;" d="" fill="none" stroke="#8C5A32" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" />
                   </g>
 
-                  <!-- 3. 2D 插畫身體 -->
                   <g id="animalBodyLayer">
                     <path id="animBodyPath" d="" fill="#262428" stroke="#1E293B" stroke-width="2" stroke-linejoin="round" />
                     <path id="animBodyGrad" d="" fill="url(#animal2dFurGrad)" pointer-events="none" />
@@ -837,7 +835,6 @@
                     <path id="animFurStrokes" d="" fill="none" stroke="#FFFFFF" stroke-width="1.0" opacity="0.22" stroke-linecap="round" pointer-events="none" />
                   </g>
 
-                  <!-- 4. 近側腿部（較亮）＋各自腳趾線 -->
                   <g id="animalFrontLegs">
                     <g id="animFrontLegRigF">
                       <path id="animFrontLegF" d="" fill="#262428" stroke="#1E293B" stroke-width="1.8" stroke-linejoin="round" />
@@ -851,7 +848,6 @@
                     </g>
                   </g>
 
-                  <!-- 5. 2D 插畫頭部、耳內襯、吻部與雙眼（定位與眨眼分離） -->
                   <g id="animalHeadLayer">
                     <path id="animEarBackPath" d="" fill="#1E1C22" stroke="#1E293B" stroke-width="1.6" stroke-linejoin="round" />
                     <path id="animHeadPath" d="" fill="#262428" stroke="#1E293B" stroke-width="2" stroke-linejoin="round" />
@@ -865,18 +861,25 @@
 
                     <g id="animEyeUnit" transform="translate(0, 0)">
                       <g class="eye-blink-inner">
-                        <circle cx="0" cy="0" r="3.6" fill="#FFFFFF" />
-                        <circle id="animEyePupil" cx="0.4" cy="0" r="2.2" fill="#0F172A" />
-                        <circle cx="-0.6" cy="-0.9" r="0.9" fill="#FFFFFF" />
+                        <circle class="eye-open-part" cx="0" cy="0" r="3.6" fill="#FFFFFF" />
+                        <circle class="eye-open-part" id="animEyePupil" cx="0.4" cy="0" r="2.2" fill="#0F172A" />
+                        <circle class="eye-open-part" cx="-0.6" cy="-0.9" r="0.9" fill="#FFFFFF" />
+                        <path class="eye-closed-part" style="display:none;" d="M -3.5 0 Q 0 2.5 3.5 0" fill="none" stroke="#1E293B" stroke-width="1.6" stroke-linecap="round" />
                       </g>
                     </g>
 
                     <g id="animEyeUnitRight" style="display:none;" transform="translate(9, -27)">
                       <g class="eye-blink-inner">
-                        <circle cx="0" cy="0" r="3.6" fill="#FFFFFF" />
-                        <circle cx="0.4" cy="0" r="2.2" fill="#0F172A" />
-                        <circle cx="-0.6" cy="-0.9" r="0.9" fill="#FFFFFF" />
+                        <circle class="eye-open-part" cx="0" cy="0" r="3.6" fill="#FFFFFF" />
+                        <circle class="eye-open-part" cx="0.4" cy="0" r="2.2" fill="#0F172A" />
+                        <circle class="eye-open-part" cx="-0.6" cy="-0.9" r="0.9" fill="#FFFFFF" />
+                        <path class="eye-closed-part" style="display:none;" d="M -3.5 0 Q 0 2.5 3.5 0" fill="none" stroke="#1E293B" stroke-width="1.6" stroke-linecap="round" />
                       </g>
+                    </g>
+
+                    <g id="animRestZzzGroup" style="display:none;" transform="translate(22, -46)" fill="#334155" font-size="7" font-weight="700">
+                      <text x="0" y="0">z</text>
+                      <text x="5" y="-5" font-size="8">Z</text>
                     </g>
                   </g>
                 </g>
@@ -888,7 +891,7 @@
           <div id="equippedTagsBox" class="equipped-tags"></div>
         </div>
         <div class="preview-hint" id="previewHintText">
-          遠側腿較暗、近側腿較亮；四肢趾線隨步態連動；待機眨眼不再偏移臉部座標。
+          正面長髮不再遮衣、背面後頸完整包覆、貓鹿耳位修正，並新增伏地休息與輕快跳躍 2D 姿態。
         </div>
       </section>
 
@@ -1140,7 +1143,7 @@
           </div>
           <div class="soft-note">動作只在預覽中播放，不會改動角色外觀或儲存資料；不同物種之後可再加入專屬步態。</div>
 
-          <div class="param-group-title">毛色與姿態微調</div>
+          <div class="param-group-title">毛色與簡單姿態</div>
           <div class="control-row full-chips">
             <span>毛色選擇</span>
             <div class="option-chips" id="furSwatches">
@@ -1407,23 +1410,24 @@
           C -39 -4 -35 -2 -30 0
           Q -30 2 -34 1 Z
         `,
+        // 水鹿雙耳皆位於頭頂偏後上方並向後上方自然伸展，避免與鹿角或吻部重疊
         earBackPath: `
-          M 15 -31
-          C 8 -38 1 -42 -4 -39
-          C -7 -35 1 -28 12 -25
-          C 16 -25 18 -28 15 -31 Z
+          M 14 -32
+          C 8 -40 3 -45 -2 -42
+          C -5 -38 2 -30 11 -27
+          C 14 -27 16 -30 14 -32 Z
         `,
         earFrontPath: `
-          M 31 -31
-          C 38 -39 47 -43 51 -39
-          C 53 -35 45 -28 34 -25
-          C 30 -25 28 -28 31 -31 Z
+          M 18 -31
+          C 12 -39 8 -44 3 -41
+          C 0 -37 6 -29 15 -26
+          C 18 -26 20 -29 18 -31 Z
         `,
         earInnerPath: `
-          M 34 -31
-          C 40 -36 45 -38 47 -36
-          C 47 -33 41 -29 35 -28
-          C 33 -28 32 -30 34 -31 Z
+          M 16 -32
+          C 11 -38 8 -41 5 -39
+          C 3 -36 8 -31 14 -29
+          C 16 -29 17 -30 16 -32 Z
         `,
         headPath: `
           M 12 -28
@@ -1434,22 +1438,18 @@
           C 15 -18 12 -22 12 -28 Z
         `,
         antlersPath: `
-          M 18 -38
-          C 13 -44 10 -52 9 -60
-          M 13 -49
-          C 8 -49 4 -53 2 -57
-          M 11 -55
-          C 6 -58 5 -63 6 -67
-          M 15 -53
-          C 19 -57 21 -63 20 -68
-          M 29 -38
-          C 34 -44 38 -52 39 -60
-          M 35 -49
-          C 40 -50 44 -54 46 -58
-          M 37 -55
-          C 42 -58 44 -63 43 -67
-          M 33 -53
-          C 29 -58 28 -63 30 -68
+          M 22 -39
+          C 19 -46 18 -54 18 -61
+          M 19 -50
+          C 14 -51 11 -55 10 -59
+          M 18 -56
+          C 14 -59 13 -64 14 -68
+          M 29 -39
+          C 31 -46 32 -54 32 -61
+          M 31 -50
+          C 36 -51 39 -55 40 -59
+          M 32 -56
+          C 36 -59 37 -64 36 -68
         `,
         muzzlePos: { x: 37, y: -18 },
         nosePos: { x: 43, y: -20 },
@@ -1795,23 +1795,24 @@
           C -39 -8 -32 -4 -27 0
           C -26 2 -28 5 -31 5 Z
         `,
+        // 貓咪雙耳皆置於頭頂偏後上方並自然立起，不長到額前
         earBackPath: `
-          M 17 -29
-          C 13 -34 8 -44 10 -49
-          C 13 -51 19 -41 25 -30
-          C 23 -28 20 -28 17 -29 Z
+          M 13 -29
+          C 10 -36 11 -44 15 -47
+          C 19 -48 22 -39 21 -29
+          C 19 -28 16 -28 13 -29 Z
         `,
         earFrontPath: `
-          M 26 -30
-          C 25 -37 27 -46 31 -49
-          C 35 -48 37 -37 36 -29
-          C 33 -27 29 -28 26 -30 Z
+          M 18 -29
+          C 16 -37 18 -45 22 -48
+          C 26 -48 28 -39 26 -29
+          C 24 -28 21 -28 18 -29 Z
         `,
         earInnerPath: `
-          M 28 -32
-          C 28 -38 30 -44 32 -45
-          C 34 -41 34 -36 33 -31
-          C 31 -30 29 -30 28 -32 Z
+          M 20 -31
+          C 19 -37 20 -42 22 -44
+          C 24 -43 25 -37 24 -31
+          C 22 -30 21 -30 20 -31 Z
         `,
         headPath: `
           M 8 -22
@@ -1832,6 +1833,40 @@
     function getAnimalIllustration(speciesKey) {
       return ANIMAL_ILLUSTRATIONS[speciesKey] || ANIMAL_ILLUSTRATIONS.blackBear;
     }
+
+    // 簡單姿態（crouch 伏地休息 / jump 輕快跳躍）專屬 2D 形變與收折參數
+    const ANIMAL_SIMPLE_POSE_MODS = {
+      stand: {
+        rigTransform: (baseX, baseY, s) => `translate(${baseX}, ${baseY}) scale(${s}, ${s})`,
+        bodyTransform: "",
+        headTransform: "",
+        tailTransform: "",
+        legFTransform: "",
+        legHTransform: "",
+        closedEyes: false,
+        showZzz: false
+      },
+      crouch: {
+        rigTransform: (baseX, baseY, s) => `translate(${baseX}, ${baseY + 8}) scale(${(s * 1.04).toFixed(3)}, ${(s * 0.90).toFixed(3)})`,
+        bodyTransform: "translate(0, 6) scale(1.06, 0.84)",
+        headTransform: "translate(2, 9)",
+        tailTransform: "translate(2, 6) rotate(12)",
+        legFTransform: "translate(4, 10) rotate(-32)",
+        legHTransform: "translate(6, 10) rotate(-38)",
+        closedEyes: true,
+        showZzz: true
+      },
+      jump: {
+        rigTransform: (baseX, baseY, s) => `translate(${baseX}, ${baseY - 12}) scale(${s}, ${s})`,
+        bodyTransform: "translate(0, -3) rotate(-8)",
+        headTransform: "translate(4, -5) rotate(-4)",
+        tailTransform: "translate(-2, -6) rotate(-18)",
+        legFTransform: "translate(6, -2) rotate(28)",
+        legHTransform: "translate(-6, -2) rotate(-32)",
+        closedEyes: false,
+        showZzz: false
+      }
+    };
 
     const MODE_LABELS = {
       male: "♂ 男生探索者",
@@ -2414,13 +2449,26 @@
 
       if (isFullAnimal) {
         const aScale = toFiniteNumber(studioState.body.animal.scale, 1.0);
-        const poseLiftY = poseKey === "jump" ? -10 : (poseKey === "crouch" ? 6 : 0);
+        const poseMod = ANIMAL_SIMPLE_POSE_MODS[poseKey] || ANIMAL_SIMPLE_POSE_MODS.stand;
+
         if (pureAnimalGroup) {
-          pureAnimalGroup.setAttribute(
-            "transform",
-            `translate(120, ${226 + poseLiftY}) scale(${(aScale * 1.28).toFixed(3)}, ${(aScale * 1.28).toFixed(3)})`
-          );
+          pureAnimalGroup.setAttribute("transform", poseMod.rigTransform(120, 226, (aScale * 1.28).toFixed(3)));
         }
+
+        const setGroupTransform = (elId, tf) => {
+          const el = getEl(elId);
+          if (!el) return;
+          if (tf) el.setAttribute("transform", tf);
+          else el.removeAttribute("transform");
+        };
+
+        setGroupTransform("animalBodyLayer", poseMod.bodyTransform);
+        setGroupTransform("animalHeadLayer", poseMod.headTransform);
+        setGroupTransform("animTailPath", poseMod.tailTransform);
+        setGroupTransform("animFrontLegRigF", poseMod.legFTransform);
+        setGroupTransform("animFrontLegRigH", poseMod.legFTransform);
+        setGroupTransform("animBackLegRigF", poseMod.legHTransform);
+        setGroupTransform("animBackLegRigH", poseMod.legHTransform);
 
         const furCol = app.fur.color || ill.fur;
         const setD = (idName, dVal) => {
@@ -2432,7 +2480,6 @@
           if (el) el.setAttribute("fill", colVal);
         };
 
-        // 遠側腿較暗、近側腿較亮；每隻腿各自帶趾部線條
         setD("animBackLegF", ill.backLegF);
         setFill("animBackLegF", furCol);
         setD("animBackLegFShade", ill.backLegF);
@@ -2501,6 +2548,7 @@
         const noseShineEl = getEl("animNoseShine");
         const eyeUnit = getEl("animEyeUnit");
         const eyeUnitRight = getEl("animEyeUnitRight");
+        const zzzEl = getEl("animRestZzzGroup");
 
         if (muzzleEl) {
           muzzleEl.style.display = "block";
@@ -2532,6 +2580,17 @@
           if (showRight) {
             eyeUnitRight.setAttribute("transform", `translate(${ill.eyeRightPos.x}, ${ill.eyeRightPos.y})`);
           }
+        }
+
+        document.querySelectorAll("#pureAnimalRigGroup .eye-open-part").forEach(el => {
+          el.style.display = poseMod.closedEyes ? "none" : "inline";
+        });
+        document.querySelectorAll("#pureAnimalRigGroup .eye-closed-part").forEach(el => {
+          el.style.display = poseMod.closedEyes ? "inline" : "none";
+        });
+        if (zzzEl) {
+          zzzEl.style.display = poseMod.showZzz ? "block" : "none";
+          zzzEl.setAttribute("transform", `translate(${ill.eyePos.x + 14}, ${ill.eyePos.y - 16})`);
         }
       } else {
         const bellyFactor = 0;
@@ -2738,9 +2797,16 @@
         const faceShadingEl = getEl("faceShadingLayer");
         const faceFrontGroup = getEl("faceFrontGroup");
         const backHeadCover = getEl("backHeadHairCover");
+        const backHairBehind = getEl("backHairBehindTorso");
         const frontHairGroup = getEl("frontHairLayers");
         const earLeft = getEl("earLeft");
         const earRight = getEl("earRight");
+
+        document.querySelectorAll("#backHairBehindTorso > *").forEach(el => {
+          el.style.display = "none";
+        });
+        const hairTarget = HAIR_MAP[app.hair.style] || HAIR_MAP.shortCrop;
+        const hasLongBackHair = Boolean(hairTarget.back);
 
         if (isBack) {
           if (faceShapePath) faceShapePath.style.display = "none";
@@ -2750,8 +2816,13 @@
           if (faceFrontGroup) faceFrontGroup.style.display = "none";
           if (frontHairGroup) frontHairGroup.style.display = "none";
           if (backHeadCover) backHeadCover.style.display = "block";
-          if (earLeft) earLeft.style.display = "block";
-          if (earRight) earRight.style.display = "block";
+          if (backHairBehind) backHairBehind.style.display = "block";
+          if (hairTarget.back) {
+            const bHair = getEl(hairTarget.back);
+            if (bHair) bHair.style.display = "block";
+          }
+          if (earLeft) earLeft.style.display = hasLongBackHair ? "none" : "block";
+          if (earRight) earRight.style.display = hasLongBackHair ? "none" : "block";
         } else {
           if (faceShapePath) faceShapePath.style.display = "block";
           if (animFaceOverlay) animFaceOverlay.style.display = isAnimalize ? "block" : "none";
@@ -2766,6 +2837,15 @@
             frontHairGroup.setAttribute("transform", `translate(${is3Q ? 4 : 0}, 0)`);
           }
           if (backHeadCover) backHeadCover.style.display = "none";
+          if (backHairBehind) backHairBehind.style.display = "block";
+          if (hairTarget.front) {
+            const fHair = getEl(hairTarget.front);
+            if (fHair) fHair.style.display = "block";
+          }
+          if (hairTarget.back) {
+            const bHair = getEl(hairTarget.back);
+            if (bHair) bHair.style.display = "block";
+          }
           if (earLeft) earLeft.style.display = "block";
           if (earRight) earRight.style.display = is3Q ? "none" : "block";
         }
@@ -2817,19 +2897,6 @@
           const mEl = getEl(elId);
           if (mEl) mEl.style.display = app.markings.specialMark === key ? "block" : "none";
         });
-
-        document.querySelectorAll("#frontHairLayers > *, #backHairLayers > *").forEach(el => {
-          el.style.display = "none";
-        });
-        const hairTarget = HAIR_MAP[app.hair.style] || HAIR_MAP.shortCrop;
-        if (hairTarget.front) {
-          const fHair = getEl(hairTarget.front);
-          if (fHair) fHair.style.display = "block";
-        }
-        if (hairTarget.back) {
-          const bHair = getEl(hairTarget.back);
-          if (bHair) bHair.style.display = "block";
-        }
 
         const activeSlots = (currentFullState?.equipmentSlots || []).filter(s => s.items);
         const slotTypes = new Set(activeSlots.map(s => String(s.slot_type).toLowerCase()));
