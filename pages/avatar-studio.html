@@ -354,6 +354,91 @@
       font-weight: 600;
       cursor: pointer;
     }
+
+    /* 純動物 2D 動作預覽：只作用於 SVG 動物圖層，不影響人形角色 */
+    .animal-motion-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .animal-motion-btn {
+      border: 1px solid var(--border-soft, #cbd5e1);
+      background: #fff;
+      color: #243b35;
+      border-radius: 8px;
+      padding: 6px 12px;
+      font-size: 0.78rem;
+      cursor: pointer;
+      transition: background .15s ease, color .15s ease, border-color .15s ease;
+    }
+    .animal-motion-btn.active {
+      background: #2F5D50;
+      color: #fff;
+      border-color: #2F5D50;
+      font-weight: 700;
+    }
+
+    #pureAnimalRigGroup #animalBodyLayer,
+    #pureAnimalRigGroup #animalHeadLayer,
+    #pureAnimalRigGroup #animalTailAndTraits,
+    #pureAnimalRigGroup #animBackLegRigF,
+    #pureAnimalRigGroup #animBackLegRigH,
+    #pureAnimalRigGroup #animFrontLegRigF,
+    #pureAnimalRigGroup #animFrontLegRigH {
+      transform-box: fill-box;
+      transform-origin: center;
+    }
+    #pureAnimalRigGroup #animalBodyLayer { transform-origin: 50% 55%; }
+    #pureAnimalRigGroup #animalHeadLayer { transform-origin: 50% 92%; }
+    #pureAnimalRigGroup #animalTailAndTraits { transform-origin: 92% 75%; }
+    #pureAnimalRigGroup #animBackLegRigF,
+    #pureAnimalRigGroup #animBackLegRigH,
+    #pureAnimalRigGroup #animFrontLegRigF,
+    #pureAnimalRigGroup #animFrontLegRigH { transform-origin: 50% 5%; }
+    #pureAnimalRigGroup #animEyeUnit { transform-box: fill-box; transform-origin: center; }
+
+    #pureAnimalRigGroup.animal-motion-idle #animalBodyLayer { animation: animalIdleBreath 2.8s ease-in-out infinite; }
+    #pureAnimalRigGroup.animal-motion-idle #animalHeadLayer { animation: animalIdleHead 3.6s ease-in-out infinite; }
+    #pureAnimalRigGroup.animal-motion-idle #animalTailAndTraits { animation: animalIdleTail 2.5s ease-in-out infinite; }
+    #pureAnimalRigGroup.animal-motion-idle #animEyeUnit { animation: animalBlink 4.8s infinite; }
+
+    #pureAnimalRigGroup.animal-motion-walk #animalBodyLayer { animation: animalWalkBody .72s ease-in-out infinite; }
+    #pureAnimalRigGroup.animal-motion-walk #animalHeadLayer { animation: animalWalkHead .72s ease-in-out infinite; }
+    #pureAnimalRigGroup.animal-motion-walk #animalTailAndTraits { animation: animalWalkTail .72s ease-in-out infinite; }
+    #pureAnimalRigGroup.animal-motion-walk #animFrontLegRigF,
+    #pureAnimalRigGroup.animal-motion-walk #animBackLegRigH { animation: animalLegForward .72s ease-in-out infinite; }
+    #pureAnimalRigGroup.animal-motion-walk #animFrontLegRigH,
+    #pureAnimalRigGroup.animal-motion-walk #animBackLegRigF { animation: animalLegBackward .72s ease-in-out infinite; }
+
+    #pureAnimalRigGroup.animal-motion-run #animalBodyLayer { animation: animalRunBody .42s ease-in-out infinite; }
+    #pureAnimalRigGroup.animal-motion-run #animalHeadLayer { animation: animalRunHead .42s ease-in-out infinite; }
+    #pureAnimalRigGroup.animal-motion-run #animalTailAndTraits { animation: animalRunTail .42s ease-in-out infinite; }
+    #pureAnimalRigGroup.animal-motion-run #animFrontLegRigF,
+    #pureAnimalRigGroup.animal-motion-run #animBackLegRigH { animation: animalRunLegA .42s ease-in-out infinite; }
+    #pureAnimalRigGroup.animal-motion-run #animFrontLegRigH,
+    #pureAnimalRigGroup.animal-motion-run #animBackLegRigF { animation: animalRunLegB .42s ease-in-out infinite; }
+
+    #pureAnimalRigGroup.animal-motion-paused *,
+    #pureAnimalRigGroup.animal-motion-paused *::before { animation-play-state: paused !important; }
+
+    @keyframes animalIdleBreath { 0%, 100% { transform: translateY(0) scaleY(1); } 50% { transform: translateY(-.7px) scaleY(1.012); } }
+    @keyframes animalIdleHead { 0%, 100% { transform: rotate(0deg); } 50% { transform: rotate(1.4deg); } }
+    @keyframes animalIdleTail { 0%, 100% { transform: rotate(-1deg); } 50% { transform: rotate(3deg); } }
+    @keyframes animalBlink { 0%, 92%, 100% { transform: scaleY(1); } 94%, 96% { transform: scaleY(.12); } }
+    @keyframes animalWalkBody { 0%, 100% { transform: translateY(0) rotate(-.6deg); } 50% { transform: translateY(-2px) rotate(.6deg); } }
+    @keyframes animalWalkHead { 0%, 100% { transform: rotate(-1.2deg); } 50% { transform: rotate(1.2deg); } }
+    @keyframes animalWalkTail { 0%, 100% { transform: rotate(-5deg); } 50% { transform: rotate(6deg); } }
+    @keyframes animalLegForward { 0%, 100% { transform: rotate(-13deg); } 50% { transform: rotate(13deg); } }
+    @keyframes animalLegBackward { 0%, 100% { transform: rotate(13deg); } 50% { transform: rotate(-13deg); } }
+    @keyframes animalRunBody { 0%, 100% { transform: translateY(1px) rotate(-2deg) scaleY(.98); } 50% { transform: translateY(-4px) rotate(2deg) scaleY(1.02); } }
+    @keyframes animalRunHead { 0%, 100% { transform: rotate(-3deg); } 50% { transform: rotate(2deg); } }
+    @keyframes animalRunTail { 0%, 100% { transform: rotate(-10deg); } 50% { transform: rotate(12deg); } }
+    @keyframes animalRunLegA { 0%, 100% { transform: rotate(-25deg); } 50% { transform: rotate(25deg); } }
+    @keyframes animalRunLegB { 0%, 100% { transform: rotate(25deg); } 50% { transform: rotate(-25deg); } }
+
+    @media (prefers-reduced-motion: reduce) {
+      #pureAnimalRigGroup * { animation-duration: 8s !important; }
+    }
   </style>
 </head>
 <body>
@@ -419,11 +504,10 @@
                 <stop offset="55%" stop-color="#FFF5D6" stop-opacity="0" />
                 <stop offset="100%" stop-color="#3B4573" stop-opacity="0.16" />
               </linearGradient>
-              <!-- 2D 插畫毛色立體漸層：左上微光、右下暗部 -->
               <linearGradient id="animal2dFurGrad" x1="15%" y1="10%" x2="85%" y2="95%">
-                <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.16" />
+                <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.14" />
                 <stop offset="55%" stop-color="#FFFFFF" stop-opacity="0" />
-                <stop offset="100%" stop-color="#0F172A" stop-opacity="0.26" />
+                <stop offset="100%" stop-color="#0F172A" stop-opacity="0.22" />
               </linearGradient>
               <radialGradient id="groundAoGrad" cx="55%" cy="52%" r="50%">
                 <stop offset="0%" stop-color="#29324F" stop-opacity="0.32" />
@@ -734,20 +818,17 @@
 
                 <!-- 【B. 高細緻度 2D 插畫動物立繪群組】 -->
                 <g id="pureAnimalRigGroup" style="display:none;" transform="translate(120, 224) scale(1.28, 1.28)">
-                  <!-- 1. 背側肢體與腳趾細節 -->
                   <g id="animalBackLegs">
-                    <path id="animBackLegF" d="" fill="#1E1C22" stroke="#1E293B" stroke-width="1.6" stroke-linejoin="round" />
-                    <path id="animBackLegH" d="" fill="#1E1C22" stroke="#1E293B" stroke-width="1.6" stroke-linejoin="round" />
+                    <g id="animBackLegRigF"><path id="animBackLegF" d="" fill="#1E1C22" stroke="#1E293B" stroke-width="1.6" stroke-linejoin="round" /></g>
+                    <g id="animBackLegRigH"><path id="animBackLegH" d="" fill="#1E1C22" stroke="#1E293B" stroke-width="1.6" stroke-linejoin="round" /></g>
                   </g>
 
-                  <!-- 2. 尾巴與特殊配件 -->
                   <g id="animalTailAndTraits">
                     <path id="animTailPath" d="" fill="#262428" stroke="#1E293B" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
                     <path id="animTailGrad" d="" fill="url(#animal2dFurGrad)" pointer-events="none" />
                     <path id="animAntlersPath" style="display:none;" d="" fill="none" stroke="#8C5A32" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" />
                   </g>
 
-                  <!-- 3. 2D 插畫身體、毛色明暗、胸前 V 與花紋 -->
                   <g id="animalBodyLayer">
                     <path id="animBodyPath" d="" fill="#262428" stroke="#1E293B" stroke-width="2" stroke-linejoin="round" />
                     <path id="animBodyGrad" d="" fill="url(#animal2dFurGrad)" pointer-events="none" />
@@ -757,14 +838,12 @@
                     <path id="animFurStrokes" d="" fill="none" stroke="#FFFFFF" stroke-width="1.0" opacity="0.22" stroke-linecap="round" pointer-events="none" />
                   </g>
 
-                  <!-- 4. 前側肢體與腳趾／爪尖細節 -->
                   <g id="animalFrontLegs">
-                    <path id="animFrontLegF" d="" fill="#262428" stroke="#1E293B" stroke-width="1.8" stroke-linejoin="round" />
-                    <path id="animFrontLegH" d="" fill="#262428" stroke="#1E293B" stroke-width="1.8" stroke-linejoin="round" />
+                    <g id="animFrontLegRigF"><path id="animFrontLegF" d="" fill="#262428" stroke="#1E293B" stroke-width="1.8" stroke-linejoin="round" /></g>
+                    <g id="animFrontLegRigH"><path id="animFrontLegH" d="" fill="#262428" stroke="#1E293B" stroke-width="1.8" stroke-linejoin="round" /></g>
                     <path id="animPawToeLines" d="" fill="none" stroke="#0F172A" stroke-width="1.2" opacity="0.48" stroke-linecap="round" pointer-events="none" />
                   </g>
 
-                  <!-- 5. 2D 插畫頭部、耳內襯、吻部、眼睛與鼻頭神韻 -->
                   <g id="animalHeadLayer">
                     <path id="animEarBackPath" d="" fill="#1E1C22" stroke="#1E293B" stroke-width="1.6" stroke-linejoin="round" />
                     <path id="animHeadPath" d="" fill="#262428" stroke="#1E293B" stroke-width="2" stroke-linejoin="round" />
@@ -772,6 +851,7 @@
                     <path id="animEarFrontPath" d="" fill="#262428" stroke="#1E293B" stroke-width="1.8" stroke-linejoin="round" />
                     <path id="animEarInnerPath" d="" fill="#F3B8B8" opacity="0.52" pointer-events="none" />
                     <ellipse id="animMuzzleOval" cx="0" cy="0" rx="8" ry="6" fill="#FFF8F0" opacity="0.88" />
+                    <path id="animBearSmile" style="display:none;" d="" fill="none" stroke="#1E293B" stroke-width="1.5" stroke-linecap="round" pointer-events="none" />
                     <circle id="animNoseDot" cx="0" cy="0" r="2.8" fill="#0F172A" />
                     <circle id="animNoseShine" cx="0" cy="0" r="0.9" fill="#FFFFFF" opacity="0.7" pointer-events="none" />
                     <g id="animEyeUnit" transform="translate(0, 0)">
@@ -793,7 +873,7 @@
           <div id="equippedTagsBox" class="equipped-tags"></div>
         </div>
         <div class="preview-hint" id="previewHintText">
-          純動物 2D 精細插畫模式：加入毛色明暗漸層、耳內襯、眼神高光與腳趾細節，可自由換色。
+          純動物 2D 精細插畫模式：黑熊已貼近參考圖圓潤毛茸與白 V 神韻，支援自由換色與動作預覽。
         </div>
       </section>
 
@@ -1036,6 +1116,15 @@
             目前顯示：台灣黑熊 — 2D 精細插畫立繪，支援毛色自由切換。
           </div>
 
+          <div class="param-group-title">2D 動作預覽</div>
+          <div class="animal-motion-controls" id="animalMotionControls" role="group" aria-label="動物動作預覽">
+            <button type="button" class="animal-motion-btn active" data-animal-motion="idle" aria-pressed="true">🌿 待機</button>
+            <button type="button" class="animal-motion-btn" data-animal-motion="walk" aria-pressed="false">🐾 行走</button>
+            <button type="button" class="animal-motion-btn" data-animal-motion="run" aria-pressed="false">💨 跑步</button>
+            <button type="button" class="animal-motion-btn" data-animal-motion="paused" aria-pressed="false">⏸ 停止</button>
+          </div>
+          <div class="soft-note">動作只在預覽中播放，不會改動角色外觀或儲存資料；不同物種之後可再加入專屬步態。</div>
+
           <div class="param-group-title">毛色與姿態微調</div>
           <div class="control-row full-chips">
             <span>毛色選擇</span>
@@ -1099,41 +1188,43 @@
       return Number.isFinite(n) ? n : fallback;
     }
 
-    // 2D 精細插畫動物立繪資料（含毛色漸層、毛束筆觸、耳內襯、眼神高光與腳趾細節）
+    // 2D 精細插畫動物立繪資料（台灣黑熊已貼近參考圖圓潤毛茸與白 V 神韻）
     const ANIMAL_ILLUSTRATIONS = {
       blackBear: {
         label: "台灣黑熊",
-        note: "台灣黑熊：厚實飽滿的身形與圓耳，胸前配有招牌白色 V 字斑紋，可自由換色。",
-        fur: "#262428",
-        belly: "#3B373E",
-        muzzle: "#4A454E",
-        earInner: "#5E5763",
+        note: "台灣黑熊：厚實肩背、圓耳、寬大頭部與粗壯四肢，胸前具有醒目的白色 V 字斑紋，呈現可愛但有力量感的 2D 卡通造型，可自由換色。",
+        fur: "#2B2827",
+        belly: "#363230",
+        muzzle: "#C69C72",
+        earInner: "#C69C72",
         hasChestV: true,
         hasSpots: false,
         hasAntlers: false,
-        bodyPath: "M -34 8 C -36 -20 -12 -28 8 -24 C 28 -20 38 -6 36 12 C 34 24 14 28 -10 26 C -26 25 -33 18 -34 8 Z",
-        bellyPath: "M -14 6 C -8 20 14 20 20 6 C 12 12 -6 12 -14 6 Z",
-        chestVPath: "M 11 3 L 20 -7 L 24 -3 L 15 9 L 24 18 L 20 22 L 11 11 Z",
+        hasBearSmile: true,
+        bodyPath: "M -34 5 C -36 -12 -25 -24 -12 -26 C -5 -29 7 -29 14 -26 C 29 -23 36 -11 34 6 C 34 19 23 27 7 28 C -10 29 -26 23 -32 15 C -34 12 -35 9 -34 5 Z",
+        bellyPath: "M -18 7 C -14 17 -8 22 0 22 C 9 22 16 16 19 7 C 12 12 -11 13 -18 7 Z",
+        chestVPath: "M -19 -12 L -13 -15 L 0 -1 L 13 -15 L 19 -12 L 2 8 L 0 10 L -2 8 Z",
         spotsPath: "",
-        furStrokes: "M -22 -14 Q -17 -10 -20 -5 M -6 -18 Q -1 -14 -4 -9 M 6 -15 Q 10 -11 7 -7 M -14 14 Q -10 17 -13 20",
-        pawToeLines: "M 21 34 V 38 M 24 34 V 38 M 27 34 V 38 M -18 34 V 38 M -15 34 V 38 M -12 34 V 38",
-        backLegF: "M 14 14 L 12 36 L 23 36 L 23 16 Z",
-        backLegH: "M -24 14 L -26 36 L -14 36 L -14 16 Z",
-        frontLegF: "M 20 14 L 18 38 L 30 38 L 30 16 Z",
-        frontLegH: "M -18 14 L -21 38 L -8 38 L -8 16 Z",
-        tailPath: "M -34 2 C -42 0 -43 10 -34 11 Z",
-        earBackPath: "M 16 -34 A 7.5 7.5 0 1 1 28 -26 Z",
-        earFrontPath: "M 10 -36 A 8 8 0 1 1 23 -27 Z",
-        earInnerPath: "M 13 -34 A 4.8 4.8 0 1 1 20 -29 Z",
-        headPath: "M 6 -24 C 6 -38 28 -38 36 -26 C 42 -18 40 -8 30 -6 C 20 -5 8 -10 6 -24 Z",
+        bearSmilePath: "M -7 -12 Q -4 -7 0 -10 Q 4 -7 7 -12",
+        furStrokes: "M -29 -20 Q -25 -18 -26 -13 M -32 -12 Q -28 -10 -29 -6 M 29 -20 Q 25 -18 26 -13 M 32 -12 Q 28 -10 29 -6",
+        pawToeLines: "M -25 29 V 34 M -20 29 V 34 M -15 29 V 34 M 15 29 V 34 M 20 29 V 34 M 25 29 V 34",
+        backLegF: "M -25 12 C -29 19 -28 28 -25 35 Q -18 38 -10 34 C -9 26 -11 17 -13 11 Z",
+        backLegH: "M 13 11 C 11 17 9 26 10 34 Q 18 38 25 35 C 28 28 29 19 25 12 Z",
+        frontLegF: "M -30 -5 C -37 3 -38 15 -33 25 Q -28 30 -20 25 C -18 17 -20 5 -19 -5 Z",
+        frontLegH: "M 19 -5 C 20 5 18 17 20 25 Q 28 30 33 25 C 38 15 37 3 30 -5 Z",
+        tailPath: "M -5 23 C -8 26 -7 31 0 32 C 7 31 8 26 5 23 Z",
+        earBackPath: "M 11 -34 C 10 -44 23 -47 28 -38 C 31 -31 25 -27 18 -28 Z",
+        earFrontPath: "M -28 -38 C -23 -47 -10 -44 -11 -34 L -18 -28 C -25 -27 -31 -31 -28 -38 Z",
+        earInnerPath: "M -25 -37 Q -20 -42 -15 -36 M 15 -36 Q 20 -42 25 -37",
+        headPath: "M -25 -23 C -29 -37 -17 -45 -6 -44 C 0 -47 6 -44 6 -44 C 17 -45 29 -37 25 -23 C 27 -12 17 -5 0 -5 C -17 -5 -27 -12 -25 -23 Z",
         antlersPath: "",
-        muzzlePos: { x: 33, y: -14 },
-        nosePos: { x: 38, y: -16 },
-        eyePos: { x: 25, y: -22 }
+        muzzlePos: { x: 0, y: -16 },
+        nosePos: { x: 0, y: -20 },
+        eyePos: { x: -9, y: -27 }
       },
       leopardCat: {
         label: "石虎",
-        note: "石虎：修長敏捷的貓科身形、尖耳與長尾，毛色溫暖好辨認，可自由換色。",
+        note: "石虎：身體修長、四肢敏捷，具有黃褐色毛皮、深色斑點、額頭條紋與粗短斑紋尾巴，是台灣特有的野生貓科動物，可自由換色。",
         fur: "#D99B52",
         belly: "#FFF8F0",
         muzzle: "#FFF8F0",
@@ -1141,145 +1232,600 @@
         hasChestV: false,
         hasSpots: true,
         hasAntlers: false,
-        bodyPath: "M -34 6 C -34 -16 -10 -22 10 -20 C 26 -18 34 -6 32 10 C 30 20 12 22 -12 21 C -26 20 -34 14 -34 6 Z",
-        bellyPath: "M -14 6 C -6 18 14 18 22 6 C 12 11 -6 11 -14 6 Z",
+        hasBearSmile: false,
+        bodyPath: "M -35 4 C -37 -7 -29 -16 -15 -19 C 0 -23 18 -17 29 -9 C 36 -4 36 6 29 13 C 19 20 -10 21 -26 15 C -33 12 -36 8 -35 4 Z",
+        bellyPath: "M -19 8 C -10 12 8 14 24 7 C 20 15 11 19 -3 19 C -12 18 -18 14 -19 8 Z",
         chestVPath: "",
-        spotsPath: "M -16 -6 A 2.5 2.5 0 1 1 -11 -6 A 2.5 2.5 0 1 1 -16 -6 M -4 -10 A 2.5 2.5 0 1 1 1 -10 A 2.5 2.5 0 1 1 -4 -10 M 8 -6 A 2.5 2.5 0 1 1 13 -6 A 2.5 2.5 0 1 1 8 -6 M -8 3 A 2.2 2.2 0 1 1 -3.6 3 A 2.2 2.2 0 1 1 -8 3",
-        furStrokes: "M -24 -12 Q -20 -9 -22 -5 M 12 -14 Q 16 -10 14 -6 M -20 13 Q -16 15 -18 18",
-        pawToeLines: "M 23 32 V 36 M 26 32 V 36 M -17 32 V 36 M -14 32 V 36",
-        backLegF: "M 15 12 L 16 35 L 24 35 L 23 14 Z",
-        backLegH: "M -24 12 L -27 35 L -18 35 L -16 14 Z",
-        frontLegF: "M 20 12 L 22 36 L 30 36 L 28 14 Z",
-        frontLegH: "M -17 12 L -19 36 L -11 36 L -9 14 Z",
-        tailPath: "M -33 2 C -50 -6 -58 -22 -50 -30 C -45 -34 -40 -28 -44 -21 C -48 -14 -40 -4 -30 6 Z",
-        earBackPath: "M 16 -28 L 22 -42 L 29 -28 Z",
-        earFrontPath: "M 10 -28 L 15 -43 L 23 -28 Z",
-        earInnerPath: "M 12 -30 L 15 -39 L 19 -30 Z",
-        headPath: "M 8 -22 C 8 -34 26 -35 33 -25 C 38 -18 36 -9 27 -8 C 18 -7 9 -11 8 -22 Z",
+        spotsPath:
+          "M -27 -9 A 2.5 2.5 0 1 1 -22 -9 A 2.5 2.5 0 1 1 -27 -9 " +
+          "M -19 -14 A 2.8 2.8 0 1 1 -13.4 -14 A 2.8 2.8 0 1 1 -19 -14 " +
+          "M -10 -10 A 2.4 2.4 0 1 1 -5.2 -10 A 2.4 2.4 0 1 1 -10 -10 " +
+          "M 0 -15 A 2.8 2.8 0 1 1 5.6 -15 A 2.8 2.8 0 1 1 0 -15 " +
+          "M 10 -12 A 2.4 2.4 0 1 1 14.8 -12 A 2.4 2.4 0 1 1 10 -12 " +
+          "M 21 -7 A 2.5 2.5 0 1 1 26 -7 A 2.5 2.5 0 1 1 21 -7 " +
+          "M -24 0 A 2.2 2.2 0 1 1 -19.6 0 A 2.2 2.2 0 1 1 -24 0 " +
+          "M -14 -3 A 2.6 2.6 0 1 1 -8.8 -3 A 2.6 2.6 0 1 1 -14 -3 " +
+          "M -3 -5 A 2.2 2.2 0 1 1 1.4 -5 A 2.2 2.2 0 1 1 -3 -5 " +
+          "M 7 -3 A 2.6 2.6 0 1 1 12.2 -3 A 2.6 2.6 0 1 1 7 -3 " +
+          "M 18 1 A 2.2 2.2 0 1 1 22.4 1 A 2.2 2.2 0 1 1 18 1 " +
+          "M -29 7 A 2 2 0 1 1 -25 7 A 2 2 0 1 1 -29 7 " +
+          "M -20 7 A 2.2 2.2 0 1 1 -15.6 7 A 2.2 2.2 0 1 1 -20 7 " +
+          "M -9 5 A 2 2 0 1 1 -5 5 A 2 2 0 1 1 -9 5 " +
+          "M 5 7 A 2.2 2.2 0 1 1 9.4 7 A 2.2 2.2 0 1 1 5 7 " +
+          "M 24 8 A 2.2 2.2 0 1 1 28.4 8 A 2.2 2.2 0 1 1 24 8 " +
+          "M -24 19 A 1.7 1.7 0 1 1 -20.6 19 A 1.7 1.7 0 1 1 -24 19 " +
+          "M -18 25 A 1.6 1.6 0 1 1 -14.8 25 A 1.6 1.6 0 1 1 -18 25 " +
+          "M 20 19 A 1.7 1.7 0 1 1 23.4 19 A 1.7 1.7 0 1 1 20 19 " +
+          "M 25 26 A 1.6 1.6 0 1 1 28.2 26 A 1.6 1.6 0 1 1 25 26 " +
+          "M -53 -24 A 2 2 0 1 1 -49 -24 A 2 2 0 1 1 -53 -24 " +
+          "M -51 -16 A 2 2 0 1 1 -47 -16 A 2 2 0 1 1 -51 -16 " +
+          "M -45 -10 A 2 2 0 1 1 -41 -10 A 2 2 0 1 1 -45 -10 " +
+          "M -38 -5 A 1.8 1.8 0 1 1 -34.4 -5 A 1.8 1.8 0 1 1 -38 -5 " +
+          "M 13 -26 A 1.8 1.8 0 1 1 16.6 -26 A 1.8 1.8 0 1 1 13 -26 " +
+          "M 30 -23 A 1.7 1.7 0 1 1 33.4 -23 A 1.7 1.7 0 1 1 30 -23",
+        bearSmilePath: "",
+        furStrokes:
+          "M 14 -35 Q 17 -31 16 -26 " +
+          "M 21 -36 Q 23 -32 22 -27 " +
+          "M 28 -33 Q 29 -29 27 -25 " +
+          "M 15 -21 Q 19 -18 21 -19 " +
+          "M 30 -19 Q 34 -17 34 -14 " +
+          "M -25 -14 Q -21 -11 -23 -7 " +
+          "M -5 -17 Q -2 -14 -4 -11 " +
+          "M 12 -14 Q 16 -11 14 -7 " +
+          "M -27 10 Q -24 12 -22 11",
+        pawToeLines:
+          "M -24 36 V 40 M -21 36 V 40 " +
+          "M -18 36 V 40 M 21 36 V 40 " +
+          "M 24 36 V 40 M 27 36 V 40",
+        backLegF: "M -23 9 C -22 15 -20 20 -21 26 L -24 35 Q -24 38 -20 38 L -16 38 Q -14 37 -16 33 L -14 23 C -13 17 -12 13 -10 10 Z",
+        backLegH: "M -31 9 C -29 15 -28 20 -29 26 L -30 35 Q -30 38 -26 38 L -22 38 Q -20 37 -22 33 L -22 23 C -21 17 -21 13 -20 10 Z",
+        frontLegF: "M 23 8 C 24 15 25 20 26 25 L 27 35 Q 27 38 31 38 L 35 38 Q 37 37 35 33 L 33 23 C 31 17 30 12 29 9 Z",
+        frontLegH: "M 15 10 C 17 16 18 21 18 26 L 19 35 Q 19 38 23 38 L 26 38 Q 28 37 26 33 L 24 23 C 23 17 22 13 21 10 Z",
+        tailPath: "M -33 4 C -43 0 -53 -6 -56 -14 C -59 -22 -55 -30 -49 -30 C -43 -30 -42 -24 -46 -19 C -50 -13 -43 -6 -34 -2 C -30 0 -28 1 -27 3 Z",
+        earBackPath: "M 16 -28 C 13 -33 14 -40 18 -43 C 22 -45 27 -38 27 -30 C 24 -28 20 -27 16 -28 Z",
+        earFrontPath: "M 9 -28 C 7 -34 8 -41 12 -43 C 16 -44 21 -37 21 -29 C 17 -28 13 -27 9 -28 Z",
+        earInnerPath: "M 12 -30 C 10 -35 12 -40 14 -40 C 17 -39 19 -34 18 -30 Z",
+        headPath: "M 8 -23 C 7 -31 12 -37 21 -37 C 30 -37 38 -31 39 -23 C 40 -16 35 -10 27 -9 C 19 -8 11 -13 8 -23 Z",
         antlersPath: "",
-        muzzlePos: { x: 31, y: -15 },
-        nosePos: { x: 35, y: -17 },
-        eyePos: { x: 24, y: -22 }
+        muzzlePos: { x: 33, y: -15 },
+        nosePos: { x: 38, y: -17 },
+        eyePos: { x: 27, y: -26 }
       },
       sambarDeer: {
         label: "台灣水鹿",
-        note: "台灣水鹿：體態高挑、頸部修長，具有鹿科特有的角冠與穩重比例，可自由換色。",
+        note: "台灣水鹿：高挑修長的身體、優雅長頸、分枝鹿角、靈敏大耳與纖長四肢，呈現穩重優雅的鹿科特徵，可自由換色。",
         fur: "#8C5A32",
         belly: "#F5E6D3",
-        muzzle: "#F5E6D3",
-        earInner: "#E8B4B4",
+        muzzle: "#EBD4B8",
+        earInner: "#D99A8F",
         hasChestV: false,
         hasSpots: false,
         hasAntlers: true,
-        bodyPath: "M -34 4 C -34 -18 -10 -24 12 -22 C 28 -20 35 -8 33 8 C 30 18 12 20 -12 19 C -26 18 -34 12 -34 4 Z",
-        bellyPath: "M -14 5 C -6 17 14 17 22 5 C 12 10 -6 10 -14 5 Z",
+        hasBearSmile: false,
+        bodyPath: `
+          M -35 5
+          C -37 -6 -29 -17 -16 -21
+          C -5 -25 7 -23 15 -19
+          C 13 -25 11 -32 14 -37
+          C 17 -42 23 -40 25 -34
+          C 27 -27 29 -20 34 -14
+          C 39 -7 38 5 32 13
+          C 25 20 11 22 -7 21
+          C -23 20 -33 14 -35 5 Z
+        `,
+        bellyPath: `
+          M -17 8
+          C -9 13 2 15 14 12
+          C 22 10 27 7 31 4
+          C 29 14 20 18 8 19
+          C -5 20 -15 16 -19 11
+          Z
+        `,
         chestVPath: "",
         spotsPath: "",
-        furStrokes: "M -22 -13 Q -18 -9 -21 -5 M 10 -15 Q 14 -11 11 -7 M 18 -10 Q 21 -5 18 0",
-        pawToeLines: "M 24 39 V 43 M 27 39 V 43 M -16 39 V 43 M -13 39 V 43",
-        backLegF: "M 16 12 L 17 42 L 24 42 L 23 14 Z",
-        backLegH: "M -24 12 L -26 42 L -18 42 L -16 14 Z",
-        frontLegF: "M 21 12 L 23 43 L 30 43 L 28 14 Z",
-        frontLegH: "M -17 12 L -19 43 L -11 43 L -9 14 Z",
-        tailPath: "M -34 0 L -45 -5 L -42 3 L -33 6 Z",
-        earBackPath: "M 15 -34 L 4 -44 L 11 -28 Z",
-        earFrontPath: "M 19 -34 L 10 -46 L 16 -28 Z",
-        earInnerPath: "M 17 -35 L 12 -42 L 15 -31 Z",
-        headPath: "M 10 -28 C 10 -40 28 -40 36 -29 C 42 -21 40 -12 30 -11 C 20 -10 11 -16 10 -28 Z",
-        antlersPath: "M 18 -38 L 12 -54 M 15 -46 L 8 -50 M 24 -38 L 22 -55 M 23 -47 L 30 -52",
-        muzzlePos: { x: 35, y: -19 },
-        nosePos: { x: 40, y: -21 },
-        eyePos: { x: 26, y: -27 }
+        bearSmilePath: "",
+        furStrokes: `
+          M -25 -13 Q -21 -9 -23 -5
+          M -14 -20 Q -10 -16 -12 -12
+          M 1 -19 Q 5 -16 3 -12
+          M 19 -17 Q 23 -13 21 -9
+          M 25 -8 Q 28 -4 25 0
+          M -19 14 Q -15 17 -16 19
+        `,
+        pawToeLines: `
+          M -22 40 L -23 44
+          M -18 40 L -18 44
+          M -13 40 L -13 44
+          M -9 40 L -9 44
+          M 19 40 L 19 44
+          M 23 40 L 23 44
+          M 28 40 L 28 44
+          M 32 40 L 32 44
+        `,
+        backLegF: `
+          M -20 11
+          C -24 15 -25 23 -22 29
+          L -23 39
+          Q -25 43 -21 44
+          L -16 44
+          Q -13 43 -15 39
+          L -14 30
+          C -11 23 -14 15 -20 11 Z
+        `,
+        backLegH: `
+          M -25 5
+          C -32 9 -34 17 -30 23
+          C -27 28 -24 30 -24 34
+          L -27 41
+          Q -29 45 -25 46
+          L -19 46
+          Q -15 45 -17 41
+          L -16 34
+          C -14 27 -13 18 -17 11
+          C -19 7 -22 5 -25 5 Z
+        `,
+        frontLegF: `
+          M 16 5
+          C 13 12 15 21 18 27
+          L 17 39
+          Q 16 43 20 44
+          L 25 44
+          Q 28 43 25 39
+          L 24 28
+          C 24 19 27 11 24 6 Z
+        `,
+        frontLegH: `
+          M 25 5
+          C 22 12 23 21 26 28
+          L 25 39
+          Q 24 43 28 44
+          L 33 44
+          Q 36 43 33 39
+          L 32 27
+          C 32 18 35 11 32 6 Z
+        `,
+        tailPath: `
+          M -34 1
+          C -42 -1 -46 -7 -43 -12
+          C -40 -16 -35 -12 -37 -8
+          C -39 -4 -35 -2 -30 0
+          Q -30 2 -34 1 Z
+        `,
+        earBackPath: `
+          M 15 -31
+          C 8 -38 1 -42 -4 -39
+          C -7 -35 1 -28 12 -25
+          C 16 -25 18 -28 15 -31 Z
+        `,
+        earFrontPath: `
+          M 31 -31
+          C 38 -39 47 -43 51 -39
+          C 53 -35 45 -28 34 -25
+          C 30 -25 28 -28 31 -31 Z
+        `,
+        earInnerPath: `
+          M 34 -31
+          C 40 -36 45 -38 47 -36
+          C 47 -33 41 -29 35 -28
+          C 33 -28 32 -30 34 -31 Z
+        `,
+        headPath: `
+          M 12 -28
+          C 11 -36 17 -42 25 -41
+          C 33 -41 40 -35 42 -27
+          C 44 -21 42 -15 37 -12
+          C 32 -9 25 -11 20 -15
+          C 15 -18 12 -22 12 -28 Z
+        `,
+        antlersPath: `
+          M 18 -38
+          C 13 -44 10 -52 9 -60
+          M 13 -49
+          C 8 -49 4 -53 2 -57
+          M 11 -55
+          C 6 -58 5 -63 6 -67
+          M 15 -53
+          C 19 -57 21 -63 20 -68
+          M 29 -38
+          C 34 -44 38 -52 39 -60
+          M 35 -49
+          C 40 -50 44 -54 46 -58
+          M 37 -55
+          C 42 -58 44 -63 43 -67
+          M 33 -53
+          C 29 -58 28 -63 30 -68
+        `,
+        muzzlePos: { x: 37, y: -18 },
+        nosePos: { x: 43, y: -20 },
+        eyePos: { x: 27, y: -30 }
       },
       rabbit: {
         label: "兔子",
-        note: "兔子：可愛圓潤的頭身、細長雙耳、短巧前肢與蓬鬆短尾，可自由換色。",
+        note: "兔子：圓潤蓬鬆的身體、飽滿後臀、細長雙耳、短小前肢與絨球尾巴，支援各種毛色自由切換。",
         fur: "#C99A6B",
-        belly: "#FFF8F0",
+        belly: "#FFF3E5",
         muzzle: "#FFF8F0",
         earInner: "#F5B8B8",
         hasChestV: false,
         hasSpots: false,
         hasAntlers: false,
-        bodyPath: "M -30 8 C -32 -14 -10 -22 10 -18 C 24 -15 30 -4 28 12 C 26 22 8 24 -12 22 C -24 21 -30 16 -30 8 Z",
-        bellyPath: "M -10 7 C -4 19 12 19 18 7 C 10 12 -4 12 -10 7 Z",
+        hasBearSmile: false,
+        bodyPath: `
+          M -35 5
+          C -39 -4 -34 -16 -25 -22
+          C -17 -28 -7 -26 1 -22
+          C 10 -25 22 -21 29 -13
+          C 35 -6 36 5 32 14
+          C 28 22 17 25 5 24
+          C -9 25 -23 20 -31 13
+          C -35 10 -37 8 -35 5 Z
+        `,
+        bellyPath: `
+          M -17 8
+          C -9 14 3 16 14 13
+          C 22 11 27 8 30 5
+          C 29 15 21 19 9 20
+          C -3 21 -14 17 -19 12
+          C -21 10 -20 9 -17 8 Z
+        `,
         chestVPath: "",
         spotsPath: "",
-        furStrokes: "M -18 -10 Q -14 -6 -17 -2 M 8 -12 Q 12 -8 9 -4 M -14 14 Q -11 17 -13 19",
-        pawToeLines: "M 20 29 V 33 M 23 29 V 33 M -14 29 V 33 M -11 29 V 33",
-        backLegF: "M 12 14 L 12 32 L 20 32 L 19 15 Z",
-        backLegH: "M -22 12 L -26 32 L -14 32 L -14 14 Z",
-        frontLegF: "M 17 14 L 18 33 L 26 33 L 24 15 Z",
-        frontLegH: "M -15 12 L -18 33 L -8 33 L -7 14 Z",
-        tailPath: "M -30 4 A 6.5 6.5 0 1 0 -30 15 A 6.5 6.5 0 1 0 -30 4 Z",
-        earBackPath: "M 14 -28 C 12 -52 18 -64 23 -62 C 27 -60 25 -42 21 -27 Z",
-        earFrontPath: "M 9 -28 C 6 -54 12 -66 17 -64 C 21 -62 19 -44 16 -27 Z",
-        earInnerPath: "M 11 -31 C 9 -49 12 -58 15 -57 C 17 -56 16 -43 14 -30 Z",
-        headPath: "M 7 -20 C 7 -33 24 -34 31 -24 C 36 -17 34 -8 25 -7 C 16 -6 8 -10 7 -20 Z",
+        bearSmilePath: "",
+        furStrokes: `
+          M -26 -13 Q -22 -9 -24 -5
+          M -17 -21 Q -13 -17 -16 -13
+          M -3 -21 Q 1 -17 -2 -13
+          M 13 -19 Q 17 -15 14 -11
+          M 24 -12 Q 27 -8 24 -4
+          M -18 14 Q -14 17 -16 19
+        `,
+        pawToeLines: `
+          M -27 35 V 38
+          M -23 35 V 38
+          M -18 35 V 38
+          M -14 35 V 38
+          M 15 35 V 38
+          M 19 35 V 38
+          M 24 35 V 38
+          M 28 35 V 38
+        `,
+        backLegF: `
+          M -25 10
+          C -31 13 -32 20 -29 27
+          L -28 35
+          Q -28 39 -24 39
+          L -19 39
+          Q -16 38 -17 34
+          L -17 20
+          C -17 15 -21 11 -25 10 Z
+        `,
+        backLegH: `
+          M -16 9
+          C -24 11 -28 19 -25 27
+          C -24 31 -21 34 -19 37
+          Q -17 40 -13 38
+          L -8 38
+          Q -5 37 -7 33
+          L -7 19
+          C -7 13 -11 9 -16 9 Z
+        `,
+        frontLegF: `
+          M 13 9
+          C 10 13 11 20 13 27
+          L 13 35
+          Q 13 39 17 39
+          L 21 39
+          Q 23 38 21 34
+          L 21 19
+          C 20 13 17 10 13 9 Z
+        `,
+        frontLegH: `
+          M 23 9
+          C 20 13 21 20 23 27
+          L 23 35
+          Q 23 39 27 39
+          L 31 39
+          Q 33 38 31 34
+          L 31 19
+          C 30 13 27 10 23 9 Z
+        `,
+        tailPath: `
+          M -32 3
+          C -39 -1 -42 3 -41 9
+          C -40 16 -32 18 -28 13
+          C -25 9 -27 4 -32 3 Z
+        `,
+        earBackPath: `
+          M 17 -28
+          C 12 -39 11 -54 15 -63
+          C 18 -69 24 -67 25 -61
+          C 27 -50 23 -37 21 -27
+          Q 19 -25 17 -28 Z
+        `,
+        earFrontPath: `
+          M 8 -28
+          C 4 -41 3 -57 8 -65
+          C 12 -71 18 -68 19 -62
+          C 21 -50 18 -37 16 -27
+          Q 12 -25 8 -28 Z
+        `,
+        earInnerPath: `
+          M 11 -31
+          C 8 -43 8 -56 12 -61
+          C 14 -64 17 -62 17 -57
+          C 18 -47 15 -36 14 -30
+          Q 12 -29 11 -31 Z
+        `,
+        headPath: `
+          M 8 -21
+          C 5 -30 11 -38 20 -39
+          C 30 -41 39 -34 41 -26
+          C 44 -19 40 -10 33 -7
+          C 26 -4 17 -7 12 -12
+          C 9 -15 8 -18 8 -21 Z
+        `,
         antlersPath: "",
-        muzzlePos: { x: 29, y: -14 },
-        nosePos: { x: 33, y: -16 },
-        eyePos: { x: 22, y: -21 }
+        muzzlePos: { x: 36, y: -13 },
+        nosePos: { x: 40, y: -15 },
+        eyePos: { x: 25, y: -26 }
       },
       dog: {
         label: "狗狗",
-        note: "狗狗：親切垂耳、友善吻部與搖擺尾巴，支援各種毛色自由切換。",
+        note: "狗狗：圓潤身體、自然垂耳、親切表情與上翹尾巴，支援多種毛色自由切換。",
         fur: "#C99A6B",
-        belly: "#FFF8F0",
+        belly: "#FFF3DF",
         muzzle: "#FFF8F0",
         earInner: "#E5A99C",
         hasChestV: false,
         hasSpots: false,
         hasAntlers: false,
-        bodyPath: "M -32 6 C -34 -18 -10 -24 10 -20 C 27 -17 35 -5 33 11 C 31 22 12 24 -12 22 C -25 21 -32 15 -32 6 Z",
-        bellyPath: "M -12 6 C -5 18 14 18 21 6 C 12 11 -5 11 -12 6 Z",
+        hasBearSmile: false,
+        bodyPath: `
+          M -35 4
+          C -38 -7 -30 -19 -19 -22
+          C -10 -26 0 -23 9 -20
+          C 17 -21 25 -17 31 -10
+          C 36 -4 37 6 33 13
+          C 29 20 19 23 7 23
+          C -6 23 -21 20 -30 15
+          C -35 12 -37 8 -35 4 Z
+        `,
+        bellyPath: `
+          M -18 8
+          C -9 14 5 16 18 12
+          C 23 10 27 8 30 6
+          C 28 15 19 19 7 20
+          C -5 21 -16 17 -20 12
+          C -21 10 -20 9 -18 8 Z
+        `,
         chestVPath: "",
         spotsPath: "",
-        furStrokes: "M -20 -13 Q -16 -9 -19 -5 M 10 -14 Q 14 -10 11 -6 M -16 14 Q -13 17 -15 20",
-        pawToeLines: "M 23 33 V 37 M 26 33 V 37 M -16 33 V 37 M -13 33 V 37",
-        backLegF: "M 14 13 L 15 36 L 23 36 L 22 15 Z",
-        backLegH: "M -24 13 L -26 36 L -17 36 L -15 15 Z",
-        frontLegF: "M 19 13 L 21 37 L 29 37 L 27 15 Z",
-        frontLegH: "M -17 13 L -19 37 L -11 37 L -9 15 Z",
-        tailPath: "M -32 2 C -46 -6 -52 -20 -44 -26 C -40 -29 -36 -23 -40 -17 C -43 -11 -37 -3 -29 5 Z",
-        earBackPath: "M 12 -26 C 4 -24 2 -12 7 -8 C 11 -6 14 -14 15 -24 Z",
-        earFrontPath: "M 18 -26 C 10 -23 8 -10 13 -6 C 17 -4 20 -13 21 -24 Z",
-        earInnerPath: "M 16 -22 C 12 -19 11 -12 14 -10 C 16 -9 17 -14 18 -21 Z",
-        headPath: "M 7 -22 C 7 -35 26 -35 34 -24 C 41 -17 40 -8 30 -7 C 19 -6 8 -11 7 -22 Z",
+        bearSmilePath: "",
+        furStrokes: `
+          M -25 -13 Q -21 -10 -23 -5
+          M -13 -20 Q -9 -16 -12 -12
+          M 2 -20 Q 6 -17 4 -13
+          M 20 -15 Q 24 -11 21 -7
+          M -16 14 Q -12 17 -14 19
+        `,
+        pawToeLines: `
+          M -25 34 V 37
+          M -21 34 V 37
+          M -13 34 V 37
+          M -9 34 V 37
+          M 17 34 V 37
+          M 21 34 V 37
+          M 27 34 V 37
+          M 31 34 V 37
+        `,
+        backLegF: `
+          M -25 10
+          C -31 13 -32 21 -29 29
+          L -28 35
+          Q -28 39 -24 39
+          L -19 39
+          Q -16 38 -17 34
+          L -17 20
+          C -17 15 -20 12 -25 10 Z
+        `,
+        backLegH: `
+          M -14 11
+          C -20 14 -20 22 -17 29
+          L -17 35
+          Q -17 39 -13 39
+          L -8 39
+          Q -5 38 -7 34
+          L -7 20
+          C -7 15 -10 12 -14 11 Z
+        `,
+        frontLegF: `
+          M 13 8
+          C 9 12 10 20 12 27
+          L 12 35
+          Q 12 39 16 39
+          L 21 39
+          Q 24 38 22 34
+          L 21 18
+          C 21 12 18 9 13 8 Z
+        `,
+        frontLegH: `
+          M 23 8
+          C 20 12 20 20 22 27
+          L 22 35
+          Q 22 39 26 39
+          L 31 39
+          Q 34 38 32 34
+          L 31 18
+          C 30 12 27 9 23 8 Z
+        `,
+        tailPath: `
+          M -33 4
+          C -43 1 -49 -7 -47 -16
+          C -46 -23 -38 -25 -35 -19
+          C -33 -15 -37 -12 -40 -15
+          C -41 -9 -37 -3 -29 -3
+          Q -28 1 -33 4 Z
+        `,
+        earBackPath: `
+          M 15 -30
+          C 8 -38 1 -33 2 -24
+          C 3 -16 8 -10 14 -12
+          C 19 -14 20 -23 15 -30 Z
+        `,
+        earFrontPath: `
+          M 34 -30
+          C 42 -36 48 -29 46 -20
+          C 45 -12 41 -7 36 -10
+          C 30 -13 30 -23 34 -30 Z
+        `,
+        earInnerPath: `
+          M 36 -27
+          C 41 -31 44 -27 42 -21
+          C 41 -16 38 -14 36 -16
+          C 34 -19 34 -24 36 -27 Z
+        `,
+        headPath: `
+          M 8 -20
+          C 6 -29 12 -38 22 -39
+          C 33 -40 43 -32 45 -23
+          C 47 -16 44 -8 37 -5
+          C 28 -1 16 -5 11 -12
+          C 9 -15 8 -18 8 -20 Z
+        `,
         antlersPath: "",
-        muzzlePos: { x: 32, y: -14 },
-        nosePos: { x: 37, y: -16 },
-        eyePos: { x: 24, y: -22 }
+        muzzlePos: { x: 39, y: -13 },
+        nosePos: { x: 44, y: -16 },
+        eyePos: { x: 29, y: -26 }
       },
       cat: {
         label: "貓咪",
-        note: "貓咪：輕盈立耳、圓亮雙眼與高翹尾巴，支援各種毛色自由切換。",
+        note: "貓咪：修長優雅的身體、靈敏立耳、圓亮雙眼與高翹長尾巴，支援各種毛色自由切換。",
         fur: "#F28C38",
-        belly: "#FFF8F0",
+        belly: "#FFF3E5",
         muzzle: "#FFF8F0",
         earInner: "#F6B8C4",
         hasChestV: false,
         hasSpots: false,
         hasAntlers: false,
-        bodyPath: "M -31 7 C -32 -15 -10 -21 9 -19 C 24 -17 31 -6 29 10 C 27 20 10 22 -11 20 C -24 19 -31 14 -31 7 Z",
-        bellyPath: "M -12 6 C -5 17 12 17 19 6 C 11 11 -5 11 -12 6 Z",
+        hasBearSmile: false,
+        bodyPath: `
+          M -34 5
+          C -36 -7 -29 -17 -17 -21
+          C -6 -25 8 -22 19 -17
+          C 30 -12 35 -3 33 8
+          C 32 17 23 21 11 22
+          C -3 24 -20 21 -29 14
+          C -33 11 -35 8 -34 5 Z
+        `,
+        bellyPath: `
+          M -17 8
+          C -10 13 1 15 12 13
+          C 21 11 27 8 30 5
+          C 29 14 21 18 10 19
+          C -2 20 -13 17 -19 12
+          C -21 10 -20 9 -17 8 Z
+        `,
         chestVPath: "",
         spotsPath: "",
-        furStrokes: "M -20 -11 Q -16 -7 -19 -3 M 9 -13 Q 13 -9 10 -5 M -15 13 Q -12 16 -14 18",
-        pawToeLines: "M 20 31 V 35 M 23 31 V 35 M -14 31 V 35 M -11 31 V 35",
-        backLegF: "M 13 12 L 14 34 L 21 34 L 20 14 Z",
-        backLegH: "M -22 12 L -24 34 L -16 34 L -15 14 Z",
-        frontLegF: "M 18 12 L 19 35 L 26 35 L 25 14 Z",
-        frontLegH: "M -15 12 L -17 35 L -10 35 L -9 14 Z",
-        tailPath: "M -30 4 C -46 -2 -52 -24 -44 -36 C -40 -42 -34 -37 -38 -30 C -43 -21 -38 -6 -28 2 Z",
-        earBackPath: "M 14 -27 L 20 -41 L 27 -27 Z",
-        earFrontPath: "M 9 -27 L 14 -42 L 21 -27 Z",
-        earInnerPath: "M 11 -29 L 14 -37 L 18 -29 Z",
-        headPath: "M 8 -22 C 8 -33 24 -34 31 -24 C 36 -18 34 -9 25 -8 C 17 -7 9 -11 8 -22 Z",
+        bearSmilePath: "",
+        furStrokes: `
+          M -25 -12 Q -21 -8 -23 -4
+          M -12 -19 Q -8 -15 -11 -11
+          M 2 -20 Q 6 -17 4 -13
+          M 19 -15 Q 23 -11 20 -7
+          M -17 14 Q -13 17 -15 19
+        `,
+        pawToeLines: `
+          M -23 33 V 36
+          M -19 33 V 36
+          M -14 33 V 36
+          M -10 33 V 36
+          M 18 33 V 36
+          M 22 33 V 36
+          M 27 33 V 36
+          M 31 33 V 36
+        `,
+        backLegF: `
+          M -23 10
+          C -27 14 -28 22 -25 29
+          L -25 35
+          Q -25 38 -21 38
+          L -17 38
+          Q -15 37 -16 34
+          L -15 21
+          C -15 15 -18 11 -23 10 Z
+        `,
+        backLegH: `
+          M -13 11
+          C -17 14 -18 22 -15 29
+          L -15 35
+          Q -15 38 -11 38
+          L -7 38
+          Q -5 37 -7 34
+          L -6 20
+          C -6 15 -9 12 -13 11 Z
+        `,
+        frontLegF: `
+          M 13 8
+          C 10 12 11 20 13 27
+          L 13 35
+          Q 13 38 17 38
+          L 21 38
+          Q 23 37 21 34
+          L 21 18
+          C 20 12 17 9 13 8 Z
+        `,
+        frontLegH: `
+          M 23 8
+          C 20 12 21 20 23 27
+          L 23 35
+          Q 23 38 27 38
+          L 31 38
+          Q 33 37 31 34
+          L 31 18
+          C 30 12 27 9 23 8 Z
+        `,
+        tailPath: `
+          M -31 5
+          C -42 1 -49 -8 -49 -19
+          C -50 -30 -46 -40 -40 -44
+          C -35 -47 -30 -42 -34 -37
+          C -40 -31 -43 -23 -41 -16
+          C -39 -8 -32 -4 -27 0
+          C -26 2 -28 5 -31 5 Z
+        `,
+        earBackPath: `
+          M 17 -29
+          C 13 -34 8 -44 10 -49
+          C 13 -51 19 -41 25 -30
+          C 23 -28 20 -28 17 -29 Z
+        `,
+        earFrontPath: `
+          M 26 -30
+          C 25 -37 27 -46 31 -49
+          C 35 -48 37 -37 36 -29
+          C 33 -27 29 -28 26 -30 Z
+        `,
+        earInnerPath: `
+          M 28 -32
+          C 28 -38 30 -44 32 -45
+          C 34 -41 34 -36 33 -31
+          C 31 -30 29 -30 28 -32 Z
+        `,
+        headPath: `
+          M 8 -22
+          C 5 -31 11 -38 19 -39
+          C 23 -40 26 -36 28 -33
+          C 33 -36 38 -32 41 -26
+          C 45 -18 40 -9 32 -6
+          C 24 -3 14 -8 10 -15
+          C 8 -17 8 -20 8 -22 Z
+        `,
         antlersPath: "",
-        muzzlePos: { x: 29, y: -14 },
-        nosePos: { x: 33, y: -16 },
-        eyePos: { x: 22, y: -21 }
+        muzzlePos: { x: 32, y: -13 },
+        nosePos: { x: 36, y: -15 },
+        eyePos: { x: 24, y: -25 }
       }
     };
 
@@ -1315,7 +1861,7 @@
         mouth: { shape: "smile" },
         hair: { style: "shortCrop", color: "#3A322C" },
         skin: { color: "#F3D2B3" },
-        fur: { color: "#262428", traitOverride: "auto" },
+        fur: { color: "#2B2827", traitOverride: "auto" },
         markings: { specialMark: "none" },
         colors: {},
         materials: { surfaceType: "fur" },
@@ -1665,7 +2211,26 @@
     let currentFullState = null;
     let currentCam = "bust";
     let svgRafId = null;
+    let currentAnimalMotion = "idle";
     let studioState = migrateCharacterData(null);
+
+    function setAnimalMotion(mode) {
+      const allowed = ["idle", "walk", "run", "paused"];
+      currentAnimalMotion = allowed.includes(mode) ? mode : "idle";
+      const rig = getEl("pureAnimalRigGroup");
+      if (rig) {
+        rig.classList.remove("animal-motion-idle", "animal-motion-walk", "animal-motion-run", "animal-motion-paused");
+        rig.classList.add(`animal-motion-${currentAnimalMotion}`);
+      }
+      const controls = getEl("animalMotionControls");
+      if (controls) {
+        controls.querySelectorAll("[data-animal-motion]").forEach(btn => {
+          const active = btn.dataset.animalMotion === currentAnimalMotion;
+          btn.classList.toggle("active", active);
+          btn.setAttribute("aria-pressed", active ? "true" : "false");
+        });
+      }
+    }
 
     function showStatus(text, type) {
       const el = getEl("statusMsg");
@@ -1916,6 +2481,7 @@
         setD("animHeadGrad", ill.headPath);
 
         const muzzleEl = getEl("animMuzzleOval");
+        const bearSmileEl = getEl("animBearSmile");
         const noseEl = getEl("animNoseDot");
         const noseShineEl = getEl("animNoseShine");
         const eyeUnit = getEl("animEyeUnit");
@@ -1926,6 +2492,11 @@
           muzzleEl.setAttribute("cx", ill.muzzlePos.x);
           muzzleEl.setAttribute("cy", ill.muzzlePos.y);
           muzzleEl.setAttribute("fill", ill.muzzle);
+        }
+        if (bearSmileEl) {
+          const showSmile = Boolean(ill.hasBearSmile) && !isBack;
+          bearSmileEl.style.display = showSmile ? "block" : "none";
+          bearSmileEl.setAttribute("d", ill.bearSmilePath || "");
         }
         if (noseEl) {
           noseEl.style.display = isBack ? "none" : "block";
@@ -2470,6 +3041,15 @@
     bindPoseGroup("humanPoseChips");
     bindPoseGroup("animalPoseChips");
 
+    const animalMotionControls = getEl("animalMotionControls");
+    if (animalMotionControls) {
+      animalMotionControls.addEventListener("click", (e) => {
+        const btn = e.target.closest("[data-animal-motion]");
+        if (!btn) return;
+        setAnimalMotion(btn.dataset.animalMotion);
+      });
+    }
+
     function bindSliderFast(rngId, valId, setter, fallback = 1, formatFn = null) {
       const rngEl = getEl(rngId);
       const valEl = getEl(valId);
@@ -2598,6 +3178,7 @@
       currentFullState = await fetchTravelerFullState(currentTraveler.id);
       setCameraMode(studioState.camera.zoom || (studioState.identity.characterType === "animal" ? "full" : "bust"));
       syncControlsUI();
+      setAnimalMotion("idle");
       scheduleAvatarRender(true);
     })();
   </script>
