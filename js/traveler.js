@@ -1,3 +1,4 @@
+// 【登入狀態驗證】確認使用者已登入，若未登入則自動導回登入頁
 async function requireAuthenticatedUser() {
   const user = await getCurrentUser();
   if (!user) {
@@ -7,6 +8,7 @@ async function requireAuthenticatedUser() {
   return user;
 }
 
+// 【建立探索者檔案】首次建立旅人角色名稱、頭像與自我介紹
 async function createTravelerProfile(userId, { name, avatarUrl, bio }) {
   const sb = getSupabaseClient();
   const { data, error } = await sb
@@ -23,6 +25,7 @@ async function createTravelerProfile(userId, { name, avatarUrl, bio }) {
   return data;
 }
 
+// 【更新探索者基本資料】修改旅人名稱、頭像網址與自我介紹
 async function updateTravelerProfile(travelerId, { name, avatarUrl, bio }) {
   const sb = getSupabaseClient();
   const { data, error } = await sb
@@ -40,6 +43,7 @@ async function updateTravelerProfile(travelerId, { name, avatarUrl, bio }) {
   return data;
 }
 
+// 【讀取探索者完整狀態】平行抓取目前裝備槽位、已解鎖收藏櫃道具與故事完成進度
 async function fetchTravelerFullState(travelerId) {
   const sb = getSupabaseClient();
 
@@ -66,4 +70,22 @@ async function fetchTravelerFullState(travelerId) {
     unlocks: unlocksRes.data || [],
     storyProgress: progressRes.data || []
   };
+}
+
+// 【更新裝備穿戴或卸下】依 traveler_id 與 slot_type 寫入新的 item_id（傳入 null 即代表卸下）
+async function updateEquipmentSlot(travelerId, slotType, itemId) {
+  const sb = getSupabaseClient();
+  const { data, error } = await sb
+    .from("equipment_slots")
+    .upsert(
+      {
+        traveler_id: travelerId,
+        slot_type: slotType,
+        item_id: itemId || null
+      },
+      { onConflict: "traveler_id,slot_type" }
+    )
+    .select();
+  if (error) throw error;
+  return data;
 }
