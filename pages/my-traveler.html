@@ -35,8 +35,22 @@
       align-items: center;
       gap: 8px;
     }
-    .equip-action-btn {
+    .equip-controls {
       margin-top: 8px;
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .slot-picker {
+      padding: 4px 8px;
+      border-radius: 8px;
+      border: 1px solid var(--border-soft, #cbd5e1);
+      background: transparent;
+      color: inherit;
+      font-size: 0.78rem;
+    }
+    .equip-action-btn {
       padding: 5px 12px;
       border-radius: 8px;
       border: 1px solid #2f5d50;
@@ -51,7 +65,8 @@
       color: #2f5d50;
       font-weight: 600;
     }
-    .equip-action-btn:disabled {
+    .equip-action-btn:disabled,
+    .unequip-mini-btn:disabled {
       opacity: 0.5;
       cursor: not-allowed;
     }
@@ -197,39 +212,10 @@
       }
     }
 
-    // 【取得 Supabase 客戶端】相容不同 config.js 命名取得資料庫連線實例
-    function getDbClient() {
-      if (typeof supabaseClient !== "undefined") return supabaseClient;
-      if (typeof sb !== "undefined") return sb;
-      if (typeof _supabase !== "undefined") return _supabase;
-      if (window.supabase && typeof window.supabase.from === "function") return window.supabase;
-      throw new Error("找不到 Supabase 連線實例，請確認 js/config.js 設定。");
-    }
-
-    // 【同步穿戴或卸下狀態至 Supabase】優先呼叫 traveler.js 既有函式，否則直接更新 equipment_slots 資料表
-    async function persistSlotEquipment(slotType, itemId) {
-      if (typeof equipItemToSlot === "function" && itemId) {
-        return await equipItemToSlot(currentTraveler.id, slotType, itemId);
-      }
-      if (typeof unequipSlot === "function" && !itemId) {
-        return await unequipSlot(currentTraveler.id, slotType);
-      }
-      if (typeof updateEquipmentSlot === "function") {
-        return await updateEquipmentSlot(currentTraveler.id, slotType, itemId);
-      }
-
-      const db = getDbClient();
-      const { error } = await db
-        .from("equipment_slots")
-        .upsert(
-          {
-            traveler_id: currentTraveler.id,
-            slot_type: slotType,
-            item_id: itemId || null
-          },
-          { onConflict: "traveler_id,slot_type" }
-        );
-      if (error) throw error;
+    // 【取得可用裝備槽位名稱清單】優先讀取資料庫既有槽位，若無則提供預設槽位
+    function getAvailableSlotTypes() {
+      const existing = (currentFullState?.equipmentSlots || []).map(s => s.slot_type).filter(Boolean);
+      return existing.length > 0 ? Array.from(new Set(existing)) : ["head", "hand", "accessory"];
     }
 
     // 【渲染目前穿戴裝備欄】顯示已穿戴裝備與「卸下」按鈕，點擊即可快速解除該槽位裝備
@@ -264,10 +250,19 @@
       const unlockGrid = document.getElementById("unlockGrid");
       const allUnlocks = currentFullState?.unlocks || [];
       const equippedSlots = currentFullState?.equipmentSlots || [];
+      const availableSlots = getAvailableSlotTypes();
 
-      const equippedItemIds = new Set(
-        equippedSlots.filter(s => s.items).map(s => String(s.items.id || s.item_id))
-      );
+      // 建立 item_id -> 目前穿戴槽位 的對照表
+      const equippedMap = new Map();
+      equippedSlots.forEach(s => {
+        if (s.items) {
+          equippedMap.set(String(s.items.id || s.item_id), s.slot_type);
+        }
+      });
+
+      // 找出第一個空槽位作為預設穿戴目標
+      const emptySlotObj = equippedSlots.find(s => !s.items);
+      const defaultTargetSlot = emptySlotObj ? emptySlotObj.slot_type : availableSlots[0];
 
       const filtered = allUnlocks.filter(u => {
         const type = u.items?.item_type || "souvenir";
@@ -292,33 +287,59 @@
         const item = u.items || {};
         const itemId = String(item.id || u.item_id);
         const isEquip = item.item_type === "equipment";
-        const typeTag = isEquip ? `裝備${item.slot_type ? ` · ${item.slot_type}` : ""}` : "紀念品";
-        const isEquipped = equippedItemIds.has(itemId);
-        const slotType = item.slot_type || "accessory";
+        const equippedSlot = equippedMap.get(itemId);
+        const isEquipped = Boolean(equippedSlot);
+        const typeTag = isEquip ? (isEquipped ? `裝備 · 已穿戴於 ${equippedSlot}` : "裝備") : "紀念品";
 
-        const actionBtnHtml = isEquip
-          ? `<button
-              type="button"
-              class="equip-action-btn ${isEquipped ? "is-equipped" : ""}"
-              data-action="${isEquipped ? "unequip-item" : "equip-item"}"
-              data-item-id="${itemId}"
-              data-slot="${slotType}"
-              ${isUpdatingEquip ? "disabled" : ""}
-            >${isEquipped ? "卸下（穿戴中）" : "穿戴"}</button>`
-          : "";
+        let actionControlsHtml = "";
+        if (isEquip) {
+          if (isEquipped) {
+            actionControlsHtml = `
+              <div class="equip-controls">
+                <button
+                  type="button"
+                  class="equip-action-btn is-equipped"
+                  data-action="unequip-item"
+                  data-item-id="${itemId}"
+                  data-slot="${equippedSlot}"
+                  ${isUpdatingEquip ? "disabled" : ""}
+                >卸下（穿戴中）</button>
+              </div>
+            `;
+          } else {
+            const slotSelectHtml = availableSlots.length > 1
+              ? `<select class="slot-picker" data-slot-select="${itemId}" ${isUpdatingEquip ? "disabled" : ""}>
+                  ${availableSlots.map(st => `<option value="${st}" ${st === defaultTargetSlot ? "selected" : ""}>槽位：${st}</option>`).join("")}
+                </select>`
+              : "";
+            actionControlsHtml = `
+              <div class="equip-controls">
+                ${slotSelectHtml}
+                <button
+                  type="button"
+                  class="equip-action-btn"
+                  data-action="equip-item"
+                  data-item-id="${itemId}"
+                  data-default-slot="${defaultTargetSlot}"
+                  ${isUpdatingEquip ? "disabled" : ""}
+                >穿戴</button>
+              </div>
+            `;
+          }
+        }
 
         return `
           <div class="sub-box">
             <div class="sub-box-title">${item.name || u.item_id}（${typeTag}）</div>
             <div class="sub-box-desc">${item.description || ""}</div>
             <div class="sub-box-desc">領取時間：${new Date(u.unlocked_at).toLocaleDateString("zh-TW")}</div>
-            ${actionBtnHtml}
+            ${actionControlsHtml}
           </div>
         `;
       }).join("");
     }
 
-    // 【統一處理穿戴與卸下動作】寫入 Supabase 後重新抓取最新狀態並同步重繪裝備欄與收藏櫃
+    // 【統一處理穿戴與卸下動作】呼叫 updateEquipmentSlot 寫入 Supabase 並同步重繪畫面
     async function handleEquipmentToggle(slotType, nextItemId, labelText) {
       if (isUpdatingEquip || !currentTraveler) return;
       isUpdatingEquip = true;
@@ -326,7 +347,7 @@
       renderCollectionGrid();
 
       try {
-        await persistSlotEquipment(slotType, nextItemId);
+        await updateEquipmentSlot(currentTraveler.id, slotType, nextItemId);
         currentFullState = await fetchTravelerFullState(currentTraveler.id);
         showStatus(labelText, "success");
       } catch (err) {
@@ -404,12 +425,15 @@
       const btn = e.target.closest("[data-action]");
       if (!btn) return;
       const action = btn.dataset.action;
-      const slotType = btn.dataset.slot;
       const itemId = btn.dataset.itemId;
 
       if (action === "equip-item") {
-        handleEquipmentToggle(slotType, itemId, `已穿戴至【${slotType}】槽位。`);
+        const card = btn.closest(".sub-box");
+        const selectEl = card ? card.querySelector(`[data-slot-select="${itemId}"]`) : null;
+        const targetSlot = selectEl ? selectEl.value : btn.dataset.defaultSlot;
+        handleEquipmentToggle(targetSlot, itemId, `已穿戴至【${targetSlot}】槽位。`);
       } else if (action === "unequip-item") {
+        const slotType = btn.dataset.slot;
         handleEquipmentToggle(slotType, null, `已卸下【${slotType}】裝備。`);
       }
     });
