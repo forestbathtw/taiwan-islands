@@ -378,6 +378,7 @@
     }
 
     #pureAnimalRigGroup #animalBodyLayer,
+    #pureAnimalRigGroup #animalHeadLayer,
     #pureAnimalRigGroup #animBackLegRigF,
     #pureAnimalRigGroup #animBackLegRigH,
     #pureAnimalRigGroup #animFrontLegRigF,
@@ -386,6 +387,7 @@
       transform-origin: center;
     }
     #pureAnimalRigGroup #animalBodyLayer { transform-origin: 50% 55%; }
+    #pureAnimalRigGroup #animalHeadLayer { transform-origin: 35% 88%; }
     #pureAnimalRigGroup #animBackLegRigF,
     #pureAnimalRigGroup #animBackLegRigH,
     #pureAnimalRigGroup #animFrontLegRigF,
@@ -397,15 +399,18 @@
     }
 
     #pureAnimalRigGroup.animal-motion-idle #animalBodyLayer { animation: animalIdleBreath 2.8s ease-in-out infinite; }
+    #pureAnimalRigGroup.animal-motion-idle #animalHeadLayer { animation: animalIdleHeadLag 2.8s ease-in-out -.35s infinite; }
     #pureAnimalRigGroup.animal-motion-idle .eye-blink-inner { animation: animalBlink 4.8s infinite; }
 
     #pureAnimalRigGroup.animal-motion-walk #animalBodyLayer { animation: animalWalkBody .72s ease-in-out infinite; }
+    #pureAnimalRigGroup.animal-motion-walk #animalHeadLayer { animation: animalWalkHeadLag .72s ease-in-out -.14s infinite; }
     #pureAnimalRigGroup.animal-motion-walk #animFrontLegRigF,
     #pureAnimalRigGroup.animal-motion-walk #animBackLegRigH { animation: animalLegForward .72s ease-in-out infinite; }
     #pureAnimalRigGroup.animal-motion-walk #animFrontLegRigH,
     #pureAnimalRigGroup.animal-motion-walk #animBackLegRigF { animation: animalLegBackward .72s ease-in-out infinite; }
 
     #pureAnimalRigGroup.animal-motion-run #animalBodyLayer { animation: animalRunBody .42s ease-in-out infinite; }
+    #pureAnimalRigGroup.animal-motion-run #animalHeadLayer { animation: animalRunHeadLag .42s ease-in-out -.09s infinite; }
     #pureAnimalRigGroup.animal-motion-run #animFrontLegRigF,
     #pureAnimalRigGroup.animal-motion-run #animBackLegRigH { animation: animalRunLegA .42s ease-in-out infinite; }
     #pureAnimalRigGroup.animal-motion-run #animFrontLegRigH,
@@ -415,11 +420,14 @@
     #pureAnimalRigGroup.animal-motion-paused *::before { animation-play-state: paused !important; }
 
     @keyframes animalIdleBreath { 0%, 100% { transform: translateY(0) scaleY(1); } 50% { transform: translateY(-.7px) scaleY(1.012); } }
+    @keyframes animalIdleHeadLag { 0%, 100% { transform: translateY(0) rotate(0deg); } 50% { transform: translateY(.4px) rotate(-1.2deg); } }
     @keyframes animalBlink { 0%, 92%, 100% { transform: scaleY(1); } 94%, 96% { transform: scaleY(.12); } }
     @keyframes animalWalkBody { 0%, 100% { transform: translateY(0) rotate(-.6deg); } 50% { transform: translateY(-2px) rotate(.6deg); } }
+    @keyframes animalWalkHeadLag { 0%, 100% { transform: translateY(0) rotate(.8deg); } 50% { transform: translateY(-1.2px) rotate(-1.4deg); } }
     @keyframes animalLegForward { 0%, 100% { transform: rotate(-13deg); } 50% { transform: rotate(13deg); } }
     @keyframes animalLegBackward { 0%, 100% { transform: rotate(13deg); } 50% { transform: rotate(-13deg); } }
     @keyframes animalRunBody { 0%, 100% { transform: translateY(1px) rotate(-2deg) scaleY(.98); } 50% { transform: translateY(-4px) rotate(2deg) scaleY(1.02); } }
+    @keyframes animalRunHeadLag { 0%, 100% { transform: translateY(0) rotate(1.6deg); } 50% { transform: translateY(-2.4px) rotate(-2.5deg); } }
     @keyframes animalRunLegA { 0%, 100% { transform: rotate(-25deg); } 50% { transform: rotate(25deg); } }
     @keyframes animalRunLegB { 0%, 100% { transform: rotate(25deg); } 50% { transform: rotate(-25deg); } }
 
@@ -769,8 +777,9 @@
                         </g>
                       </g>
 
+                      <!-- 背面視角完整後髮蓋，確保後頸與上衣領口銜接乾淨 -->
                       <g id="backHeadHairCover" style="display:none;">
-                        <path id="backHeadCoverShape" d="M 75 84 C 75 44 96 36 120 36 C 144 36 165 44 165 84 C 165 116 156 144 152 162 H 88 C 84 144 75 116 75 84 Z" fill="#3A322C" class="hair-fill" />
+                        <path id="backHeadCoverShape" d="M 75 84 C 75 44 96 36 120 36 C 144 36 165 44 165 84 C 165 116 158 142 156 154 H 84 C 82 142 75 116 75 84 Z" fill="#3A322C" class="hair-fill" />
                         <path d="M 96 124 Q 120 130 144 124" fill="none" stroke="#2C3554" stroke-width="2.2" opacity="0.22" stroke-linecap="round" />
                       </g>
 
@@ -791,9 +800,7 @@
                         <path id="hf_highPonytail" style="display:none;" d="M 76 82 C 76 44 96 36 120 36 C 144 36 164 44 164 82 C 152 62 136 58 120 64 C 104 58 88 62 76 82 Z" fill="#3A322C" class="hair-fill" />
                         <path id="hf_softBangs" style="display:none;" d="M 75 86 C 75 44 96 36 120 36 C 144 36 165 44 165 86 C 154 68 140 66 126 70 L 118 62 L 110 70 C 98 66 86 68 75 86 Z" fill="#3A322C" class="hair-fill" />
                         <path id="hf_airyBangs" style="display:none;" d="M 76 86 C 76 44 96 36 120 36 C 144 36 164 44 164 86 C 156 68 144 66 134 68 L 128 62 L 120 68 L 112 62 L 106 68 C 96 66 84 68 76 86 Z" fill="#3A322C" class="hair-fill" />
-                        <!-- 一分頭：帶一點點灰灰的短茬感 -->
                         <path id="hf_stubbleBald" style="display:none;" d="M 82 82 C 82 52 100 47 120 47 C 140 47 158 52 158 82 C 156 60 140 50 120 50 C 100 50 84 60 82 82 Z" fill="#94A3B8" opacity="0.55" pointer-events="none" />
-                        <!-- 全光頭：不額外畫頭髮，完整露出光頭輪廓 -->
                         <g id="hf_fullBald" style="display:none;"></g>
                       </g>
 
@@ -809,7 +816,7 @@
 
                 <!-- 【B. 高細緻度 2D 插畫動物立繪群組】 -->
                 <g id="pureAnimalRigGroup" style="display:none;" transform="translate(120, 224) scale(1.28, 1.28)">
-                  <!-- 1. 遠側腿部（較暗）＋各自腳趾線 -->
+                  <!-- 1. 後腳組（一明一暗：前側／近側後腳亮、遠側後腳暗）＋各自腳趾線 -->
                   <g id="animalBackLegs">
                     <g id="animBackLegRigF">
                       <path id="animBackLegF" d="" fill="#1E1C22" stroke="#1E293B" stroke-width="1.6" stroke-linejoin="round" />
@@ -817,8 +824,8 @@
                       <path id="animToeBackF" d="" fill="none" stroke="#0F172A" stroke-width="1.2" opacity="0.52" stroke-linecap="round" pointer-events="none" />
                     </g>
                     <g id="animBackLegRigH">
-                      <path id="animBackLegH" d="" fill="#1E1C22" stroke="#1E293B" stroke-width="1.6" stroke-linejoin="round" />
-                      <path id="animBackLegHShade" d="" fill="#0F172A" opacity="0.26" pointer-events="none" />
+                      <path id="animBackLegH" d="" fill="#1E1C22" stroke="#1E293B" stroke-width="1.8" stroke-linejoin="round" />
+                      <path id="animBackLegHGrad" d="" fill="url(#animal2dFurGrad)" pointer-events="none" />
                       <path id="animToeBackH" d="" fill="none" stroke="#0F172A" stroke-width="1.2" opacity="0.52" stroke-linecap="round" pointer-events="none" />
                     </g>
                   </g>
@@ -842,11 +849,11 @@
                     <path id="animFurStrokes" d="" fill="none" stroke="#FFFFFF" stroke-width="1.0" opacity="0.22" stroke-linecap="round" pointer-events="none" />
                   </g>
 
-                  <!-- 4. 近側腿部（較亮）＋各自腳趾線 -->
+                  <!-- 4. 前腳組（一明一暗：遠側前腳暗、近側前腳亮）＋各自腳趾線 -->
                   <g id="animalFrontLegs">
                     <g id="animFrontLegRigF">
-                      <path id="animFrontLegF" d="" fill="#262428" stroke="#1E293B" stroke-width="1.8" stroke-linejoin="round" />
-                      <path id="animFrontLegFGrad" d="" fill="url(#animal2dFurGrad)" pointer-events="none" />
+                      <path id="animFrontLegF" d="" fill="#262428" stroke="#1E293B" stroke-width="1.6" stroke-linejoin="round" />
+                      <path id="animFrontLegFShade" d="" fill="#0F172A" opacity="0.26" pointer-events="none" />
                       <path id="animToeFrontF" d="" fill="none" stroke="#0F172A" stroke-width="1.2" opacity="0.52" stroke-linecap="round" pointer-events="none" />
                     </g>
                     <g id="animFrontLegRigH">
@@ -856,7 +863,7 @@
                     </g>
                   </g>
 
-                  <!-- 5. 2D 插畫頭部、耳內襯、吻部、鬍鬚與雙眼 -->
+                  <!-- 5. 2D 插畫頭部（隨身體慢半拍擺動）、耳內襯、吻部、鬍鬚與雙眼 -->
                   <g id="animalHeadLayer">
                     <path id="animEarBackPath" d="" fill="#1E1C22" stroke="#1E293B" stroke-width="1.6" stroke-linejoin="round" />
                     <path id="animHeadPath" d="" fill="#262428" stroke="#1E293B" stroke-width="2" stroke-linejoin="round" />
@@ -864,7 +871,6 @@
                     <path id="animEarFrontPath" d="" fill="#262428" stroke="#1E293B" stroke-width="1.8" stroke-linejoin="round" />
                     <path id="animEarInnerPath" d="" fill="#F3B8B8" opacity="0.52" pointer-events="none" />
                     <ellipse id="animMuzzleOval" cx="0" cy="0" rx="8" ry="6" fill="#FFF8F0" opacity="0.88" />
-                    <!-- 貓咪側面鬍鬚 -->
                     <path id="animCatWhiskers" style="display:none;" d="M 30 -13 Q 39 -16 45 -15 M 30 -11 Q 40 -11 46 -9 M 29 -9 Q 38 -6 43 -4" fill="none" stroke="#1E293B" stroke-width="1.15" stroke-linecap="round" pointer-events="none" />
                     <path id="animBearSmile" style="display:none;" d="" fill="none" stroke="#1E293B" stroke-width="1.5" stroke-linecap="round" pointer-events="none" />
                     <circle id="animNoseDot" cx="0" cy="0" r="2.8" fill="#0F172A" />
@@ -902,7 +908,7 @@
           <div id="equippedTagsBox" class="equipped-tags"></div>
         </div>
         <div class="preview-hint" id="previewHintText">
-          新增一分頭與全光頭、修正髮型重疊、遠近腿明暗層次，並支援貓狗雙色／三色與貓咪鬍鬚。
+          前後腳各自一明一暗、貓狗多元花色區域與色組，並加入頭部慢半拍跟隨動作。
         </div>
       </section>
 
@@ -1147,7 +1153,7 @@
             目前顯示：台灣黑熊 — 2D 精細插畫立繪，支援毛色自由切換。
           </div>
 
-          <div id="catDogColorPatternBlock" style="display:none; flex-direction:column; gap:8px;">
+          <div id="catDogColorPatternBlock" style="display:none; flex-direction:column; gap:10px;">
             <div class="param-group-title">貓狗毛色分佈（單色／雙色／三色）</div>
             <div class="control-row full-chips">
               <span>花色模式</span>
@@ -1155,6 +1161,22 @@
                 <button type="button" class="chip-btn active" data-coat="single">單色</button>
                 <button type="button" class="chip-btn" data-coat="bicolor">雙色</button>
                 <button type="button" class="chip-btn" data-coat="tricolor">三色</button>
+              </div>
+            </div>
+            <div class="control-row full-chips">
+              <span>分佈區域</span>
+              <div class="option-chips" id="coatZoneChips">
+                <button type="button" class="chip-btn active" data-zone="saddle">背鞍披毛</button>
+                <button type="button" class="chip-btn" data-zone="chestBelly">胸腹白襪</button>
+                <button type="button" class="chip-btn" data-zone="maskPatch">斑塊點綴</button>
+              </div>
+            </div>
+            <div class="control-row full-chips">
+              <span>配色組合</span>
+              <div class="option-chips" id="coatPaletteChips">
+                <button type="button" class="chip-btn active" data-palette="natural">暖色自然</button>
+                <button type="button" class="chip-btn" data-palette="tuxedo">經典黑白</button>
+                <button type="button" class="chip-btn" data-palette="calico">三花暖調</button>
               </div>
             </div>
           </div>
@@ -1166,7 +1188,7 @@
             <button type="button" class="animal-motion-btn" data-animal-motion="run" aria-pressed="false">💨 跑步</button>
             <button type="button" class="animal-motion-btn" data-animal-motion="paused" aria-pressed="false">⏸ 停止</button>
           </div>
-          <div class="soft-note">動作只在預覽中播放，不會改動角色外觀或儲存資料；不同物種之後可再加入專屬步態。</div>
+          <div class="soft-note">動作只在預覽中播放，不會改動角色外觀或儲存資料；頭部會跟隨身體並略微慢半拍。</div>
 
           <div class="param-group-title">毛色與簡單姿態</div>
           <div class="control-row full-chips">
@@ -1231,6 +1253,18 @@
       return Number.isFinite(n) ? n : fallback;
     }
 
+    const COAT_PALETTES = {
+      natural: { twoFill: "#FFF8F0", threeFill: "#3E2723" },
+      tuxedo:  { twoFill: "#F8FAFC", threeFill: "#1E293B" },
+      calico:  { twoFill: "#FFF7ED", threeFill: "#2B2827" }
+    };
+
+    const COAT_ZONES = {
+      saddle:     { twoD: "M -28 2 C -22 -8 -6 -10 8 -4 C 18 1 26 8 30 13 C 20 20 -8 21 -24 14 Z", threeD: "M -26 -12 C -20 -18 -10 -18 -5 -13 C -9 -7 -19 -6 -26 -12 M 6 -12 C 12 -17 20 -15 24 -9 C 19 -4 11 -5 6 -12" },
+      chestBelly: { twoD: "M -14 7 C -4 16 14 16 26 6 C 22 15 10 20 -6 19 C -12 18 -16 13 -14 7 Z", threeD: "M 18 -10 C 24 -12 31 -8 32 -2 C 26 2 20 0 18 -10 M -28 4 C -23 0 -18 4 -20 10 C -25 12 -30 8 -28 4" },
+      maskPatch:  { twoD: "M -24 -13 C -16 -18 -4 -16 4 -10 C -2 -4 -16 -4 -24 -13 Z", threeD: "M -14 3 C -8 -1 2 1 8 7 C 2 13 -9 12 -14 3 M 14 4 C 20 2 26 6 28 11 C 22 15 16 12 14 4" }
+    };
+
     const ANIMAL_ILLUSTRATIONS = {
       blackBear: {
         label: "台灣黑熊",
@@ -1245,8 +1279,6 @@
         hasBearSmile: true,
         hasTwoEyes: true,
         hasWhiskers: false,
-        twoTonePath: "",
-        threeTonePath: "",
         bodyPath: "M -34 5 C -36 -12 -25 -24 -12 -26 C -5 -29 7 -29 14 -26 C 29 -23 36 -11 34 6 C 34 19 23 27 7 28 C -10 29 -26 23 -32 15 C -34 12 -35 9 -34 5 Z",
         bellyPath: "M -18 7 C -14 17 -8 22 0 22 C 9 22 16 16 19 7 C 12 12 -11 13 -18 7 Z",
         chestVPath: "M -19 -12 L -13 -15 L 0 -1 L 13 -15 L 19 -12 L 2 8 L 0 10 L -2 8 Z",
@@ -1285,8 +1317,6 @@
         hasBearSmile: false,
         hasTwoEyes: false,
         hasWhiskers: false,
-        twoTonePath: "",
-        threeTonePath: "",
         bodyPath: "M -35 4 C -37 -7 -29 -16 -15 -19 C 0 -23 18 -17 29 -9 C 36 -4 36 6 29 13 C 19 20 -10 21 -26 15 C -33 12 -36 8 -35 4 Z",
         bellyPath: "M -19 8 C -10 12 8 14 24 7 C 20 15 11 19 -3 19 C -12 18 -18 14 -19 8 Z",
         chestVPath: "",
@@ -1359,8 +1389,6 @@
         hasBearSmile: false,
         hasTwoEyes: false,
         hasWhiskers: false,
-        twoTonePath: "",
-        threeTonePath: "",
         bodyPath: `
           M -35 5
           C -37 -6 -29 -17 -16 -21
@@ -1501,8 +1529,6 @@
         hasBearSmile: false,
         hasTwoEyes: false,
         hasWhiskers: false,
-        twoTonePath: "",
-        threeTonePath: "",
         bodyPath: `
           M -35 5
           C -39 -4 -34 -16 -25 -22
@@ -1618,7 +1644,7 @@
       },
       dog: {
         label: "狗狗",
-        note: "狗狗：圓潤身體、自然垂耳、親切表情與上翹尾巴，支援單色、雙色、三色與自由換色。",
+        note: "狗狗：圓潤身體、自然垂耳、親切表情與上翹尾巴，支援單色、雙色、三色與多元分佈／色組。",
         fur: "#C99A6B",
         belly: "#FFF3DF",
         muzzle: "#FFF8F0",
@@ -1629,8 +1655,6 @@
         hasBearSmile: false,
         hasTwoEyes: false,
         hasWhiskers: false,
-        twoTonePath: "M -28 2 C -22 -8 -6 -10 8 -4 C 18 1 26 8 30 13 C 20 20 -8 21 -24 14 Z",
-        threeTonePath: "M -26 -12 C -20 -18 -10 -18 -5 -13 C -9 -7 -19 -6 -26 -12 M 6 -12 C 12 -17 20 -15 24 -9 C 19 -4 11 -5 6 -12",
         bodyPath: `
           M -35 4
           C -38 -7 -30 -19 -19 -22
@@ -1744,7 +1768,7 @@
       },
       cat: {
         label: "貓咪",
-        note: "貓咪：修長優雅的身體、靈敏立耳、圓亮雙眼、側面鬍鬚與高翹長尾巴，支援單色、雙色、三色與自由換色。",
+        note: "貓咪：修長優雅的身體、靈敏立耳、圓亮雙眼、側面鬍鬚與高翹長尾巴，支援單色、雙色、三色與多元分佈／色組。",
         fur: "#F28C38",
         belly: "#FFF3E5",
         muzzle: "#FFF8F0",
@@ -1755,8 +1779,6 @@
         hasBearSmile: false,
         hasTwoEyes: false,
         hasWhiskers: true,
-        twoTonePath: "M -27 3 C -21 -7 -6 -9 8 -4 C 18 1 25 7 29 12 C 19 19 -8 20 -24 13 Z",
-        threeTonePath: "M -25 -11 C -19 -17 -10 -17 -5 -12 C -9 -6 -18 -5 -25 -11 M 7 -11 C 13 -16 20 -14 23 -8 C 18 -3 11 -4 7 -11",
         bodyPath: `
           M -34 5
           C -36 -7 -29 -17 -17 -21
@@ -1936,7 +1958,7 @@
         mouth: { shape: "smile" },
         hair: { style: "shortCrop", color: "#3A322C" },
         skin: { color: "#F3D2B3" },
-        fur: { color: "#2B2827", traitOverride: "auto", coatPattern: "single" },
+        fur: { color: "#2B2827", traitOverride: "auto", coatPattern: "single", coatZone: "saddle", coatPalette: "natural" },
         markings: { specialMark: "none" },
         colors: {},
         materials: { surfaceType: "fur" },
@@ -2035,6 +2057,8 @@
       const validCoats = new Set(["single", "bicolor", "tricolor"]);
       const rawCoat = srcApp.fur?.coatPattern ?? srcApp.coatPattern ?? oldData.coatPattern ?? "single";
       const coatPattern = validCoats.has(rawCoat) ? rawCoat : "single";
+      const coatZone = COAT_ZONES[srcApp.fur?.coatZone] ? srcApp.fur.coatZone : "saddle";
+      const coatPalette = COAT_PALETTES[srcApp.fur?.coatPalette] ? srcApp.fur.coatPalette : "natural";
 
       base.identity = {
         ...base.identity,
@@ -2069,7 +2093,9 @@
           ...(srcApp.fur || {}),
           color: srcApp.fur?.color ?? srcApp.furColor ?? oldData.furColor ?? getAnimalIllustration(species).fur,
           traitOverride: srcApp.fur?.traitOverride ?? srcApp.traitOverride ?? oldData.traitOverride ?? base.appearance.fur.traitOverride,
-          coatPattern
+          coatPattern,
+          coatZone,
+          coatPalette
         },
         markings: { ...base.appearance.markings, ...(srcApp.markings || {}), specialMark: srcApp.markings?.specialMark ?? srcApp.specialMark ?? oldData.specialMark ?? base.appearance.markings.specialMark },
         colors: { ...(srcApp.colors || {}) },
@@ -2259,7 +2285,6 @@
       pout:  { d: "M 115 114 Q 120 112 125 114 Q 120 117 115 114", fill: "#D47A6A" }
     };
 
-    // 每款髮型各自對應互斥的前／後髮，避免多餘疊影
     const HAIR_MAP = {
       shortCrop:    { front: "hf_shortCrop",    back: null },
       sidePart:     { front: "hf_sidePart",     back: null },
@@ -2414,6 +2439,8 @@
       setChips("#speciesChips .chip-btn", "data-species", id.species);
       setChips("#animalizeSpeciesChips .chip-btn", "data-species", id.species);
       setChips("#coatPatternChips .chip-btn", "data-coat", app.fur.coatPattern || "single");
+      setChips("#coatZoneChips .chip-btn", "data-zone", app.fur.coatZone || "saddle");
+      setChips("#coatPaletteChips .chip-btn", "data-palette", app.fur.coatPalette || "natural");
       setChips("#furSwatches .swatch-btn", "data-fur", app.fur.color);
       setChips("#turnaroundBar .turn-btn", "data-angle", studioState.camera.view);
       setChips("#faceShapeChips .chip-btn", "data-face", app.face.shape);
@@ -2535,7 +2562,7 @@
           if (el) el.setAttribute("fill", colVal);
         };
 
-        // 近處亮面、遠處暗面：遠側腿壓暗、近側腿保留亮面漸層
+        // 後腳一明一暗：遠側後腳較暗、近側後腳較亮
         setD("animBackLegF", ill.backLegF);
         setFill("animBackLegF", furCol);
         setD("animBackLegFShade", ill.backLegF);
@@ -2543,12 +2570,13 @@
 
         setD("animBackLegH", ill.backLegH);
         setFill("animBackLegH", furCol);
-        setD("animBackLegHShade", ill.backLegH);
+        setD("animBackLegHGrad", ill.backLegH);
         setD("animToeBackH", ill.toeBackH);
 
+        // 前腳一明一暗：遠側前腳較暗、近側前腳較亮
         setD("animFrontLegF", ill.frontLegF);
         setFill("animFrontLegF", furCol);
-        setD("animFrontLegFGrad", ill.frontLegF);
+        setD("animFrontLegFShade", ill.frontLegF);
         setD("animToeFrontF", ill.toeFrontF);
 
         setD("animFrontLegH", ill.frontLegH);
@@ -2573,19 +2601,23 @@
         setFill("animBellyPatch", ill.belly);
         setD("animFurStrokes", ill.furStrokes);
 
-        // 貓咪與狗狗雙色／三色花色
+        // 貓咪與狗狗雙色／三色花色（支援分佈區域與配色組合）
         const coatMode = (id.species === "cat" || id.species === "dog") ? (app.fur.coatPattern || "single") : "single";
+        const zoneCfg = COAT_ZONES[app.fur.coatZone] || COAT_ZONES.saddle;
+        const palCfg = COAT_PALETTES[app.fur.coatPalette] || COAT_PALETTES.natural;
         const twoToneEl = getEl("animTwoToneOverlay");
         const threeToneEl = getEl("animThreeToneOverlay");
         if (twoToneEl) {
           const showTwo = coatMode === "bicolor" || coatMode === "tricolor";
           twoToneEl.style.display = showTwo ? "block" : "none";
-          twoToneEl.setAttribute("d", ill.twoTonePath || "");
+          twoToneEl.setAttribute("d", zoneCfg.twoD);
+          twoToneEl.setAttribute("fill", palCfg.twoFill);
         }
         if (threeToneEl) {
           const showThree = coatMode === "tricolor";
           threeToneEl.style.display = showThree ? "block" : "none";
-          threeToneEl.setAttribute("d", ill.threeTonePath || "");
+          threeToneEl.setAttribute("d", zoneCfg.threeD);
+          threeToneEl.setAttribute("fill", palCfg.threeFill);
         }
 
         const chestVEl = getEl("animChestVBadge");
@@ -3185,6 +3217,8 @@
     };
 
     bindSimpleChip("coatPatternChips", "data-coat", coat => { studioState.appearance.fur.coatPattern = coat; });
+    bindSimpleChip("coatZoneChips", "data-zone", zone => { studioState.appearance.fur.coatZone = zone; });
+    bindSimpleChip("coatPaletteChips", "data-palette", pal => { studioState.appearance.fur.coatPalette = pal; });
     bindSimpleChip("furSwatches", "data-fur", fur => { studioState.appearance.fur.color = fur; });
     bindSimpleChip("faceShapeChips", "data-face", face => { studioState.appearance.face.shape = face; });
     bindSimpleChip("skinSwatches", "data-skin", skin => { studioState.appearance.skin.color = skin; });
@@ -3257,7 +3291,13 @@
           studioState.identity.species = sp;
           studioState.body.skeletonType = resolveSkeletonType("animal", sp);
           studioState.appearance.fur.color = ill.fur;
-          studioState.appearance.fur.coatPattern = (sp === "cat" || sp === "dog") ? pick(["single", "bicolor", "tricolor"]) : "single";
+          if (sp === "cat" || sp === "dog") {
+            studioState.appearance.fur.coatPattern = pick(["single", "bicolor", "tricolor"]);
+            studioState.appearance.fur.coatZone = pick(["saddle", "chestBelly", "maskPatch"]);
+            studioState.appearance.fur.coatPalette = pick(["natural", "tuxedo", "calico"]);
+          } else {
+            studioState.appearance.fur.coatPattern = "single";
+          }
           studioState.animation.current = pick(["stand", "crouch", "jump"]);
         } else {
           const nextMode = pick(["male", "female", "animalize"]);
