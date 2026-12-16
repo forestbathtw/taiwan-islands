@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>探索者 2.5D 建模工坊 V4.0｜台灣微縮群島</title>
+  <title>探索者 2.5D 建模工坊｜台灣微縮群島</title>
   <link rel="stylesheet" href="../css/traveler.css" />
   <style>
     .studio-layout {
@@ -229,12 +229,6 @@
       border-top: none;
       padding-top: 0;
     }
-    .pose-category-label {
-      font-size: 0.73rem;
-      font-weight: 700;
-      color: var(--muted, #64748b);
-      margin-bottom: 4px;
-    }
     .control-row {
       display: grid;
       grid-template-columns: 104px 1fr 48px;
@@ -277,11 +271,6 @@
       border-color: #2F5D50;
       font-weight: 600;
     }
-    .chip-btn.planned-btn {
-      opacity: 0.58;
-      cursor: not-allowed;
-      border-style: dashed;
-    }
     .swatch-btn {
       width: 24px;
       height: 24px;
@@ -299,22 +288,22 @@
     .hair-grid,
     .species-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
-      gap: 6px;
+      grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+      gap: 8px;
       width: 100%;
     }
     .hair-grid .chip-btn,
     .species-grid .chip-btn {
       text-align: center;
-      padding: 6px 6px;
+      padding: 7px 8px;
     }
 
-    .capability-note {
-      font-size: 0.74rem;
+    .soft-note {
+      font-size: 0.75rem;
       color: #475569;
       background: rgba(241, 245, 249, 0.9);
       border-left: 3px solid #2F5D50;
-      padding: 6px 10px;
+      padding: 7px 10px;
       border-radius: 6px;
     }
 
@@ -408,7 +397,6 @@
             <button type="button" class="helper-mini-btn" id="toggleGridBtn">格線</button>
             <button type="button" class="helper-mini-btn" id="toggleCenterBtn">中心線</button>
             <button type="button" class="helper-mini-btn" id="toggleRatioGuideBtn">比例線</button>
-            <button type="button" class="helper-mini-btn" id="toggleJointsBtn">關節點</button>
           </div>
 
           <svg id="avatarSvg" viewBox="0 0 240 340" xmlns="http://www.w3.org/2000/svg">
@@ -417,36 +405,20 @@
                 <feGaussianBlur stdDeviation="2.2" />
               </filter>
               <filter id="spiritGlowFilter" x="-35%" y="-35%" width="170%" height="170%">
-                <feGaussianBlur stdDeviation="1.6" result="blur" />
+                <feGaussianBlur stdDeviation="1.5" result="blur" />
                 <feMerge>
                   <feMergeNode in="blur" />
                   <feMergeNode in="SourceGraphic" />
                 </feMerge>
               </filter>
-
-              <pattern id="texFurPattern" width="8" height="8" patternUnits="userSpaceOnUse">
-                <path d="M 1 6 Q 3 2 5 6 M 5 7 Q 7 3 8 6" fill="none" stroke="#141315" stroke-width="0.95" opacity="0.24" stroke-linecap="round" />
-              </pattern>
-              <pattern id="texShellPattern" width="16" height="16" patternUnits="userSpaceOnUse">
-                <polygon points="8,1 15,5 15,11 8,15 1,11 1,5" fill="none" stroke="#1E3524" stroke-width="1.25" opacity="0.45" />
-              </pattern>
-              <pattern id="texFeatherPattern" width="10" height="10" patternUnits="userSpaceOnUse">
-                <path d="M 0 5 Q 5 9 10 5" fill="none" stroke="#0F172A" stroke-width="1" opacity="0.22" stroke-linecap="round" />
-              </pattern>
-              <pattern id="texSmoothPattern" width="12" height="12" patternUnits="userSpaceOnUse">
-                <circle cx="3" cy="3" r="1.1" fill="#FFFFFF" opacity="0.24" />
-                <circle cx="9" cy="8" r="1.3" fill="#1E293B" opacity="0.14" />
-              </pattern>
               <pattern id="stageGridPattern" width="20" height="20" patternUnits="userSpaceOnUse">
                 <path d="M 20 0 L 0 0 0 20" fill="none" stroke="#64748B" stroke-width="0.5" opacity="0.28" />
               </pattern>
-
               <linearGradient id="keyToCoolGrad" x1="0%" y1="0%" x2="100%" y2="100%">
                 <stop offset="0%" stop-color="#FFF5D6" stop-opacity="0.22" />
                 <stop offset="55%" stop-color="#FFF5D6" stop-opacity="0" />
                 <stop offset="100%" stop-color="#3B4573" stop-opacity="0.16" />
               </linearGradient>
-
               <radialGradient id="groundAoGrad" cx="55%" cy="52%" r="50%">
                 <stop offset="0%" stop-color="#29324F" stop-opacity="0.32" />
                 <stop offset="70%" stop-color="#29324F" stop-opacity="0.10" />
@@ -661,7 +633,7 @@
 
                       <path id="faceShapePath" d="M 82 84 C 82 54 100 48 120 48 C 140 48 158 54 158 84 C 158 112 142 128 120 128 C 98 128 82 112 82 84 Z" fill="#F3D2B3" stroke="#C9A282" stroke-width="1.8" class="skin-fill" />
                       <path id="animalizeFaceOverlay" style="display:none;" d="M 80 86 C 80 52 99 46 120 46 C 141 46 160 52 160 86 C 160 114 143 129 120 129 C 97 129 80 114 80 86 Z" fill="#262428" stroke="#121114" stroke-width="1.8" />
-                      <path id="animalizeFaceTexLayer" style="display:none;" d="M 80 86 C 80 52 99 46 120 46 C 141 46 160 52 160 86 C 160 114 143 129 120 129 C 97 129 80 114 80 86 Z" fill="url(#texFurPattern)" pointer-events="none" />
+                      <path id="animalizeFaceTexLayer" style="display:none;" d="M 80 86 C 80 52 99 46 120 46 C 141 46 160 52 160 86 C 160 114 143 129 120 129 C 97 129 80 114 80 86 Z" fill="url(#keyToCoolGrad)" pointer-events="none" />
 
                       <g id="faceShadingLayer" pointer-events="none">
                         <path id="faceKeyLightPath" d="M 82 84 C 82 54 100 48 120 48 C 140 48 158 54 158 84 C 158 112 142 128 120 128 C 98 128 82 112 82 84 Z" fill="url(#keyToCoolGrad)" />
@@ -754,84 +726,44 @@
                   </g>
                 </g>
 
-                <!-- 【B. 純粹動物繪製群組】 -->
-                <g id="pureAnimalRigGroup" style="display:none;" transform="translate(120, 224) scale(1.22, 1.22)">
-                  <g id="layerAnimalBackLimbs">
-                    <path id="pathBackHindUpper" d="" fill="#1B191E" stroke="#0E0D10" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
-                    <path id="pathBackHindLower" d="" fill="#1B191E" stroke="#0E0D10" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
-                    <path id="pathBackFrontUpper" d="" fill="#1B191E" stroke="#0E0D10" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
-                    <path id="pathBackFrontLower" d="" fill="#1B191E" stroke="#0E0D10" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+                <!-- 【B. 精簡固定輪廓／插畫感動物立繪群組】 -->
+                <g id="pureAnimalRigGroup" style="display:none;" transform="translate(120, 224) scale(1.28, 1.28)">
+                  <g id="animalBackLegs">
+                    <path id="animBackLegF" d="" fill="#1E1C22" stroke="#1E293B" stroke-width="1.6" stroke-linejoin="round" />
+                    <path id="animBackLegH" d="" fill="#1E1C22" stroke="#1E293B" stroke-width="1.6" stroke-linejoin="round" />
                   </g>
 
-                  <g id="layerAnimalTail">
-                    <path id="pathAnimalTail" d="" fill="#262428" stroke="#111013" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
+                  <g id="animalTailAndTraits">
+                    <path id="animTailPath" d="" fill="#262428" stroke="#1E293B" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
+                    <path id="animAntlersPath" style="display:none;" d="" fill="none" stroke="#8C5A32" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" />
                   </g>
 
-                  <g id="layerAnimalPelvis">
-                    <path id="pathAnimalPelvis" d="" fill="#262428" stroke="#111013" stroke-width="1.4" />
+                  <g id="animalBodyLayer">
+                    <path id="animBodyPath" d="" fill="#262428" stroke="#1E293B" stroke-width="2" stroke-linejoin="round" />
+                    <path id="animBellyPatch" d="" fill="#F8FAFC" opacity="0.85" />
+                    <path id="animChestVBadge" style="display:none;" d="" fill="#F8FAFC" opacity="0.95" />
+                    <path id="animSpotsOverlay" style="display:none;" d="" fill="#3E2723" opacity="0.65" />
                   </g>
 
-                  <g id="layerAnimalChest">
-                    <path id="pathAnimalChest" d="" fill="#262428" stroke="#111013" stroke-width="1.4" />
-                    <path id="pathBearChestV" d="" fill="#F4F3EF" opacity="0.92" />
+                  <g id="animalFrontLegs">
+                    <path id="animFrontLegF" d="" fill="#262428" stroke="#1E293B" stroke-width="1.8" stroke-linejoin="round" />
+                    <path id="animFrontLegH" d="" fill="#262428" stroke="#1E293B" stroke-width="1.8" stroke-linejoin="round" />
                   </g>
 
-                  <g id="layerAnimalAbdomen">
-                    <path id="pathAnimalAbdomen" d="" fill="#262428" stroke="#111013" stroke-width="1.4" />
-                    <path id="pathAnimalBodyContour" d="" fill="none" stroke="#111013" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" />
-                    <path id="pathAnimalAbdomenAo" d="" fill="#2C3554" opacity="0.18" filter="url(#softAoBlur)" pointer-events="none" />
-                  </g>
-
-                  <g id="layerAnimalNeck">
-                    <path id="pathAnimalNeck" d="" fill="#262428" stroke="#111013" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
-                  </g>
-
-                  <g id="layerAnimalHead">
-                    <g id="animalHeadEarBack">
-                      <path id="pathAnimalEarBack" d="" fill="#1B191E" stroke="#0C0B0D" stroke-width="1.5" />
+                  <g id="animalHeadLayer">
+                    <path id="animEarBackPath" d="" fill="#1E1C22" stroke="#1E293B" stroke-width="1.6" stroke-linejoin="round" />
+                    <path id="animHeadPath" d="" fill="#262428" stroke="#1E293B" stroke-width="2" stroke-linejoin="round" />
+                    <path id="animEarFrontPath" d="" fill="#262428" stroke="#1E293B" stroke-width="1.8" stroke-linejoin="round" />
+                    <ellipse id="animMuzzleOval" cx="0" cy="0" rx="8" ry="6" fill="#FFF8F0" opacity="0.85" />
+                    <circle id="animNoseDot" cx="0" cy="0" r="2.8" fill="#0F172A" />
+                    <g id="animEyeUnit" transform="translate(0, 0)">
+                      <circle cx="0" cy="0" r="4.2" fill="#FFFFFF" />
+                      <circle id="animEyePupil" cx="0.6" cy="0" r="2.5" fill="#0F172A" />
+                      <circle cx="-0.6" cy="-1" r="1" fill="#FFFFFF" />
                     </g>
-                    <path id="pathAnimalHead" d="" fill="#262428" stroke="#111013" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" />
-                    <path id="pathAnimalMuzzle" d="" fill="#4A454B" stroke="#111013" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" />
-                    <g id="animalHeadEarFront">
-                      <path id="pathAnimalEarFront" d="" fill="#262428" stroke="#111013" stroke-width="1.6" />
+                    <g id="animRuneBadge" filter="url(#spiritGlowFilter)" stroke="#5EEAD4" stroke-width="1.5" fill="none" stroke-linecap="round">
+                      <path d="M -4 2 L 0 -5 L 4 2" />
                     </g>
-                    <g id="animalHeadFaceDetails">
-                      <ellipse id="animalNoseBlob" cx="0" cy="0" rx="4.2" ry="3" fill="#0F172A" />
-                      <g id="animalEyeGroup" transform="translate(0, 0)">
-                        <ellipse id="animalEyeWhite" cx="0" cy="0" rx="4.6" ry="4" fill="#FFFFFF" />
-                        <circle id="animalEyeIris" cx="0.5" cy="0" r="2.6" fill="#5EEAD4" class="eye-iris" filter="url(#spiritGlowFilter)" />
-                        <circle cx="-0.6" cy="-1.1" r="1.0" fill="#FFFFFF" />
-                      </g>
-                      <g id="animalSpiritRuneGroup" filter="url(#spiritGlowFilter)" stroke="#5EEAD4" stroke-width="1.4" fill="none" stroke-linecap="round">
-                        <path id="animalRuneMountain" d="M -6 2 L -2 -5 L 2 2 M 1 -2 L 4 -6 L 7 -2" />
-                        <path id="animalRuneWave" style="display:none;" d="M -8 0 Q -4 -3.5 0 0 T 8 0" />
-                        <path id="animalRuneStar" style="display:none;" d="M 0 -6 L 1.8 -1.8 L 6 0 L 1.8 1.8 L 0 6 L -1.8 1.8 L -6 0 L -1.8 -1.8 Z" />
-                        <path id="animalRuneLeaf" style="display:none;" d="M -6 0 Q 0 -7 7 0 Q 0 7 -6 0 Z M -5 0 H 6" />
-                      </g>
-                    </g>
-                  </g>
-
-                  <g id="layerAnimalFrontLimbs">
-                    <path id="pathFrontHindUpper" d="" fill="#262428" stroke="#111013" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
-                    <path id="pathFrontHindLower" d="" fill="#262428" stroke="#111013" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
-                    <path id="pathFrontFrontUpper" d="" fill="#262428" stroke="#111013" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
-                    <path id="pathFrontFrontLower" d="" fill="#262428" stroke="#111013" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
-                  </g>
-
-                  <g id="layerAnimalPaws">
-                    <path id="pathPawFrontR" d="" fill="#262428" stroke="#111013" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
-                    <path id="pathPawHindR" d="" fill="#262428" stroke="#111013" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
-                    <path id="pathPawRimLight" d="" fill="none" stroke="#FFF5D6" stroke-width="1.1" opacity="0.45" stroke-linecap="round" />
-                  </g>
-
-                  <g id="layerAnimalSurfaceTexture" pointer-events="none">
-                    <path id="pathAnimalBodyTex" d="" fill="url(#texFurPattern)" />
-                    <path id="pathAnimalHeadTex" d="" fill="url(#texFurPattern)" />
-                  </g>
-
-                  <g id="layerAnimalJointNodes" style="display:none;" pointer-events="none">
-                    <polyline id="jointBoneChain" points="" fill="none" stroke="#38BDF8" stroke-width="1.4" stroke-dasharray="2 2" />
-                    <g id="jointDotsContainer"></g>
                   </g>
                 </g>
 
@@ -842,7 +774,7 @@
           <div id="equippedTagsBox" class="equipped-tags"></div>
         </div>
         <div class="preview-hint" id="previewHintText">
-          已優先重整兔子側面輪廓、頭／軀幹／骨盆相對位置、前後肢關節與耳眼尾毛色。
+          已新增狗狗與貓咪固定插畫輪廓，並支援主體毛色自由切換。
         </div>
       </section>
 
@@ -854,12 +786,7 @@
         </div>
 
         <div class="studio-tabs" id="animalStudioTabs" style="display:none;">
-          <button type="button" class="studio-tab-btn active" data-pane="paneAnimalSpecies" data-cam="full">1. 物種與外觀</button>
-          <button type="button" class="studio-tab-btn" data-pane="paneAnimalHead" data-cam="full">2. 頭部與五官</button>
-          <button type="button" class="studio-tab-btn" data-pane="paneAnimalTorso" data-cam="full">3. 身體解剖</button>
-          <button type="button" class="studio-tab-btn" data-pane="paneAnimalLimbs" data-cam="full">4. 四肢與尾巴</button>
-          <button type="button" class="studio-tab-btn" data-pane="paneAnimalPose" data-cam="full">5. 動作與姿勢</button>
-          <button type="button" class="studio-tab-btn" data-pane="paneAnimalFx" data-cam="full">6. 裝飾與特效</button>
+          <button type="button" class="studio-tab-btn active" data-pane="paneAnimalCard" data-cam="full">動物夥伴造型</button>
         </div>
 
         <div id="paneFace" class="studio-pane active">
@@ -877,11 +804,12 @@
           <div id="animalizeSpeciesBlock" style="display:none; flex-direction:column; gap:10px;">
             <div class="param-group-title">動物化物種與毛色</div>
             <div class="species-grid" id="animalizeSpeciesChips">
-              <button type="button" class="chip-btn active" data-species="blackBear">1. 台灣黑熊</button>
-              <button type="button" class="chip-btn" data-species="leopardCat">2. 石虎</button>
-              <button type="button" class="chip-btn" data-species="sambarDeer">7. 台灣水鹿</button>
-              <button type="button" class="chip-btn" data-species="rabbit">10. 兔子</button>
-              <button type="button" class="chip-btn" data-species="redFox">25. 赤狐</button>
+              <button type="button" class="chip-btn active" data-species="blackBear">台灣黑熊</button>
+              <button type="button" class="chip-btn" data-species="leopardCat">石虎</button>
+              <button type="button" class="chip-btn" data-species="sambarDeer">台灣水鹿</button>
+              <button type="button" class="chip-btn" data-species="rabbit">兔子</button>
+              <button type="button" class="chip-btn" data-species="dog">狗狗</button>
+              <button type="button" class="chip-btn" data-species="cat">貓咪</button>
             </div>
           </div>
 
@@ -1062,8 +990,9 @@
           </div>
         </div>
 
-        <div id="paneAnimalSpecies" class="studio-pane">
-          <div class="param-group-title">切換至人形或動物化模式</div>
+        <!-- 【純動物精簡插畫分頁】 -->
+        <div id="paneAnimalCard" class="studio-pane">
+          <div class="param-group-title">切換至其他角色形態</div>
           <div class="control-row full-chips">
             <span>角色形態</span>
             <div class="option-chips" id="animalToHumanModeChips">
@@ -1074,213 +1003,47 @@
             </div>
           </div>
 
-          <div class="param-group-title">物種選擇（切換物種會連動載入該物種初始比例）</div>
+          <div class="param-group-title">精選動物立繪（含狗狗與貓咪）</div>
           <div class="species-grid" id="speciesChips">
-            <button type="button" class="chip-btn active" data-species="blackBear">1. 台灣黑熊★</button>
-            <button type="button" class="chip-btn" data-species="leopardCat">2. 石虎★</button>
-            <button type="button" class="chip-btn" data-species="cloudedLeopard">3. 台灣雲豹</button>
-            <button type="button" class="chip-btn" data-species="blueMagpie">4. 台灣藍鵲</button>
-            <button type="button" class="chip-btn" data-species="macaque">5. 台灣獼猴</button>
-            <button type="button" class="chip-btn" data-species="pangolin">6. 穿山甲</button>
-            <button type="button" class="chip-btn" data-species="sambarDeer">7. 台灣水鹿★</button>
-            <button type="button" class="chip-btn" data-species="scopsOwl">8. 領角鴞</button>
-            <button type="button" class="chip-btn" data-species="taipeiFrog">9. 台北樹蛙</button>
-            <button type="button" class="chip-btn" data-species="rabbit">10. 兔子★</button>
-            <button type="button" class="chip-btn" data-species="turtle">11. 烏龜</button>
-            <button type="button" class="chip-btn" data-species="giraffe">12. 長頸鹿</button>
-            <button type="button" class="chip-btn" data-species="flamingo">13. 紅鶴</button>
-            <button type="button" class="chip-btn" data-species="capybara">14. 水豚</button>
-            <button type="button" class="chip-btn" data-species="koala">15. 無尾熊</button>
-            <button type="button" class="chip-btn" data-species="panda">16. 大貓熊</button>
-            <button type="button" class="chip-btn" data-species="redPanda">17. 小貓熊</button>
-            <button type="button" class="chip-btn" data-species="sloth">18. 樹懶</button>
-            <button type="button" class="chip-btn" data-species="sikaDeer">19. 梅花鹿</button>
-            <button type="button" class="chip-btn" data-species="salmon">20. 櫻花鉤吻鮭</button>
-            <button type="button" class="chip-btn" data-species="muntjac">21. 台灣山羌</button>
-            <button type="button" class="chip-btn" data-species="dolphin">22. 寬吻海豚</button>
-            <button type="button" class="chip-btn" data-species="seaTurtle">23. 綠蠵龜</button>
-            <button type="button" class="chip-btn" data-species="owl">24. 貓頭鷹</button>
-            <button type="button" class="chip-btn" data-species="redFox">25. 赤狐</button>
+            <button type="button" class="chip-btn active" data-species="blackBear">🐻 台灣黑熊</button>
+            <button type="button" class="chip-btn" data-species="leopardCat">🐱 石虎</button>
+            <button type="button" class="chip-btn" data-species="sambarDeer">🦌 台灣水鹿</button>
+            <button type="button" class="chip-btn" data-species="rabbit">🐰 兔子</button>
+            <button type="button" class="chip-btn" data-species="dog">🐶 狗狗</button>
+            <button type="button" class="chip-btn" data-species="cat">🐈 貓咪</button>
           </div>
 
-          <div class="capability-note" id="speciesCapabilityNote">
-            目前骨架：四足哺乳類（熊類模板・台灣黑熊）— 已完整支援解剖比例、關節與四視角；其餘物種沿用基礎骨架，專屬建模器於後續階段開放。
+          <div class="soft-note" id="animalCardNote">
+            目前顯示：台灣黑熊 — 採用固定插畫輪廓與自然毛色，保持清晰不扭曲。
           </div>
 
+          <div class="param-group-title">自由換色與姿態微調</div>
           <div class="control-row full-chips">
-            <span>毛色／羽色</span>
+            <span>毛色選擇</span>
             <div class="option-chips" id="furSwatches">
-              <button type="button" class="swatch-btn active" data-fur="#262428" style="background:#262428;" title="黑熊炭黑"></button>
-              <button type="button" class="swatch-btn" data-fur="#D99B52" style="background:#D99B52;" title="石虎金棕"></button>
-              <button type="button" class="swatch-btn" data-fur="#7A5438" style="background:#7A5438;" title="水鹿棕褐"></button>
-              <button type="button" class="swatch-btn" data-fur="#F3ECE4" style="background:#F3ECE4;" title="雪白兔毛"></button>
-              <button type="button" class="swatch-btn" data-fur="#C85A32" style="background:#C85A32;" title="赤狐暖橘"></button>
-              <button type="button" class="swatch-btn" data-fur="#4A7C59" style="background:#4A7C59;" title="翠綠"></button>
-              <button type="button" class="swatch-btn" data-fur="#2563EB" style="background:#2563EB;" title="寶藍"></button>
-              <button type="button" class="swatch-btn" data-fur="#64748B" style="background:#64748B;" title="海豚灰藍"></button>
+              <button type="button" class="swatch-btn active" data-fur="#262428" style="background:#262428;" title="炭黑"></button>
+              <button type="button" class="swatch-btn" data-fur="#D99B52" style="background:#D99B52;" title="金棕"></button>
+              <button type="button" class="swatch-btn" data-fur="#8C5A32" style="background:#8C5A32;" title="暖褐"></button>
+              <button type="button" class="swatch-btn" data-fur="#F3ECE4" style="background:#F3ECE4;" title="奶白"></button>
+              <button type="button" class="swatch-btn" data-fur="#C99A6B" style="background:#C99A6B;" title="沙褐"></button>
+              <button type="button" class="swatch-btn" data-fur="#F28C38" style="background:#F28C38;" title="橘貓色"></button>
+              <button type="button" class="swatch-btn" data-fur="#94A3B8" style="background:#94A3B8;" title="灰白"></button>
             </div>
           </div>
 
-          <div class="control-row full-chips">
-            <span>表面材質</span>
-            <div class="option-chips" id="materialChips">
-              <button type="button" class="chip-btn active" data-mat="fur">毛髮束線</button>
-              <button type="button" class="chip-btn" data-mat="shell">龜甲盾片</button>
-              <button type="button" class="chip-btn" data-mat="feather">鳥羽層次</button>
-              <button type="button" class="chip-btn" data-mat="smooth">光滑表皮</button>
-            </div>
-          </div>
-        </div>
-
-        <div id="paneAnimalHead" class="studio-pane">
-          <div class="param-group-title">頭部與五官比例</div>
-          <div class="control-row">
-            <label for="rngHeadLength">頭部長度</label>
-            <input id="rngHeadLength" type="range" min="0.80" max="1.25" step="0.02" value="1.05" />
-            <span class="slider-val" id="valHeadLength">105%</span>
-          </div>
-          <div class="control-row">
-            <label for="rngHeadWidth">頭部寬度</label>
-            <input id="rngHeadWidth" type="range" min="0.80" max="1.25" step="0.02" value="1.12" />
-            <span class="slider-val" id="valHeadWidth">112%</span>
-          </div>
-          <div class="control-row">
-            <label for="rngMuzzleLength">吻部長度</label>
-            <input id="rngMuzzleLength" type="range" min="0.75" max="1.30" step="0.02" value="1.05" />
-            <span class="slider-val" id="valMuzzleLength">105%</span>
-          </div>
-          <div class="control-row">
-            <label for="rngEarLength">耳朵大小</label>
-            <input id="rngEarLength" type="range" min="0.70" max="1.45" step="0.05" value="0.95" />
-            <span class="slider-val" id="valEarLength">95%</span>
-          </div>
-          <div class="control-row">
-            <label for="rngEyeHeight">眼睛位置</label>
-            <input id="rngEyeHeight" type="range" min="-0.40" max="0.25" step="0.02" value="-0.16" />
-            <span class="slider-val" id="valEyeHeight">-16%</span>
-          </div>
-          <div class="control-row">
-            <label for="rngNoseSize">鼻頭大小</label>
-            <input id="rngNoseSize" type="range" min="0.70" max="1.40" step="0.05" value="1.00" />
-            <span class="slider-val" id="valNoseSize">100%</span>
-          </div>
-        </div>
-
-        <div id="paneAnimalTorso" class="studio-pane">
-          <div class="param-group-title">身體解剖比例（胸腔／腹部／腰部／骨盆／頸部）</div>
-          <div class="control-row">
-            <label for="rngNeckLength">頸部長度</label>
-            <input id="rngNeckLength" type="range" min="0.75" max="1.35" step="0.02" value="0.92" />
-            <span class="slider-val" id="valNeckLength">92%</span>
-          </div>
-          <div class="control-row">
-            <label for="rngTorsoLength">軀幹長度</label>
-            <input id="rngTorsoLength" type="range" min="0.82" max="1.25" step="0.02" value="0.98" />
-            <span class="slider-val" id="valTorsoLength">98%</span>
-          </div>
-          <div class="control-row">
-            <label for="rngChestWidth">胸腔寬度</label>
-            <input id="rngChestWidth" type="range" min="0.85" max="1.35" step="0.02" value="1.22" />
-            <span class="slider-val" id="valChestWidth">122%</span>
-          </div>
-          <div class="control-row">
-            <label for="rngChestDepth">胸腔厚度</label>
-            <input id="rngChestDepth" type="range" min="0.85" max="1.35" step="0.02" value="1.24" />
-            <span class="slider-val" id="valChestDepth">124%</span>
-          </div>
-          <div class="control-row">
-            <label for="rngWaistWidth">腰部寬度</label>
-            <input id="rngWaistWidth" type="range" min="0.80" max="1.35" step="0.02" value="1.16" />
-            <span class="slider-val" id="valWaistWidth">116%</span>
-          </div>
-          <div class="control-row">
-            <label for="rngPelvisWidth">骨盆寬度</label>
-            <input id="rngPelvisWidth" type="range" min="0.80" max="1.30" step="0.02" value="1.14" />
-            <span class="slider-val" id="valPelvisWidth">114%</span>
-          </div>
-        </div>
-
-        <div id="paneAnimalLimbs" class="studio-pane">
-          <div class="param-group-title">四肢與尾巴比例</div>
-          <div class="control-row">
-            <label for="rngFrontLegLength">前肢長度</label>
-            <input id="rngFrontLegLength" type="range" min="0.75" max="1.30" step="0.02" value="0.92" />
-            <span class="slider-val" id="valFrontLegLength">92%</span>
-          </div>
-          <div class="control-row">
-            <label for="rngHindLegLength">後肢長度</label>
-            <input id="rngHindLegLength" type="range" min="0.75" max="1.30" step="0.02" value="0.95" />
-            <span class="slider-val" id="valHindLegLength">95%</span>
-          </div>
-          <div class="control-row">
-            <label for="rngUpperLimbThick">上肢粗細</label>
-            <input id="rngUpperLimbThick" type="range" min="0.80" max="1.35" step="0.02" value="1.22" />
-            <span class="slider-val" id="valUpperLimbThick">122%</span>
-          </div>
-          <div class="control-row">
-            <label for="rngLowerLimbThick">下肢粗細</label>
-            <input id="rngLowerLimbThick" type="range" min="0.80" max="1.30" step="0.02" value="1.18" />
-            <span class="slider-val" id="valLowerLimbThick">118%</span>
-          </div>
-          <div class="control-row">
-            <label for="rngPawSize">腳掌大小</label>
-            <input id="rngPawSize" type="range" min="0.80" max="1.35" step="0.02" value="1.18" />
-            <span class="slider-val" id="valPawSize">118%</span>
-          </div>
-          <div class="control-row">
-            <label for="rngTailLength">尾巴長度</label>
-            <input id="rngTailLength" type="range" min="0.50" max="1.45" step="0.05" value="0.65" />
-            <span class="slider-val" id="valTailLength">65%</span>
-          </div>
-        </div>
-
-        <div id="paneAnimalPose" class="studio-pane">
-          <div class="param-group-title">四足哺乳類動作（已實作）</div>
           <div class="control-row full-chips" id="animalPoseChips">
-            <span>可用動作</span>
+            <span>簡單姿態</span>
             <div class="option-chips">
               <button type="button" class="chip-btn active" data-pose="stand">自然站立</button>
-              <button type="button" class="chip-btn" data-pose="crouch">伏地警戒</button>
-              <button type="button" class="chip-btn" data-pose="sit">坐姿</button>
-              <button type="button" class="chip-btn" data-pose="jump">跳躍</button>
-              <button type="button" class="chip-btn" data-pose="stride">行走</button>
-              <button type="button" class="chip-btn" data-pose="wave">舉肢</button>
+              <button type="button" class="chip-btn" data-pose="crouch">伏地休息</button>
+              <button type="button" class="chip-btn" data-pose="jump">輕快跳躍</button>
             </div>
           </div>
 
-          <div class="param-group-title">其他骨架動作（規劃中，未假裝可用）</div>
-          <div class="control-row full-chips">
-            <span>規劃中動作</span>
-            <div class="option-chips">
-              <button type="button" class="chip-btn planned-btn" disabled title="規劃中">奔跑（規劃中）</button>
-              <button type="button" class="chip-btn planned-btn" disabled title="規劃中">展翅／飛行（規劃中）</button>
-              <button type="button" class="chip-btn planned-btn" disabled title="規劃中">爬行／游泳（規劃中）</button>
-            </div>
-          </div>
-        </div>
-
-        <div id="paneAnimalFx" class="studio-pane">
-          <div class="param-group-title">守護圖騰與靈光特效</div>
-          <div class="control-row full-chips">
-            <span>守護圖騰</span>
-            <div class="option-chips" id="runeStyleChips">
-              <button type="button" class="chip-btn active" data-rune="mountain">山岳符文</button>
-              <button type="button" class="chip-btn" data-rune="wave">水波符文</button>
-              <button type="button" class="chip-btn" data-rune="star">星辰符文</button>
-              <button type="button" class="chip-btn" data-rune="leaf">葉脈符文</button>
-              <button type="button" class="chip-btn" data-rune="none">無圖騰</button>
-            </div>
-          </div>
-
-          <div class="control-row full-chips">
-            <span>靈光色彩</span>
-            <div class="option-chips" id="spiritGlowSwatches">
-              <button type="button" class="swatch-btn active" data-glow="#5EEAD4" style="background:#5EEAD4;" title="翠玉靈光"></button>
-              <button type="button" class="swatch-btn" data-glow="#FBBF24" style="background:#FBBF24;" title="琥珀金光"></button>
-              <button type="button" class="swatch-btn" data-glow="#7DD3FC" style="background:#7DD3FC;" title="冰川藍光"></button>
-              <button type="button" class="swatch-btn" data-glow="#F9A8D4" style="background:#F9A8D4;" title="櫻花靈光"></button>
-              <button type="button" class="swatch-btn" data-glow="#C4B5FD" style="background:#C4B5FD;" title="星夜紫光"></button>
-            </div>
+          <div class="control-row">
+            <label for="rngAnimalScale">整體大小</label>
+            <input id="rngAnimalScale" type="range" min="0.85" max="1.25" step="0.05" value="1.0" />
+            <span class="slider-val" id="valAnimalScale">100%</span>
           </div>
         </div>
 
@@ -1317,131 +1080,169 @@
       return Number.isFinite(n) ? n : fallback;
     }
 
-    const SKELETON_TYPES = Object.freeze({
-      HUMANOID: "humanoid",
-      QUADRUPED: "quadruped",
-      BIPEDAL_ANIMAL: "bipedalAnimal",
-      AVIAN: "avian",
-      REPTILE: "reptile",
-      AMPHIBIAN: "amphibian",
-      AQUATIC: "aquatic",
-      SPECIAL: "special"
-    });
-
-    const SPECIES_SKELETON_MAP = {
-      blackBear:      SKELETON_TYPES.QUADRUPED,
-      leopardCat:     SKELETON_TYPES.QUADRUPED,
-      cloudedLeopard: SKELETON_TYPES.QUADRUPED,
-      blueMagpie:     SKELETON_TYPES.AVIAN,
-      macaque:        SKELETON_TYPES.QUADRUPED,
-      pangolin:       SKELETON_TYPES.REPTILE,
-      sambarDeer:     SKELETON_TYPES.QUADRUPED,
-      scopsOwl:       SKELETON_TYPES.AVIAN,
-      taipeiFrog:     SKELETON_TYPES.AMPHIBIAN,
-      rabbit:         SKELETON_TYPES.QUADRUPED,
-      turtle:         SKELETON_TYPES.REPTILE,
-      giraffe:        SKELETON_TYPES.QUADRUPED,
-      flamingo:       SKELETON_TYPES.AVIAN,
-      capybara:       SKELETON_TYPES.QUADRUPED,
-      koala:          SKELETON_TYPES.QUADRUPED,
-      panda:          SKELETON_TYPES.QUADRUPED,
-      redPanda:       SKELETON_TYPES.QUADRUPED,
-      sloth:          SKELETON_TYPES.QUADRUPED,
-      sikaDeer:       SKELETON_TYPES.QUADRUPED,
-      salmon:         SKELETON_TYPES.AQUATIC,
-      muntjac:        SKELETON_TYPES.QUADRUPED,
-      dolphin:        SKELETON_TYPES.AQUATIC,
-      seaTurtle:      SKELETON_TYPES.REPTILE,
-      owl:            SKELETON_TYPES.AVIAN,
-      redFox:         SKELETON_TYPES.QUADRUPED
-    };
-
-    const SPECIES_PROFILES = {
+    // 精簡精修的動物插畫輪廓設定（含台灣黑熊、石虎、台灣水鹿、兔子、狗狗、貓咪）
+    const ANIMAL_ILLUSTRATIONS = {
       blackBear: {
         label: "台灣黑熊",
-        skeleton: SKELETON_TYPES.QUADRUPED,
-        subLabel: "四足哺乳類（熊類模板・台灣黑熊）",
+        note: "台灣黑熊：厚實飽滿的身形與圓耳，胸前配有招牌白色 V 字斑紋，可自由換色。",
         fur: "#262428",
-        mat: "fur",
-        body: {
-          headLength: 1.05, headWidth: 1.12, muzzleLength: 1.05,
-          chestWidth: 1.22, chestDepth: 1.24, torsoLength: 0.98,
-          waistWidth: 1.16, pelvisWidth: 1.14,
-          frontLegLength: 0.92, hindLegLength: 0.95,
-          upperLimbThickness: 1.22, lowerLimbThickness: 1.18, pawSize: 1.18,
-          neckLength: 0.92, earLength: 0.95, tailLength: 0.65,
-          eyeOffsetRatio: -0.16, noseScale: 1.0
-        }
+        belly: "#3B373E",
+        muzzle: "#3E3A42",
+        hasChestV: true,
+        hasSpots: false,
+        hasAntlers: false,
+        bodyPath: "M -34 8 C -36 -20 -12 -28 8 -24 C 28 -20 38 -6 36 12 C 34 24 14 28 -10 26 C -26 25 -33 18 -34 8 Z",
+        bellyPath: "M -14 6 C -8 20 14 20 20 6 C 12 12 -6 12 -14 6 Z",
+        chestVPath: "M 12 4 L 20 -6 L 23 -3 L 15 9 L 23 18 L 20 21 L 12 11 Z",
+        spotsPath: "",
+        backLegF: "M 14 14 L 12 36 L 23 36 L 23 16 Z",
+        backLegH: "M -24 14 L -26 36 L -14 36 L -14 16 Z",
+        frontLegF: "M 20 14 L 18 38 L 30 38 L 30 16 Z",
+        frontLegH: "M -18 14 L -21 38 L -8 38 L -8 16 Z",
+        tailPath: "M -34 2 C -42 0 -43 10 -34 11 Z",
+        earBackPath: "M 16 -34 A 7.5 7.5 0 1 1 28 -26 Z",
+        earFrontPath: "M 10 -36 A 8 8 0 1 1 23 -27 Z",
+        headPath: "M 6 -24 C 6 -38 28 -38 36 -26 C 42 -18 40 -8 30 -6 C 20 -5 8 -10 6 -24 Z",
+        antlersPath: "",
+        muzzlePos: { x: 33, y: -14 },
+        nosePos: { x: 38, y: -16 },
+        eyePos: { x: 25, y: -22 }
       },
       leopardCat: {
         label: "石虎",
-        skeleton: SKELETON_TYPES.QUADRUPED,
-        subLabel: "四足哺乳類（貓科初始比例・石虎）",
+        note: "石虎：修長敏捷的貓科身形、尖耳與長尾，毛色溫暖好辨認，可自由換色。",
         fur: "#D99B52",
-        mat: "fur",
-        body: {
-          headLength: 0.96, headWidth: 0.98, muzzleLength: 0.86,
-          chestWidth: 0.96, chestDepth: 0.95, torsoLength: 1.08,
-          waistWidth: 0.88, pelvisWidth: 0.92,
-          frontLegLength: 1.04, hindLegLength: 1.08,
-          upperLimbThickness: 0.90, lowerLimbThickness: 0.86, pawSize: 0.92,
-          neckLength: 0.95, earLength: 1.08, tailLength: 1.18,
-          eyeOffsetRatio: -0.18, noseScale: 0.85
-        }
+        belly: "#FFF8F0",
+        muzzle: "#FFF8F0",
+        hasChestV: false,
+        hasSpots: true,
+        hasAntlers: false,
+        bodyPath: "M -34 6 C -34 -16 -10 -22 10 -20 C 26 -18 34 -6 32 10 C 30 20 12 22 -12 21 C -26 20 -34 14 -34 6 Z",
+        bellyPath: "M -14 6 C -6 18 14 18 22 6 C 12 11 -6 11 -14 6 Z",
+        chestVPath: "",
+        spotsPath: "M -16 -6 A 2.5 2.5 0 1 1 -11 -6 A 2.5 2.5 0 1 1 -16 -6 M -4 -10 A 2.5 2.5 0 1 1 1 -10 A 2.5 2.5 0 1 1 -4 -10 M 8 -6 A 2.5 2.5 0 1 1 13 -6 A 2.5 2.5 0 1 1 8 -6 M -8 3 A 2.2 2.2 0 1 1 -3.6 3 A 2.2 2.2 0 1 1 -8 3",
+        backLegF: "M 15 12 L 16 35 L 24 35 L 23 14 Z",
+        backLegH: "M -24 12 L -27 35 L -18 35 L -16 14 Z",
+        frontLegF: "M 20 12 L 22 36 L 30 36 L 28 14 Z",
+        frontLegH: "M -17 12 L -19 36 L -11 36 L -9 14 Z",
+        tailPath: "M -33 2 C -50 -6 -58 -22 -50 -30 C -45 -34 -40 -28 -44 -21 C -48 -14 -40 -4 -30 6 Z",
+        earBackPath: "M 16 -28 L 22 -42 L 29 -28 Z",
+        earFrontPath: "M 10 -28 L 15 -43 L 23 -28 Z",
+        headPath: "M 8 -22 C 8 -34 26 -35 33 -25 C 38 -18 36 -9 27 -8 C 18 -7 9 -11 8 -22 Z",
+        antlersPath: "",
+        muzzlePos: { x: 31, y: -15 },
+        nosePos: { x: 35, y: -17 },
+        eyePos: { x: 24, y: -22 }
       },
       sambarDeer: {
         label: "台灣水鹿",
-        skeleton: SKELETON_TYPES.QUADRUPED,
-        subLabel: "四足哺乳類（鹿科初始比例・台灣水鹿）",
-        fur: "#7A5438",
-        mat: "fur",
-        body: {
-          headLength: 1.08, headWidth: 0.92, muzzleLength: 1.14,
-          chestWidth: 0.98, chestDepth: 1.02, torsoLength: 1.06,
-          waistWidth: 0.90, pelvisWidth: 0.96,
-          frontLegLength: 1.18, hindLegLength: 1.22,
-          upperLimbThickness: 0.88, lowerLimbThickness: 0.82, pawSize: 0.90,
-          neckLength: 1.24, earLength: 1.22, tailLength: 0.82,
-          eyeOffsetRatio: -0.15, noseScale: 0.95
-        }
+        note: "台灣水鹿：體態高挑、頸部修長，具有鹿科特有的角冠與穩重比例，可自由換色。",
+        fur: "#8C5A32",
+        belly: "#F5E6D3",
+        muzzle: "#F5E6D3",
+        hasChestV: false,
+        hasSpots: false,
+        hasAntlers: true,
+        bodyPath: "M -34 4 C -34 -18 -10 -24 12 -22 C 28 -20 35 -8 33 8 C 30 18 12 20 -12 19 C -26 18 -34 12 -34 4 Z",
+        bellyPath: "M -14 5 C -6 17 14 17 22 5 C 12 10 -6 10 -14 5 Z",
+        chestVPath: "",
+        spotsPath: "",
+        backLegF: "M 16 12 L 17 42 L 24 42 L 23 14 Z",
+        backLegH: "M -24 12 L -26 42 L -18 42 L -16 14 Z",
+        frontLegF: "M 21 12 L 23 43 L 30 43 L 28 14 Z",
+        frontLegH: "M -17 12 L -19 43 L -11 43 L -9 14 Z",
+        tailPath: "M -34 0 L -45 -5 L -42 3 L -33 6 Z",
+        earBackPath: "M 15 -34 L 4 -44 L 11 -28 Z",
+        earFrontPath: "M 19 -34 L 10 -46 L 16 -28 Z",
+        headPath: "M 10 -28 C 10 -40 28 -40 36 -29 C 42 -21 40 -12 30 -11 C 20 -10 11 -16 10 -28 Z",
+        antlersPath: "M 18 -38 L 12 -54 M 15 -46 L 8 -50 M 24 -38 L 22 -55 M 23 -47 L 30 -52",
+        muzzlePos: { x: 35, y: -19 },
+        nosePos: { x: 40, y: -21 },
+        eyePos: { x: 26, y: -27 }
       },
       rabbit: {
         label: "兔子",
-        skeleton: SKELETON_TYPES.QUADRUPED,
-        subLabel: "四足哺乳類（兔類側面輪廓優先・兔子）",
+        note: "兔子：可愛圓潤的頭身、細長雙耳、短巧前肢與蓬鬆短尾，可自由換色。",
         fur: "#C99A6B",
-        mat: "fur",
-        body: {
-          headLength: 1.06, headWidth: 1.0, muzzleLength: 0.86,
-          chestWidth: 0.96, chestDepth: 0.96, torsoLength: 1.04,
-          waistWidth: 0.96, pelvisWidth: 1.08,
-          frontLegLength: 0.84, hindLegLength: 1.12,
-          upperLimbThickness: 0.88, lowerLimbThickness: 0.92, pawSize: 1.02,
-          neckLength: 0.86, earLength: 1.32, tailLength: 0.72,
-          eyeOffsetRatio: -0.14, noseScale: 0.85
-        }
+        belly: "#FFF8F0",
+        muzzle: "#FFF8F0",
+        hasChestV: false,
+        hasSpots: false,
+        hasAntlers: false,
+        bodyPath: "M -30 8 C -32 -14 -10 -22 10 -18 C 24 -15 30 -4 28 12 C 26 22 8 24 -12 22 C -24 21 -30 16 -30 8 Z",
+        bellyPath: "M -10 7 C -4 19 12 19 18 7 C 10 12 -4 12 -10 7 Z",
+        chestVPath: "",
+        spotsPath: "",
+        backLegF: "M 12 14 L 12 32 L 20 32 L 19 15 Z",
+        backLegH: "M -22 12 L -26 32 L -14 32 L -14 14 Z",
+        frontLegF: "M 17 14 L 18 33 L 26 33 L 24 15 Z",
+        frontLegH: "M -15 12 L -18 33 L -8 33 L -7 14 Z",
+        tailPath: "M -30 4 A 6.5 6.5 0 1 0 -30 15 A 6.5 6.5 0 1 0 -30 4 Z",
+        earBackPath: "M 14 -28 C 12 -52 18 -64 23 -62 C 27 -60 25 -42 21 -27 Z",
+        earFrontPath: "M 9 -28 C 6 -54 12 -66 17 -64 C 21 -62 19 -44 16 -27 Z",
+        headPath: "M 7 -20 C 7 -33 24 -34 31 -24 C 36 -17 34 -8 25 -7 C 16 -6 8 -10 7 -20 Z",
+        antlersPath: "",
+        muzzlePos: { x: 29, y: -14 },
+        nosePos: { x: 33, y: -16 },
+        eyePos: { x: 22, y: -21 }
+      },
+      dog: {
+        label: "狗狗",
+        note: "狗狗：親切垂耳、友善吻部與搖擺尾巴，支援各種毛色自由切換。",
+        fur: "#C99A6B",
+        belly: "#FFF8F0",
+        muzzle: "#FFF8F0",
+        hasChestV: false,
+        hasSpots: false,
+        hasAntlers: false,
+        bodyPath: "M -32 6 C -34 -18 -10 -24 10 -20 C 27 -17 35 -5 33 11 C 31 22 12 24 -12 22 C -25 21 -32 15 -32 6 Z",
+        bellyPath: "M -12 6 C -5 18 14 18 21 6 C 12 11 -5 11 -12 6 Z",
+        chestVPath: "",
+        spotsPath: "",
+        backLegF: "M 14 13 L 15 36 L 23 36 L 22 15 Z",
+        backLegH: "M -24 13 L -26 36 L -17 36 L -15 15 Z",
+        frontLegF: "M 19 13 L 21 37 L 29 37 L 27 15 Z",
+        frontLegH: "M -17 13 L -19 37 L -11 37 L -9 15 Z",
+        tailPath: "M -32 2 C -46 -6 -52 -20 -44 -26 C -40 -29 -36 -23 -40 -17 C -43 -11 -37 -3 -29 5 Z",
+        earBackPath: "M 12 -26 C 4 -24 2 -12 7 -8 C 11 -6 14 -14 15 -24 Z",
+        earFrontPath: "M 18 -26 C 10 -23 8 -10 13 -6 C 17 -4 20 -13 21 -24 Z",
+        headPath: "M 7 -22 C 7 -35 26 -35 34 -24 C 41 -17 40 -8 30 -7 C 19 -6 8 -11 7 -22 Z",
+        antlersPath: "",
+        muzzlePos: { x: 32, y: -14 },
+        nosePos: { x: 37, y: -16 },
+        eyePos: { x: 24, y: -22 }
+      },
+      cat: {
+        label: "貓咪",
+        note: "貓咪：輕盈立耳、圓亮雙眼與高翹尾巴，支援各種毛色自由切換。",
+        fur: "#F28C38",
+        belly: "#FFF8F0",
+        muzzle: "#FFF8F0",
+        hasChestV: false,
+        hasSpots: false,
+        hasAntlers: false,
+        bodyPath: "M -31 7 C -32 -15 -10 -21 9 -19 C 24 -17 31 -6 29 10 C 27 20 10 22 -11 20 C -24 19 -31 14 -31 7 Z",
+        bellyPath: "M -12 6 C -5 17 12 17 19 6 C 11 11 -5 11 -12 6 Z",
+        chestVPath: "",
+        spotsPath: "",
+        backLegF: "M 13 12 L 14 34 L 21 34 L 20 14 Z",
+        backLegH: "M -22 12 L -24 34 L -16 34 L -15 14 Z",
+        frontLegF: "M 18 12 L 19 35 L 26 35 L 25 14 Z",
+        frontLegH: "M -15 12 L -17 35 L -10 35 L -9 14 Z",
+        tailPath: "M -30 4 C -46 -2 -52 -24 -44 -36 C -40 -42 -34 -37 -38 -30 C -43 -21 -38 -6 -28 2 Z",
+        earBackPath: "M 14 -27 L 20 -41 L 27 -27 Z",
+        earFrontPath: "M 9 -27 L 14 -42 L 21 -27 Z",
+        headPath: "M 8 -22 C 8 -33 24 -34 31 -24 C 36 -18 34 -9 25 -8 C 17 -7 9 -11 8 -22 Z",
+        antlersPath: "",
+        muzzlePos: { x: 29, y: -14 },
+        nosePos: { x: 33, y: -16 },
+        eyePos: { x: 22, y: -21 }
       }
     };
 
-    function getSpeciesProfile(speciesKey) {
-      if (SPECIES_PROFILES[speciesKey]) return SPECIES_PROFILES[speciesKey];
-      const skel = SPECIES_SKELETON_MAP[speciesKey] || SKELETON_TYPES.QUADRUPED;
-      return {
-        label: speciesKey,
-        skeleton: skel,
-        subLabel: `骨架類型：${skel}（基礎比例・專屬建模器規劃中）`,
-        fur: "#262428",
-        mat: "fur",
-        body: { ...SPECIES_PROFILES.blackBear.body }
-      };
+    function getAnimalIllustration(speciesKey) {
+      return ANIMAL_ILLUSTRATIONS[speciesKey] || ANIMAL_ILLUSTRATIONS.blackBear;
     }
-
-    const MATERIAL_PATTERN_MAP = {
-      fur: "url(#texFurPattern)",
-      shell: "url(#texShellPattern)",
-      feather: "url(#texFeatherPattern)",
-      smooth: "url(#texSmoothPattern)"
-    };
 
     const MODE_LABELS = {
       male: "♂ 男生探索者",
@@ -1478,7 +1279,7 @@
         specialEffects: { runeStyle: "mountain", spiritGlow: "#5EEAD4" }
       },
       body: {
-        skeletonType: SKELETON_TYPES.HUMANOID,
+        skeletonType: "humanoid",
         humanoid: {
           height: 1.0,
           shoulderWidth: 1.0,
@@ -1487,12 +1288,12 @@
           muscleLevel: 20
         },
         animal: {
-          ...SPECIES_PROFILES.blackBear.body,
+          scale: 1.0,
           surfaceType: "fur"
         },
         proportions: {
-          headScale: 1.05,
-          bodyThickness: 1.24
+          headScale: 1.0,
+          bodyThickness: 1.0
         }
       },
       expression: {
@@ -1524,9 +1325,13 @@
 
     function resolveSkeletonType(characterType, species) {
       if (characterType === "animal") {
-        return SPECIES_SKELETON_MAP[species] || SKELETON_TYPES.QUADRUPED;
+        if (species === "sambarDeer") return "deer";
+        if (species === "rabbit") return "rabbit";
+        if (species === "dog") return "dog";
+        if (species === "cat") return "cat";
+        return "quadruped";
       }
-      return SKELETON_TYPES.HUMANOID;
+      return "humanoid";
     }
 
     function migrateCharacterData(oldData) {
@@ -1559,7 +1364,8 @@
         || srcApp.characterMode
         || oldData.characterMode
         || (srcIdentity.gender === "female" || srcApp.gender === "female" || oldData.gender === "female" ? "female" : "male");
-      const species = srcIdentity.species || srcApp.species || oldData.species || base.identity.species;
+      const rawSpecies = srcIdentity.species || srcApp.species || oldData.species || "blackBear";
+      const species = ANIMAL_ILLUSTRATIONS[rawSpecies] ? rawSpecies : "blackBear";
       const gender = srcIdentity.gender || srcApp.gender || oldData.gender || (inferredMode === "female" ? "female" : "male");
 
       base.identity = {
@@ -1570,12 +1376,6 @@
         characterType: inferredMode,
         gender
       };
-
-      const surfaceType = srcApp.materials?.surfaceType
-        ?? srcBody.animal?.surfaceType
-        ?? srcApp.materialType
-        ?? oldData.materialType
-        ?? base.appearance.materials.surfaceType;
 
       base.appearance = {
         ...base.appearance,
@@ -1599,51 +1399,24 @@
         fur: {
           ...base.appearance.fur,
           ...(srcApp.fur || {}),
-          color: srcApp.fur?.color ?? srcApp.furColor ?? oldData.furColor ?? base.appearance.fur.color,
+          color: srcApp.fur?.color ?? srcApp.furColor ?? oldData.furColor ?? getAnimalIllustration(species).fur,
           traitOverride: srcApp.fur?.traitOverride ?? srcApp.traitOverride ?? oldData.traitOverride ?? base.appearance.fur.traitOverride
         },
         markings: { ...base.appearance.markings, ...(srcApp.markings || {}), specialMark: srcApp.markings?.specialMark ?? srcApp.specialMark ?? oldData.specialMark ?? base.appearance.markings.specialMark },
         colors: { ...(srcApp.colors || {}) },
-        materials: { ...base.appearance.materials, ...(srcApp.materials || {}), surfaceType },
-        specialEffects: {
-          ...base.appearance.specialEffects,
-          ...(srcApp.specialEffects || {}),
-          runeStyle: srcApp.specialEffects?.runeStyle ?? srcApp.runeStyle ?? oldData.runeStyle ?? base.appearance.specialEffects.runeStyle,
-          spiritGlow: srcApp.specialEffects?.spiritGlow ?? srcApp.spiritGlow ?? oldData.spiritGlow ?? base.appearance.specialEffects.spiritGlow
-        }
+        materials: { ...base.appearance.materials, ...(srcApp.materials || {}) },
+        specialEffects: { ...base.appearance.specialEffects, ...(srcApp.specialEffects || {}) }
       };
 
-      const height = toFiniteNumber(srcBody.humanoid?.height ?? srcBody.height ?? oldData.height, base.body.humanoid.height);
-      const shoulderWidth = toFiniteNumber(srcBody.humanoid?.shoulderWidth ?? srcBody.shoulderWidth ?? oldData.shoulderWidth, base.body.humanoid.shoulderWidth);
-      const armLength = toFiniteNumber(srcBody.humanoid?.armLength ?? srcBody.armLength ?? oldData.armLength, base.body.humanoid.armLength);
-      const legLength = toFiniteNumber(srcBody.humanoid?.legLength ?? srcBody.legLength ?? oldData.legLength, base.body.humanoid.legLength);
-      const muscleLevel = toFiniteNumber(srcBody.humanoid?.muscleLevel ?? srcBody.muscleLevel ?? oldData.muscleLevel, base.body.humanoid.muscleLevel);
-
-      const legacyHead = toFiniteNumber(srcBody.proportions?.headScale ?? srcBody.headScale ?? srcBody.headRatio ?? oldData.headRatio, base.body.animal.headLength);
-      const legacyThick = toFiniteNumber(srcBody.proportions?.bodyThickness ?? srcBody.bodyThickness ?? srcBody.bodyBuild ?? oldData.bodyBuild, base.body.animal.chestDepth);
-      const legacyLimb = toFiniteNumber(srcBody.limbLength ?? oldData.limbLength, base.body.animal.frontLegLength);
-
-      const headLength = toFiniteNumber(srcBody.animal?.headLength, legacyHead);
-      const headWidth = toFiniteNumber(srcBody.animal?.headWidth, base.body.animal.headWidth);
-      const muzzleLength = toFiniteNumber(srcBody.animal?.muzzleLength, base.body.animal.muzzleLength);
-      const chestWidth = toFiniteNumber(srcBody.animal?.chestWidth, legacyThick);
-      const chestDepth = toFiniteNumber(srcBody.animal?.chestDepth, legacyThick);
-      const torsoLength = toFiniteNumber(srcBody.animal?.torsoLength ?? srcBody.torsoLength ?? oldData.torsoLength, base.body.animal.torsoLength);
-      const waistWidth = toFiniteNumber(srcBody.animal?.waistWidth, legacyThick);
-      const pelvisWidth = toFiniteNumber(srcBody.animal?.pelvisWidth, legacyThick);
-      const frontLegLength = toFiniteNumber(srcBody.animal?.frontLegLength, legacyLimb);
-      const hindLegLength = toFiniteNumber(srcBody.animal?.hindLegLength, legacyLimb);
-      const upperLimbThickness = toFiniteNumber(srcBody.animal?.upperLimbThickness, base.body.animal.upperLimbThickness);
-      const lowerLimbThickness = toFiniteNumber(srcBody.animal?.lowerLimbThickness, base.body.animal.lowerLimbThickness);
-      const pawSize = toFiniteNumber(srcBody.animal?.pawSize, base.body.animal.pawSize);
-      const neckLength = toFiniteNumber(srcBody.animal?.neckLength, base.body.animal.neckLength);
-      const earLength = toFiniteNumber(srcBody.animal?.earLength ?? srcBody.animal?.earScale ?? srcBody.earScale ?? oldData.earScale, base.body.animal.earLength);
-      const tailLength = toFiniteNumber(srcBody.animal?.tailLength ?? srcBody.animal?.tailScale ?? srcBody.tailScale ?? oldData.tailScale, base.body.animal.tailLength);
-      const eyeOffsetRatio = toFiniteNumber(srcBody.animal?.eyeOffsetRatio, base.body.animal.eyeOffsetRatio);
-      const noseScale = toFiniteNumber(srcBody.animal?.noseScale, base.body.animal.noseScale);
+      const height = toFiniteNumber(srcBody.humanoid?.height ?? srcBody.height ?? oldData.height, 1.0);
+      const shoulderWidth = toFiniteNumber(srcBody.humanoid?.shoulderWidth ?? srcBody.shoulderWidth ?? oldData.shoulderWidth, 1.0);
+      const armLength = toFiniteNumber(srcBody.humanoid?.armLength ?? srcBody.armLength ?? oldData.armLength, 1.0);
+      const legLength = toFiniteNumber(srcBody.humanoid?.legLength ?? srcBody.legLength ?? oldData.legLength, 1.0);
+      const muscleLevel = toFiniteNumber(srcBody.humanoid?.muscleLevel ?? srcBody.muscleLevel ?? oldData.muscleLevel, 20);
+      const animalScale = toFiniteNumber(srcBody.animal?.scale ?? srcBody.proportions?.headScale, 1.0);
 
       base.body = {
-        skeletonType: srcBody.skeletonType || resolveSkeletonType(inferredMode, species),
+        skeletonType: resolveSkeletonType(inferredMode, species),
         humanoid: {
           ...base.body.humanoid,
           ...(srcBody.humanoid || {}),
@@ -1656,31 +1429,11 @@
         animal: {
           ...base.body.animal,
           ...(srcBody.animal || {}),
-          headLength,
-          headWidth,
-          muzzleLength,
-          chestWidth,
-          chestDepth,
-          torsoLength,
-          waistWidth,
-          pelvisWidth,
-          frontLegLength,
-          hindLegLength,
-          upperLimbThickness,
-          lowerLimbThickness,
-          pawSize,
-          neckLength,
-          earLength,
-          tailLength,
-          eyeOffsetRatio,
-          noseScale,
-          surfaceType
+          scale: animalScale
         },
         proportions: {
-          ...base.body.proportions,
-          ...(srcBody.proportions || {}),
-          headScale: headLength,
-          bodyThickness: chestDepth
+          headScale: animalScale,
+          bodyThickness: animalScale
         }
       };
 
@@ -1694,7 +1447,10 @@
         current: srcExpr.current || base.expression.current
       };
 
-      const poseVal = srcAnim.current ?? srcBody.pose ?? oldData.pose ?? base.animation.current;
+      const rawPose = srcAnim.current ?? srcBody.pose ?? oldData.pose ?? "stand";
+      const validAnimalPoses = new Set(["stand", "crouch", "jump"]);
+      const poseVal = inferredMode === "animal" && !validAnimalPoses.has(rawPose) ? "stand" : rawPose;
+
       base.animation = {
         ...base.animation,
         ...srcAnim,
@@ -1711,12 +1467,12 @@
         appearanceOverrides: { ...(srcEquip.appearanceOverrides || {}) }
       };
 
-      const viewVal = srcCam.view ?? srcApp.viewAngle ?? oldData.viewAngle ?? base.camera.view;
+      const viewVal = srcCam.view ?? srcApp.viewAngle ?? oldData.viewAngle ?? "front";
       base.camera = {
         ...base.camera,
         ...srcCam,
         view: viewVal,
-        zoom: srcCam.zoom || base.camera.zoom
+        zoom: srcCam.zoom || (inferredMode === "animal" ? "full" : "bust")
       };
 
       const nowIso = new Date().toISOString();
@@ -1763,10 +1519,7 @@
           fur: { ...state.appearance.fur },
           markings: { ...state.appearance.markings },
           colors: { ...state.appearance.colors },
-          materials: {
-            ...state.appearance.materials,
-            surfaceType: state.body.animal.surfaceType
-          },
+          materials: { ...state.appearance.materials },
           specialEffects: { ...state.appearance.specialEffects }
         },
         body: {
@@ -1775,8 +1528,8 @@
           humanoid: { ...state.body.humanoid },
           animal: { ...state.body.animal },
           proportions: {
-            headScale: state.body.animal.headLength,
-            bodyThickness: state.body.animal.chestDepth
+            headScale: state.body.animal.scale,
+            bodyThickness: state.body.animal.scale
           }
         },
         expression: {
@@ -1804,501 +1557,6 @@
           updatedAt: nowIso
         }
       };
-    }
-
-    function jointPoint(x1, y1, length, angleDeg) {
-      const rad = (angleDeg * Math.PI) / 180;
-      return {
-        x: x1 + length * Math.cos(rad),
-        y: y1 + length * Math.sin(rad)
-      };
-    }
-
-    function buildLimbSegmentPath(pStart, pEnd, rStart, rEnd) {
-      const dx = pEnd.x - pStart.x;
-      const dy = pEnd.y - pStart.y;
-      const len = Math.hypot(dx, dy) || 1;
-      const nx = -dy / len;
-      const ny = dx / len;
-
-      const sL = { x: pStart.x + nx * rStart, y: pStart.y + ny * rStart };
-      const sR = { x: pStart.x - nx * rStart, y: pStart.y - ny * rStart };
-      const eL = { x: pEnd.x + nx * rEnd, y: pEnd.y + ny * rEnd };
-      const eR = { x: pEnd.x - nx * rEnd, y: pEnd.y - ny * rEnd };
-
-      return [
-        `M ${sL.x.toFixed(1)} ${sL.y.toFixed(1)}`,
-        `L ${eL.x.toFixed(1)} ${eL.y.toFixed(1)}`,
-        `A ${rEnd.toFixed(1)} ${rEnd.toFixed(1)} 0 0 1 ${eR.x.toFixed(1)} ${eR.y.toFixed(1)}`,
-        `L ${sR.x.toFixed(1)} ${sR.y.toFixed(1)}`,
-        `A ${rStart.toFixed(1)} ${rStart.toFixed(1)} 0 0 1 ${sL.x.toFixed(1)} ${sL.y.toFixed(1)} Z`
-      ].join(" ");
-    }
-
-    function buildBearPawPath(pWrist, pawRadius, dirX) {
-      const cx = pWrist.x + dirX * pawRadius * 0.45;
-      const cy = pWrist.y + pawRadius * 0.42;
-      const rx = pawRadius * 1.25;
-      const ry = pawRadius * 0.65;
-      return [
-        `M ${(cx - rx).toFixed(1)} ${cy.toFixed(1)}`,
-        `C ${(cx - rx).toFixed(1)} ${(cy - ry * 1.2).toFixed(1)}, ${(cx + rx).toFixed(1)} ${(cy - ry * 1.2).toFixed(1)}, ${(cx + rx).toFixed(1)} ${cy.toFixed(1)}`,
-        `C ${(cx + rx).toFixed(1)} ${(cy + ry * 0.95).toFixed(1)}, ${(cx - rx).toFixed(1)} ${(cy + ry * 0.95).toFixed(1)}, ${(cx - rx).toFixed(1)} ${cy.toFixed(1)} Z`
-      ].join(" ");
-    }
-
-    function buildEllipseBezierPath(cx, cy, rx, ry) {
-      const kx = rx * 0.552;
-      const ky = ry * 0.552;
-      return [
-        `M ${(cx - rx).toFixed(1)} ${cy.toFixed(1)}`,
-        `C ${(cx - rx).toFixed(1)} ${(cy - ky).toFixed(1)}, ${(cx - kx).toFixed(1)} ${(cy - ry).toFixed(1)}, ${cx.toFixed(1)} ${(cy - ry).toFixed(1)}`,
-        `C ${(cx + kx).toFixed(1)} ${(cy - ry).toFixed(1)}, ${(cx + rx).toFixed(1)} ${(cy - ky).toFixed(1)}, ${(cx + rx).toFixed(1)} ${cy.toFixed(1)}`,
-        `C ${(cx + rx).toFixed(1)} ${(cy + ky).toFixed(1)}, ${(cx + kx).toFixed(1)} ${(cy + ry).toFixed(1)}, ${cx.toFixed(1)} ${(cy + ry).toFixed(1)}`,
-        `C ${(cx - kx).toFixed(1)} ${(cy + ry).toFixed(1)}, ${(cx - rx).toFixed(1)} ${(cy + ky).toFixed(1)}, ${(cx - rx).toFixed(1)} ${cy.toFixed(1)} Z`
-      ].join(" ");
-    }
-
-    function buildRabbitEarPath(baseX, baseY, earLen, earWidth, tiltDeg) {
-      const rad = (tiltDeg * Math.PI) / 180;
-      const cos = Math.cos(rad);
-      const sin = Math.sin(rad);
-      const rot = (lx, ly) => ({
-        x: baseX + lx * cos - ly * sin,
-        y: baseY + lx * sin + ly * cos
-      });
-
-      const wBase = earWidth * 0.48;
-      const wMid = earWidth * 0.54;
-      const wTip = earWidth * 0.22;
-      const hMid = earLen * 0.52;
-      const hTip = earLen;
-
-      const p0L = rot(-wBase, 0);
-      const c1L = rot(-wMid, -hMid * 0.6);
-      const c2L = rot(-wTip, -hTip * 0.82);
-      const pTip = rot(0, -hTip);
-      const c2R = rot(wTip, -hTip * 0.82);
-      const c1R = rot(wMid, -hMid * 0.6);
-      const p0R = rot(wBase, 0);
-
-      return [
-        `M ${p0L.x.toFixed(1)} ${p0L.y.toFixed(1)}`,
-        `C ${c1L.x.toFixed(1)} ${c1L.y.toFixed(1)}, ${c2L.x.toFixed(1)} ${c2L.y.toFixed(1)}, ${pTip.x.toFixed(1)} ${pTip.y.toFixed(1)}`,
-        `C ${c2R.x.toFixed(1)} ${c2R.y.toFixed(1)}, ${c1R.x.toFixed(1)} ${c1R.y.toFixed(1)}, ${p0R.x.toFixed(1)} ${p0R.y.toFixed(1)} Z`
-      ].join(" ");
-    }
-
-    // 【兔子側面輪廓優先建構器】先確立頭、軀幹、骨盆相對位置，再接前後肢關節，最後加耳、眼、尾
-    function computeRabbitAnatomy(anim, poseKey, viewAngle) {
-      const L = 84 * toFiniteNumber(anim.torsoLength, 1.04);
-      const chestDepth = toFiniteNumber(anim.chestDepth, 0.96);
-      const H = 56 * chestDepth;
-      const waistW = toFiniteNumber(anim.waistWidth, 0.96);
-      const pelvisW = toFiniteNumber(anim.pelvisWidth, 1.08);
-
-      const frontLegLen = 19 * toFiniteNumber(anim.frontLegLength, 0.84);
-      const hindLegLen = 25 * toFiniteNumber(anim.hindLegLength, 1.12);
-      const upperFrontThick = 5.2 * toFiniteNumber(anim.upperLimbThickness, 0.88);
-      const lowerFrontThick = 3.8 * toFiniteNumber(anim.lowerLimbThickness, 0.92);
-      const upperHindThick = 9.5 * toFiniteNumber(anim.upperLimbThickness, 0.88);
-      const lowerHindThick = 5.6 * toFiniteNumber(anim.lowerLimbThickness, 0.92);
-      const pawR = 5.6 * toFiniteNumber(anim.pawSize, 1.02);
-
-      const neckLen = 14 * toFiniteNumber(anim.neckLength, 0.86);
-      const headLen = 24 * toFiniteNumber(anim.headLength, 1.06);
-      const headW = 17.5 * toFiniteNumber(anim.headWidth, 1.0);
-      const muzzleLen = 9.5 * toFiniteNumber(anim.muzzleLength, 0.86);
-      const earLen = 23 * toFiniteNumber(anim.earLength, 1.32);
-      const earW = 7.6 * toFiniteNumber(anim.headWidth, 1.0);
-      const tailLen = 9 * toFiniteNumber(anim.tailLength, 0.72);
-      const eyeOffsetRatio = toFiniteNumber(anim.eyeOffsetRatio, -0.14);
-      const noseScale = toFiniteNumber(anim.noseScale, 0.85);
-
-      // 優先以側面輪廓為基準（朝右 +x；背面視角則轉向左 -x，不直接把正面五官鏡像）
-      const isBack = viewAngle === "back";
-      const dirX = isBack ? -1.0 : 1.0;
-
-      // 1. 確立頭部、軀幹、骨盆的相對位置
-      let cgOffsetY = 0;
-      let fShAng = 86;
-      let fElAng = 94;
-      let hHipAng = 112;
-      let hKneeAng = 66;
-
-      if (poseKey === "crouch") {
-        cgOffsetY = 9;
-        fShAng = 104;
-        fElAng = 72;
-        hHipAng = 68;
-        hKneeAng = 112;
-      } else if (poseKey === "sit") {
-        cgOffsetY = 5;
-        fShAng = 90;
-        fElAng = 90;
-        hHipAng = 122;
-        hKneeAng = 52;
-      } else if (poseKey === "jump") {
-        cgOffsetY = -10;
-        fShAng = 56;
-        fElAng = 74;
-        hHipAng = 120;
-        hKneeAng = 84;
-      } else if (poseKey === "stride") {
-        cgOffsetY = -2;
-        fShAng = 66;
-        fElAng = 86;
-        hHipAng = 116;
-        hKneeAng = 88;
-      } else if (poseKey === "wave") {
-        cgOffsetY = -1;
-        fShAng = -40;
-        fElAng = -56;
-      }
-
-      const pelvisCenter = { x: -dirX * (L * 0.28), y: -H * 0.04 + cgOffsetY };
-      const waistCenter = { x: 0, y: H * 0.02 + cgOffsetY };
-      const chestCenter = { x: dirX * (L * 0.24), y: -H * 0.06 + cgOffsetY };
-
-      const shoulder = { x: chestCenter.x - dirX * 2, y: chestCenter.y - H * 0.16 };
-      const hip = { x: pelvisCenter.x + dirX * 2, y: pelvisCenter.y - H * 0.06 };
-      const neckJoint = { x: shoulder.x + dirX * 4, y: shoulder.y - H * 0.24 };
-
-      const headLiftY = poseKey === "crouch" ? -4 : (poseKey === "sit" ? -4 : 0);
-      const headCenter = {
-        x: neckJoint.x + dirX * (neckLen * 0.55),
-        y: neckJoint.y - neckLen * 0.58 + headLiftY
-      };
-
-      // 單一連續的兔子側面軀幹輪廓（前胸 -> 背線 -> 隆起臀部 -> 後腿根部 -> 腹部）
-      const pRx = L * 0.25 * pelvisW;
-      const pRy = H * 0.36 * pelvisW;
-      const abRy = H * 0.32 * waistW;
-      const cRy = H * 0.34 * chestDepth;
-
-      const frontChestX = chestCenter.x + dirX * (L * 0.20);
-      const frontChestY = chestCenter.y + cRy * 0.15;
-      const topChestX = chestCenter.x - dirX * (L * 0.04);
-      const topChestY = chestCenter.y - cRy * 0.95;
-      const topBackX = waistCenter.x - dirX * (L * 0.08);
-      const topBackY = waistCenter.y - abRy * 1.02;
-      const rumpPeakX = pelvisCenter.x - dirX * (pRx * 0.72);
-      const rumpPeakY = pelvisCenter.y - pRy * 0.92;
-      const rearHipEdgeX = pelvisCenter.x - dirX * (pRx * 0.95);
-      const rearHipEdgeY = pelvisCenter.y + pRy * 0.35;
-      const botBellyMidX = waistCenter.x + dirX * (L * 0.02);
-      const botBellyMidY = waistCenter.y + abRy * 0.95;
-      const botChestX = chestCenter.x + dirX * (L * 0.14);
-      const botChestY = chestCenter.y + cRy * 0.92;
-
-      const rabbitSideBodyPath = [
-        `M ${frontChestX.toFixed(1)} ${frontChestY.toFixed(1)}`,
-        `C ${(frontChestX + dirX * 2).toFixed(1)} ${(topChestY + 4).toFixed(1)}, ${(topChestX + dirX * 8).toFixed(1)} ${topChestY.toFixed(1)}, ${topBackX.toFixed(1)} ${topBackY.toFixed(1)}`,
-        `C ${(topBackX - dirX * 14).toFixed(1)} ${(topBackY - 3).toFixed(1)}, ${(rumpPeakX + dirX * 8).toFixed(1)} ${(rumpPeakY - 4).toFixed(1)}, ${rumpPeakX.toFixed(1)} ${rumpPeakY.toFixed(1)}`,
-        `C ${(rumpPeakX - dirX * 10).toFixed(1)} ${(rumpPeakY + 6).toFixed(1)}, ${(rearHipEdgeX - dirX * 2).toFixed(1)} ${(rearHipEdgeY - 8).toFixed(1)}, ${rearHipEdgeX.toFixed(1)} ${rearHipEdgeY.toFixed(1)}`,
-        `C ${(rearHipEdgeX + dirX * 2).toFixed(1)} ${(botBellyMidY + 5).toFixed(1)}, ${(botBellyMidX - dirX * 12).toFixed(1)} ${(botBellyMidY + 4).toFixed(1)}, ${botBellyMidX.toFixed(1)} ${botBellyMidY.toFixed(1)}`,
-        `C ${(botBellyMidX + dirX * 14).toFixed(1)} ${(botBellyMidY - 2).toFixed(1)}, ${(botChestX - dirX * 4).toFixed(1)} ${(botChestY + 2).toFixed(1)}, ${botChestX.toFixed(1)} ${botChestY.toFixed(1)}`,
-        `C ${(botChestX + dirX * 6).toFixed(1)} ${(frontChestY + 8).toFixed(1)}, ${(frontChestX + dirX * 2).toFixed(1)} ${(frontChestY + 3).toFixed(1)}, ${frontChestX.toFixed(1)} ${frontChestY.toFixed(1)} Z`
-      ].join(" ");
-
-      // 2. 前肢與後肢關節連接（肩 -> 肘 -> 腕；髖 -> 膝 -> 踝）
-      const frontShoulder = { x: shoulder.x + dirX * 2, y: shoulder.y + 8 };
-      const frontElbow = jointPoint(frontShoulder.x, frontShoulder.y, frontLegLen * 0.54, fShAng);
-      const frontWrist = jointPoint(frontElbow.x, frontElbow.y, frontLegLen * 0.48, fElAng);
-
-      const hindHip = { x: hip.x - dirX * 3, y: hip.y + 4 };
-      const hindKnee = jointPoint(hindHip.x, hindHip.y, hindLegLen * 0.54, hHipAng);
-      const hindAnkle = jointPoint(hindKnee.x, hindKnee.y, hindLegLen * 0.48, hKneeAng);
-
-      // 3. 頭部、吻部、耳朵、眼睛、尾巴
-      const hRx = headLen * 0.52;
-      const hRy = headW * 0.82;
-      const headPath = buildEllipseBezierPath(headCenter.x, headCenter.y, hRx, hRy);
-
-      const mCenterX = headCenter.x + dirX * (hRx * 0.58 + muzzleLen * 0.14);
-      const mCenterY = headCenter.y + hRy * 0.24;
-      const muzzlePath = buildEllipseBezierPath(mCenterX, mCenterY, muzzleLen * 0.58, headW * 0.36);
-
-      const neckPath = buildLimbSegmentPath(neckJoint, headCenter, upperFrontThick * 1.05, headW * 0.48);
-
-      const earBaseX = headCenter.x - dirX * (hRx * 0.16);
-      const earBaseY = headCenter.y - hRy * 0.80;
-      const earFrontPath = buildRabbitEarPath(earBaseX, earBaseY, earLen, earW, -dirX * 14);
-      const earBackPath = buildRabbitEarPath(earBaseX - dirX * 4, earBaseY - 1, earLen * 0.94, earW * 0.90, -dirX * 24);
-
-      const tailBase = { x: rearHipEdgeX + dirX * 2, y: pelvisCenter.y - pRy * 0.22 };
-      const tailPath = buildEllipseBezierPath(
-        tailBase.x - dirX * (tailLen * 0.45),
-        tailBase.y - tailLen * 0.15,
-        tailLen * 0.58,
-        tailLen * 0.52
-      );
-
-      const jointNodes = [
-        { label: "頭", x: headCenter.x, y: headCenter.y },
-        { label: "頸", x: neckJoint.x, y: neckJoint.y },
-        { label: "胸", x: chestCenter.x, y: chestCenter.y },
-        { label: "腰", x: waistCenter.x, y: waistCenter.y },
-        { label: "骨", x: pelvisCenter.x, y: pelvisCenter.y },
-        { label: "前肩", x: frontShoulder.x, y: frontShoulder.y },
-        { label: "前肘", x: frontElbow.x, y: frontElbow.y },
-        { label: "前腕", x: frontWrist.x, y: frontWrist.y },
-        { label: "後髖", x: hindHip.x, y: hindHip.y },
-        { label: "後膝", x: hindKnee.x, y: hindKnee.y },
-        { label: "後踝", x: hindAnkle.x, y: hindAnkle.y },
-        { label: "尾", x: tailBase.x, y: tailBase.y }
-      ];
-
-      return {
-        bodyContourPath: rabbitSideBodyPath,
-        chestPath: "",
-        abdomenPath: rabbitSideBodyPath,
-        pelvisPath: "",
-        neckPath,
-        tailPath,
-        headPath,
-        muzzlePath,
-        chestVPath: "",
-        earPath: earFrontPath,
-        earBackPath,
-        backFrontUpper: buildLimbSegmentPath({ x: frontShoulder.x - dirX * 3.5, y: frontShoulder.y }, { x: frontElbow.x - dirX * 3.5, y: frontElbow.y }, upperFrontThick * 0.92, lowerFrontThick * 0.92),
-        backFrontLower: buildLimbSegmentPath({ x: frontElbow.x - dirX * 3.5, y: frontElbow.y }, { x: frontWrist.x - dirX * 3.5, y: frontWrist.y }, lowerFrontThick * 0.92, lowerFrontThick * 0.85),
-        backHindUpper: buildLimbSegmentPath({ x: hindHip.x - dirX * 3.5, y: hindHip.y }, { x: hindKnee.x - dirX * 3.5, y: hindKnee.y }, upperHindThick * 0.94, lowerHindThick * 0.92),
-        backHindLower: buildLimbSegmentPath({ x: hindKnee.x - dirX * 3.5, y: hindKnee.y }, { x: hindAnkle.x - dirX * 3.5, y: hindAnkle.y }, lowerHindThick * 0.92, lowerHindThick * 0.85),
-        frontFrontUpper: buildLimbSegmentPath(frontShoulder, frontElbow, upperFrontThick, lowerFrontThick),
-        frontFrontLower: buildLimbSegmentPath(frontElbow, frontWrist, lowerFrontThick, lowerFrontThick * 0.88),
-        frontHindUpper: buildLimbSegmentPath(hindHip, hindKnee, upperHindThick, lowerHindThick),
-        frontHindLower: buildLimbSegmentPath(hindKnee, hindAnkle, lowerHindThick, lowerHindThick * 0.9),
-        pawFrontR: buildBearPawPath(frontWrist, pawR, dirX),
-        pawHindR: buildBearPawPath(hindAnkle, pawR * 1.18, dirX),
-        pawRimLight: `M ${(hindAnkle.x + dirX * pawR * 1.3).toFixed(1)} ${(hindAnkle.y + pawR * 0.2).toFixed(1)} L ${(hindAnkle.x + dirX * pawR * 1.3).toFixed(1)} ${(hindAnkle.y + pawR * 0.72).toFixed(1)}`,
-        nosePos: {
-          x: mCenterX + dirX * (muzzleLen * 0.45),
-          y: mCenterY - headW * 0.08
-        },
-        noseRx: 3.5 * noseScale,
-        noseRy: 2.5 * noseScale,
-        eyePos: {
-          x: headCenter.x + dirX * (hRx * 0.34),
-          y: headCenter.y + hRy * eyeOffsetRatio
-        },
-        runePos: { x: headCenter.x, y: headCenter.y - hRy * 0.50 },
-        abdomenAoPath: `M ${(botBellyMidX - L * 0.16).toFixed(1)} ${(botBellyMidY - 2).toFixed(1)} Q ${botBellyMidX.toFixed(1)} ${(botBellyMidY + 7).toFixed(1)}, ${(botBellyMidX + L * 0.16).toFixed(1)} ${(botBellyMidY - 2).toFixed(1)} Z`,
-        jointNodes
-      };
-    }
-
-    function computeQuadrupedAnatomy(anim, poseKey, viewAngle) {
-      const L = 82 * toFiniteNumber(anim.torsoLength, 0.98);
-      const chestDepth = toFiniteNumber(anim.chestDepth, 1.24);
-      const H = 58 * chestDepth;
-      const chestW = toFiniteNumber(anim.chestWidth, 1.22);
-      const waistW = toFiniteNumber(anim.waistWidth, 1.16);
-      const pelvisW = toFiniteNumber(anim.pelvisWidth, 1.14);
-
-      const frontLegLen = 22 * toFiniteNumber(anim.frontLegLength, 0.92);
-      const hindLegLen = 23 * toFiniteNumber(anim.hindLegLength, 0.95);
-      const upperThick = 8.8 * toFiniteNumber(anim.upperLimbThickness, 1.22);
-      const lowerThick = 6.5 * toFiniteNumber(anim.lowerLimbThickness, 1.18);
-      const pawR = 7.0 * toFiniteNumber(anim.pawSize, 1.18);
-
-      const neckLen = 17 * toFiniteNumber(anim.neckLength, 0.92);
-      const headLen = 24 * toFiniteNumber(anim.headLength, 1.05);
-      const headW = 18.5 * toFiniteNumber(anim.headWidth, 1.12);
-      const muzzleLen = 11 * toFiniteNumber(anim.muzzleLength, 1.05);
-      const earLen = 9.5 * toFiniteNumber(anim.earLength, 0.95);
-      const tailLen = 13 * toFiniteNumber(anim.tailLength, 0.65);
-      const eyeOffsetRatio = toFiniteNumber(anim.eyeOffsetRatio, -0.16);
-      const noseScale = toFiniteNumber(anim.noseScale, 1.0);
-
-      const isProfileLike = viewAngle === "side" || viewAngle === "threeQuarter";
-      const dirX = viewAngle === "back" ? -1.0 : 1.0;
-      const spreadSpan = viewAngle === "side" ? 1.0 : (viewAngle === "threeQuarter" ? 0.78 : 0.34);
-
-      let cgOffsetY = 0;
-      let fUpperAng = 88;
-      let fLowerAng = 92;
-      let hUpperAng = 90;
-      let hLowerAng = 88;
-
-      if (poseKey === "stride") {
-        cgOffsetY = -2;
-        fUpperAng = 64;
-        fLowerAng = 82;
-        hUpperAng = 114;
-        hLowerAng = 96;
-      } else if (poseKey === "crouch") {
-        cgOffsetY = 10;
-        fUpperAng = 112;
-        fLowerAng = 68;
-        hUpperAng = 66;
-        hLowerAng = 112;
-      } else if (poseKey === "sit") {
-        cgOffsetY = 6;
-        fUpperAng = 90;
-        fLowerAng = 90;
-        hUpperAng = 114;
-        hLowerAng = 60;
-      } else if (poseKey === "jump") {
-        cgOffsetY = -10;
-        fUpperAng = 54;
-        fLowerAng = 74;
-        hUpperAng = 116;
-        hLowerAng = 78;
-      } else if (poseKey === "wave") {
-        cgOffsetY = -1;
-        fUpperAng = -42;
-        fLowerAng = -58;
-      }
-
-      const xChest = dirX * (L * 0.22 * spreadSpan);
-      const xAbdomen = -dirX * (L * 0.04 * spreadSpan);
-      const xPelvis = -dirX * (L * 0.28 * spreadSpan);
-      const xShoulder = xChest;
-      const xHip = xPelvis;
-
-      const yBack = -H * 0.34 + cgOffsetY;
-      const yChest = -H * 0.05 + cgOffsetY;
-      const yAbdomen = H * 0.03 + (waistW - 1) * 7 + cgOffsetY;
-      const yPelvis = -H * 0.06 + (pelvisW - 1) * 5 + cgOffsetY;
-
-      const neckStart = { x: xShoulder, y: yBack + 4 };
-      const neckAngle = dirX > 0 ? -42 : -138;
-      const neckEnd = jointPoint(neckStart.x, neckStart.y, neckLen, neckAngle);
-      const headCenter = {
-        x: neckEnd.x + dirX * (headLen * 0.22),
-        y: neckEnd.y - headW * 0.18
-      };
-
-      const fShoulder = { x: xShoulder, y: yChest + 6 };
-      const fElbow = jointPoint(fShoulder.x, fShoulder.y, frontLegLen * 0.54, fUpperAng);
-      const fWrist = jointPoint(fElbow.x, fElbow.y, frontLegLen * 0.48, fLowerAng);
-
-      const hHip = { x: xHip, y: yPelvis + 6 };
-      const hKnee = jointPoint(hHip.x, hHip.y, hindLegLen * 0.54, hUpperAng);
-      const hHock = jointPoint(hKnee.x, hKnee.y, hindLegLen * 0.48, hLowerAng);
-
-      const tailStart = { x: xPelvis - dirX * (L * 0.16), y: yBack + 5 };
-      const tailCtrl = { x: tailStart.x - dirX * (tailLen * 0.55), y: tailStart.y - tailLen * 0.35 };
-      const tailEnd = { x: tailStart.x - dirX * (tailLen * 0.85), y: tailStart.y - tailLen * 0.58 };
-
-      const cHalfW = (isProfileLike ? L * 0.24 : 22) * chestW;
-      const cHalfH = H * 0.35;
-      const chestPath = buildEllipseBezierPath(xChest, yChest, cHalfW, cHalfH);
-
-      const abHalfW = (isProfileLike ? L * 0.25 : 22) * waistW;
-      const abHalfH = (H * 0.33) * waistW;
-      const abdomenPath = buildEllipseBezierPath(xAbdomen, yAbdomen, abHalfW, abHalfH);
-
-      const pHalfW = (isProfileLike ? L * 0.22 : 21) * pelvisW;
-      const pHalfH = (H * 0.32) * pelvisW;
-      const pelvisPath = buildEllipseBezierPath(xPelvis, yPelvis, pHalfW, pHalfH);
-
-      const leftMostX = Math.min(xChest - cHalfW, xAbdomen - abHalfW, xPelvis - pHalfW);
-      const rightMostX = Math.max(xChest + cHalfW, xAbdomen + abHalfW, xPelvis + pHalfW);
-      const midX = (leftMostX + rightMostX) * 0.5;
-      const topY = Math.min(yChest - cHalfH, yAbdomen - abHalfH, yPelvis - pHalfH);
-      const botY = Math.max(yChest + cHalfH, yAbdomen + abHalfH, yPelvis + pHalfH);
-      const bodyContourPath = buildEllipseBezierPath(midX, (topY + botY) * 0.5, (rightMostX - leftMostX) * 0.5, (botY - topY) * 0.5);
-
-      const neckPath = buildLimbSegmentPath(neckStart, headCenter, upperThick * 1.0, headW * 0.62);
-
-      const tThickBase = 5.8 * toFiniteNumber(anim.upperLimbThickness, 1.22);
-      const tThickTip = 3.0;
-      const tailPath = [
-        `M ${tailStart.x.toFixed(1)} ${(tailStart.y - tThickBase).toFixed(1)}`,
-        `Q ${tailCtrl.x.toFixed(1)} ${(tailCtrl.y - tThickBase * 0.85).toFixed(1)}, ${tailEnd.x.toFixed(1)} ${(tailEnd.y - tThickTip).toFixed(1)}`,
-        `Q ${(tailEnd.x - dirX * 3).toFixed(1)} ${tailEnd.y.toFixed(1)}, ${tailEnd.x.toFixed(1)} ${(tailEnd.y + tThickTip).toFixed(1)}`,
-        `Q ${tailCtrl.x.toFixed(1)} ${(tailCtrl.y + tThickBase * 0.85).toFixed(1)}, ${tailStart.x.toFixed(1)} ${(tailStart.y + tThickBase).toFixed(1)} Z`
-      ].join(" ");
-
-      const hrX = viewAngle === "side" ? headLen * 0.52 : (viewAngle === "threeQuarter" ? headLen * 0.48 : headW * 0.94);
-      const hrY = headW * 0.86;
-      const headPath = buildEllipseBezierPath(headCenter.x, headCenter.y, hrX, hrY);
-
-      const mCenterX = viewAngle === "front"
-        ? headCenter.x
-        : headCenter.x + dirX * (hrX * 0.56 + muzzleLen * 0.14);
-      const mCenterY = headCenter.y + hrY * 0.26;
-      const mrX = viewAngle === "front" ? muzzleLen * 0.88 : muzzleLen * 0.58;
-      const mrY = headW * 0.44;
-      const muzzlePath = buildEllipseBezierPath(mCenterX, mCenterY, mrX, mrY);
-
-      const vScaleX = viewAngle === "threeQuarter" ? 0.72 : (viewAngle === "side" ? 0.44 : 1.0);
-      const vSpanX = 12 * chestW * vScaleX;
-      const vDropY = 13 * chestDepth;
-      const vCenterX = viewAngle === "front" ? xChest : xChest + dirX * (cHalfW * 0.42);
-      const vCenterY = yChest + cHalfH * 0.42;
-
-      const chestVPath = [
-        `M ${(vCenterX - vSpanX).toFixed(1)} ${(vCenterY - vDropY * 0.62).toFixed(1)}`,
-        `Q ${(vCenterX - vSpanX * 0.45).toFixed(1)} ${(vCenterY - vDropY * 0.08).toFixed(1)}, ${vCenterX.toFixed(1)} ${(vCenterY + vDropY * 0.55).toFixed(1)}`,
-        `Q ${(vCenterX + vSpanX * 0.45).toFixed(1)} ${(vCenterY - vDropY * 0.08).toFixed(1)}, ${(vCenterX + vSpanX).toFixed(1)} ${(vCenterY - vDropY * 0.62).toFixed(1)}`,
-        `Q ${(vCenterX + vSpanX * 0.65).toFixed(1)} ${(vCenterY + vDropY * 0.25).toFixed(1)}, ${vCenterX.toFixed(1)} ${(vCenterY + vDropY).toFixed(1)}`,
-        `Q ${(vCenterX - vSpanX * 0.65).toFixed(1)} ${(vCenterY + vDropY * 0.25).toFixed(1)}, ${(vCenterX - vSpanX).toFixed(1)} ${(vCenterY - vDropY * 0.62).toFixed(1)} Z`
-      ].join(" ");
-
-      const earR = earLen * 0.52;
-      const earBaseX = viewAngle === "front" ? headCenter.x - hrX * 0.68 : headCenter.x - dirX * (hrX * 0.28);
-      const earBaseY = headCenter.y - hrY * 0.84;
-      const earPath = buildEllipseBezierPath(earBaseX, earBaseY, earR, earR * 0.92);
-
-      const depthOffset = isProfileLike ? -3.2 : -1.8;
-
-      const jointNodes = [
-        { label: "肩", x: fShoulder.x, y: fShoulder.y },
-        { label: "肘", x: fElbow.x, y: fElbow.y },
-        { label: "腕", x: fWrist.x, y: fWrist.y },
-        { label: "髖", x: hHip.x, y: hHip.y },
-        { label: "膝", x: hKnee.x, y: hKnee.y },
-        { label: "飛節", x: hHock.x, y: hHock.y },
-        { label: "頭", x: headCenter.x, y: headCenter.y }
-      ];
-
-      return {
-        bodyContourPath,
-        chestPath,
-        abdomenPath,
-        pelvisPath,
-        neckPath,
-        tailPath,
-        headPath,
-        muzzlePath,
-        chestVPath,
-        earPath,
-        earBackPath: earPath,
-        backFrontUpper: buildLimbSegmentPath({ x: fShoulder.x + depthOffset, y: fShoulder.y }, { x: fElbow.x + depthOffset, y: fElbow.y }, upperThick * 0.92, lowerThick * 0.92),
-        backFrontLower: buildLimbSegmentPath({ x: fElbow.x + depthOffset, y: fElbow.y }, { x: fWrist.x + depthOffset, y: fWrist.y }, lowerThick * 0.92, lowerThick * 0.85),
-        backHindUpper: buildLimbSegmentPath({ x: hHip.x + depthOffset, y: hHip.y }, { x: hKnee.x + depthOffset, y: hKnee.y }, upperThick * 1.02, lowerThick * 0.95),
-        backHindLower: buildLimbSegmentPath({ x: hKnee.x + depthOffset, y: hKnee.y }, { x: hHock.x + depthOffset, y: hHock.y }, lowerThick * 0.95, lowerThick * 0.86),
-        frontFrontUpper: buildLimbSegmentPath(fShoulder, fElbow, upperThick, lowerThick),
-        frontFrontLower: buildLimbSegmentPath(fElbow, fWrist, lowerThick, lowerThick * 0.9),
-        frontHindUpper: buildLimbSegmentPath(hHip, hKnee, upperThick * 1.08, lowerThick),
-        frontHindLower: buildLimbSegmentPath(hKnee, hHock, lowerThick, lowerThick * 0.92),
-        pawFrontR: buildBearPawPath(fWrist, pawR, dirX),
-        pawHindR: buildBearPawPath(hHock, pawR * 1.06, dirX),
-        pawRimLight: `M ${(fWrist.x + dirX * pawR * 1.4).toFixed(1)} ${(fWrist.y + pawR * 0.25).toFixed(1)} L ${(fWrist.x + dirX * pawR * 1.4).toFixed(1)} ${(fWrist.y + pawR * 0.78).toFixed(1)}`,
-        nosePos: {
-          x: viewAngle === "front" ? mCenterX : mCenterX + dirX * (mrX * 0.62),
-          y: mCenterY - mrY * 0.1
-        },
-        noseRx: 4.2 * noseScale,
-        noseRy: 3.0 * noseScale,
-        eyePos: {
-          x: viewAngle === "front" ? headCenter.x - hrX * 0.34 : headCenter.x + dirX * (hrX * 0.34),
-          y: headCenter.y + hrY * eyeOffsetRatio
-        },
-        runePos: { x: headCenter.x, y: headCenter.y - hrY * 0.56 },
-        abdomenAoPath: `M ${(xAbdomen - abHalfW * 0.88).toFixed(1)} ${(yAbdomen + abHalfH * 0.68).toFixed(1)} Q ${xAbdomen.toFixed(1)} ${(yAbdomen + abHalfH * 1.28).toFixed(1)}, ${(xAbdomen + abHalfW * 0.88).toFixed(1)} ${(yAbdomen + abHalfH * 0.68).toFixed(1)} Z`,
-        jointNodes
-      };
-    }
-
-    function computeAnimalAnatomyBySpecies(speciesKey, anim, poseKey, viewAngle) {
-      if (speciesKey === "rabbit") {
-        return computeRabbitAnatomy(anim, poseKey, viewAngle);
-      }
-      return computeQuadrupedAnatomy(anim, poseKey, viewAngle);
     }
 
     const EYE_CONFIGS = {
@@ -2353,18 +1611,16 @@
 
     const POSE_CONFIGS = {
       stand:  { label: "自然站立", bodyY: 0,   spine: 0,  headTilt: 0,  shL: 4,   elL: -6,  shR: -4,   elR: 6,   hipL: 0,   kneeL: 0,  hipR: 0,   kneeR: 0,  handType: "normal", shadowRx: 58, shadowOp: 1.0 },
-      crouch: { label: "伏地警戒", bodyY: 16,  spine: 8,  headTilt: -5, shL: 28,  elL: -48, shR: -32,  elR: -12, hipL: -34, kneeL: 64, hipR: 26,  kneeR: -54,handType: "normal", shadowRx: 64, shadowOp: 1.1 },
-      sit:    { label: "坐姿",     bodyY: 10,  spine: -2, headTilt: 0,  shL: 6,   elL: -12, shR: -6,   elR: 12,  hipL: -28, kneeL: 54, hipR: -28, kneeR: 54, handType: "normal", shadowRx: 56, shadowOp: 1.05 },
-      jump:   { label: "跳躍",     bodyY: -16, spine: 0,  headTilt: -3, shL: 148, elL: 16,  shR: -148, elR: -16, hipL: -14, kneeL: 26, hipR: 16,  kneeR: -28,handType: "normal", shadowRx: 40, shadowOp: 0.65 },
       stride: { label: "邁步走動", bodyY: -2,  spine: 3,  headTilt: 0,  shL: -22, elL: -18, shR: 24,   elR: -24, hipL: 18,  kneeL: -16,hipR: -20, kneeR: 22, handType: "normal", shadowRx: 62, shadowOp: 0.95 },
-      wave:   { label: "舉肢致意", bodyY: 0,   spine: -2, headTilt: -5, shL: 8,   elL: -10, shR: -115, elR: -32, hipL: 0,   kneeL: 0,  hipR: 0,   kneeR: 0,  handType: "normal", shadowRx: 56, shadowOp: 1.0 }
+      crouch: { label: "伏地休息", bodyY: 12,  spine: 4,  headTilt: -2, shL: 20,  elL: -32, shR: -20,  elR: 32,  hipL: -20, kneeL: 38, hipR: -20, kneeR: 38, handType: "normal", shadowRx: 62, shadowOp: 1.08 },
+      jump:   { label: "輕快跳躍", bodyY: -14, spine: 0,  headTilt: -2, shL: 148, elL: 16,  shR: -148, elR: -16, hipL: -12, kneeL: 22, hipR: 12,  kneeR: -22,handType: "normal", shadowRx: 42, shadowOp: 0.7 },
+      wave:   { label: "親切揮手", bodyY: 0,   spine: -2, headTilt: -5, shL: 8,   elL: -10, shR: -115, elR: -32, hipL: 0,   kneeL: 0,  hipR: 0,   kneeR: 0,  handType: "normal", shadowRx: 56, shadowOp: 1.0 }
     };
 
     let currentUser = null;
     let currentTraveler = null;
     let currentFullState = null;
     let currentCam = "bust";
-    let showJoints = false;
     let svgRafId = null;
     let studioState = migrateCharacterData(null);
 
@@ -2402,43 +1658,24 @@
       const animizeBlock = getEl("animalizeSpeciesBlock");
       if (animizeBlock) animizeBlock.style.display = isAnimalize ? "flex" : "none";
 
-      const activePane = document.querySelector(".studio-pane.active");
-      const activePaneId = activePane ? activePane.id : "";
-      const animalPanes = new Set([
-        "paneAnimalSpecies", "paneAnimalHead", "paneAnimalTorso",
-        "paneAnimalLimbs", "paneAnimalPose", "paneAnimalFx"
-      ]);
-
       document.querySelectorAll(".studio-pane").forEach(p => p.classList.remove("active"));
       if (isFullAnimal) {
-        const targetId = animalPanes.has(activePaneId) ? activePaneId : "paneAnimalSpecies";
-        const targetPane = getEl(targetId);
-        if (targetPane) targetPane.classList.add("active");
-        if (animalTabs) {
-          animalTabs.querySelectorAll(".studio-tab-btn").forEach(b => {
-            b.classList.toggle("active", b.dataset.pane === targetId);
-          });
-        }
+        const cardPane = getEl("paneAnimalCard");
+        if (cardPane) cardPane.classList.add("active");
         setCameraMode("full");
       } else {
-        const targetId = !animalPanes.has(activePaneId) && activePaneId ? activePaneId : "paneFace";
+        const activeBtn = humanTabs ? humanTabs.querySelector(".studio-tab-btn.active") : null;
+        const targetId = activeBtn ? activeBtn.dataset.pane : "paneFace";
         const targetPane = getEl(targetId);
         if (targetPane) targetPane.classList.add("active");
-        if (humanTabs) {
-          humanTabs.querySelectorAll(".studio-tab-btn").forEach(b => {
-            b.classList.toggle("active", b.dataset.pane === targetId);
-          });
-        }
         if (currentCam === "full" && targetId !== "paneBody") {
           setCameraMode("bust");
         }
       }
 
-      const profile = getSpeciesProfile(studioState.identity.species);
-      const capNote = getEl("speciesCapabilityNote");
-      if (capNote) {
-        capNote.textContent = `目前物種：${profile.label}（${profile.subLabel}）`;
-      }
+      const ill = getAnimalIllustration(studioState.identity.species);
+      const noteEl = getEl("animalCardNote");
+      if (noteEl) noteEl.textContent = `目前顯示：${ill.label} — ${ill.note}`;
     }
 
     function buildDynamicFacePath(faceType, chubbyBonus, angle) {
@@ -2464,7 +1701,6 @@
       const id = studioState.identity;
       const app = studioState.appearance;
       const hum = studioState.body.humanoid;
-      const anim = studioState.body.animal;
 
       const setChips = (selector, attr, val) => {
         document.querySelectorAll(selector).forEach(btn => {
@@ -2476,10 +1712,7 @@
       setChips("#animalToHumanModeChips .chip-btn", "data-mode", id.characterType);
       setChips("#speciesChips .chip-btn", "data-species", id.species);
       setChips("#animalizeSpeciesChips .chip-btn", "data-species", id.species);
-      setChips("#materialChips .chip-btn", "data-mat", anim.surfaceType);
       setChips("#furSwatches .swatch-btn", "data-fur", app.fur.color);
-      setChips("#runeStyleChips .chip-btn", "data-rune", app.specialEffects.runeStyle);
-      setChips("#spiritGlowSwatches .swatch-btn", "data-glow", app.specialEffects.spiritGlow);
       setChips("#turnaroundBar .turn-btn", "data-angle", studioState.camera.view);
       setChips("#faceShapeChips .chip-btn", "data-face", app.face.shape);
       setChips("#skinSwatches .swatch-btn", "data-skin", app.skin.color);
@@ -2513,29 +1746,7 @@
       if (rngMuscle) rngMuscle.value = safeMuscle;
       if (valMuscle) valMuscle.textContent = `${safeMuscle}%`;
 
-      bindRatio("rngHeadLength", "valHeadLength", anim.headLength);
-      bindRatio("rngHeadWidth", "valHeadWidth", anim.headWidth);
-      bindRatio("rngMuzzleLength", "valMuzzleLength", anim.muzzleLength);
-      bindRatio("rngNeckLength", "valNeckLength", anim.neckLength);
-      bindRatio("rngTorsoLength", "valTorsoLength", anim.torsoLength);
-      bindRatio("rngChestWidth", "valChestWidth", anim.chestWidth);
-      bindRatio("rngChestDepth", "valChestDepth", anim.chestDepth);
-      bindRatio("rngWaistWidth", "valWaistWidth", anim.waistWidth);
-      bindRatio("rngPelvisWidth", "valPelvisWidth", anim.pelvisWidth);
-      bindRatio("rngFrontLegLength", "valFrontLegLength", anim.frontLegLength);
-      bindRatio("rngHindLegLength", "valHindLegLength", anim.hindLegLength);
-      bindRatio("rngUpperLimbThick", "valUpperLimbThick", anim.upperLimbThickness);
-      bindRatio("rngLowerLimbThick", "valLowerLimbThick", anim.lowerLimbThickness);
-      bindRatio("rngPawSize", "valPawSize", anim.pawSize);
-      bindRatio("rngEarLength", "valEarLength", anim.earLength);
-      bindRatio("rngTailLength", "valTailLength", anim.tailLength);
-      bindRatio("rngNoseSize", "valNoseSize", anim.noseScale);
-
-      const eyeOff = toFiniteNumber(anim.eyeOffsetRatio, -0.16);
-      const rngEyeHeight = getEl("rngEyeHeight");
-      const valEyeHeight = getEl("valEyeHeight");
-      if (rngEyeHeight) rngEyeHeight.value = eyeOff;
-      if (valEyeHeight) valEyeHeight.textContent = `${Math.round(eyeOff * 100)}%`;
+      bindRatio("rngAnimalScale", "valAnimalScale", studioState.body.animal.scale);
 
       updateStudioInterface(id.characterType);
     }
@@ -2544,16 +1755,13 @@
       const id = studioState.identity;
       const app = studioState.appearance;
       const hum = studioState.body.humanoid;
-      const anim = studioState.body.animal;
 
       const mode = id.characterType || "male";
       const isFemale = mode === "female";
       const isAnimalize = mode === "animalize";
       const isFullAnimal = mode === "animal";
 
-      const profile = getSpeciesProfile(id.species);
-      const texPatternUrl = MATERIAL_PATTERN_MAP[anim.surfaceType] || MATERIAL_PATTERN_MAP[profile.mat] || "url(#texFurPattern)";
-
+      const ill = getAnimalIllustration(id.species);
       const angle = studioState.camera.view || "front";
       const isBack = angle === "back";
       const is3Q = angle === "threeQuarter" || angle === "side";
@@ -2564,7 +1772,7 @@
       const poseBadge = getEl("stagePoseLabel");
       if (modeBadge) {
         modeBadge.textContent = (isAnimalize || isFullAnimal)
-          ? `${MODE_LABELS[mode]} · ${profile.label}`
+          ? `${MODE_LABELS[mode]} · ${ill.label}`
           : MODE_LABELS[mode];
       }
       if (poseBadge) {
@@ -2592,142 +1800,93 @@
         groundShadow.setAttribute("opacity", poseCfg.shadowOp);
       }
 
-      const bellyFactor = Math.max(0, (toFiniteNumber(anim.chestDepth, 1.24) - 0.95) / 0.4);
-      const slimFactor = Math.max(0, (1.0 - toFiniteNumber(anim.waistWidth, 1.16)) / 0.2);
-
       if (isFullAnimal) {
+        const aScale = toFiniteNumber(studioState.body.animal.scale, 1.0);
+        const flipX = isBack ? -1 : 1;
+        const poseLiftY = poseKey === "jump" ? -10 : (poseKey === "crouch" ? 6 : 0);
         if (pureAnimalGroup) {
-          pureAnimalGroup.setAttribute("transform", "translate(120, 224) scale(1.22, 1.22)");
+          pureAnimalGroup.setAttribute(
+            "transform",
+            `translate(120, ${226 + poseLiftY}) scale(${(aScale * 1.28 * flipX).toFixed(3)}, ${(aScale * 1.28).toFixed(3)})`
+          );
         }
 
-        const anat = computeAnimalAnatomyBySpecies(id.species, anim, poseKey, angle);
-        const furCol = app.fur.color || "#262428";
-        const glowCol = app.specialEffects.spiritGlow || "#5EEAD4";
-
+        const furCol = app.fur.color || ill.fur;
         const setD = (idName, dVal) => {
-          const node = getEl(idName);
-          if (node) node.setAttribute("d", dVal || "");
+          const el = getEl(idName);
+          if (el) el.setAttribute("d", dVal || "");
         };
-        const setFill = (idName, fillVal) => {
-          const node = getEl(idName);
-          if (node) node.setAttribute("fill", fillVal);
+        const setFill = (idName, colVal) => {
+          const el = getEl(idName);
+          if (el) el.setAttribute("fill", colVal);
         };
 
-        setD("pathBackHindUpper", anat.backHindUpper);
-        setD("pathBackHindLower", anat.backHindLower);
-        setD("pathBackFrontUpper", anat.backFrontUpper);
-        setD("pathBackFrontLower", anat.backFrontLower);
+        setD("animBackLegF", ill.backLegF);
+        setD("animBackLegH", ill.backLegH);
+        setD("animFrontLegF", ill.frontLegF);
+        setFill("animFrontLegF", furCol);
+        setD("animFrontLegH", ill.frontLegH);
+        setFill("animFrontLegH", furCol);
 
-        setD("pathAnimalTail", anat.tailPath);
-        setFill("pathAnimalTail", furCol);
+        setD("animTailPath", ill.tailPath);
+        setFill("animTailPath", furCol);
 
-        setD("pathAnimalPelvis", anat.pelvisPath);
-        setFill("pathAnimalPelvis", furCol);
+        const antlersEl = getEl("animAntlersPath");
+        if (antlersEl) {
+          antlersEl.style.display = ill.hasAntlers ? "block" : "none";
+          antlersEl.setAttribute("d", ill.antlersPath || "");
+        }
 
-        setD("pathAnimalChest", anat.chestPath);
-        setFill("pathAnimalChest", furCol);
+        setD("animBodyPath", ill.bodyPath);
+        setFill("animBodyPath", furCol);
+        setD("animBellyPatch", ill.bellyPath);
+        setFill("animBellyPatch", ill.belly);
 
-        const chestVEl = getEl("pathBearChestV");
+        const chestVEl = getEl("animChestVBadge");
         if (chestVEl) {
-          const showChestV = id.species === "blackBear" && !isBack && Boolean(anat.chestVPath);
-          chestVEl.style.display = showChestV ? "block" : "none";
-          chestVEl.setAttribute("d", anat.chestVPath || "");
+          const showV = ill.hasChestV && !isBack;
+          chestVEl.style.display = showV ? "block" : "none";
+          chestVEl.setAttribute("d", ill.chestVPath || "");
         }
 
-        const isRabbit = id.species === "rabbit";
-        setD("pathAnimalAbdomen", anat.abdomenPath);
-        setFill("pathAnimalAbdomen", furCol);
-        const rabbitAbdomenEl = getEl("pathAnimalAbdomen");
-        if (rabbitAbdomenEl) {
-          rabbitAbdomenEl.setAttribute("stroke", isRabbit ? "none" : "#111013");
+        const spotsEl = getEl("animSpotsOverlay");
+        if (spotsEl) {
+          spotsEl.style.display = ill.hasSpots ? "block" : "none";
+          spotsEl.setAttribute("d", ill.spotsPath || "");
         }
-        setD("pathAnimalBodyContour", anat.bodyContourPath);
-        setD("pathAnimalAbdomenAo", anat.abdomenAoPath);
 
-        setD("pathAnimalNeck", anat.neckPath);
-        setFill("pathAnimalNeck", furCol);
+        setD("animEarBackPath", ill.earBackPath);
+        setD("animEarFrontPath", ill.earFrontPath);
+        setFill("animEarFrontPath", furCol);
+        setD("animHeadPath", ill.headPath);
+        setFill("animHeadPath", furCol);
 
-        setD("pathAnimalEarBack", anat.earBackPath || anat.earPath);
-        setFill("pathAnimalEarBack", furCol);
-        setD("pathAnimalEarFront", anat.earPath);
-        setFill("pathAnimalEarFront", furCol);
+        const muzzleEl = getEl("animMuzzleOval");
+        const noseEl = getEl("animNoseDot");
+        const eyeUnit = getEl("animEyeUnit");
+        const runeBadge = getEl("animRuneBadge");
 
-        setD("pathAnimalHead", anat.headPath);
-        setFill("pathAnimalHead", furCol);
-
-        const muzzleEl = getEl("pathAnimalMuzzle");
         if (muzzleEl) {
-          muzzleEl.setAttribute("d", anat.muzzlePath);
           muzzleEl.style.display = isBack ? "none" : "block";
+          muzzleEl.setAttribute("cx", ill.muzzlePos.x);
+          muzzleEl.setAttribute("cy", ill.muzzlePos.y);
+          muzzleEl.setAttribute("fill", ill.muzzle);
         }
-
-        const faceDetailsEl = getEl("animalHeadFaceDetails");
-        if (faceDetailsEl) {
-          faceDetailsEl.style.display = isBack ? "none" : "block";
+        if (noseEl) {
+          noseEl.style.display = isBack ? "none" : "block";
+          noseEl.setAttribute("cx", ill.nosePos.x);
+          noseEl.setAttribute("cy", ill.nosePos.y);
         }
-        const noseBlob = getEl("animalNoseBlob");
-        if (noseBlob) {
-          noseBlob.setAttribute("cx", anat.nosePos.x.toFixed(1));
-          noseBlob.setAttribute("cy", anat.nosePos.y.toFixed(1));
-          noseBlob.setAttribute("rx", anat.noseRx.toFixed(1));
-          noseBlob.setAttribute("ry", anat.noseRy.toFixed(1));
+        if (eyeUnit) {
+          eyeUnit.style.display = isBack ? "none" : "block";
+          eyeUnit.setAttribute("transform", `translate(${ill.eyePos.x}, ${ill.eyePos.y})`);
         }
-        const eyeGroup = getEl("animalEyeGroup");
-        if (eyeGroup) {
-          eyeGroup.setAttribute("transform", `translate(${anat.eyePos.x.toFixed(1)}, ${anat.eyePos.y.toFixed(1)})`);
-        }
-        setFill("animalEyeIris", glowCol);
-
-        const runeGroup = getEl("animalSpiritRuneGroup");
-        const rStyle = app.specialEffects.runeStyle || "mountain";
-        if (runeGroup) {
-          runeGroup.style.display = rStyle === "none" ? "none" : "block";
-          runeGroup.setAttribute("stroke", glowCol);
-          runeGroup.setAttribute("transform", `translate(${anat.runePos.x.toFixed(1)}, ${anat.runePos.y.toFixed(1)})`);
-        }
-        const mtnEl = getEl("animalRuneMountain");
-        const waveEl = getEl("animalRuneWave");
-        const starEl = getEl("animalRuneStar");
-        const leafEl = getEl("animalRuneLeaf");
-        if (mtnEl) mtnEl.style.display = rStyle === "mountain" ? "block" : "none";
-        if (waveEl) waveEl.style.display = rStyle === "wave" ? "block" : "none";
-        if (starEl) starEl.style.display = rStyle === "star" ? "block" : "none";
-        if (leafEl) leafEl.style.display = rStyle === "leaf" ? "block" : "none";
-
-        ["pathFrontHindUpper", "pathFrontHindLower", "pathFrontFrontUpper", "pathFrontFrontLower", "pathPawFrontR", "pathPawHindR"].forEach(elId => {
-          setFill(elId, furCol);
-        });
-        setD("pathFrontHindUpper", anat.frontHindUpper);
-        setD("pathFrontHindLower", anat.frontHindLower);
-        setD("pathFrontFrontUpper", anat.frontFrontUpper);
-        setD("pathFrontFrontLower", anat.frontFrontLower);
-        setD("pathPawFrontR", anat.pawFrontR);
-        setD("pathPawHindR", anat.pawHindR);
-        setD("pathPawRimLight", anat.pawRimLight);
-
-        setFill("pathAnimalBodyTex", texPatternUrl);
-        setD("pathAnimalBodyTex", anat.bodyContourPath);
-        setFill("pathAnimalHeadTex", texPatternUrl);
-        setD("pathAnimalHeadTex", anat.headPath);
-
-        const jointLayer = getEl("layerAnimalJointNodes");
-        if (jointLayer) {
-          jointLayer.style.display = showJoints ? "block" : "none";
-          if (showJoints) {
-            const ptsStr = anat.jointNodes.map(j => `${j.x.toFixed(1)},${j.y.toFixed(1)}`).join(" ");
-            const chainEl = getEl("jointBoneChain");
-            const dotsEl = getEl("jointDotsContainer");
-            if (chainEl) chainEl.setAttribute("points", ptsStr);
-            if (dotsEl) {
-              dotsEl.innerHTML = anat.jointNodes
-                .map(j => `<circle cx="${j.x.toFixed(1)}" cy="${j.y.toFixed(1)}" r="3.2" fill="#0284C7" stroke="#FFFFFF" stroke-width="1.2" />`)
-                .join("");
-            }
-          }
+        if (runeBadge) {
+          runeBadge.setAttribute("transform", `translate(${ill.eyePos.x - 4}, ${ill.eyePos.y - 9})`);
         }
       } else {
-        const jointLayer = getEl("layerAnimalJointNodes");
-        if (jointLayer) jointLayer.style.display = "none";
+        const bellyFactor = 0;
+        const slimFactor = 0;
 
         const outfitMale = getEl("outfitMale");
         const outfitFemale = getEl("outfitFemale");
@@ -2746,7 +1905,6 @@
         }
         if (animFaceTex) {
           animFaceTex.style.display = isAnimalize ? "block" : "none";
-          animFaceTex.setAttribute("fill", texPatternUrl);
         }
 
         const animEarRig = getEl("animalizeEarRig");
@@ -2759,31 +1917,23 @@
         if (nosePath) nosePath.style.display = isAnimalize ? "none" : "block";
 
         if (isAnimalize) {
-          const eScale = toFiniteNumber(anim.earLength, 0.95);
-          if (animEarRig) {
-            animEarRig.setAttribute("transform", `translate(120, 72) scale(${eScale.toFixed(3)}, ${eScale.toFixed(3)}) translate(-120, -72)`);
-          }
-          const earRound = getEl("animEarRound");
           const earCircleL = getEl("animEarCircleL");
           const earCircleR = getEl("animEarCircleR");
           const muzzlePatch = getEl("muzzlePatch");
-          const animNoseBlob = getEl("animalizeNoseBlob");
-          const animBeak = getEl("animalizeBeak");
-          if (earRound) earRound.style.display = "block";
           if (earCircleL) earCircleL.setAttribute("fill", app.fur.color);
           if (earCircleR) earCircleR.setAttribute("fill", app.fur.color);
-          if (muzzlePatch) muzzlePatch.setAttribute("fill", id.species === "blackBear" ? "#4A454B" : "#FFF8F0");
-          if (animNoseBlob) animNoseBlob.style.display = "block";
-          if (animBeak) animBeak.style.display = "none";
+          if (muzzlePatch) muzzlePatch.setAttribute("fill", ill.muzzle);
 
           document.querySelectorAll("#animalizeTailLayer > *").forEach(el => { el.style.display = "none"; });
           const tailStub = getEl("tailStub");
-          if (tailStub) tailStub.style.display = "block";
-          const tScale = toFiniteNumber(anim.tailLength, 0.65);
+          if (tailStub) {
+            tailStub.style.display = "block";
+            tailStub.setAttribute("fill", app.fur.color);
+          }
           const tailFlipX = isBack ? -1 : 1;
           const tailOffsetX = isBack ? 120 : (is3Q ? 106 : 120);
           if (animTailLayer) {
-            animTailLayer.setAttribute("transform", `translate(${tailOffsetX}, 224) scale(${(tScale * tailFlipX).toFixed(3)}, ${tScale.toFixed(3)})`);
+            animTailLayer.setAttribute("transform", `translate(${tailOffsetX}, 224) scale(${tailFlipX}, 1)`);
           }
         }
 
@@ -2917,10 +2067,9 @@
           }
         }
 
-        const headScale = toFiniteNumber(anim.headLength, 1.05);
         const headRig = getEl("headRig");
         if (headRig) {
-          headRig.setAttribute("transform", `translate(120, 142) rotate(${poseCfg.headTilt}) scale(${headScale}, ${headScale}) translate(-120, -142)`);
+          headRig.setAttribute("transform", `translate(120, 142) rotate(${poseCfg.headTilt}) scale(1, 1) translate(-120, -142)`);
         }
         const faceD = buildDynamicFacePath(app.face.shape, bellyFactor, angle);
         const faceShapePath = getEl("faceShapePath");
@@ -3124,15 +2273,6 @@
       });
     }
 
-    const toggleJointsBtn = getEl("toggleJointsBtn");
-    if (toggleJointsBtn) {
-      toggleJointsBtn.addEventListener("click", (e) => {
-        showJoints = !showJoints;
-        e.currentTarget.classList.toggle("active", showJoints);
-        scheduleAvatarRender();
-      });
-    }
-
     const turnaroundBar = getEl("turnaroundBar");
     if (turnaroundBar) {
       turnaroundBar.addEventListener("click", (e) => {
@@ -3172,10 +2312,11 @@
       studioState.identity.gender = m === "female" ? "female" : "male";
       studioState.body.skeletonType = resolveSkeletonType(m, studioState.identity.species);
       if (m === "animal") {
-        const profile = getSpeciesProfile(studioState.identity.species);
-        studioState.body.animal = { ...studioState.body.animal, ...profile.body, surfaceType: profile.mat };
-        studioState.appearance.fur.color = profile.fur;
-        studioState.appearance.materials.surfaceType = profile.mat;
+        const ill = getAnimalIllustration(studioState.identity.species);
+        studioState.appearance.fur.color = ill.fur;
+        if (!["stand", "crouch", "jump"].includes(studioState.animation.current)) {
+          studioState.animation.current = "stand";
+        }
         setCameraMode("full");
       } else if (m === "female" && studioState.appearance.hair.style === "shortCrop") {
         studioState.appearance.hair.style = "longStraight";
@@ -3205,18 +2346,10 @@
     }
 
     function handleSpeciesSelect(sp) {
+      const ill = getAnimalIllustration(sp);
       studioState.identity.species = sp;
       studioState.body.skeletonType = resolveSkeletonType(studioState.identity.characterType, sp);
-      const profile = getSpeciesProfile(sp);
-      studioState.body.animal = {
-        ...studioState.body.animal,
-        ...profile.body,
-        surfaceType: profile.mat
-      };
-      studioState.body.proportions.headScale = profile.body.headLength;
-      studioState.body.proportions.bodyThickness = profile.body.chestDepth;
-      studioState.appearance.fur.color = profile.fur;
-      studioState.appearance.materials.surfaceType = profile.mat;
+      studioState.appearance.fur.color = ill.fur;
       syncControlsUI();
       scheduleAvatarRender();
     }
@@ -3251,13 +2384,7 @@
       });
     };
 
-    bindSimpleChip("materialChips", "data-mat", mat => {
-      studioState.appearance.materials.surfaceType = mat;
-      studioState.body.animal.surfaceType = mat;
-    });
     bindSimpleChip("furSwatches", "data-fur", fur => { studioState.appearance.fur.color = fur; });
-    bindSimpleChip("runeStyleChips", "data-rune", rune => { studioState.appearance.specialEffects.runeStyle = rune; });
-    bindSimpleChip("spiritGlowSwatches", "data-glow", glow => { studioState.appearance.specialEffects.spiritGlow = glow; });
     bindSimpleChip("faceShapeChips", "data-face", face => { studioState.appearance.face.shape = face; });
     bindSimpleChip("skinSwatches", "data-skin", skin => { studioState.appearance.skin.color = skin; });
     bindSimpleChip("eyeShapeChips", "data-eyeshape", es => { studioState.appearance.eyes.shape = es; });
@@ -3273,7 +2400,7 @@
       const container = getEl(containerId);
       if (!container) return;
       container.addEventListener("click", (e) => {
-        const btn = e.target.closest("[data-pose]:not(:disabled)");
+        const btn = e.target.closest("[data-pose]");
         if (!btn) return;
         studioState.animation.current = btn.getAttribute("data-pose");
         syncControlsUI();
@@ -3302,25 +2429,11 @@
     bindSliderFast("rngArmLength", "valArmLength", v => { studioState.body.humanoid.armLength = v; });
     bindSliderFast("rngLegLength", "valLegLength", v => { studioState.body.humanoid.legLength = v; });
     bindSliderFast("rngMuscle", "valMuscle", v => { studioState.body.humanoid.muscleLevel = v; }, 20, v => `${v}%`);
-
-    bindSliderFast("rngHeadLength", "valHeadLength", v => { studioState.body.animal.headLength = v; studioState.body.proportions.headScale = v; });
-    bindSliderFast("rngHeadWidth", "valHeadWidth", v => { studioState.body.animal.headWidth = v; });
-    bindSliderFast("rngMuzzleLength", "valMuzzleLength", v => { studioState.body.animal.muzzleLength = v; });
-    bindSliderFast("rngNeckLength", "valNeckLength", v => { studioState.body.animal.neckLength = v; });
-    bindSliderFast("rngTorsoLength", "valTorsoLength", v => { studioState.body.animal.torsoLength = v; });
-    bindSliderFast("rngChestWidth", "valChestWidth", v => { studioState.body.animal.chestWidth = v; });
-    bindSliderFast("rngChestDepth", "valChestDepth", v => { studioState.body.animal.chestDepth = v; studioState.body.proportions.bodyThickness = v; });
-    bindSliderFast("rngWaistWidth", "valWaistWidth", v => { studioState.body.animal.waistWidth = v; });
-    bindSliderFast("rngPelvisWidth", "valPelvisWidth", v => { studioState.body.animal.pelvisWidth = v; });
-    bindSliderFast("rngFrontLegLength", "valFrontLegLength", v => { studioState.body.animal.frontLegLength = v; });
-    bindSliderFast("rngHindLegLength", "valHindLegLength", v => { studioState.body.animal.hindLegLength = v; });
-    bindSliderFast("rngUpperLimbThick", "valUpperLimbThick", v => { studioState.body.animal.upperLimbThickness = v; });
-    bindSliderFast("rngLowerLimbThick", "valLowerLimbThick", v => { studioState.body.animal.lowerLimbThickness = v; });
-    bindSliderFast("rngPawSize", "valPawSize", v => { studioState.body.animal.pawSize = v; });
-    bindSliderFast("rngEarLength", "valEarLength", v => { studioState.body.animal.earLength = v; });
-    bindSliderFast("rngTailLength", "valTailLength", v => { studioState.body.animal.tailLength = v; });
-    bindSliderFast("rngEyeHeight", "valEyeHeight", v => { studioState.body.animal.eyeOffsetRatio = v; }, -0.16);
-    bindSliderFast("rngNoseSize", "valNoseSize", v => { studioState.body.animal.noseScale = v; }, 1.0);
+    bindSliderFast("rngAnimalScale", "valAnimalScale", v => {
+      studioState.body.animal.scale = v;
+      studioState.body.proportions.headScale = v;
+      studioState.body.proportions.bodyThickness = v;
+    });
 
     const randomLookBtn = getEl("randomLookBtn");
     if (randomLookBtn) {
@@ -3329,23 +2442,17 @@
         const currentMode = studioState.identity.characterType || "male";
 
         if (currentMode === "animal") {
-          const sp = pick(["blackBear", "leopardCat", "sambarDeer", "rabbit"]);
-          const profile = getSpeciesProfile(sp);
+          const sp = pick(Object.keys(ANIMAL_ILLUSTRATIONS));
+          const ill = getAnimalIllustration(sp);
           studioState.identity.species = sp;
           studioState.body.skeletonType = resolveSkeletonType("animal", sp);
-          studioState.body.animal = { ...studioState.body.animal, ...profile.body, surfaceType: profile.mat };
-          studioState.body.proportions.headScale = profile.body.headLength;
-          studioState.body.proportions.bodyThickness = profile.body.chestDepth;
-          studioState.appearance.fur.color = profile.fur;
-          studioState.appearance.materials.surfaceType = profile.mat;
-          studioState.appearance.specialEffects.runeStyle = pick(["mountain", "wave", "star", "leaf", "none"]);
-          studioState.appearance.specialEffects.spiritGlow = pick(["#5EEAD4", "#FBBF24", "#7DD3FC", "#F9A8D4", "#C4B5FD"]);
-          studioState.animation.current = pick(["stand", "crouch", "sit", "jump", "stride", "wave"]);
+          studioState.appearance.fur.color = ill.fur;
+          studioState.animation.current = pick(["stand", "crouch", "jump"]);
         } else {
           const nextMode = pick(["male", "female", "animalize"]);
           studioState.identity.characterType = nextMode;
           studioState.identity.gender = nextMode === "female" ? "female" : "male";
-          studioState.body.skeletonType = SKELETON_TYPES.HUMANOID;
+          studioState.body.skeletonType = "humanoid";
           studioState.appearance.face.shape = pick(["oval", "round", "pointed", "square", "heart"]);
           studioState.appearance.eyes.shape = pick(Object.keys(EYE_CONFIGS));
           studioState.appearance.eyes.color = pick(["#2C3E50", "#6E472B", "#2F6F5E", "#2B6CB0", "#B7791F", "#6B46C1", "#9B2C2C"]);
@@ -3357,10 +2464,10 @@
           studioState.appearance.hair.color = pick(["#3A322C", "#6B4423", "#9E6B3B", "#D6C7B2", "#8C3B3B", "#4B5D67", "#5D736F", "#E2E8F0"]);
           studioState.appearance.markings.specialMark = pick(["none", "none", "tearMole", "mouthMole", "freckles", "bandage", "cheekScar", "browScar"]);
           if (nextMode === "animalize") {
-            const sp = pick(["blackBear", "leopardCat", "sambarDeer", "rabbit"]);
-            const profile = getSpeciesProfile(sp);
+            const sp = pick(Object.keys(ANIMAL_ILLUSTRATIONS));
+            const ill = getAnimalIllustration(sp);
             studioState.identity.species = sp;
-            studioState.appearance.fur.color = profile.fur;
+            studioState.appearance.fur.color = ill.fur;
           }
           studioState.animation.current = pick(Object.keys(POSE_CONFIGS));
         }
@@ -3395,7 +2502,7 @@
         resetConfirmBox.classList.remove("show");
         syncControlsUI();
         scheduleAvatarRender(true);
-        showStatus("已確認重置為 V4.0 預設造型，記得點擊上方「儲存造型設定」。", "success");
+        showStatus("已確認重置為預設造型，記得點擊上方「儲存造型設定」。", "success");
       });
     }
 
@@ -3408,7 +2515,7 @@
           const payload = serializeCharacterV3(studioState, currentFullState);
           currentTraveler = await updateTravelerAppearance(currentTraveler.id, payload);
           studioState = migrateCharacterData(currentTraveler.appearance || payload);
-          showStatus("探索者 V4.0 分層造型與骨架資料已儲存！", "success");
+          showStatus("探索者造型設定已儲存！", "success");
         } catch (err) {
           showStatus(`儲存失敗：${err.message}`, "error");
         } finally {
