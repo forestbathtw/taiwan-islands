@@ -59,6 +59,7 @@
       padding: 3px 9px;
       border-radius: 999px;
     }
+
     /* 【鏡頭切換按鈕（半身特寫 / 全身檢視）】 */
     .cam-toggle-btn {
       font-size: 0.72rem;
@@ -197,6 +198,12 @@
       border-top: none;
       padding-top: 0;
     }
+    .pose-category-label {
+      font-size: 0.73rem;
+      font-weight: 700;
+      color: var(--muted, #64748b);
+      margin-bottom: 4px;
+    }
     .control-row {
       display: grid;
       grid-template-columns: 88px 1fr 48px;
@@ -252,22 +259,74 @@
       box-shadow: 0 0 0 2px #2F5D50;
       transform: scale(1.14);
     }
-    /* 【16 種髮型網格】 */
-    .hair-grid {
+
+    /* 【16 種髮型與 25 種動物物種網格】 */
+    .hair-grid,
+    .species-grid {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
       gap: 6px;
       width: 100%;
     }
-    .hair-grid .chip-btn {
+    .hair-grid .chip-btn,
+    .species-grid .chip-btn {
       text-align: center;
       padding: 6px 6px;
+    }
+
+    /* 【防誤觸：面板最底部的重置危險操作區】 */
+    .danger-reset-zone {
+      margin-top: 22px;
+      padding-top: 14px;
+      border-top: 1px dashed var(--border-soft, #cbd5e1);
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 8px;
+    }
+    .reset-trigger-btn {
+      padding: 5px 12px;
+      border-radius: 8px;
+      border: 1px solid rgba(185, 28, 28, 0.35);
+      background: transparent;
+      color: #991B1B;
+      font-size: 0.78rem;
+      cursor: pointer;
+    }
+    .reset-trigger-btn:hover {
+      background: rgba(185, 28, 28, 0.06);
+    }
+    .reset-confirm-box {
+      display: none;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      background: rgba(185, 28, 28, 0.06);
+      border: 1px solid rgba(185, 28, 28, 0.3);
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 0.78rem;
+      color: #7F1D1D;
+    }
+    .reset-confirm-box.show {
+      display: flex;
+    }
+    .confirm-danger-btn {
+      padding: 4px 10px;
+      border-radius: 6px;
+      border: none;
+      background: #B91C1C;
+      color: #fff;
+      font-size: 0.76rem;
+      font-weight: 600;
+      cursor: pointer;
     }
   </style>
 </head>
 <body>
   <div class="page-wrap">
-    <!-- 【頂部導覽與儲存操作列】 -->
+    <!-- 【頂部導覽與安全操作列】移除重置按鈕，避免誤觸 -->
     <header class="top-bar" style="flex-wrap:wrap; gap:8px;">
       <div class="nav-links">
         <a class="nav-btn" href="./my-traveler.html">⬅ 返回探索者檔案</a>
@@ -275,7 +334,6 @@
       </div>
       <div style="display:flex; gap:8px; flex-wrap:wrap;">
         <button id="randomLookBtn" class="nav-btn" type="button">🎲 隨機搭配</button>
-        <button id="resetLookBtn" class="nav-btn" type="button">↺ 重置預設</button>
         <button id="saveLookBtn" class="primary-btn" type="button">💾 儲存造型設定</button>
       </div>
     </header>
@@ -288,8 +346,8 @@
         <div class="avatar-stage">
           <div class="stage-top-bar">
             <div class="stage-badges">
-              <span class="stage-badge" id="stageGenderLabel">♂ 男性探索者</span>
-              <span class="stage-badge" id="stagePoseLabel">站姿：自然站立</span>
+              <span class="stage-badge" id="stageModeLabel">♂ 男生探索者</span>
+              <span class="stage-badge" id="stagePoseLabel">動作：自然站立</span>
             </div>
             <button id="camToggleBtn" class="cam-toggle-btn" type="button">🧍 切換全身檢視</button>
           </div>
@@ -305,244 +363,386 @@
             <defs>
               <!-- 地面接觸陰影漸層 -->
               <radialGradient id="groundAoGrad" cx="50%" cy="50%" r="50%">
-                <stop offset="0%" stop-color="rgba(19,41,61,0.28)" />
+                <stop offset="0%" stop-color="rgba(19,41,61,0.32)" />
+                <stop offset="65%" stop-color="rgba(19,41,61,0.12)" />
                 <stop offset="100%" stop-color="rgba(19,41,61,0)" />
               </radialGradient>
               <!-- 肚子與下巴 AO 立體陰影漸層 -->
               <linearGradient id="bellyAoGrad" x1="0" y1="0" x2="0" y2="1">
                 <stop offset="0%" stop-color="rgba(19,41,61,0)" />
-                <stop offset="100%" stop-color="rgba(19,41,61,0.28)" />
+                <stop offset="100%" stop-color="rgba(19,41,61,0.32)" />
+              </linearGradient>
+              <!-- 軀幹側緣背光陰影漸層 -->
+              <linearGradient id="torsoSideAoGrad" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stop-color="rgba(19,41,61,0.22)" />
+                <stop offset="30%" stop-color="rgba(19,41,61,0)" />
+                <stop offset="85%" stop-color="rgba(19,41,61,0)" />
+                <stop offset="100%" stop-color="rgba(19,41,61,0.12)" />
               </linearGradient>
             </defs>
 
             <!-- 地面 AO 接觸陰影 -->
             <ellipse id="groundShadow" cx="120" cy="322" rx="56" ry="11" fill="url(#groundAoGrad)" />
 
-            <!-- 全身骨架群組（控制整體身高比例） -->
+            <!-- 全身骨架群組 -->
             <g id="fullBodyRig" transform="translate(120, 320) scale(1, 1) translate(-120, -320)">
+              <g id="bodyPoseVerticalRig" transform="translate(0, 0)">
 
-              <!-- 背部裝備圖層（正面時在身後、側面偏左、背面時完整顯現於背上） -->
-              <g id="layerBackEquipBehind" style="display:none;">
-                <rect id="backPackRectBehind" x="78" y="152" width="84" height="74" rx="18" fill="#6B4F3B" stroke="#3B2A1E" stroke-width="2" />
-                <rect x="90" y="166" width="60" height="24" rx="8" fill="#8C6A50" />
-              </g>
-
-              <!-- 遠側手臂（微側面時位於身體後方，營造 3D 前後景深） -->
-              <g id="farArmContainer"></g>
-
-              <!-- 下半身與腿部群組（控制腿部長度與站姿） -->
-              <g id="legsRig" transform="translate(120, 240) scale(1, 1) translate(-120, -240)">
-                <g id="legLeftGroup">
-                  <rect id="legLeftRect" x="97" y="236" width="16" height="66" rx="7" fill="#3D4F5F" />
-                  <!-- 膝蓋 AO 陰影 -->
-                  <path d="M 99 266 Q 105 269 111 266" fill="none" stroke="rgba(19,41,61,0.28)" stroke-width="1.8" stroke-linecap="round" />
-                  <path d="M 93 296 H 116 V 313 C 116 316 113 318 109 318 H 91 C 88 318 87 315 89 312 Z" fill="#4A3728" />
-                </g>
-                <g id="legRightGroup">
-                  <rect id="legRightRect" x="127" y="236" width="16" height="66" rx="7" fill="#3D4F5F" />
-                  <path d="M 129 266 Q 135 269 141 266" fill="none" stroke="rgba(19,41,61,0.28)" stroke-width="1.8" stroke-linecap="round" />
-                  <path d="M 124 296 H 147 L 151 312 C 153 315 152 318 149 318 H 131 C 127 318 124 316 124 313 Z" fill="#4A3728" />
-                </g>
-              </g>
-
-              <!-- 上半身軀幹群組（支援「圓潤胖肚子」3D 體積膨出，而非橫向拉扁） -->
-              <g id="torsoRig">
-                <!-- 男性探險服（胸腔固定＋腹部弧線隨胖瘦圓潤凸出） -->
-                <g id="outfitMale">
-                  <path id="maleTorsoPath" d="M 88 156 C 88 146 99 142 120 142 C 141 142 152 146 152 156 C 154 182 156 208 156 242 H 84 C 84 208 86 182 88 156 Z" fill="#52796F" stroke="#2F4842" stroke-width="2" />
-                  <!-- 領口（背面時隱藏） -->
-                  <path id="maleCollar" d="M 107 142 L 120 166 L 133 142" fill="#E8F1F2" />
-                  <!-- 肌肉線條 -->
-                  <g id="muscleLinesMale" opacity="0.2" stroke="#2F4842" stroke-width="1.6" fill="none" stroke-linecap="round">
-                    <path d="M 96 174 Q 108 180 118 175" />
-                    <path d="M 144 174 Q 132 180 122 175" />
-                    <path d="M 106 196 H 134" />
-                  </g>
-                  <!-- 肚子凸出高光與下緣 AO 接觸陰影 -->
-                  <ellipse id="bellyHighlightMale" cx="120" cy="202" rx="18" ry="14" fill="rgba(255,255,255,0.12)" opacity="0" />
-                  <path id="bellyAoMale" d="M 86 218 Q 120 232 154 218 L 156 234 H 84 Z" fill="url(#bellyAoGrad)" opacity="0.35" />
-                  <!-- 腰帶（隨肚子弧度微彎） -->
-                  <path id="maleBeltPath" d="M 84 232 Q 120 236 156 232 L 156 241 Q 120 245 84 241 Z" fill="#3B2A1E" />
+                <!-- 背部裝備圖層 -->
+                <g id="layerBackEquipBehind" style="display:none;">
+                  <rect id="backPackRectBehind" x="78" y="152" width="84" height="74" rx="18" fill="#6B4F3B" stroke="#3B2A1E" stroke-width="2" />
+                  <rect x="90" y="166" width="60" height="24" rx="8" fill="#8C6A50" />
                 </g>
 
-                <!-- 女性探險服（上衣＋高腰短裙，肚子膨出時裙擺自然撐起） -->
-                <g id="outfitFemale" style="display:none;">
-                  <path id="femaleTopPath" d="M 91 156 C 91 146 102 142 120 142 C 138 142 149 146 149 156 C 151 178 153 196 153 214 H 87 C 87 196 89 178 91 156 Z" fill="#7B9E89" stroke="#3D5A4C" stroke-width="2" />
-                  <path id="femaleSkirtPath" d="M 87 212 Q 120 216 153 212 L 162 246 Q 120 250 78 246 Z" fill="#C98A63" stroke="#7C4E32" stroke-width="2" />
-                  <path id="femaleCollar" d="M 107 142 L 120 162 L 133 142" fill="#FFF8F0" />
-                  <ellipse id="bellyHighlightFemale" cx="120" cy="196" rx="16" ry="12" fill="rgba(255,255,255,0.14)" opacity="0" />
-                  <path id="bellyAoFemale" d="M 88 202 Q 120 214 152 202 L 153 213 H 87 Z" fill="url(#bellyAoGrad)" opacity="0.3" />
-                  <g id="muscleLinesFemale" opacity="0.15" stroke="#3D5A4C" stroke-width="1.4" fill="none" stroke-linecap="round">
-                    <path d="M 100 176 Q 110 181 118 177" />
-                    <path d="M 140 176 Q 130 181 122 177" />
-                  </g>
-                </g>
+                <!-- 遠側手臂容器（微側面時置於軀幹後方） -->
+                <g id="farArmContainer"></g>
 
-                <!-- 背面視角專屬：背包前景圖層（轉到背面時背在最上層） -->
-                <g id="layerBackEquipFront" style="display:none;">
-                  <rect x="82" y="152" width="76" height="76" rx="16" fill="#6B4F3B" stroke="#3B2A1E" stroke-width="2.2" />
-                  <rect x="92" y="164" width="56" height="24" rx="8" fill="#8C6A50" />
-                  <rect x="94" y="196" width="52" height="22" rx="6" fill="#59402E" />
-                  <!-- 背包肩帶 -->
-                  <path d="M 94 144 V 154 M 146 144 V 154" stroke="#3B2A1E" stroke-width="5" stroke-linecap="round" />
-                </g>
-
-                <!-- 近側手臂群組 -->
-                <g id="nearArmContainer">
-                  <g id="armLeftRig" transform="translate(76, 156)">
-                    <g id="armLeftScale" transform="scale(1, 1)">
-                      <rect x="-7" y="0" width="14" height="62" rx="7" fill="#F3D2B3" class="skin-fill" />
-                      <ellipse id="bicepLeft" cx="-3" cy="22" rx="8" ry="12" fill="#F3D2B3" class="skin-fill" opacity="0" />
+                <!-- 【兩段式下半身與腿部骨架群組】 -->
+                <g id="legsRig" transform="translate(120, 240) scale(1, 1) translate(-120, -240)">
+                  <!-- 左腿 -->
+                  <g id="legLeftHip" transform="translate(105, 238)">
+                    <rect id="legLeftThigh" x="-8" y="0" width="16" height="36" rx="7" fill="#3D4F5F" />
+                    <rect x="-8" y="0" width="16" height="8" rx="4" fill="rgba(19,41,61,0.22)" />
+                    <g id="legLeftKnee" transform="translate(0, 32)">
+                      <rect id="legLeftShin" x="-7.5" y="0" width="15" height="34" rx="6.5" fill="#364654" />
+                      <path d="M -5 2 Q 0 5 5 2" fill="none" stroke="rgba(19,41,61,0.35)" stroke-width="1.8" stroke-linecap="round" />
+                      <path id="bootLeft" d="M -12 28 H 11 V 44 C 11 47 8 49 4 49 H -14 C -17 49 -18 46 -16 43 Z" fill="#4A3728" />
+                      <path id="pawLeft" style="display:none;" d="M -12 30 H 10 L 11 44 C 11 47 8 49 3 49 H -13 C -16 49 -17 46 -15 43 Z" fill="#2D2A2E" />
+                      <rect id="legLeftDepthShade" x="-16" y="-32" width="30" height="82" rx="8" fill="rgba(19,41,61,0.16)" style="display:none;" pointer-events="none" />
                     </g>
                   </g>
 
-                  <g id="armRightRig" transform="translate(164, 156)">
-                    <g id="armRightScale" transform="scale(1, 1)">
-                      <rect x="-7" y="0" width="14" height="62" rx="7" fill="#F3D2B3" class="skin-fill" />
-                      <ellipse id="bicepRight" cx="3" cy="22" rx="8" ry="12" fill="#F3D2B3" class="skin-fill" opacity="0" />
-                      <!-- 手持裝備圖層（如羅盤） -->
-                      <g id="layerHandEquip" style="display:none;" transform="translate(2, 58)">
-                        <circle cx="0" cy="0" r="15" fill="#D9A74A" stroke="#6E4E1A" stroke-width="2.5" />
-                        <circle cx="0" cy="0" r="10" fill="#F8FAFC" />
-                        <polygon points="0,-8 3,0 0,8 -3,0" fill="#C0392B" />
-                      </g>
-                    </g>
-                  </g>
-                </g>
-              </g>
-
-              <!-- 頭部與五官建模群組（支援正面 / 45°微側面位移 / 背面後腦勺） -->
-              <g id="headRig" transform="translate(120, 142) scale(1, 1) translate(-120, -142)">
-                <!-- 【後髮圖層群組】 -->
-                <g id="backHairLayers">
-                  <path id="hb_longStraight" style="display:none;" d="M 76 86 C 72 132 76 168 84 180 H 156 C 164 168 168 132 164 86 Z" fill="#3A322C" class="hair-fill" />
-                  <path id="hb_longWavy" style="display:none;" d="M 74 86 C 64 108 78 128 68 148 C 62 164 76 178 86 184 H 154 C 164 178 178 164 172 148 C 162 128 176 108 166 86 Z" fill="#3A322C" class="hair-fill" />
-                  <g id="hb_highPonytail" style="display:none;">
-                    <path d="M 146 64 C 176 62 186 104 174 146 C 166 134 158 112 152 92 Z" fill="#3A322C" class="hair-fill" />
-                    <circle cx="152" cy="70" r="5" fill="#C98A63" />
-                  </g>
-                  <g id="hb_lowPonytail" style="display:none;">
-                    <path d="M 142 108 C 166 116 172 152 160 182 C 152 172 146 150 142 128 Z" fill="#3A322C" class="hair-fill" />
-                    <circle cx="144" cy="112" r="4.5" fill="#C98A63" />
-                  </g>
-                  <g id="hb_twintails" style="display:none;">
-                    <path d="M 80 76 C 54 84 50 128 62 160 C 70 146 76 120 80 98 Z" fill="#3A322C" class="hair-fill" />
-                    <path d="M 160 76 C 186 84 190 128 178 160 C 170 146 164 120 160 98 Z" fill="#3A322C" class="hair-fill" />
-                    <circle cx="78" cy="82" r="4.5" fill="#C98A63" />
-                    <circle cx="162" cy="82" r="4.5" fill="#C98A63" />
-                  </g>
-                  <g id="hb_doubleBuns" style="display:none;">
-                    <circle cx="82" cy="52" r="15" fill="#3A322C" class="hair-fill" />
-                    <circle cx="158" cy="52" r="15" fill="#3A322C" class="hair-fill" />
-                  </g>
-                  <g id="hb_topBun" style="display:none;">
-                    <circle cx="120" cy="34" r="16" fill="#3A322C" class="hair-fill" />
-                  </g>
-                  <g id="hb_twinBraids" style="display:none;">
-                    <path d="M 82 94 C 72 114 84 132 74 152 C 70 162 78 172 84 176 C 90 168 88 154 84 136 C 92 122 86 106 86 94 Z" fill="#3A322C" class="hair-fill" />
-                    <path d="M 158 94 C 168 114 156 132 166 152 C 170 162 162 172 156 176 C 150 168 152 154 156 136 C 148 122 154 106 154 94 Z" fill="#3A322C" class="hair-fill" />
-                  </g>
-                  <path id="hb_wolfCut" style="display:none;" d="M 74 88 L 64 140 L 80 134 L 82 158 L 158 158 L 160 134 L 176 140 L 166 88 Z" fill="#3A322C" class="hair-fill" />
-                  <path id="hb_bobCut" style="display:none;" d="M 76 82 C 72 116 80 138 94 142 H 146 C 160 138 168 116 164 82 Z" fill="#3A322C" class="hair-fill" />
-                  <path id="hb_himeCut" style="display:none;" d="M 76 84 V 176 H 164 V 84 Z" fill="#3A322C" class="hair-fill" />
-                </g>
-
-                <!-- 脖子與下巴 AO 陰影 -->
-                <rect x="111" y="124" width="18" height="20" rx="6" fill="#F3D2B3" class="skin-fill" />
-                <ellipse cx="120" cy="129" rx="10" ry="4" fill="rgba(19,41,61,0.22)" />
-
-                <!-- 耳朵（3D 視角下左右耳依轉身角度自動顯隱） -->
-                <ellipse id="earLeft" cx="81" cy="92" rx="4.5" ry="7" fill="#E8BE9A" stroke="#C9A282" stroke-width="1.4" />
-                <ellipse id="earRight" cx="159" cy="92" rx="4.5" ry="7" fill="#E8BE9A" stroke="#C9A282" stroke-width="1.4" />
-
-                <!-- 【臉型幾何（隨胖瘦增加臉頰圓潤肉感）】 -->
-                <path id="faceShapePath" d="M 82 84 C 82 54 100 48 120 48 C 140 48 158 54 158 84 C 158 112 142 128 120 128 C 98 128 82 112 82 84 Z" fill="#F3D2B3" stroke="#C9A282" stroke-width="1.8" class="skin-fill" />
-
-                <!-- 【五官建模群組（微側面時往視線方向水平偏移，背面時隱藏）】 -->
-                <g id="faceFrontGroup">
-                  <!-- 腮紅 -->
-                  <ellipse id="cheekLeft" cx="95" cy="102" rx="6" ry="3.5" fill="#E88D8D" opacity="0.35" />
-                  <ellipse id="cheekRight" cx="145" cy="102" rx="6" ry="3.5" fill="#E88D8D" opacity="0.35" />
-
-                  <g id="facialFeatures">
-                    <g id="leftEyeGroup" transform="translate(103, 90)">
-                      <ellipse id="leftEyeWhite" cx="0" cy="0" rx="7.5" ry="6.2" fill="#FFFFFF" />
-                      <circle id="leftEyeIris" cx="0" cy="0.3" r="4.6" fill="#2C3E50" class="eye-iris" />
-                      <circle cx="0" cy="0.4" r="2.2" fill="#0F172A" />
-                      <circle cx="-1.8" cy="-1.8" r="1.6" fill="#FFFFFF" />
-                      <path id="leftEyeLid" d="M -8 -1 Q 0 -7 8 -1" fill="none" stroke="#1E293B" stroke-width="2" stroke-linecap="round" />
-                    </g>
-
-                    <g id="rightEyeGroup" transform="translate(137, 90)">
-                      <ellipse id="rightEyeWhite" cx="0" cy="0" rx="7.5" ry="6.2" fill="#FFFFFF" />
-                      <circle id="rightEyeIris" cx="0" cy="0.3" r="4.6" fill="#2C3E50" class="eye-iris" />
-                      <circle cx="0" cy="0.4" r="2.2" fill="#0F172A" />
-                      <circle cx="-1.8" cy="-1.8" r="1.6" fill="#FFFFFF" />
-                      <path id="rightEyeLid" d="M -8 -1 Q 0 -7 8 -1" fill="none" stroke="#1E293B" stroke-width="2" stroke-linecap="round" />
-                    </g>
-
-                    <path id="browLeft" d="M 95 79 Q 103 76 111 79" fill="none" stroke="#3A322C" stroke-width="2.4" stroke-linecap="round" class="hair-stroke" />
-                    <path id="browRight" d="M 129 79 Q 137 76 145 79" fill="none" stroke="#3A322C" stroke-width="2.4" stroke-linecap="round" class="hair-stroke" />
-                    <path id="nosePath" d="M 120 92 L 118 101 L 122 101" fill="none" stroke="#B58969" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
-                    <path id="mouthPath" d="M 112 112 Q 120 117 128 112" fill="none" stroke="#9E5A4C" stroke-width="2.3" stroke-linecap="round" />
-
-                    <!-- 【特殊特徵圖層】 -->
-                    <g id="specialMarkLayer">
-                      <circle id="markTearMole" style="display:none;" cx="143" cy="99" r="1.6" fill="#3A2A22" />
-                      <circle id="markMouthMole" style="display:none;" cx="108" cy="115" r="1.6" fill="#3A2A22" />
-                      <g id="markFreckles" style="display:none;" fill="#A66E4E" opacity="0.7">
-                        <circle cx="94" cy="100" r="1.1" /><circle cx="98" cy="103" r="1.1" /><circle cx="91" cy="104" r="1.1" />
-                        <circle cx="146" cy="100" r="1.1" /><circle cx="142" cy="103" r="1.1" /><circle cx="149" cy="104" r="1.1" />
-                      </g>
-                      <g id="markBandage" style="display:none;" transform="translate(120, 96) rotate(-12)">
-                        <rect x="-11" y="-3.5" width="22" height="7" rx="2.5" fill="#E6C9A8" stroke="#B58E65" stroke-width="1" />
-                        <rect x="-4" y="-3" width="8" height="6" fill="#F5E6D3" />
-                      </g>
-                      <g id="markCheekScar" style="display:none;" stroke="#B86B5E" stroke-width="1.6" stroke-linecap="round">
-                        <path d="M 91 98 L 101 106" />
-                        <path d="M 94 97 L 92 101" />
-                        <path d="M 99 102 L 97 106" />
-                      </g>
-                      <g id="markBrowScar" style="display:none;" stroke="#B86B5E" stroke-width="1.8" stroke-linecap="round">
-                        <path d="M 134 73 L 140 84" />
-                      </g>
+                  <!-- 右腿 -->
+                  <g id="legRightHip" transform="translate(135, 238)">
+                    <rect id="legRightThigh" x="-8" y="0" width="16" height="36" rx="7" fill="#3D4F5F" />
+                    <rect x="-8" y="0" width="16" height="8" rx="4" fill="rgba(19,41,61,0.22)" />
+                    <g id="legRightKnee" transform="translate(0, 32)">
+                      <rect id="legRightShin" x="-7.5" y="0" width="15" height="34" rx="6.5" fill="#364654" />
+                      <path d="M -5 2 Q 0 5 5 2" fill="none" stroke="rgba(19,41,61,0.35)" stroke-width="1.8" stroke-linecap="round" />
+                      <path id="bootRight" d="M -11 28 H 12 L 16 43 C 18 46 17 49 14 49 H -4 C -8 49 -11 47 -11 44 Z" fill="#4A3728" />
+                      <path id="pawRight" style="display:none;" d="M -10 30 H 12 L 15 43 C 17 46 16 49 13 49 H -3 C -8 49 -10 47 -10 44 Z" fill="#2D2A2E" />
+                      <rect id="legRightDepthShade" x="-14" y="-32" width="32" height="82" rx="8" fill="rgba(19,41,61,0.16)" style="display:none;" pointer-events="none" />
                     </g>
                   </g>
                 </g>
 
-                <!-- 【背面視角專屬：後腦勺頭髮覆蓋層】 -->
-                <g id="backHeadHairCover" style="display:none;">
-                  <path d="M 79 84 C 79 48 98 38 120 38 C 142 38 161 48 161 84 C 161 110 144 126 120 126 C 96 126 79 110 79 84 Z" fill="#3A322C" class="hair-fill" />
-                  <!-- 背面髮絲立體陰影線 -->
-                  <path d="M 104 54 Q 100 84 105 114 M 120 48 V 118 M 136 54 Q 140 84 135 114" fill="none" stroke="rgba(0,0,0,0.22)" stroke-width="1.6" stroke-linecap="round" />
-                </g>
+                <!-- 【上半身與頭部連動群組】 -->
+                <g id="upperBodySpineRig" transform="translate(120, 240) rotate(0) translate(-120, -240)">
+                  <!-- 【動物尾巴圖層】（動物化與動物模式顯示，支援短尾／長尾／蓬鬆環尾／寬尾／鳥尾／龜尾） -->
+                  <g id="animalTailLayer" style="display:none;" transform="translate(120, 224) scale(1, 1)">
+                    <circle id="tailStub" style="display:none;" cx="-36" cy="2" r="10" fill="#A67B5B" stroke="#4A3525" stroke-width="1.6" />
+                    <path id="tailLongCat" style="display:none;" d="M -32 4 C -62 -2 -76 -26 -64 -44 C -58 -52 -48 -46 -52 -36 C -58 -24 -48 -10 -28 -4 Z" fill="#D99B52" stroke="#5C3D1E" stroke-width="1.6" />
+                    <g id="tailFluffyRing" style="display:none;">
+                      <path d="M -30 4 C -68 10 -86 -16 -74 -40 C -64 -56 -44 -46 -48 -28 C -52 -14 -40 -6 -26 -4 Z" fill="#B84A27" stroke="#5C2210" stroke-width="1.6" />
+                      <path d="M -54 -8 Q -64 -14 -68 -6 M -62 -22 Q -72 -26 -74 -18 M -60 -36 Q -68 -38 -68 -30" stroke="#F6E5D3" stroke-width="4" stroke-linecap="round" fill="none" />
+                    </g>
+                    <path id="tailPangolin" style="display:none;" d="M -28 2 C -58 8 -82 24 -76 36 C -68 44 -42 32 -24 14 Z" fill="#8C6239" stroke="#4A3219" stroke-width="1.8" />
+                    <g id="tailBirdPlume" style="display:none;">
+                      <path d="M -28 4 L -78 26 L -70 34 L -26 12 Z" fill="#2563EB" />
+                      <circle cx="-74" cy="30" r="4" fill="#FFFFFF" />
+                    </g>
+                    <path id="tailTurtle" style="display:none;" d="M -30 4 L -50 12 L -32 14 Z" fill="#4A7C59" stroke="#26422E" stroke-width="1.5" />
+                  </g>
 
-                <!-- 【前髮造型圖層（16 種髮型對應，背面時自動隱藏）】 -->
-                <g id="frontHairLayers">
-                  <path id="hf_shortCrop" d="M 79 82 C 78 50 98 40 120 40 C 142 40 162 50 161 82 C 154 64 142 60 132 66 C 124 58 114 60 106 68 C 96 60 85 64 79 82 Z" fill="#3A322C" class="hair-fill" />
-                  <path id="hf_sidePart" style="display:none;" d="M 79 84 C 78 48 98 38 120 38 C 142 38 162 48 161 84 C 154 62 134 56 108 72 L 96 62 C 88 66 82 74 79 84 Z" fill="#3A322C" class="hair-fill" />
-                  <path id="hf_spiky" style="display:none;" d="M 79 82 L 74 62 L 88 56 L 92 38 L 108 46 L 120 30 L 132 46 L 148 38 L 152 56 L 166 62 L 161 82 C 150 64 136 60 120 66 C 104 60 90 64 79 82 Z" fill="#3A322C" class="hair-fill" />
-                  <path id="hf_commaBangs" style="display:none;" d="M 79 84 C 78 48 98 38 120 38 C 142 38 162 48 161 84 C 155 66 144 62 134 68 C 126 74 124 82 116 80 C 120 70 116 62 104 66 C 92 62 84 68 79 84 Z" fill="#3A322C" class="hair-fill" />
-                  <path id="hf_centerPart" style="display:none;" d="M 78 88 C 76 48 98 38 120 38 C 142 38 164 48 162 88 C 152 72 134 62 120 56 C 106 62 88 72 78 88 Z" fill="#3A322C" class="hair-fill" />
-                  <path id="hf_curlyFluff" style="display:none;" d="M 75 84 C 68 68 76 48 92 44 C 102 34 138 34 148 44 C 164 48 172 68 165 84 C 154 68 140 64 120 66 C 100 64 86 68 75 84 Z" fill="#3A322C" class="hair-fill" />
-                  <path id="hf_bowlCut" style="display:none;" d="M 76 80 C 76 44 96 36 120 36 C 144 36 164 44 164 80 C 146 72 94 72 76 80 Z" fill="#3A322C" class="hair-fill" />
-                  <path id="hf_buzzCut" style="display:none;" d="M 81 78 C 81 48 98 42 120 42 C 142 42 159 48 159 78 C 152 62 138 56 120 56 C 102 56 88 62 81 78 Z" fill="#3A322C" class="hair-fill" />
-                  <path id="hf_wolfCut" style="display:none;" d="M 76 90 C 75 48 96 38 120 38 C 144 38 165 48 164 90 L 154 72 L 144 82 L 132 66 L 120 80 L 108 66 L 96 82 L 86 72 Z" fill="#3A322C" class="hair-fill" />
-                  <path id="hf_bobCut" style="display:none;" d="M 76 96 C 75 48 96 38 120 38 C 144 38 165 48 164 96 C 156 76 142 70 120 72 C 98 70 84 76 76 96 Z" fill="#3A322C" class="hair-fill" />
-                  <path id="hf_himeCut" style="display:none;" d="M 76 114 V 78 C 76 46 96 38 120 38 C 144 38 164 46 164 78 V 114 H 154 V 74 H 86 V 114 Z" fill="#3A322C" class="hair-fill" />
-                  <path id="hf_longStraight" style="display:none;" d="M 78 88 C 76 48 98 38 120 38 C 142 38 164 48 162 88 C 154 68 138 64 120 70 C 102 64 86 68 78 88 Z" fill="#3A322C" class="hair-fill" />
-                  <path id="hf_longWavy" style="display:none;" d="M 76 90 C 74 48 96 38 120 38 C 144 38 166 48 164 90 C 152 72 136 66 120 62 C 104 66 88 72 76 90 Z" fill="#3A322C" class="hair-fill" />
-                  <path id="hf_highPonytail" style="display:none;" d="M 79 80 C 79 48 98 38 120 38 C 142 38 161 48 161 80 C 152 62 136 58 120 64 C 104 58 88 62 79 80 Z" fill="#3A322C" class="hair-fill" />
-                  <path id="hf_softBangs" style="display:none;" d="M 78 84 C 78 48 98 38 120 38 C 142 38 162 48 162 84 C 154 68 140 66 126 70 L 118 62 L 110 70 C 98 66 86 68 78 84 Z" fill="#3A322C" class="hair-fill" />
-                  <path id="hf_airyBangs" style="display:none;" d="M 79 84 C 78 48 98 38 120 38 C 142 38 162 48 161 84 C 155 68 144 66 134 68 L 128 62 L 120 68 L 112 62 L 106 68 C 96 66 85 68 79 84 Z" fill="#3A322C" class="hair-fill" />
-                </g>
+                  <!-- 上半身軀幹群組 -->
+                  <g id="torsoRig">
+                    <!-- 1. 男性探險服 -->
+                    <g id="outfitMale">
+                      <path id="maleTorsoPath" d="M 88 156 C 88 146 99 142 120 142 C 141 142 152 146 152 156 C 154 182 156 208 156 242 H 84 C 84 208 86 182 88 156 Z" fill="#52796F" stroke="#2F4842" stroke-width="2" />
+                      <path id="maleSideAoPath" d="M 88 156 C 88 146 99 142 120 142 C 141 142 152 146 152 156 C 154 182 156 208 156 242 H 84 C 84 208 86 182 88 156 Z" fill="url(#torsoSideAoGrad)" pointer-events="none" />
+                      <ellipse id="armpitAoLeftMale" cx="89" cy="166" rx="5" ry="12" fill="rgba(19,41,61,0.24)" />
+                      <ellipse id="armpitAoRightMale" cx="151" cy="166" rx="5" ry="12" fill="rgba(19,41,61,0.20)" />
 
-                <!-- 頭部裝備圖層（含帽子下緣 AO 陰影） -->
-                <g id="layerHeadEquip" style="display:none;">
-                  <ellipse cx="120" cy="48" rx="50" ry="7" fill="rgba(19,41,61,0.24)" />
-                  <ellipse cx="120" cy="46" rx="56" ry="10" fill="#B69168" stroke="#6E4E2E" stroke-width="2" />
-                  <path d="M 92 46 C 92 26 148 26 148 46 Z" fill="#C9A679" stroke="#6E4E2E" stroke-width="2" />
-                  <rect x="92" y="40" width="56" height="5" fill="#2F5D50" />
+                      <g id="maleCollar">
+                        <path d="M 107 142 L 120 166 L 133 142" fill="#E8F1F2" />
+                        <path d="M 106 144 L 120 169 L 134 144" fill="none" stroke="rgba(19,41,61,0.26)" stroke-width="2" />
+                      </g>
+                      <g id="muscleLinesMale" opacity="0.2" stroke="#2F4842" stroke-width="1.6" fill="none" stroke-linecap="round">
+                        <path d="M 96 174 Q 108 180 118 175" />
+                        <path d="M 144 174 Q 132 180 122 175" />
+                        <path d="M 106 196 H 134" />
+                      </g>
+                      <ellipse id="bellyHighlightMale" cx="120" cy="202" rx="18" ry="14" fill="rgba(255,255,255,0.14)" opacity="0" />
+                      <path id="bellyAoMale" d="M 86 218 Q 120 232 154 218 L 156 234 H 84 Z" fill="url(#bellyAoGrad)" opacity="0.35" />
+                      <path id="maleBeltPath" d="M 84 232 Q 120 236 156 232 L 156 241 Q 120 245 84 241 Z" fill="#3B2A1E" />
+                    </g>
+
+                    <!-- 2. 女性探險服 -->
+                    <g id="outfitFemale" style="display:none;">
+                      <path id="femaleTopPath" d="M 91 156 C 91 146 102 142 120 142 C 138 142 149 146 149 156 C 151 178 153 196 153 214 H 87 C 87 196 89 178 91 156 Z" fill="#7B9E89" stroke="#3D5A4C" stroke-width="2" />
+                      <path id="femaleSideAoPath" d="M 91 156 C 91 146 102 142 120 142 C 138 142 149 146 149 156 C 151 178 153 196 153 214 H 87 C 87 196 89 178 91 156 Z" fill="url(#torsoSideAoGrad)" pointer-events="none" />
+                      <ellipse id="armpitAoLeftFemale" cx="92" cy="166" rx="4.5" ry="11" fill="rgba(19,41,61,0.22)" />
+                      <ellipse id="armpitAoRightFemale" cx="148" cy="166" rx="4.5" ry="11" fill="rgba(19,41,61,0.18)" />
+
+                      <path id="femaleSkirtPath" d="M 87 212 Q 120 216 153 212 L 162 246 Q 120 250 78 246 Z" fill="#C98A63" stroke="#7C4E32" stroke-width="2" />
+                      <path d="M 104 216 L 100 245 M 120 217 V 247 M 136 216 L 140 245" stroke="rgba(19,41,61,0.18)" stroke-width="1.5" stroke-linecap="round" />
+
+                      <g id="femaleCollar">
+                        <path d="M 107 142 L 120 162 L 133 142" fill="#FFF8F0" />
+                        <path d="M 106 144 L 120 165 L 134 144" fill="none" stroke="rgba(19,41,61,0.22)" stroke-width="1.8" />
+                      </g>
+                      <ellipse id="bellyHighlightFemale" cx="120" cy="196" rx="16" ry="12" fill="rgba(255,255,255,0.15)" opacity="0" />
+                      <path id="bellyAoFemale" d="M 88 202 Q 120 214 152 202 L 153 213 H 87 Z" fill="url(#bellyAoGrad)" opacity="0.3" />
+                      <g id="muscleLinesFemale" opacity="0.15" stroke="#3D5A4C" stroke-width="1.4" fill="none" stroke-linecap="round">
+                        <path d="M 100 176 Q 110 181 118 177" />
+                        <path d="M 140 176 Q 130 181 122 177" />
+                      </g>
+                    </g>
+
+                    <!-- 3. 「動物」模式軀幹 -->
+                    <g id="outfitAnimal" style="display:none;">
+                      <path id="animalTorsoPath" d="M 86 156 C 86 144 99 140 120 140 C 141 140 154 144 154 156 C 156 184 158 210 156 244 H 84 C 82 210 84 184 86 156 Z" fill="#2D2A2E" stroke="#1E1B1E" stroke-width="2" />
+                      <ellipse id="animalBellyPatch" cx="120" cy="198" rx="22" ry="30" fill="#E5E7EB" opacity="0.92" />
+                      <!-- 烏龜背甲盾紋 -->
+                      <g id="turtleShellPattern" style="display:none;" fill="none" stroke="#26422E" stroke-width="1.8">
+                        <ellipse cx="120" cy="192" rx="24" ry="34" />
+                        <polygon points="120,170 134,182 128,202 112,202 106,182" fill="rgba(74,124,89,0.35)" />
+                      </g>
+                      <!-- 台灣黑熊胸前白色 V 字月牙紋 -->
+                      <path id="bearWhiteV" style="display:none;" d="M 100 156 L 120 178 L 140 156 L 134 151 L 120 166 L 106 151 Z" fill="#FFFFFF" />
+                      <g id="animalBodySpots" style="display:none;" fill="rgba(60, 36, 15, 0.38)">
+                        <circle cx="96" cy="176" r="5" /><circle cx="144" cy="182" r="5.5" />
+                        <circle cx="94" cy="212" r="6" /><circle cx="146" cy="216" r="5" />
+                      </g>
+                      <path id="animalBandana" d="M 102 143 Q 120 154 138 143 L 133 153 L 120 162 L 107 153 Z" fill="#C98A63" stroke="#7C4E32" stroke-width="1.5" />
+                      <path id="animalSideAoPath" d="M 86 156 C 86 144 99 140 120 140 C 141 140 154 144 154 156 C 156 184 158 210 156 244 H 84 C 82 210 84 184 86 156 Z" fill="url(#torsoSideAoGrad)" pointer-events="none" />
+                      <path id="bellyAoAnimal" d="M 86 218 Q 120 234 154 218 L 156 242 H 84 Z" fill="url(#bellyAoGrad)" opacity="0.38" />
+                    </g>
+
+                    <!-- 背面視角專屬：背包前景圖層 -->
+                    <g id="layerBackEquipFront" style="display:none;">
+                      <rect x="82" y="152" width="76" height="76" rx="16" fill="#6B4F3B" stroke="#3B2A1E" stroke-width="2.2" />
+                      <rect x="92" y="164" width="56" height="24" rx="8" fill="#8C6A50" />
+                      <rect x="94" y="196" width="52" height="22" rx="6" fill="#59402E" />
+                      <path d="M 94 144 V 154 M 146 144 V 154" stroke="#3B2A1E" stroke-width="5" stroke-linecap="round" />
+                    </g>
+
+                    <!-- 【兩段式近側手臂群組】 -->
+                    <g id="nearArmContainer">
+                      <g id="armLeftRig" transform="translate(76, 156)">
+                        <g id="armLeftScale" transform="scale(1, 1)">
+                          <rect x="-7" y="0" width="14" height="33" rx="7" fill="#F3D2B3" class="limb-fill" />
+                          <ellipse id="bicepLeft" cx="-3" cy="18" rx="8" ry="11" fill="#F3D2B3" class="limb-fill" opacity="0" />
+                          <g id="armLeftElbow" transform="translate(0, 30) rotate(0)">
+                            <rect x="-6.5" y="0" width="13" height="32" rx="6.5" fill="#F3D2B3" class="limb-fill" />
+                            <path d="M -4 2 Q 0 5 4 2" fill="none" stroke="rgba(19,41,61,0.28)" stroke-width="1.5" stroke-linecap="round" />
+                            <circle cx="0" cy="31" r="6.5" fill="#F3D2B3" class="limb-fill" />
+                          </g>
+                        </g>
+                      </g>
+
+                      <g id="armRightRig" transform="translate(164, 156)">
+                        <g id="armRightScale" transform="scale(1, 1)">
+                          <rect x="-7" y="0" width="14" height="33" rx="7" fill="#F3D2B3" class="limb-fill" />
+                          <ellipse id="bicepRight" cx="3" cy="18" rx="8" ry="11" fill="#F3D2B3" class="limb-fill" opacity="0" />
+                          <g id="armRightElbow" transform="translate(0, 30) rotate(0)">
+                            <rect x="-6.5" y="0" width="13" height="32" rx="6.5" fill="#F3D2B3" class="limb-fill" />
+                            <path d="M -4 2 Q 0 5 4 2" fill="none" stroke="rgba(19,41,61,0.28)" stroke-width="1.5" stroke-linecap="round" />
+                            <circle id="rightHandNormal" cx="0" cy="31" r="6.5" fill="#F3D2B3" class="limb-fill" />
+                            <g id="rightHandThumbsUp" style="display:none;" transform="translate(0, 31)">
+                              <circle cx="0" cy="1" r="6.8" fill="#F3D2B3" class="limb-fill" />
+                              <rect x="-3" y="-11" width="5.5" height="11" rx="2.7" fill="#F3D2B3" stroke="#94A3B8" stroke-width="1.2" class="limb-fill" />
+                            </g>
+                            <g id="rightHandFist" style="display:none;" transform="translate(0, 31)">
+                              <rect x="-7" y="-6" width="14" height="12" rx="5" fill="#F3D2B3" stroke="#94A3B8" stroke-width="1.4" class="limb-fill" />
+                              <path d="M -4 -1 H 4" stroke="#94A3B8" stroke-width="1.4" stroke-linecap="round" />
+                            </g>
+                            <g id="layerHandEquip" style="display:none;" transform="translate(0, 34)">
+                              <circle cx="0" cy="0" r="15" fill="#D9A74A" stroke="#6E4E1A" stroke-width="2.5" />
+                              <circle cx="0" cy="0" r="10" fill="#F8FAFC" />
+                              <polygon points="0,-8 3,0 0,8 -3,0" fill="#C0392B" />
+                            </g>
+                          </g>
+                        </g>
+                      </g>
+                    </g>
+                  </g>
+
+                  <!-- 【頭部與五官建模群組】（含人類臉部、動物耳／兔長耳／鹿角／長頸鹿角與動物吻部） -->
+                  <g id="headRig" transform="translate(120, 142) scale(1, 1) translate(-120, -142)">
+                    <!-- 【動物耳朵與頭飾角圖層】（隨 earScale 縮放） -->
+                    <g id="animalEarRig" style="display:none;" transform="translate(120, 72) scale(1, 1) translate(-120, -72)">
+                      <!-- 兔長耳 -->
+                      <g id="animalEarsRabbit" style="display:none;">
+                        <ellipse cx="96" cy="24" rx="8" ry="26" transform="rotate(-12 96 24)" fill="#F3ECE4" stroke="#9E8B7E" stroke-width="1.6" />
+                        <ellipse cx="96" cy="25" rx="4" ry="19" transform="rotate(-12 96 25)" fill="#F2B5B5" />
+                        <ellipse cx="144" cy="24" rx="8" ry="26" transform="rotate(12 144 24)" fill="#F3ECE4" stroke="#9E8B7E" stroke-width="1.6" />
+                        <ellipse cx="144" cy="25" rx="4" ry="19" transform="rotate(12 144 25)" fill="#F2B5B5" />
+                      </g>
+                      <!-- 一般圓耳／獸耳 -->
+                      <g id="animalEarsRound">
+                        <circle id="animEarLeft" cx="84" cy="54" r="12" fill="#2D2A2E" stroke="#1E1B1E" stroke-width="1.6" />
+                        <circle id="animEarInnerLeft" cx="84" cy="55" r="6" fill="rgba(255,255,255,0.28)" />
+                        <circle id="animEarRight" cx="156" cy="54" r="12" fill="#2D2A2E" stroke="#1E1B1E" stroke-width="1.6" />
+                        <circle id="animEarInnerRight" cx="156" cy="55" r="6" fill="rgba(255,255,255,0.28)" />
+                      </g>
+                      <!-- 尖耳（石虎／雲豹／赤狐／山羌） -->
+                      <g id="animalEarsPointy" style="display:none;">
+                        <polygon id="animPointLeft" points="76,66 84,36 98,54" fill="#D99B52" stroke="#5C3D1E" stroke-width="1.6" stroke-linejoin="round" />
+                        <polygon id="animPointRight" points="164,66 156,36 142,54" fill="#D99B52" stroke="#5C3D1E" stroke-width="1.6" stroke-linejoin="round" />
+                      </g>
+                      <!-- 鹿角／長頸鹿角 -->
+                      <g id="animalHorns" style="display:none;" stroke="#7C5233" stroke-width="4" stroke-linecap="round" fill="none">
+                        <path d="M 102 48 L 96 28 M 96 34 L 88 30" />
+                        <path d="M 138 48 L 144 28 M 144 34 L 152 30" />
+                        <circle cx="96" cy="27" r="4" fill="#A6754B" stroke="none" />
+                        <circle cx="144" cy="27" r="4" fill="#A6754B" stroke="none" />
+                      </g>
+                    </g>
+
+                    <!-- 【後髮圖層群組】 -->
+                    <g id="backHairLayers">
+                      <path id="hb_longStraight" style="display:none;" d="M 74 84 C 74 44 96 36 120 36 C 144 36 166 44 166 84 C 168 130 166 168 158 182 H 82 C 74 168 72 130 74 84 Z" fill="#3A322C" class="hair-fill" />
+                      <path id="hb_longWavy" style="display:none;" d="M 74 84 C 74 44 96 36 120 36 C 144 36 166 44 166 84 C 176 108 162 128 172 148 C 178 164 164 178 154 184 H 86 C 76 178 62 164 68 148 C 78 128 64 108 74 84 Z" fill="#3A322C" class="hair-fill" />
+                      <g id="hb_highPonytail" style="display:none;">
+                        <path d="M 146 64 C 176 62 186 104 174 146 C 166 134 158 112 152 92 Z" fill="#3A322C" class="hair-fill" />
+                        <circle cx="152" cy="70" r="5" fill="#C98A63" />
+                      </g>
+                      <g id="hb_lowPonytail" style="display:none;">
+                        <path d="M 142 108 C 166 116 172 152 160 182 C 152 172 146 150 142 128 Z" fill="#3A322C" class="hair-fill" />
+                        <circle cx="144" cy="112" r="4.5" fill="#C98A63" />
+                      </g>
+                      <g id="hb_twintails" style="display:none;">
+                        <path d="M 80 76 C 54 84 50 128 62 160 C 70 146 76 120 80 98 Z" fill="#3A322C" class="hair-fill" />
+                        <path d="M 160 76 C 186 84 190 128 178 160 C 170 146 164 120 160 98 Z" fill="#3A322C" class="hair-fill" />
+                        <circle cx="78" cy="82" r="4.5" fill="#C98A63" />
+                        <circle cx="162" cy="82" r="4.5" fill="#C98A63" />
+                      </g>
+                      <g id="hb_doubleBuns" style="display:none;">
+                        <circle cx="82" cy="52" r="15" fill="#3A322C" class="hair-fill" />
+                        <circle cx="158" cy="52" r="15" fill="#3A322C" class="hair-fill" />
+                      </g>
+                      <g id="hb_topBun" style="display:none;">
+                        <circle cx="120" cy="34" r="16" fill="#3A322C" class="hair-fill" />
+                      </g>
+                      <g id="hb_twinBraids" style="display:none;">
+                        <path d="M 82 94 C 72 114 84 132 74 152 C 70 162 78 172 84 176 C 90 168 88 154 84 136 C 92 122 86 106 86 94 Z" fill="#3A322C" class="hair-fill" />
+                        <path d="M 158 94 C 168 114 156 132 166 152 C 170 162 162 172 156 176 C 150 168 152 154 156 136 C 148 122 154 106 154 94 Z" fill="#3A322C" class="hair-fill" />
+                      </g>
+                      <path id="hb_wolfCut" style="display:none;" d="M 74 84 C 74 44 96 36 120 36 C 144 36 166 44 166 84 L 176 140 L 160 134 L 158 158 H 82 L 80 134 L 64 140 Z" fill="#3A322C" class="hair-fill" />
+                      <path id="hb_bobCut" style="display:none;" d="M 74 84 C 74 44 96 36 120 36 C 144 36 166 44 166 84 C 168 118 160 140 146 144 H 94 C 80 140 72 118 74 84 Z" fill="#3A322C" class="hair-fill" />
+                      <path id="hb_himeCut" style="display:none;" d="M 74 84 C 74 44 96 36 120 36 C 144 36 166 44 166 84 V 176 H 74 Z" fill="#3A322C" class="hair-fill" />
+                    </g>
+
+                    <!-- 脖子與下巴 AO 接觸陰影 -->
+                    <rect id="neckRect" x="111" y="124" width="18" height="20" rx="6" fill="#F3D2B3" class="head-base-fill" />
+                    <ellipse cx="120" cy="130" rx="11" ry="4.5" fill="rgba(19,41,61,0.28)" />
+
+                    <!-- 人類耳朵 -->
+                    <g id="earLeft">
+                      <ellipse cx="81" cy="92" rx="4.5" ry="7" fill="#E8BE9A" stroke="#C9A282" stroke-width="1.4" />
+                      <path d="M 81 89 Q 79.5 92 81 95" fill="none" stroke="rgba(138,90,60,0.35)" stroke-width="1.3" stroke-linecap="round" />
+                    </g>
+                    <g id="earRight">
+                      <ellipse cx="159" cy="92" rx="4.5" ry="7" fill="#E8BE9A" stroke="#C9A282" stroke-width="1.4" />
+                      <path d="M 159 89 Q 160.5 92 159 95" fill="none" stroke="rgba(138,90,60,0.35)" stroke-width="1.3" stroke-linecap="round" />
+                    </g>
+
+                    <!-- 【臉型幾何】 -->
+                    <path id="faceShapePath" d="M 82 84 C 82 54 100 48 120 48 C 140 48 158 54 158 84 C 158 112 142 128 120 128 C 98 128 82 112 82 84 Z" fill="#F3D2B3" stroke="#C9A282" stroke-width="1.8" class="head-base-fill" />
+
+                    <!-- 【臉部立體光影層】 -->
+                    <g id="faceShadingLayer" pointer-events="none">
+                      <path d="M 84 82 C 84 58 98 50 112 49 C 96 56 91 74 92 94 C 93 111 103 122 115 126 C 96 125 84 110 84 82 Z" fill="rgba(138, 90, 60, 0.14)" />
+                      <path id="bangsShadowOverlay" d="M 84 72 Q 120 82 156 72 L 154 64 Q 120 72 86 64 Z" fill="rgba(19, 41, 61, 0.12)" />
+                    </g>
+
+                    <!-- 【五官與動物吻部建模群組】 -->
+                    <g id="faceFrontGroup">
+                      <ellipse id="cheekLeft" cx="95" cy="102" rx="6" ry="3.5" fill="#E88D8D" opacity="0.35" />
+                      <ellipse id="cheekRight" cx="145" cy="102" rx="6" ry="3.5" fill="#E88D8D" opacity="0.35" />
+
+                      <!-- 動物吻部／鼻頭／鳥喙（動物化與動物模式顯示） -->
+                      <g id="animalMuzzleGroup" style="display:none;">
+                        <ellipse id="muzzlePatch" cx="120" cy="104" rx="18" ry="12" fill="#F6EFE6" opacity="0.85" />
+                        <!-- 獸類鼻頭 -->
+                        <ellipse id="animalNoseBlob" cx="120" cy="99" rx="6.5" ry="4.5" fill="#231F20" />
+                        <!-- 鳥喙（台灣藍鵲／紅鶴／貓頭鷹／領角鴞） -->
+                        <polygon id="animalBeak" style="display:none;" points="113,97 127,97 120,111" fill="#E05A47" stroke="#7A261B" stroke-width="1.3" stroke-linejoin="round" />
+                      </g>
+
+                      <g id="facialFeatures">
+                        <g id="leftEyeGroup" transform="translate(103, 90)">
+                          <ellipse id="leftEyeWhite" cx="0" cy="0" rx="7.5" ry="6.2" fill="#FFFFFF" />
+                          <circle id="leftEyeIris" cx="0" cy="0.3" r="4.6" fill="#2C3E50" class="eye-iris" />
+                          <circle cx="0" cy="0.4" r="2.2" fill="#0F172A" />
+                          <circle cx="-1.8" cy="-1.8" r="1.6" fill="#FFFFFF" />
+                          <path id="leftEyeLid" d="M -8 -1 Q 0 -7.5 8 -1" fill="none" stroke="#1E293B" stroke-width="2" stroke-linecap="round" />
+                        </g>
+
+                        <g id="rightEyeGroup" transform="translate(137, 90)">
+                          <ellipse id="rightEyeWhite" cx="0" cy="0" rx="7.5" ry="6.2" fill="#FFFFFF" />
+                          <circle id="rightEyeIris" cx="0" cy="0.3" r="4.6" fill="#2C3E50" class="eye-iris" />
+                          <circle cx="0" cy="0.4" r="2.2" fill="#0F172A" />
+                          <circle cx="-1.8" cy="-1.8" r="1.6" fill="#FFFFFF" />
+                          <path id="rightEyeLid" d="M -8 -1 Q 0 -7.5 8 -1" fill="none" stroke="#1E293B" stroke-width="2" stroke-linecap="round" />
+                        </g>
+
+                        <path id="browLeft" d="M 95 79 Q 103 76 111 79" fill="none" stroke="#3A322C" stroke-width="2.4" stroke-linecap="round" class="hair-stroke" />
+                        <path id="browRight" d="M 129 79 Q 137 76 145 79" fill="none" stroke="#3A322C" stroke-width="2.4" stroke-linecap="round" class="hair-stroke" />
+                        <ellipse id="noseShadeEl" cx="120" cy="103" rx="3.2" ry="1.3" fill="rgba(138, 90, 60, 0.25)" />
+                        <path id="nosePath" d="M 120 92 L 118 101 L 122 101" fill="none" stroke="#B58969" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                        <path id="mouthPath" d="M 112 112 Q 120 117 128 112" fill="none" stroke="#9E5A4C" stroke-width="2.3" stroke-linecap="round" />
+
+                        <!-- 【特殊特徵圖層】 -->
+                        <g id="specialMarkLayer">
+                          <circle id="markTearMole" style="display:none;" cx="143" cy="99" r="1.6" fill="#3A2A22" />
+                          <circle id="markMouthMole" style="display:none;" cx="108" cy="115" r="1.6" fill="#3A2A22" />
+                          <g id="markFreckles" style="display:none;" fill="#A66E4E" opacity="0.7">
+                            <circle cx="94" cy="100" r="1.1" /><circle cx="98" cy="103" r="1.1" /><circle cx="91" cy="104" r="1.1" />
+                            <circle cx="146" cy="100" r="1.1" /><circle cx="142" cy="103" r="1.1" /><circle cx="149" cy="104" r="1.1" />
+                          </g>
+                          <g id="markBandage" style="display:none;" transform="translate(120, 96) rotate(-12)">
+                            <rect x="-11" y="-3.5" width="22" height="7" rx="2.5" fill="#E6C9A8" stroke="#B58E65" stroke-width="1" />
+                            <rect x="-4" y="-3" width="8" height="6" fill="#F5E6D3" />
+                          </g>
+                          <g id="markCheekScar" style="display:none;" stroke="#B86B5E" stroke-width="1.6" stroke-linecap="round">
+                            <path d="M 91 98 L 101 106" />
+                            <path d="M 94 97 L 92 101" />
+                            <path d="M 99 102 L 97 106" />
+                          </g>
+                          <g id="markBrowScar" style="display:none;" stroke="#B86B5E" stroke-width="1.8" stroke-linecap="round">
+                            <path d="M 134 73 L 140 84" />
+                          </g>
+                        </g>
+                      </g>
+                    </g>
+
+                    <!-- 【背面視角專屬：後腦勺覆蓋層】 -->
+                    <g id="backHeadHairCover" style="display:none;">
+                      <path id="backHeadCapPath" d="M 75 84 C 75 44 96 36 120 36 C 144 36 165 44 165 84 C 165 112 148 126 120 126 C 92 126 75 112 75 84 Z" fill="#3A322C" class="hair-fill" />
+                      <path d="M 96 121 Q 120 127 144 121" fill="none" stroke="rgba(0,0,0,0.28)" stroke-width="2.2" stroke-linecap="round" />
+                      <path d="M 104 54 Q 100 84 105 114 M 120 48 V 118 M 136 54 Q 140 84 135 114" fill="none" stroke="rgba(0,0,0,0.22)" stroke-width="1.6" stroke-linecap="round" />
+                    </g>
+
+                    <!-- 【前髮造型圖層（16 種髮型對應）】 -->
+                    <g id="frontHairLayers">
+                      <path id="hf_shortCrop" d="M 76 84 C 76 46 96 36 120 36 C 144 36 164 46 164 84 C 156 64 142 60 132 66 C 124 58 114 60 106 68 C 96 60 84 64 76 84 Z" fill="#3A322C" class="hair-fill" />
+                      <path id="hf_sidePart" style="display:none;" d="M 76 86 C 76 44 96 36 120 36 C 144 36 164 44 164 86 C 156 62 134 56 108 72 L 96 62 C 88 66 80 74 76 86 Z" fill="#3A322C" class="hair-fill" />
+                      <path id="hf_spiky" style="display:none;" d="M 76 84 L 72 62 L 88 56 L 92 38 L 108 46 L 120 30 L 132 46 L 148 38 L 152 56 L 168 62 L 164 84 C 152 64 136 60 120 66 C 104 60 88 64 76 84 Z" fill="#3A322C" class="hair-fill" />
+                      <path id="hf_commaBangs" style="display:none;" d="M 76 86 C 76 44 96 36 120 36 C 144 36 164 44 164 86 C 156 66 144 62 134 68 C 126 74 124 82 116 80 C 120 70 116 62 104 66 C 92 62 82 68 76 86 Z" fill="#3A322C" class="hair-fill" />
+                      <path id="hf_centerPart" style="display:none;" d="M 75 90 C 75 44 96 36 120 36 C 144 36 165 44 165 90 C 154 72 134 62 120 56 C 106 62 86 72 75 90 Z" fill="#3A322C" class="hair-fill" />
+                      <path id="hf_curlyFluff" style="display:none;" d="M 74 86 C 68 68 76 46 92 42 C 102 32 138 32 148 42 C 164 46 172 68 166 86 C 154 68 140 64 120 66 C 100 64 86 68 74 86 Z" fill="#3A322C" class="hair-fill" />
+                      <path id="hf_bowlCut" style="display:none;" d="M 75 82 C 75 42 96 36 120 36 C 144 36 165 42 165 82 C 146 72 94 72 75 82 Z" fill="#3A322C" class="hair-fill" />
+                      <path id="hf_buzzCut" style="display:none;" d="M 78 80 C 78 46 98 38 120 38 C 142 38 162 46 162 80 C 152 62 138 56 120 56 C 102 56 88 62 78 80 Z" fill="#3A322C" class="hair-fill" />
+                      <path id="hf_wolfCut" style="display:none;" d="M 74 92 C 74 44 96 36 120 36 C 144 36 166 44 166 92 L 154 72 L 144 82 L 132 66 L 120 80 L 108 66 L 96 82 L 86 72 Z" fill="#3A322C" class="hair-fill" />
+                      <path id="hf_bobCut" style="display:none;" d="M 74 98 C 74 44 96 36 120 36 C 144 36 166 44 166 98 C 156 76 142 70 120 72 C 98 70 84 76 74 98 Z" fill="#3A322C" class="hair-fill" />
+                      <path id="hf_himeCut" style="display:none;" d="M 74 114 V 78 C 74 44 96 36 120 36 C 144 36 166 44 166 78 V 114 H 154 V 74 H 86 V 114 Z" fill="#3A322C" class="hair-fill" />
+                      <path id="hf_longStraight" style="display:none;" d="M 75 90 C 75 44 96 36 120 36 C 144 36 165 44 165 90 C 154 68 138 64 120 70 C 102 64 86 68 75 90 Z" fill="#3A322C" class="hair-fill" />
+                      <path id="hf_longWavy" style="display:none;" d="M 74 92 C 74 44 96 36 120 36 C 144 36 166 44 166 92 C 152 72 136 66 120 62 C 104 66 88 72 74 92 Z" fill="#3A322C" class="hair-fill" />
+                      <path id="hf_highPonytail" style="display:none;" d="M 76 82 C 76 44 96 36 120 36 C 144 36 164 44 164 82 C 152 62 136 58 120 64 C 104 58 88 62 76 82 Z" fill="#3A322C" class="hair-fill" />
+                      <path id="hf_softBangs" style="display:none;" d="M 75 86 C 75 44 96 36 120 36 C 144 36 165 44 165 86 C 154 68 140 66 126 70 L 118 62 L 110 70 C 98 66 86 68 75 86 Z" fill="#3A322C" class="hair-fill" />
+                      <path id="hf_airyBangs" style="display:none;" d="M 76 86 C 76 44 96 36 120 36 C 144 36 164 44 164 86 C 156 68 144 66 134 68 L 128 62 L 120 68 L 112 62 L 106 68 C 96 66 84 68 76 86 Z" fill="#3A322C" class="hair-fill" />
+                    </g>
+
+                    <!-- 頭部裝備圖層（含帽子下緣 AO 陰影） -->
+                    <g id="layerHeadEquip" style="display:none;">
+                      <ellipse cx="120" cy="48" rx="50" ry="7" fill="rgba(19,41,61,0.26)" />
+                      <ellipse cx="120" cy="46" rx="56" ry="10" fill="#B69168" stroke="#6E4E2E" stroke-width="2" />
+                      <path d="M 92 46 C 92 26 148 26 148 46 Z" fill="#C9A679" stroke="#6E4E2E" stroke-width="2" />
+                      <rect x="92" y="40" width="56" height="5" fill="#2F5D50" />
+                    </g>
+                  </g>
                 </g>
               </g>
             </g>
@@ -551,7 +751,7 @@
           <div id="equippedTagsBox" class="equipped-tags"></div>
         </div>
         <div class="preview-hint">
-          提示：切換「微側面 45°」可清楚檢視腹部立體弧度與五官輪廓，「背面 180°」可檢視後腦勺髮型與背包。
+          提示：支援「男生、女生、動物化、動物」四種模式與 25 種動物（含兔子、烏龜），切換視角檢視 3D 立體陰影。
         </div>
       </section>
 
@@ -560,11 +760,68 @@
         <div class="studio-tabs">
           <button type="button" class="studio-tab-btn active" data-pane="paneFace" data-cam="bust">1. 外觀與五官建模</button>
           <button type="button" class="studio-tab-btn" data-pane="paneHair" data-cam="bust">2. 髮型（16款）與配色</button>
-          <button type="button" class="studio-tab-btn" data-pane="paneBody" data-cam="full">3. 身體參數與姿勢</button>
+          <button type="button" class="studio-tab-btn" data-pane="paneBody" data-cam="full">3. 身體參數與 14 種動作</button>
         </div>
 
         <!-- 分頁 1：外觀與五官建模 -->
         <div id="paneFace" class="studio-pane active">
+          <div class="param-group-title">角色形態（四選一）</div>
+          <div class="control-row full-chips">
+            <span>角色形態</span>
+            <div class="option-chips" id="modeChips">
+              <button type="button" class="chip-btn active" data-mode="male">♂ 男生</button>
+              <button type="button" class="chip-btn" data-mode="female">♀ 女生</button>
+              <button type="button" class="chip-btn" data-mode="animalize">🐾 動物化</button>
+              <button type="button" class="chip-btn" data-mode="animal">🦁 動物</button>
+            </div>
+          </div>
+
+          <!-- 動物物種選擇區（選擇「動物化」或「動物」時展開，共 25 種平列） -->
+          <div id="animalSpeciesSection" style="display:none; flex-direction:column; gap:10px;">
+            <div class="param-group-title">動物物種（共 25 種）</div>
+            <div class="species-grid" id="speciesChips">
+              <button type="button" class="chip-btn active" data-species="blackBear">1. 台灣黑熊</button>
+              <button type="button" class="chip-btn" data-species="leopardCat">2. 石虎</button>
+              <button type="button" class="chip-btn" data-species="cloudedLeopard">3. 台灣雲豹</button>
+              <button type="button" class="chip-btn" data-species="blueMagpie">4. 台灣藍鵲</button>
+              <button type="button" class="chip-btn" data-species="macaque">5. 台灣獼猴</button>
+              <button type="button" class="chip-btn" data-species="pangolin">6. 穿山甲</button>
+              <button type="button" class="chip-btn" data-species="sambarDeer">7. 台灣水鹿</button>
+              <button type="button" class="chip-btn" data-species="scopsOwl">8. 領角鴞</button>
+              <button type="button" class="chip-btn" data-species="taipeiFrog">9. 台北樹蛙</button>
+              <button type="button" class="chip-btn" data-species="rabbit">10. 兔子</button>
+              <button type="button" class="chip-btn" data-species="turtle">11. 烏龜</button>
+              <button type="button" class="chip-btn" data-species="giraffe">12. 長頸鹿</button>
+              <button type="button" class="chip-btn" data-species="flamingo">13. 紅鶴</button>
+              <button type="button" class="chip-btn" data-species="capybara">14. 水豚</button>
+              <button type="button" class="chip-btn" data-species="koala">15. 無尾熊</button>
+              <button type="button" class="chip-btn" data-species="panda">16. 大貓熊</button>
+              <button type="button" class="chip-btn" data-species="redPanda">17. 小貓熊</button>
+              <button type="button" class="chip-btn" data-species="sloth">18. 樹懶</button>
+              <button type="button" class="chip-btn" data-species="sikaDeer">19. 梅花鹿</button>
+              <button type="button" class="chip-btn" data-species="salmon">20. 櫻花鉤吻鮭</button>
+              <button type="button" class="chip-btn" data-species="muntjac">21. 台灣山羌</button>
+              <button type="button" class="chip-btn" data-species="dolphin">22. 寬吻海豚</button>
+              <button type="button" class="chip-btn" data-species="seaTurtle">23. 綠蠵龜</button>
+              <button type="button" class="chip-btn" data-species="owl">24. 貓頭鷹</button>
+              <button type="button" class="chip-btn" data-species="redFox">25. 赤狐</button>
+            </div>
+
+            <div class="control-row full-chips">
+              <span>毛色／膚色</span>
+              <div class="option-chips" id="furSwatches">
+                <button type="button" class="swatch-btn active" data-fur="#2D2A2E" style="background:#2D2A2E;" title="炭黑毛色"></button>
+                <button type="button" class="swatch-btn" data-fur="#D99B52" style="background:#D99B52;" title="暖金斑紋"></button>
+                <button type="button" class="swatch-btn" data-fur="#C87D4B" style="background:#C87D4B;" title="赤狐暖棕"></button>
+                <button type="button" class="swatch-btn" data-fur="#9CA3AF" style="background:#9CA3AF;" title="銀灰毛色"></button>
+                <button type="button" class="swatch-btn" data-fur="#A67B5B" style="background:#A67B5B;" title="水豚茶褐"></button>
+                <button type="button" class="swatch-btn" data-fur="#4A7C59" style="background:#4A7C59;" title="樹蛙龜甲綠"></button>
+                <button type="button" class="swatch-btn" data-fur="#F3ECE4" style="background:#F3ECE4;" title="雪白兔毛"></button>
+                <button type="button" class="swatch-btn" data-fur="#F28B82" style="background:#F28B82;" title="紅鶴珊瑚粉"></button>
+              </div>
+            </div>
+          </div>
+
           <div class="param-group-title">基本臉型與膚色</div>
 
           <div class="control-row full-chips">
@@ -701,29 +958,48 @@
           </div>
         </div>
 
-        <!-- 分頁 3：身體參數與姿勢 -->
+        <!-- 分頁 3：身體參數與 14 種動作 -->
         <div id="paneBody" class="studio-pane">
-          <div class="param-group-title">基礎性別與姿勢</div>
+          <div class="param-group-title">14 種動作姿勢</div>
 
-          <div class="control-row full-chips">
-            <span>角色性別</span>
-            <div class="option-chips" id="genderChips">
-              <button type="button" class="chip-btn active" data-gender="male">♂ 男生</button>
-              <button type="button" class="chip-btn" data-gender="female">♀ 女生</button>
+          <div class="control-row full-chips" id="poseChips">
+            <span>動作姿勢</span>
+            <div style="display:flex; flex-direction:column; gap:8px;">
+              <div>
+                <div class="pose-category-label">日常與情緒</div>
+                <div class="option-chips">
+                  <button type="button" class="chip-btn active" data-pose="stand">自然站立</button>
+                  <button type="button" class="chip-btn" data-pose="wave">親切揮手</button>
+                  <button type="button" class="chip-btn" data-pose="akimbo">自信叉腰</button>
+                  <button type="button" class="chip-btn" data-pose="crossed">抱胸沉思</button>
+                  <button type="button" class="chip-btn" data-pose="jump">跳躍歡呼</button>
+                </div>
+              </div>
+
+              <div>
+                <div class="pose-category-label">野外踏查探索</div>
+                <div class="option-chips">
+                  <button type="button" class="chip-btn" data-pose="compass">舉鏡看羅盤</button>
+                  <button type="button" class="chip-btn" data-pose="stride">健行邁步</button>
+                  <button type="button" class="chip-btn" data-pose="crouch">蹲下觀察標本</button>
+                  <button type="button" class="chip-btn" data-pose="backpack">背負行囊整裝</button>
+                </div>
+              </div>
+
+              <div>
+                <div class="pose-category-label">地方導覽與造勢互動</div>
+                <div class="option-chips">
+                  <button type="button" class="chip-btn" data-pose="thumbsUp">👍 招牌比讚</button>
+                  <button type="button" class="chip-btn" data-pose="fistPump">✊ 握拳振臂</button>
+                  <button type="button" class="chip-btn" data-pose="namaste">🙏 合十致意</button>
+                  <button type="button" class="chip-btn" data-pose="highWave">🙋 高舉揮手</button>
+                  <button type="button" class="chip-btn" data-pose="speech">🎙️ 演說導覽手勢</button>
+                </div>
+              </div>
             </div>
           </div>
 
-          <div class="control-row full-chips">
-            <span>角色姿勢</span>
-            <div class="option-chips" id="poseChips">
-              <button type="button" class="chip-btn active" data-pose="stand">自然站立</button>
-              <button type="button" class="chip-btn" data-pose="wave">揮手致意</button>
-              <button type="button" class="chip-btn" data-pose="akimbo">雙手叉腰</button>
-              <button type="button" class="chip-btn" data-pose="stride">邁步向前</button>
-            </div>
-          </div>
-
-          <div class="param-group-title">3D 立體體積與比例細調</div>
+          <div class="param-group-title">3D 立體體積與身體調節</div>
 
           <div class="control-row">
             <label for="rngHeight">身高比例</label>
@@ -766,6 +1042,31 @@
             <input id="rngMuscle" type="range" min="0" max="100" step="5" value="20" />
             <span class="slider-val" id="valMuscle">20%</span>
           </div>
+
+          <!-- 動物專屬身體調節滑桿 -->
+          <div id="animalBodySliders" style="display:none; flex-direction:column; gap:13px;">
+            <div class="control-row">
+              <label for="rngEarScale">耳朵／角大小</label>
+              <input id="rngEarScale" type="range" min="0.7" max="1.4" step="0.05" value="1" />
+              <span class="slider-val" id="valEarScale">100%</span>
+            </div>
+
+            <div class="control-row">
+              <label for="rngTailScale">尾巴比例</label>
+              <input id="rngTailScale" type="range" min="0.6" max="1.45" step="0.05" value="1" />
+              <span class="slider-val" id="valTailScale">100%</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 【面板最底部：遠離儲存區＋二次確認重置按鈕】 -->
+        <div class="danger-reset-zone">
+          <button id="resetAskBtn" class="reset-trigger-btn" type="button">↺ 重置所有造型設定</button>
+          <div id="resetConfirmBox" class="reset-confirm-box" role="region" aria-label="確認重置">
+            <span>⚠️ 確定要將所有造型、五官、動物與身形恢復預設嗎？</span>
+            <button id="resetConfirmYesBtn" class="confirm-danger-btn" type="button">確認重置</button>
+            <button id="resetConfirmNoBtn" class="chip-btn" type="button">取消</button>
+          </div>
         </div>
       </section>
     </div>
@@ -776,10 +1077,14 @@
   <script src="../js/auth.js"></script>
   <script src="../js/traveler.js"></script>
   <script>
-    // 【預設完整外觀與 3D 身體參數】
+    // 【預設完整外觀、四種角色形態與 25 種動物參數】
     const DEFAULT_APPEARANCE = {
-      gender: "male",
-      viewAngle: "front", // front | threeQuarter | back
+      characterMode: "male", // male | female | animalize | animal
+      species: "blackBear",
+      furColor: "#2D2A2E",
+      earScale: 1.0,
+      tailScale: 1.0,
+      viewAngle: "front",
       faceShape: "oval",
       eyeShape: "round",
       eyeColor: "#2C3E50",
@@ -795,12 +1100,47 @@
       headRatio: 1.0,
       armLength: 1.0,
       legLength: 1.0,
-      bodyBuild: 1.0, // 控制腹部凸出與臉頰圓潤度
+      bodyBuild: 1.0,
       muscleLevel: 20,
       pose: "stand"
     };
 
-    // 【鏡頭視角設定】支援半身特寫（bust）與全身檢視（full）
+    // 【25 種動物預設毛色與特徵設定】（含兔子與烏龜，排除獅子與企鵝）
+    const SPECIES_PRESETS = {
+      blackBear:      { label: "台灣黑熊",   fur: "#2D2A2E", belly: "#3E3A3F", earType: "round",  tailType: "stub",    beak: false, bearV: true,  spots: false, shell: false },
+      leopardCat:     { label: "石虎",       fur: "#D99B52", belly: "#F6EFE6", earType: "pointy", tailType: "longCat", beak: false, bearV: false, spots: true,  shell: false },
+      cloudedLeopard: { label: "台灣雲豹",   fur: "#C98A4B", belly: "#F3E5D0", earType: "round",  tailType: "longCat", beak: false, bearV: false, spots: true,  shell: false },
+      blueMagpie:     { label: "台灣藍鵲",   fur: "#2563EB", belly: "#E2E8F0", earType: "round",  tailType: "bird",    beak: true,  bearV: false, spots: false, shell: false },
+      macaque:        { label: "台灣獼猴",   fur: "#7C6A58", belly: "#E8C5B0", earType: "round",  tailType: "longCat", beak: false, bearV: false, spots: false, shell: false },
+      pangolin:       { label: "穿山甲",     fur: "#8C6239", belly: "#F2E3CE", earType: "round",  tailType: "pangolin",beak: false, bearV: false, spots: false, shell: false },
+      sambarDeer:     { label: "台灣水鹿",   fur: "#7A5438", belly: "#E8D5BE", earType: "horns",  tailType: "stub",    beak: false, bearV: false, spots: false, shell: false },
+      scopsOwl:       { label: "領角鴞",     fur: "#6E6259", belly: "#E7DFD5", earType: "pointy", tailType: "bird",    beak: true,  bearV: false, spots: true,  shell: false },
+      taipeiFrog:     { label: "台北樹蛙",   fur: "#4A7C59", belly: "#D8E8B8", earType: "round",  tailType: "stub",    beak: false, bearV: false, spots: true,  shell: false },
+      rabbit:         { label: "兔子",       fur: "#F3ECE4", belly: "#FFFFFF", earType: "rabbit", tailType: "stub",    beak: false, bearV: false, spots: false, shell: false },
+      turtle:         { label: "烏龜",       fur: "#4A7C59", belly: "#C7D39C", earType: "round",  tailType: "turtle",  beak: false, bearV: false, spots: false, shell: true  },
+      giraffe:        { label: "長頸鹿",     fur: "#E3A857", belly: "#F7E7C6", earType: "horns",  tailType: "longCat", beak: false, bearV: false, spots: true,  shell: false },
+      flamingo:       { label: "紅鶴",       fur: "#F28B82", belly: "#FDE2E1", earType: "round",  tailType: "bird",    beak: true,  bearV: false, spots: false, shell: false },
+      capybara:       { label: "水豚",       fur: "#A67B5B", belly: "#C9A68B", earType: "round",  tailType: "stub",    beak: false, bearV: false, spots: false, shell: false },
+      koala:          { label: "無尾熊",     fur: "#9CA3AF", belly: "#E5E7EB", earType: "round",  tailType: "stub",    beak: false, bearV: false, spots: false, shell: false },
+      panda:          { label: "大貓熊",     fur: "#FFFFFF", belly: "#FFFFFF", earType: "round",  tailType: "stub",    beak: false, bearV: false, spots: false, shell: false },
+      redPanda:       { label: "小貓熊",     fur: "#B84A27", belly: "#3B2822", earType: "round",  tailType: "fluffy",  beak: false, bearV: false, spots: false, shell: false },
+      sloth:          { label: "樹懶",       fur: "#A89F91", belly: "#D6CFC4", earType: "round",  tailType: "stub",    beak: false, bearV: false, spots: false, shell: false },
+      sikaDeer:       { label: "梅花鹿",     fur: "#C68642", belly: "#F5E6D3", earType: "horns",  tailType: "stub",    beak: false, bearV: false, spots: true,  shell: false },
+      salmon:         { label: "櫻花鉤吻鮭", fur: "#5B7C99", belly: "#E2E8F0", earType: "round",  tailType: "bird",    beak: false, bearV: false, spots: true,  shell: false },
+      muntjac:        { label: "台灣山羌",   fur: "#9C6644", belly: "#EDE0D4", earType: "pointy", tailType: "stub",    beak: false, bearV: false, spots: false, shell: false },
+      dolphin:        { label: "寬吻海豚",   fur: "#64748B", belly: "#F1F5F9", earType: "round",  tailType: "bird",    beak: false, bearV: false, spots: false, shell: false },
+      seaTurtle:      { label: "綠蠵龜",     fur: "#3B6E5C", belly: "#DDE8D5", earType: "round",  tailType: "turtle",  beak: false, bearV: false, spots: false, shell: true  },
+      owl:            { label: "貓頭鷹",     fur: "#7C5840", belly: "#F3ECE4", earType: "round",  tailType: "bird",    beak: true,  bearV: false, spots: true,  shell: false },
+      redFox:         { label: "赤狐",       fur: "#C85A32", belly: "#FFF8F0", earType: "pointy", tailType: "fluffy",  beak: false, bearV: false, spots: false, shell: false }
+    };
+
+    const MODE_LABELS = {
+      male: "♂ 男生探索者",
+      female: "♀ 女生探索者",
+      animalize: "🐾 動物化探索者",
+      animal: "🦁 動物探索者"
+    };
+
     const CAMERA_VIEWS = {
       bust: { viewBox: "35 22 170 165", btnLabel: "🧍 切換全身檢視" },
       full: { viewBox: "0 0 240 340",   btnLabel: "🔍 切換半身特寫" }
@@ -856,11 +1196,21 @@
       twintails:    { front: "hf_airyBangs",    back: "hb_twintails" }
     };
 
-    const POSE_LABELS = {
-      stand: "自然站立",
-      wave: "揮手致意",
-      akimbo: "雙手叉腰",
-      stride: "邁步向前"
+    const POSE_CONFIGS = {
+      stand:    { label: "自然站立",     bodyY: 0,   spine: 0,  headTilt: 0,  shL: 4,    elL: -6,   shR: -4,   elR: 6,    hipL: 0,   kneeL: 0,   hipR: 0,   kneeR: 0,   handType: "normal", shadowRx: 56, shadowOp: 1.0 },
+      wave:     { label: "親切揮手",     bodyY: 0,   spine: -2, headTilt: -5, shL: 8,    elL: -10,  shR: -115, elR: -32,  hipL: 0,   kneeL: 0,   hipR: 0,   kneeR: 0,   handType: "normal", shadowRx: 56, shadowOp: 1.0 },
+      akimbo:   { label: "自信叉腰",     bodyY: 0,   spine: 0,  headTilt: 2,  shL: 34,   elL: -68,  shR: -34,  elR: 68,   hipL: -3,  kneeL: 2,   hipR: 3,   kneeR: -2,  handType: "normal", shadowRx: 58, shadowOp: 1.0 },
+      crossed:  { label: "抱胸沉思",     bodyY: 0,   spine: 0,  headTilt: 4,  shL: 18,   elL: -96,  shR: -22,  elR: 98,   hipL: 0,   kneeL: 0,   hipR: 0,   kneeR: 0,   handType: "normal", shadowRx: 54, shadowOp: 1.0 },
+      jump:     { label: "跳躍歡呼",     bodyY: -18, spine: 0,  headTilt: -3, shL: 148,  elL: 16,   shR: -148, elR: -16,  hipL: -14, kneeL: 26,  hipR: 16,  kneeR: -28, handType: "normal", shadowRx: 38, shadowOp: 0.65 },
+      compass:  { label: "舉鏡看羅盤",   bodyY: 0,   spine: 2,  headTilt: 5,  shL: 10,   elL: -14,  shR: -48,  elR: -78,  hipL: 0,   kneeL: 0,   hipR: 0,   kneeR: 0,   handType: "normal", shadowRx: 56, shadowOp: 1.0 },
+      stride:   { label: "健行邁步",     bodyY: -2,  spine: 3,  headTilt: 0,  shL: -22,  elL: -18,  shR: 24,   elR: -24,  hipL: 18,  kneeL: -16, hipR: -20, kneeR: 22,  handType: "normal", shadowRx: 60, shadowOp: 0.95 },
+      crouch:   { label: "蹲下觀察標本", bodyY: 24,  spine: 10, headTilt: -6, shL: 28,   elL: -48,  shR: -32,  elR: -12,  hipL: -34, kneeL: 64,  hipR: 26,  kneeR: -54, handType: "normal", shadowRx: 66, shadowOp: 1.15 },
+      backpack: { label: "背負行囊整裝", bodyY: 0,   spine: 0,  headTilt: -2, shL: 36,   elL: -125, shR: -14,  elR: 26,   hipL: 0,   kneeL: 0,   hipR: 0,   kneeR: 0,   handType: "normal", shadowRx: 56, shadowOp: 1.0 },
+      thumbsUp: { label: "👍 招牌比讚",  bodyY: 0,   spine: 0,  headTilt: -3, shL: 16,   elL: -32,  shR: -36,  elR: -84,  hipL: 0,   kneeL: 0,   hipR: 0,   kneeR: 0,   handType: "thumbs", shadowRx: 56, shadowOp: 1.0 },
+      fistPump: { label: "✊ 握拳振臂",  bodyY: -3,  spine: -3, headTilt: -4, shL: 24,   elL: -54,  shR: -128, elR: -44,  hipL: -4,  kneeL: 4,   hipR: 5,   kneeR: -4,  handType: "fist",   shadowRx: 55, shadowOp: 0.95 },
+      namaste:  { label: "🙏 合十致意",  bodyY: 2,   spine: 7,  headTilt: 6,  shL: -24,  elL: -94,  shR: 24,   elR: 94,   hipL: 0,   kneeL: 0,   hipR: 0,   kneeR: 0,   handType: "normal", shadowRx: 58, shadowOp: 1.05 },
+      highWave: { label: "🙋 高舉揮手",  bodyY: -2,  spine: -2, headTilt: -4, shL: 12,   elL: -16,  shR: -156, elR: -14,  hipL: 0,   kneeL: 0,   hipR: 0,   kneeR: 0,   handType: "normal", shadowRx: 54, shadowOp: 0.95 },
+      speech:   { label: "🎙️ 演說導覽",  bodyY: 0,   spine: 0,  headTilt: 3,  shL: 30,   elL: -64,  shR: -42,  elR: -56,  hipL: 0,   kneeL: 0,   hipR: 0,   kneeR: 0,   handType: "normal", shadowRx: 56, shadowOp: 1.0 }
     };
 
     let currentUser = null;
@@ -870,6 +1220,7 @@
     let appearance = { ...DEFAULT_APPEARANCE };
 
     const statusMsg = document.getElementById("statusMsg");
+    const resetConfirmBox = document.getElementById("resetConfirmBox");
 
     // 【顯示狀態提示訊息】
     function showStatus(text, type) {
@@ -889,9 +1240,8 @@
       document.getElementById("camToggleBtn").textContent = cfg.btnLabel;
     }
 
-    // 【動態生成臉型路徑】結合基礎臉型、腹圍圓潤度（臉頰肉感）與 3D 轉身角度
+    // 【動態生成臉型路徑】
     function buildDynamicFacePath(faceType, chubbyBonus, angle) {
-      // 微側面時臉部往右側微凸，下巴微偏右
       const sideShift = angle === "threeQuarter" ? 4 : 0;
       const cheekW = chubbyBonus * 7;
 
@@ -907,18 +1257,24 @@
       if (faceType === "heart") {
         return `M ${80 - cheekW * 0.4} 80 C ${80 - cheekW * 0.4} 52 100 48 120 52 C 140 48 ${160 + cheekW * 0.8} 52 ${160 + cheekW * 0.8} 80 C ${160 + cheekW * 0.8} 108 136 129 ${120 + sideShift} 131 C 104 129 ${80 - cheekW * 0.4} 108 ${80 - cheekW * 0.4} 80 Z`;
       }
-      // 預設標準鵝蛋臉
       return `M ${82 - cheekW * 0.5} 84 C ${82 - cheekW * 0.5} 54 100 48 ${120 + sideShift * 0.5} 48 C 140 48 ${158 + cheekW} 54 ${158 + cheekW} 84 C ${158 + cheekW} 112 142 128 ${120 + sideShift} 128 C 98 128 ${82 - cheekW * 0.5} 112 ${82 - cheekW * 0.5} 84 Z`;
     }
 
     // 【同步 UI 控制項高亮與滑桿數值】
     function syncControlsUI() {
+      const isAnimalMode = appearance.characterMode === "animalize" || appearance.characterMode === "animal";
+      document.getElementById("animalSpeciesSection").style.display = isAnimalMode ? "flex" : "none";
+      document.getElementById("animalBodySliders").style.display = isAnimalMode ? "flex" : "none";
+
       const setChips = (selector, attr, val) => {
         document.querySelectorAll(selector).forEach(btn => {
           btn.classList.toggle("active", btn.getAttribute(attr) === String(val));
         });
       };
 
+      setChips("#modeChips .chip-btn", "data-mode", appearance.characterMode);
+      setChips("#speciesChips .chip-btn", "data-species", appearance.species);
+      setChips("#furSwatches .swatch-btn", "data-fur", appearance.furColor);
       setChips("#turnaroundBar .turn-btn", "data-angle", appearance.viewAngle);
       setChips("#faceShapeChips .chip-btn", "data-face", appearance.faceShape);
       setChips("#skinSwatches .swatch-btn", "data-skin", appearance.skinColor);
@@ -930,7 +1286,6 @@
       setChips("#specialMarkChips .chip-btn", "data-mark", appearance.specialMark);
       setChips("#hairStyleChips .chip-btn", "data-hair", appearance.hairStyle);
       setChips("#hairSwatches .swatch-btn", "data-hcolor", appearance.hairColor);
-      setChips("#genderChips .chip-btn", "data-gender", appearance.gender);
       setChips("#poseChips .chip-btn", "data-pose", appearance.pose);
 
       const bindRatio = (rngId, valId, rawVal) => {
@@ -944,68 +1299,108 @@
       bindRatio("rngBodyBuild", "valBodyBuild", appearance.bodyBuild);
       bindRatio("rngArmLength", "valArmLength", appearance.armLength);
       bindRatio("rngLegLength", "valLegLength", appearance.legLength);
+      bindRatio("rngEarScale", "valEarScale", appearance.earScale);
+      bindRatio("rngTailScale", "valTailScale", appearance.tailScale);
 
       document.getElementById("rngMuscle").value = appearance.muscleLevel;
       document.getElementById("valMuscle").textContent = `${appearance.muscleLevel}%`;
     }
 
-    // 【核心渲染函式：2.5D/3D 體積感、圓潤肚子、三視角轉身與穿戴裝備】
+    // 【核心渲染函式：四種形態、25 種動物、14 種動作、AO 陰影與三視角轉身】
     function renderAvatarSvg() {
-      const isFemale = appearance.gender === "female";
-      const angle = appearance.viewAngle || "front"; // front | threeQuarter | back
+      const mode = appearance.characterMode || "male";
+      const isFemale = mode === "female";
+      const isAnimalize = mode === "animalize";
+      const isFullAnimal = mode === "animal";
+      const isAnyAnimal = isAnimalize || isFullAnimal;
+
+      const spPreset = SPECIES_PRESETS[appearance.species] || SPECIES_PRESETS.blackBear;
+      const angle = appearance.viewAngle || "front";
       const isBack = angle === "back";
       const is3Q = angle === "threeQuarter";
+      const poseCfg = POSE_CONFIGS[appearance.pose] || POSE_CONFIGS.stand;
 
-      document.getElementById("stageGenderLabel").textContent = isFemale ? "♀ 女性探索者" : "♂ 男性探索者";
-      document.getElementById("stagePoseLabel").textContent = `站姿：${POSE_LABELS[appearance.pose] || "自然站立"}`;
+      document.getElementById("stageModeLabel").textContent = isAnyAnimal
+        ? `${MODE_LABELS[mode]} · ${spPreset.label}`
+        : MODE_LABELS[mode];
+      document.getElementById("stagePoseLabel").textContent = `動作：${poseCfg.label}`;
 
-      document.getElementById("outfitMale").style.display = isFemale ? "none" : "block";
-      document.getElementById("outfitFemale").style.display = isFemale ? "block" : "none";
+      // 軀幹服裝／全獸切換
+      document.getElementById("outfitMale").style.display = (!isFemale && !isFullAnimal) ? "block" : "none";
+      document.getElementById("outfitFemale").style.display = (isFemale && !isFullAnimal) ? "block" : "none";
+      document.getElementById("outfitAnimal").style.display = isFullAnimal ? "block" : "none";
 
-      // 背面時隱藏領口與正面肌肉線條
       document.getElementById("maleCollar").style.display = isBack ? "none" : "block";
       document.getElementById("femaleCollar").style.display = isBack ? "none" : "block";
 
-      // 1. 全身身高比例
+      // 1. 全身身高比例與動作垂直重心位移
       const hScale = Number(appearance.height) || 1;
       document.getElementById("fullBodyRig").setAttribute(
         "transform",
         `translate(120, 320) scale(1, ${hScale}) translate(-120, -320)`
       );
+      document.getElementById("bodyPoseVerticalRig").setAttribute(
+        "transform",
+        `translate(0, ${poseCfg.bodyY})`
+      );
 
-      // 2. 腿部長度與三視角站姿
+      const groundShadow = document.getElementById("groundShadow");
+      groundShadow.setAttribute("rx", poseCfg.shadowRx);
+      groundShadow.setAttribute("opacity", poseCfg.shadowOp);
+
+      // 2. 兩段式腿部關節與靴子／獸爪切換
       const legScaleY = Number(appearance.legLength) || 1;
       document.getElementById("legsRig").setAttribute(
         "transform",
         `translate(120, 240) scale(1, ${legScaleY}) translate(-120, -240)`
       );
-      const legLeft = document.getElementById("legLeftGroup");
-      const legRight = document.getElementById("legRightGroup");
-      if (is3Q) {
-        legLeft.setAttribute("transform", "translate(4, 0)");
-        legRight.setAttribute("transform", "translate(-3, 2)");
-      } else if (appearance.pose === "stride") {
-        legLeft.setAttribute("transform", "translate(105, 240) rotate(12) translate(-105, -240)");
-        legRight.setAttribute("transform", "translate(135, 240) rotate(-14) translate(-135, -240)");
-      } else {
-        legLeft.setAttribute("transform", "");
-        legRight.setAttribute("transform", "");
-      }
 
-      // 3. 3D 體積感驅幹計算：胸腔寬度固定由肩寬決定，肚子圓潤凸出由 bodyBuild 獨立驅動！
-      const build = Number(appearance.bodyBuild) || 1; // 0.85 ~ 1.35
-      const bellyFactor = Math.max(0, (build - 0.95) / 0.4); // 0 ~ 1（肚子膨出程度）
-      const slimFactor = Math.max(0, (1.0 - build) / 0.15);   // 纖瘦收腰程度
+      document.getElementById("bootLeft").style.display = isFullAnimal ? "none" : "block";
+      document.getElementById("bootRight").style.display = isFullAnimal ? "none" : "block";
+      document.getElementById("pawLeft").style.display = isFullAnimal ? "block" : "none";
+      document.getElementById("pawRight").style.display = isFullAnimal ? "block" : "none";
+
+      const legLeftHip = document.getElementById("legLeftHip");
+      const legRightHip = document.getElementById("legRightHip");
+      const legLeftKnee = document.getElementById("legLeftKnee");
+      const legRightKnee = document.getElementById("legRightKnee");
+      const leftDepthShade = document.getElementById("legLeftDepthShade");
+      const rightDepthShade = document.getElementById("legRightDepthShade");
+
+      const leftX = is3Q ? 109 : 105;
+      const rightX = is3Q ? 132 : 135;
+      const hipLRot = is3Q && appearance.pose === "stand" ? 6 : poseCfg.hipL;
+      const kneeLRot = is3Q && appearance.pose === "stand" ? -6 : poseCfg.kneeL;
+      const hipRRot = is3Q && appearance.pose === "stand" ? -5 : poseCfg.hipR;
+      const kneeRRot = is3Q && appearance.pose === "stand" ? 5 : poseCfg.kneeR;
+
+      legLeftHip.setAttribute("transform", `translate(${leftX}, 238) rotate(${hipLRot})`);
+      legLeftKnee.setAttribute("transform", `translate(0, 32) rotate(${kneeLRot})`);
+      legRightHip.setAttribute("transform", `translate(${rightX}, 238) rotate(${hipRRot})`);
+      legRightKnee.setAttribute("transform", `translate(0, 32) rotate(${kneeRRot})`);
+
+      leftDepthShade.style.display = (appearance.pose === "stride" || appearance.pose === "crouch") ? "block" : "none";
+      rightDepthShade.style.display = is3Q ? "block" : "none";
+
+      // 3. 脊椎前傾
+      const spineRot = isBack ? -poseCfg.spine : poseCfg.spine;
+      document.getElementById("upperBodySpineRig").setAttribute(
+        "transform",
+        `translate(120, 240) rotate(${spineRot}) translate(-120, -240)`
+      );
+
+      // 4. 3D 體積感軀幹與圓潤肚子
+      const build = Number(appearance.bodyBuild) || 1;
+      const bellyFactor = Math.max(0, (build - 0.95) / 0.4);
+      const slimFactor = Math.max(0, (1.0 - build) / 0.15);
 
       const shoulderW = Number(appearance.shoulderWidth) || 1;
       const muscle = Number(appearance.muscleLevel) || 0;
       const muscleRatio = muscle / 100;
 
-      // 微側面時身體略微側轉，肩膀寬度稍微收窄、但肚子向前（畫面右側）突出更明顯
       const angleWidthScale = is3Q ? 0.88 : 1.0;
       const chestHalfW = (32 + muscleRatio * 4) * shoulderW * angleWidthScale;
       const waistHalfW = (33 - slimFactor * 4 + bellyFactor * 10) * angleWidthScale;
-      // 微側面時腹部往前（右側）多凸出最多 16px，正面時左右圓潤外擴
       const frontBulgeRight = is3Q ? bellyFactor * 18 : bellyFactor * 9;
       const backBulgeLeft = is3Q ? bellyFactor * 4 : bellyFactor * 9;
 
@@ -1016,11 +1411,12 @@
       const bellyPeakY = 206;
       const beltCurveY = 232 + bellyFactor * 7;
 
-      // 更新男性上衣與腰帶路徑（圓潤肚子幾何）
-      document.getElementById("maleTorsoPath").setAttribute(
-        "d",
-        `M ${cLeft} 156 C ${cLeft} 146 ${120 - chestHalfW * 0.65} 142 120 142 C ${120 + chestHalfW * 0.65} 142 ${cRight} 146 ${cRight} 156 C ${Number(cRight) + 2} 178 ${bRight} ${bellyPeakY - 12} ${bRight} ${bellyPeakY} C ${bRight} ${bellyPeakY + 16} ${120 + waistHalfW + frontBulgeRight * 0.6} 234 ${120 + waistHalfW + frontBulgeRight * 0.5} 242 H ${120 - waistHalfW - backBulgeLeft * 0.5} C ${120 - waistHalfW - backBulgeLeft * 0.6} 234 ${bLeft} ${bellyPeakY + 16} ${bLeft} ${bellyPeakY} C ${bLeft} ${bellyPeakY - 12} ${Number(cLeft) - 2} 178 ${cLeft} 156 Z`
-      );
+      const maleTorsoD = `M ${cLeft} 156 C ${cLeft} 146 ${120 - chestHalfW * 0.65} 142 120 142 C ${120 + chestHalfW * 0.65} 142 ${cRight} 146 ${cRight} 156 C ${Number(cRight) + 2} 178 ${bRight} ${bellyPeakY - 12} ${bRight} ${bellyPeakY} C ${bRight} ${bellyPeakY + 16} ${120 + waistHalfW + frontBulgeRight * 0.6} 234 ${120 + waistHalfW + frontBulgeRight * 0.5} 242 H ${120 - waistHalfW - backBulgeLeft * 0.5} C ${120 - waistHalfW - backBulgeLeft * 0.6} 234 ${bLeft} ${bellyPeakY + 16} ${bLeft} ${bellyPeakY} C ${bLeft} ${bellyPeakY - 12} ${Number(cLeft) - 2} 178 ${cLeft} 156 Z`;
+      document.getElementById("maleTorsoPath").setAttribute("d", maleTorsoD);
+      document.getElementById("maleSideAoPath").setAttribute("d", maleTorsoD);
+      document.getElementById("armpitAoLeftMale").setAttribute("cx", (Number(cLeft) + 2).toFixed(1));
+      document.getElementById("armpitAoRightMale").setAttribute("cx", (Number(cRight) - 2).toFixed(1));
+
       document.getElementById("maleBeltPath").setAttribute(
         "d",
         `M ${120 - waistHalfW - backBulgeLeft * 0.55} 231 Q ${120 + (frontBulgeRight - backBulgeLeft) * 0.5} ${beltCurveY} ${120 + waistHalfW + frontBulgeRight * 0.55} 231 L ${120 + waistHalfW + frontBulgeRight * 0.5} 240 Q ${120 + (frontBulgeRight - backBulgeLeft) * 0.5} ${beltCurveY + 9} ${120 - waistHalfW - backBulgeLeft * 0.5} 240 Z`
@@ -1028,60 +1424,90 @@
       document.getElementById("bellyHighlightMale").setAttribute("cx", (120 + (frontBulgeRight - backBulgeLeft) * 0.55).toFixed(1));
       document.getElementById("bellyHighlightMale").setAttribute("rx", (14 + bellyFactor * 12).toFixed(1));
       document.getElementById("bellyHighlightMale").setAttribute("opacity", (bellyFactor * 0.65).toFixed(2));
-      document.getElementById("bellyAoMale").setAttribute("opacity", isBack ? "0.15" : (0.2 + bellyFactor * 0.55).toFixed(2));
+      document.getElementById("bellyAoMale").setAttribute("opacity", isBack ? "0.15" : (0.25 + bellyFactor * 0.55).toFixed(2));
 
-      // 更新女性上衣與短裙路徑（肚子膨出時上衣下擺與裙腰自然撐出弧度）
       const fChestW = chestHalfW * 0.92;
       const fLeft = (120 - fChestW).toFixed(1);
       const fRight = (120 + fChestW).toFixed(1);
       const fBellyRight = (120 + fChestW + frontBulgeRight * 0.95).toFixed(1);
       const fBellyLeft = (120 - fChestW - backBulgeLeft * 0.95).toFixed(1);
 
-      document.getElementById("femaleTopPath").setAttribute(
-        "d",
-        `M ${fLeft} 156 C ${fLeft} 146 ${120 - fChestW * 0.65} 142 120 142 C ${120 + fChestW * 0.65} 142 ${fRight} 146 ${fRight} 156 C ${Number(fRight) + 2} 176 ${fBellyRight} 194 ${fBellyRight} 214 H ${fBellyLeft} C ${fBellyLeft} 194 ${Number(fLeft) - 2} 176 ${fLeft} 156 Z`
-      );
+      const femaleTopD = `M ${fLeft} 156 C ${fLeft} 146 ${120 - fChestW * 0.65} 142 120 142 C ${120 + fChestW * 0.65} 142 ${fRight} 146 ${fRight} 156 C ${Number(fRight) + 2} 176 ${fBellyRight} 194 ${fBellyRight} 214 H ${fBellyLeft} C ${fBellyLeft} 194 ${Number(fLeft) - 2} 176 ${fLeft} 156 Z`;
+      document.getElementById("femaleTopPath").setAttribute("d", femaleTopD);
+      document.getElementById("femaleSideAoPath").setAttribute("d", femaleTopD);
+      document.getElementById("armpitAoLeftFemale").setAttribute("cx", (Number(fLeft) + 2).toFixed(1));
+      document.getElementById("armpitAoRightFemale").setAttribute("cx", (Number(fRight) - 2).toFixed(1));
+
       document.getElementById("femaleSkirtPath").setAttribute(
         "d",
         `M ${fBellyLeft} 212 Q ${120 + (frontBulgeRight - backBulgeLeft) * 0.5} ${214 + bellyFactor * 6} ${fBellyRight} 212 L ${Number(fBellyRight) + 9} 246 Q 120 250 ${Number(fBellyLeft) - 9} 246 Z`
       );
       document.getElementById("bellyHighlightFemale").setAttribute("cx", (120 + (frontBulgeRight - backBulgeLeft) * 0.55).toFixed(1));
       document.getElementById("bellyHighlightFemale").setAttribute("opacity", (bellyFactor * 0.65).toFixed(2));
-      document.getElementById("bellyAoFemale").setAttribute("opacity", isBack ? "0.15" : (0.2 + bellyFactor * 0.5).toFixed(2));
+      document.getElementById("bellyAoFemale").setAttribute("opacity", isBack ? "0.15" : (0.25 + bellyFactor * 0.5).toFixed(2));
 
-      // 肌肉線條透明度與手臂二頭肌顯示
-      document.getElementById("muscleLinesMale").setAttribute("opacity", isBack ? "0" : (0.1 + muscleRatio * 0.65).toFixed(2));
-      document.getElementById("muscleLinesFemale").setAttribute("opacity", isBack ? "0" : (0.05 + muscleRatio * 0.45).toFixed(2));
+      // 全獸「動物」軀幹與肚皮毛色
+      const animalTorsoD = `M ${cLeft} 156 C ${cLeft} 144 ${120 - chestHalfW * 0.65} 140 120 140 C ${120 + chestHalfW * 0.65} 140 ${cRight} 144 ${cRight} 156 C ${Number(cRight) + 2} 182 ${bRight} ${bellyPeakY - 10} ${bRight} ${bellyPeakY} C ${bRight} ${bellyPeakY + 18} ${120 + waistHalfW + frontBulgeRight * 0.6} 236 ${120 + waistHalfW + frontBulgeRight * 0.5} 244 H ${120 - waistHalfW - backBulgeLeft * 0.5} C ${120 - waistHalfW - backBulgeLeft * 0.6} 236 ${bLeft} ${bellyPeakY + 18} ${bLeft} ${bellyPeakY} C ${bLeft} ${bellyPeakY - 10} ${Number(cLeft) - 2} 182 ${cLeft} 156 Z`;
+      document.getElementById("animalTorsoPath").setAttribute("d", animalTorsoD);
+      document.getElementById("animalTorsoPath").setAttribute("fill", appearance.furColor);
+      document.getElementById("animalSideAoPath").setAttribute("d", animalTorsoD);
+      const bellyPatch = document.getElementById("animalBellyPatch");
+      bellyPatch.style.display = isBack ? "none" : "block";
+      bellyPatch.setAttribute("fill", spPreset.belly);
+      bellyPatch.setAttribute("rx", (18 + bellyFactor * 14).toFixed(1));
+      bellyPatch.setAttribute("cx", (120 + (frontBulgeRight - backBulgeLeft) * 0.5).toFixed(1));
+      document.getElementById("bearWhiteV").style.display = (spPreset.bearV && !isBack) ? "block" : "none";
+      document.getElementById("animalBodySpots").style.display = (spPreset.spots && !isBack) ? "block" : "none";
+      document.getElementById("turtleShellPattern").style.display = (spPreset.shell && isBack) ? "block" : "none";
+      document.getElementById("bellyAoAnimal").setAttribute("opacity", isBack ? "0.18" : (0.25 + bellyFactor * 0.55).toFixed(2));
+
+      document.getElementById("muscleLinesMale").setAttribute("opacity", isBack ? "0" : (0.12 + muscleRatio * 0.65).toFixed(2));
+      document.getElementById("muscleLinesFemale").setAttribute("opacity", isBack ? "0" : (0.06 + muscleRatio * 0.45).toFixed(2));
       document.getElementById("bicepLeft").setAttribute("opacity", muscleRatio > 0.35 ? (muscleRatio * 0.9).toFixed(2) : "0");
       document.getElementById("bicepRight").setAttribute("opacity", muscleRatio > 0.35 ? (muscleRatio * 0.9).toFixed(2) : "0");
 
-      // 4. 手臂位置、長度與前後景深層級
+      // 四肢顏色套用（全獸動物用毛色，其餘用膚色）
+      const limbFillColor = isFullAnimal ? appearance.furColor : appearance.skinColor;
+      document.querySelectorAll("#avatarSvg .limb-fill").forEach(el => el.setAttribute("fill", limbFillColor));
+
+      // 動物尾巴顯示與比例
+      const tailLayer = document.getElementById("animalTailLayer");
+      tailLayer.style.display = isAnyAnimal ? "block" : "none";
+      document.querySelectorAll("#animalTailLayer > *").forEach(el => { el.style.display = "none"; });
+      const tailIdMap = {
+        stub: "tailStub",
+        longCat: "tailLongCat",
+        fluffy: "tailFluffyRing",
+        pangolin: "tailPangolin",
+        bird: "tailBirdPlume",
+        turtle: "tailTurtle"
+      };
+      const activeTailEl = document.getElementById(tailIdMap[spPreset.tailType] || "tailStub");
+      if (activeTailEl) activeTailEl.style.display = "block";
+      const tScale = Number(appearance.tailScale) || 1;
+      const tailFlipX = isBack ? -1 : 1;
+      const tailOffsetX = isBack ? 120 : (is3Q ? 106 : 120);
+      tailLayer.setAttribute("transform", `translate(${tailOffsetX}, 224) scale(${(tScale * tailFlipX).toFixed(3)}, ${tScale.toFixed(3)})`);
+
+      // 5. 兩段式手臂關節
       const armLen = Number(appearance.armLength) || 1;
       const armThick = (0.92 + bellyFactor * 0.14 + muscleRatio * 0.25).toFixed(3);
       const leftShoulderX = is3Q ? 120 - chestHalfW * 0.72 : 120 - chestHalfW - 8;
       const rightShoulderX = is3Q ? 120 + chestHalfW * 0.88 : 120 + chestHalfW + 8;
 
-      let leftArmRot = is3Q ? 8 : 0;
-      let rightArmRot = is3Q ? -6 : 0;
-      if (appearance.pose === "wave") {
-        leftArmRot = 6;
-        rightArmRot = -135;
-      } else if (appearance.pose === "akimbo") {
-        leftArmRot = 24;
-        rightArmRot = -24;
-      } else if (appearance.pose === "stride") {
-        leftArmRot = -16;
-        rightArmRot = 18;
-      }
-
       const armLeftEl = document.getElementById("armLeftRig");
       const armRightEl = document.getElementById("armRightRig");
-      armLeftEl.setAttribute("transform", `translate(${leftShoulderX.toFixed(1)}, 156) rotate(${leftArmRot})`);
-      armRightEl.setAttribute("transform", `translate(${rightShoulderX.toFixed(1)}, 156) rotate(${rightArmRot})`);
+      armLeftEl.setAttribute("transform", `translate(${leftShoulderX.toFixed(1)}, 156) rotate(${poseCfg.shL})`);
+      armRightEl.setAttribute("transform", `translate(${rightShoulderX.toFixed(1)}, 156) rotate(${poseCfg.shR})`);
+      document.getElementById("armLeftElbow").setAttribute("transform", `translate(0, 30) rotate(${poseCfg.elL})`);
+      document.getElementById("armRightElbow").setAttribute("transform", `translate(0, 30) rotate(${poseCfg.elR})`);
       document.getElementById("armLeftScale").setAttribute("transform", `scale(${armThick}, ${armLen})`);
       document.getElementById("armRightScale").setAttribute("transform", `scale(${armThick}, ${armLen})`);
 
-      // 微側面時把遠側手臂（右肩）放到軀幹後方，營造真實 3D 遮擋關係
+      document.getElementById("rightHandNormal").style.display = poseCfg.handType === "normal" ? "block" : "none";
+      document.getElementById("rightHandThumbsUp").style.display = poseCfg.handType === "thumbs" ? "block" : "none";
+      document.getElementById("rightHandFist").style.display = poseCfg.handType === "fist" ? "block" : "none";
+
       const farArmBox = document.getElementById("farArmContainer");
       const nearArmBox = document.getElementById("nearArmContainer");
       if (is3Q) {
@@ -1092,43 +1518,76 @@
         if (armRightEl.parentElement !== nearArmBox) nearArmBox.appendChild(armRightEl);
       }
 
-      // 5. 頭身比例與臉型（隨腹圍圓潤度增加臉頰肉感）
+      // 6. 頭身比例與臉型
       const headScale = Number(appearance.headRatio) || 1;
-      const headTilt = appearance.pose === "wave" ? -4 : 0;
       document.getElementById("headRig").setAttribute(
         "transform",
-        `translate(120, 142) rotate(${headTilt}) scale(${headScale}, ${headScale}) translate(-120, -142)`
+        `translate(120, 142) rotate(${poseCfg.headTilt}) scale(${headScale}, ${headScale}) translate(-120, -142)`
       );
       document.getElementById("faceShapePath").setAttribute("d", buildDynamicFacePath(appearance.faceShape, bellyFactor, angle));
 
-      // 6. 膚色、髮色與瞳孔顏色
-      document.querySelectorAll("#avatarSvg .skin-fill").forEach(el => el.setAttribute("fill", appearance.skinColor));
+      // 頭部底色：全獸「動物」用毛色，其餘用膚色
+      const headBaseColor = isFullAnimal ? appearance.furColor : appearance.skinColor;
+      document.querySelectorAll("#avatarSvg .head-base-fill").forEach(el => el.setAttribute("fill", headBaseColor));
+
+      // 動物耳朵與角顯示與縮放
+      const earRig = document.getElementById("animalEarRig");
+      earRig.style.display = isAnyAnimal ? "block" : "none";
+      const eScale = Number(appearance.earScale) || 1;
+      earRig.setAttribute("transform", `translate(120, 72) scale(${eScale.toFixed(3)}, ${eScale.toFixed(3)}) translate(-120, -72)`);
+
+      document.getElementById("animalEarsRabbit").style.display = spPreset.earType === "rabbit" ? "block" : "none";
+      document.getElementById("animalEarsRound").style.display = spPreset.earType === "round" ? "block" : "none";
+      document.getElementById("animalEarsPointy").style.display = spPreset.earType === "pointy" ? "block" : "none";
+      document.getElementById("animalHorns").style.display = spPreset.earType === "horns" ? "block" : "none";
+
+      document.getElementById("animEarLeft").setAttribute("fill", appearance.furColor);
+      document.getElementById("animEarRight").setAttribute("fill", appearance.furColor);
+      document.getElementById("animPointLeft").setAttribute("fill", appearance.furColor);
+      document.getElementById("animPointRight").setAttribute("fill", appearance.furColor);
+
+      // 動物吻部／鼻頭／鳥喙
+      const muzzleGroup = document.getElementById("animalMuzzleGroup");
+      muzzleGroup.style.display = isAnyAnimal ? "block" : "none";
+      document.getElementById("muzzlePatch").setAttribute("fill", spPreset.belly);
+      document.getElementById("animalNoseBlob").style.display = spPreset.beak ? "none" : "block";
+      document.getElementById("animalBeak").style.display = spPreset.beak ? "block" : "none";
+
+      // 髮色與瞳孔顏色
       document.querySelectorAll("#avatarSvg .hair-fill").forEach(el => el.setAttribute("fill", appearance.hairColor));
       document.querySelectorAll("#avatarSvg .hair-stroke").forEach(el => el.setAttribute("stroke", appearance.hairColor));
       document.querySelectorAll("#avatarSvg .eye-iris").forEach(el => el.setAttribute("fill", appearance.eyeColor));
 
-      // 7. 3D 轉身視角控制：五官位移（正面 0 / 微側面 +11px / 背面隱藏）與耳朵顯隱
+      // 7. 3D 轉身視角與動物毛髮覆蓋控制
+      const faceShapeEl = document.getElementById("faceShapePath");
+      const faceShadingEl = document.getElementById("faceShadingLayer");
       const faceFrontGroup = document.getElementById("faceFrontGroup");
       const backHeadCover = document.getElementById("backHeadHairCover");
+      const backHeadCapPath = document.getElementById("backHeadCapPath");
       const frontHairGroup = document.getElementById("frontHairLayers");
       const earLeft = document.getElementById("earLeft");
       const earRight = document.getElementById("earRight");
 
       if (isBack) {
+        faceShapeEl.style.display = "none";
+        faceShadingEl.style.display = "none";
         faceFrontGroup.style.display = "none";
         frontHairGroup.style.display = "none";
         backHeadCover.style.display = "block";
-        earLeft.style.display = "block";
-        earRight.style.display = "block";
+        backHeadCapPath.setAttribute("fill", isFullAnimal ? appearance.furColor : appearance.hairColor);
+        earLeft.style.display = isFullAnimal ? "none" : "block";
+        earRight.style.display = isFullAnimal ? "none" : "block";
       } else {
+        faceShapeEl.style.display = "block";
+        faceShadingEl.style.display = "block";
         faceFrontGroup.style.display = "block";
-        frontHairGroup.style.display = "block";
+        frontHairGroup.style.display = isFullAnimal ? "none" : "block";
         backHeadCover.style.display = "none";
         const faceOffsetX = is3Q ? 11 : 0;
         faceFrontGroup.setAttribute("transform", `translate(${faceOffsetX}, 0)`);
         frontHairGroup.setAttribute("transform", `translate(${is3Q ? 4 : 0}, 0)`);
-        earLeft.style.display = "block";
-        earRight.style.display = is3Q ? "none" : "block";
+        earLeft.style.display = isFullAnimal ? "none" : "block";
+        earRight.style.display = (isFullAnimal || is3Q) ? "none" : "block";
       }
 
       // 8. 五官幾何更新
@@ -1147,6 +1606,8 @@
       document.getElementById("browRight").setAttribute("stroke-width", browCfg.w);
 
       document.getElementById("nosePath").setAttribute("d", NOSE_PATHS[appearance.noseShape] || NOSE_PATHS.small);
+      document.getElementById("nosePath").style.display = isAnyAnimal ? "none" : "block";
+      document.getElementById("noseShadeEl").style.display = isAnyAnimal ? "none" : "block";
 
       const mouthCfg = MOUTH_CONFIGS[appearance.mouthShape] || MOUTH_CONFIGS.smile;
       document.getElementById("mouthPath").setAttribute("d", mouthCfg.d);
@@ -1168,15 +1629,17 @@
       document.querySelectorAll("#frontHairLayers > *, #backHairLayers > *").forEach(el => {
         el.style.display = "none";
       });
-      const hairTarget = HAIR_MAP[appearance.hairStyle] || HAIR_MAP.shortCrop;
-      if (hairTarget.front && document.getElementById(hairTarget.front)) {
-        document.getElementById(hairTarget.front).style.display = "block";
-      }
-      if (hairTarget.back && document.getElementById(hairTarget.back)) {
-        document.getElementById(hairTarget.back).style.display = "block";
+      if (!isFullAnimal) {
+        const hairTarget = HAIR_MAP[appearance.hairStyle] || HAIR_MAP.shortCrop;
+        if (hairTarget.front && document.getElementById(hairTarget.front)) {
+          document.getElementById(hairTarget.front).style.display = "block";
+        }
+        if (hairTarget.back && document.getElementById(hairTarget.back)) {
+          document.getElementById(hairTarget.back).style.display = "block";
+        }
       }
 
-      // 10. 穿戴裝備圖層（背包在正面／微側面顯示於身後，在背面時完整顯現於背上）
+      // 10. 穿戴裝備圖層
       const activeSlots = (currentFullState?.equipmentSlots || []).filter(s => s.items);
       const slotTypes = new Set(activeSlots.map(s => String(s.slot_type).toLowerCase()));
       const hasBackEquip = slotTypes.has("back");
@@ -1230,6 +1693,15 @@
       });
     }
 
+    bindChipGroup("modeChips", "data-mode", "characterMode", (m) => {
+      if (m === "female" && appearance.hairStyle === "shortCrop") appearance.hairStyle = "longStraight";
+      if (m === "male" && appearance.hairStyle === "longStraight") appearance.hairStyle = "shortCrop";
+    });
+    bindChipGroup("speciesChips", "data-species", "species", (sp) => {
+      const preset = SPECIES_PRESETS[sp];
+      if (preset) appearance.furColor = preset.fur;
+    });
+    bindChipGroup("furSwatches", "data-fur", "furColor");
     bindChipGroup("faceShapeChips", "data-face", "faceShape");
     bindChipGroup("skinSwatches", "data-skin", "skinColor");
     bindChipGroup("eyeShapeChips", "data-eyeshape", "eyeShape");
@@ -1241,10 +1713,6 @@
     bindChipGroup("hairStyleChips", "data-hair", "hairStyle");
     bindChipGroup("hairSwatches", "data-hcolor", "hairColor");
     bindChipGroup("poseChips", "data-pose", "pose");
-    bindChipGroup("genderChips", "data-gender", "gender", (g) => {
-      if (g === "female" && appearance.hairStyle === "shortCrop") appearance.hairStyle = "longStraight";
-      if (g === "male" && appearance.hairStyle === "longStraight") appearance.hairStyle = "shortCrop";
-    });
 
     [
       { id: "rngHeight", key: "height" },
@@ -1253,7 +1721,9 @@
       { id: "rngBodyBuild", key: "bodyBuild" },
       { id: "rngArmLength", key: "armLength" },
       { id: "rngLegLength", key: "legLength" },
-      { id: "rngMuscle", key: "muscleLevel" }
+      { id: "rngMuscle", key: "muscleLevel" },
+      { id: "rngEarScale", key: "earScale" },
+      { id: "rngTailScale", key: "tailScale" }
     ].forEach(({ id, key }) => {
       document.getElementById(id).addEventListener("input", (e) => {
         appearance[key] = Number(e.target.value);
@@ -1265,7 +1735,10 @@
     // 【隨機搭配造型】
     document.getElementById("randomLookBtn").addEventListener("click", () => {
       const pick = arr => arr[Math.floor(Math.random() * arr.length)];
-      appearance.gender = pick(["male", "female"]);
+      const speciesKeys = Object.keys(SPECIES_PRESETS);
+      appearance.characterMode = pick(["male", "female", "animalize", "animal"]);
+      appearance.species = pick(speciesKeys);
+      appearance.furColor = SPECIES_PRESETS[appearance.species].fur;
       appearance.faceShape = pick(["oval", "round", "pointed", "square", "heart"]);
       appearance.eyeShape = pick(Object.keys(EYE_CONFIGS));
       appearance.eyeColor = pick(["#2C3E50", "#6E472B", "#2F6F5E", "#2B6CB0", "#B7791F", "#6B46C1", "#9B2C2C"]);
@@ -1276,17 +1749,24 @@
       appearance.hairStyle = pick(Object.keys(HAIR_MAP));
       appearance.hairColor = pick(["#3A322C", "#6B4423", "#9E6B3B", "#D6C7B2", "#8C3B3B", "#4B5D67", "#5D736F", "#E2E8F0"]);
       appearance.specialMark = pick(["none", "none", "tearMole", "mouthMole", "freckles", "bandage", "cheekScar", "browScar"]);
-      appearance.pose = pick(Object.keys(POSE_LABELS));
+      appearance.pose = pick(Object.keys(POSE_CONFIGS));
       syncControlsUI();
       renderAvatarSvg();
     });
 
-    // 【重置為預設外觀】
-    document.getElementById("resetLookBtn").addEventListener("click", () => {
+    // 【防誤觸重置：第一步展開確認框、第二步確認執行、第三步取消】
+    document.getElementById("resetAskBtn").addEventListener("click", () => {
+      resetConfirmBox.classList.add("show");
+    });
+    document.getElementById("resetConfirmNoBtn").addEventListener("click", () => {
+      resetConfirmBox.classList.remove("show");
+    });
+    document.getElementById("resetConfirmYesBtn").addEventListener("click", () => {
       appearance = { ...DEFAULT_APPEARANCE };
+      resetConfirmBox.classList.remove("show");
       syncControlsUI();
       renderAvatarSvg();
-      showStatus("已重置為預設造型，記得點擊「儲存造型設定」。", "success");
+      showStatus("已確認重置為預設造型，記得點擊上方「儲存造型設定」。", "success");
     });
 
     // 【儲存造型至 Supabase travelers.appearance】
@@ -1296,7 +1776,7 @@
       btn.disabled = true;
       try {
         currentTraveler = await updateTravelerAppearance(currentTraveler.id, appearance);
-        showStatus("探索者 3D 視角外觀與身體建模參數已儲存！", "success");
+        showStatus("探索者 2.5D/3D 造型、動物物種與 14 種動作參數已儲存！", "success");
       } catch (err) {
         showStatus(`儲存失敗：${err.message}`, "error");
       } finally {
