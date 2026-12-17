@@ -37,7 +37,8 @@ body {
 }
 #skyBackdrop { position: fixed; top: 0; left: 0; width: 100vw; height: 33.5vh; z-index: 1; pointer-events: none; }
 .sky-el { opacity: 0; transition: opacity 0.5s ease; }
-body.time-day .sky-day { opacity: 1; }
+body.time-day .sky-day,
+body.time-dawn .sky-day { opacity: 1; }
 body.time-night .sky-night { opacity: 1; }
 .mtn-path { transition: fill 0.5s ease, opacity 0.5s ease; opacity: 0.45; }
 body.time-dawn .mtn-path { opacity: 0.88; }
@@ -374,6 +375,11 @@ body.blog-mode .blog-board {
 }
 
 @media (max-width: 768px) {
+  #skyBackdrop {
+    object-fit: cover;
+    object-position: left top;
+  }
+
   .hud-top { top: 8px; left: 10px; right: 10px; gap: 4px; }
   .hud-top > .hud-box:first-child { display: none; }
   .toolbar {
@@ -502,7 +508,6 @@ body.district-drawer-open .cat-bar {
 }
 
 @media (min-width: 1025px) {
-  /* 粉紅色區域：避開包含「返回台灣全島」按鈕的左上角資訊框，留出縫隙並自然折行 */
   body.blog-mode .cat-bar,
   body.district-drawer-open .cat-bar {
     position: fixed;
@@ -520,7 +525,6 @@ body.district-drawer-open .cat-bar {
     font-size: 0.78rem;
   }
 
-  /* === 2. 右下角藍色區域：控制列移至右下角、通透毛玻璃與緊湊間距 === */
   .hud-top {
     right: auto;
   }
@@ -565,7 +569,6 @@ body.district-drawer-open .cat-bar {
     margin: 0 3px;
   }
 
-  /* === 3. 右側介紹面板（.drawer）：頂部避開粉紅分類列，底部避開右下角工具列 === */
   .drawer {
     top: 58px;
     bottom: 76px;
@@ -573,7 +576,6 @@ body.district-drawer-open .cat-bar {
     overflow-y: auto;
   }
 
-  /* 文章總覽面板底部留出與右下角工具列的間距 */
   body.blog-mode .blog-board {
     bottom: 76px;
     z-index: 45;
