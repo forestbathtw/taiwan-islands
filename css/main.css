@@ -579,3 +579,10 @@ body.district-drawer-open .cat-bar {
     z-index: 45;
   }
 }
+/* 手機版：太陽在左上方，把背景焦點拉向左上角 */
+@media (max-width: 768px) {
+  .map-stage {
+    background-position: 15% 15%;
+    background-size: cover;
+  }
+}
