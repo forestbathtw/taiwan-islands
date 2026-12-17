@@ -689,18 +689,32 @@ let svgRafId = null;
 let currentAnimalMotion = "idle";
 let studioState = migrateCharacterData(null);
 
+let currentAnimalMotion = "idle";
+let isAnimalMotionPaused = false;
+
 function setAnimalMotion(mode) {
-  const allowed = ["idle", "walk", "run", "paused"];
-  currentAnimalMotion = allowed.includes(mode) ? mode : "idle";
   const rig = getEl("pureAnimalRigGroup");
-  if (rig) {
-    rig.classList.remove("animal-motion-idle", "animal-motion-walk", "animal-motion-run", "animal-motion-paused");
-    rig.classList.add(`animal-motion-${currentAnimalMotion}`);
-  }
   const controls = getEl("animalMotionControls");
+
+  if (mode === "paused") {
+    // 只加上暫停狀態，保留原本的 idle / walk / run class，畫面才會定格在當下姿勢
+    isAnimalMotionPaused = true;
+    if (rig) rig.classList.add("animal-motion-paused");
+  } else {
+    // 切換到 idle / walk / run 時，更新動作 class 並解除暫停
+    const allowed = ["idle", "walk", "run"];
+    currentAnimalMotion = allowed.includes(mode) ? mode : "idle";
+    isAnimalMotionPaused = false;
+    if (rig) {
+      rig.classList.remove("animal-motion-idle", "animal-motion-walk", "animal-motion-run", "animal-motion-paused");
+      rig.classList.add(`animal-motion-${currentAnimalMotion}`);
+    }
+  }
+
   if (controls) {
     controls.querySelectorAll("[data-animal-motion]").forEach(btn => {
-      const active = btn.dataset.animalMotion === currentAnimalMotion;
+      const m = btn.dataset.animalMotion;
+      const active = isAnimalMotionPaused ? m === "paused" : m === currentAnimalMotion;
       btn.classList.toggle("active", active);
       btn.setAttribute("aria-pressed", active ? "true" : "false");
     });
