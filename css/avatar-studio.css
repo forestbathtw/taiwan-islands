@@ -468,3 +468,126 @@
 @media (prefers-reduced-motion: reduce) {
   #pureAnimalRigGroup * { animation-duration: 8s !important; }
 }
+/* === 動物移動專屬尾巴動態 === */
+#pureAnimalRigGroup #animTailPath,
+#pureAnimalRigGroup #animTailGrad {
+  transform-box: fill-box;
+  transform-origin: 85% 50%; /* 預設從尾根靠近臀部的右側擺動 */
+}
+
+/* 台灣黑熊：短尾輕微擺動（尾根在正上方） */
+#pureAnimalRigGroup[data-species="blackBear"] #animTailPath,
+#pureAnimalRigGroup[data-species="blackBear"] #animTailGrad {
+  transform-origin: 50% 15%;
+}
+#pureAnimalRigGroup[data-species="blackBear"].animal-motion-walk #animTailPath,
+#pureAnimalRigGroup[data-species="blackBear"].animal-motion-walk #animTailGrad {
+  animation: tailBearWiggle 0.72s ease-in-out infinite;
+}
+#pureAnimalRigGroup[data-species="blackBear"].animal-motion-run #animTailPath,
+#pureAnimalRigGroup[data-species="blackBear"].animal-motion-run #animTailGrad {
+  animation: tailBearWiggle 0.42s ease-in-out infinite;
+}
+
+/* 石虎：長尾左右平衡（大幅度、柔順且略微慢半拍） */
+#pureAnimalRigGroup[data-species="leopardCat"] #animTailPath,
+#pureAnimalRigGroup[data-species="leopardCat"] #animTailGrad {
+  transform-origin: 88% 85%;
+}
+#pureAnimalRigGroup[data-species="leopardCat"].animal-motion-walk #animTailPath,
+#pureAnimalRigGroup[data-species="leopardCat"].animal-motion-walk #animTailGrad {
+  animation: tailLeopardBalance 1.05s ease-in-out -0.15s infinite;
+}
+#pureAnimalRigGroup[data-species="leopardCat"].animal-motion-run #animTailPath,
+#pureAnimalRigGroup[data-species="leopardCat"].animal-motion-run #animTailGrad {
+  animation: tailLeopardBalanceFast 0.56s ease-in-out -0.1s infinite;
+}
+
+/* 台灣水鹿：短尾自然抖動（頻率較快、幅度小的微顫） */
+#pureAnimalRigGroup[data-species="sambarDeer"] #animTailPath,
+#pureAnimalRigGroup[data-species="sambarDeer"] #animTailGrad {
+  transform-origin: 88% 65%;
+}
+#pureAnimalRigGroup[data-species="sambarDeer"].animal-motion-walk #animTailPath,
+#pureAnimalRigGroup[data-species="sambarDeer"].animal-motion-walk #animTailGrad {
+  animation: tailDeerTwitch 0.48s ease-in-out infinite;
+}
+#pureAnimalRigGroup[data-species="sambarDeer"].animal-motion-run #animTailPath,
+#pureAnimalRigGroup[data-species="sambarDeer"].animal-motion-run #animTailGrad {
+  animation: tailDeerTwitch 0.28s ease-in-out infinite;
+}
+
+/* 兔子：尾巴輕微彈動（上下輕點） */
+#pureAnimalRigGroup[data-species="rabbit"] #animTailPath,
+#pureAnimalRigGroup[data-species="rabbit"] #animTailGrad {
+  transform-origin: 82% 55%;
+}
+#pureAnimalRigGroup[data-species="rabbit"].animal-motion-walk #animTailPath,
+#pureAnimalRigGroup[data-species="rabbit"].animal-motion-walk #animTailGrad {
+  animation: tailRabbitBounce 0.72s ease-in-out infinite;
+}
+#pureAnimalRigGroup[data-species="rabbit"].animal-motion-run #animTailPath,
+#pureAnimalRigGroup[data-species="rabbit"].animal-motion-run #animTailGrad {
+  animation: tailRabbitBounce 0.36s ease-in-out infinite;
+}
+
+/* 狗狗：上下或左右搖尾（活潑開心地搖擺） */
+#pureAnimalRigGroup[data-species="dog"] #animTailPath,
+#pureAnimalRigGroup[data-species="dog"] #animTailGrad {
+  transform-origin: 88% 82%;
+}
+#pureAnimalRigGroup[data-species="dog"].animal-motion-walk #animTailPath,
+#pureAnimalRigGroup[data-species="dog"].animal-motion-walk #animTailGrad {
+  animation: tailDogWag 0.52s ease-in-out infinite;
+}
+#pureAnimalRigGroup[data-species="dog"].animal-motion-run #animTailPath,
+#pureAnimalRigGroup[data-species="dog"].animal-motion-run #animTailGrad {
+  animation: tailDogWag 0.28s ease-in-out infinite;
+}
+
+/* 貓咪：待機與移動皆可平滑微擺（順便保留一致感） */
+#pureAnimalRigGroup[data-species="cat"] #animTailPath,
+#pureAnimalRigGroup[data-species="cat"] #animTailGrad {
+  transform-origin: 88% 88%;
+}
+#pureAnimalRigGroup[data-species="cat"].animal-motion-walk #animTailPath,
+#pureAnimalRigGroup[data-species="cat"].animal-motion-walk #animTailGrad {
+  animation: tailLeopardBalance 1.2s ease-in-out -0.15s infinite;
+}
+#pureAnimalRigGroup[data-species="cat"].animal-motion-run #animTailPath,
+#pureAnimalRigGroup[data-species="cat"].animal-motion-run #animTailGrad {
+  animation: tailLeopardBalanceFast 0.6s ease-in-out -0.1s infinite;
+}
+
+/* 尾巴關鍵影格定義 */
+@keyframes tailBearWiggle {
+  0%, 100% { transform: rotate(-6deg); }
+  50%      { transform: rotate(6deg); }
+}
+
+@keyframes tailLeopardBalance {
+  0%, 100% { transform: rotate(-10deg) translateY(0px); }
+  50%      { transform: rotate(12deg) translateY(-1.5px); }
+}
+
+@keyframes tailLeopardBalanceFast {
+  0%, 100% { transform: rotate(-14deg) translateY(0.5px); }
+  50%      { transform: rotate(16deg) translateY(-2px); }
+}
+
+@keyframes tailDeerTwitch {
+  0%, 100% { transform: rotate(-4deg); }
+  25%      { transform: rotate(7deg); }
+  50%      { transform: rotate(-3deg); }
+  75%      { transform: rotate(6deg); }
+}
+
+@keyframes tailRabbitBounce {
+  0%, 100% { transform: translateY(0px) rotate(-3deg); }
+  50%      { transform: translateY(-2.8px) rotate(8deg); }
+}
+
+@keyframes tailDogWag {
+  0%, 100% { transform: rotate(-16deg) translateY(1px); }
+  50%      { transform: rotate(20deg) translateY(-1.5px); }
+}
