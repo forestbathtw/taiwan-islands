@@ -4,36 +4,69 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>台灣微縮群島｜博物誌協調配色版</title>
-  
   <link rel="stylesheet" href="./css/main.css" />
-  
+  <style>
+    /* === 5 層雪山視差背景與時段調光影 === */
+    #skyBackdrop.snow-backdrop {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+      --snow-filter: brightness(1) saturate(1) hue-rotate(0deg);
+      --snow-tint: transparent;
+    }
+
+    #skyBackdrop.snow-backdrop .snow-layer {
+      position: absolute;
+      inset: 0;
+      background-position: center bottom;
+      background-size: cover;
+      background-repeat: no-repeat;
+      filter: var(--snow-filter);
+      transition: filter 0.35s ease, opacity 0.35s ease;
+    }
+
+    #skyBackdrop.snow-backdrop .snow-light-overlay {
+      position: absolute;
+      inset: 0;
+      background: var(--snow-tint);
+      mix-blend-mode: soft-light;
+      transition: background 0.35s ease;
+    }
+
+    /* 跟著原本右下角／上方工具列的 time-dawn / time-day / time-dusk / time-night 自動變換光影 */
+    body.time-dawn #skyBackdrop.snow-backdrop {
+      --snow-filter: brightness(1.04) saturate(1.1) sepia(0.16);
+      --snow-tint: linear-gradient(180deg, rgba(255, 204, 178, 0.45) 0%, rgba(255, 236, 210, 0.15) 100%);
+    }
+    body.time-day #skyBackdrop.snow-backdrop {
+      --snow-filter: brightness(1) saturate(1);
+      --snow-tint: linear-gradient(180deg, rgba(255, 255, 255, 0.12) 0%, rgba(224, 242, 254, 0.08) 100%);
+    }
+    body.time-dusk #skyBackdrop.snow-backdrop {
+      --snow-filter: brightness(0.88) saturate(1.25) sepia(0.24);
+      --snow-tint: linear-gradient(180deg, rgba(234, 120, 82, 0.48) 0%, rgba(76, 44, 92, 0.34) 100%);
+    }
+    body.time-night #skyBackdrop.snow-backdrop {
+      --snow-filter: brightness(0.56) contrast(1.1) saturate(0.85) hue-rotate(15deg);
+      --snow-tint: linear-gradient(180deg, rgba(15, 23, 42, 0.65) 0%, rgba(30, 58, 95, 0.42) 100%);
+    }
+  </style>
 </head>
 <body class="time-day">
 
-  <svg id="skyBackdrop" viewBox="0 0 1440 340" preserveAspectRatio="none">
-    <defs>
-      <radialGradient id="sunHalo" cx="50%" cy="50%" r="50%">
-        <stop offset="0%" stop-color="#FFE19C" stop-opacity="0.95" />
-        <stop offset="45%" stop-color="#F6BD60" stop-opacity="0.32" />
-        <stop offset="100%" stop-color="#F6BD60" stop-opacity="0" />
-      </radialGradient>
-    </defs>
-    <g class="sky-el sky-day">
-      <circle cx="1180" cy="88" r="92" fill="url(#sunHalo)" />
-      <circle cx="1180" cy="88" r="28" fill="#FFE19C" />
-      <path d="M210,85 Q225,68 245,80 Q265,66 282,84 Q295,88 288,96 L205,96 Q198,88 210,85 Z" fill="#E8F1F2" opacity="0.85"/>
-      <path d="M880,68 Q895,54 912,64 Q930,52 944,68 Q955,72 948,80 L875,80 Q868,72 880,68 Z" fill="#E8F1F2" opacity="0.75"/>
-    </g>
-    <g class="sky-el sky-night">
-      <path d="M1175,58 A30,30 0 1,0 1210,96 A24,24 0 1,1 1175,58 Z" fill="#FFE19C" />
-      <circle cx="180" cy="65" r="2" fill="#E8F1F2" /><circle cx="340" cy="100" r="1.6" fill="#FFE19C" />
-      <circle cx="510" cy="54" r="2.2" fill="#E8F1F2" /><circle cx="690" cy="88" r="1.6" fill="#FCBFB7" />
-      <circle cx="880" cy="52" r="2" fill="#FFE19C" /><circle cx="1040" cy="82" r="1.8" fill="#E8F1F2" />
-      <circle cx="1320" cy="70" r="2.2" fill="#E8F1F2" />
-    </g>
-    <path class="mtn-path" d="M0,340 L0,245 Q190,185 380,238 T780,212 T1180,232 L1440,205 L1440,340 Z" fill="var(--mtn-far)" />
-    <path class="mtn-path" d="M0,340 L0,275 Q240,225 460,268 T940,242 L1440,235 L1440,340 Z" fill="var(--mtn-near)" />
-  </svg>
+  <!-- 【已替換為 5 層雪山背景＋自動連動時段光影】 -->
+  <div id="skyBackdrop" class="snow-backdrop" aria-hidden="true">
+    <div class="snow-layer" style="background-image: url('./images/background/snow-mountains/1.png');"></div>
+    <div class="snow-layer" style="background-image: url('./images/background/snow-mountains/2.png');"></div>
+    <div class="snow-layer" style="background-image: url('./images/background/snow-mountains/3.png');"></div>
+    <div class="snow-layer" style="background-image: url('./images/background/snow-mountains/4.png');"></div>
+    <div class="snow-layer" style="background-image: url('./images/background/snow-mountains/5.png');"></div>
+    <div class="snow-light-overlay"></div>
+  </div>
 
   <div class="hud-top">
     <div class="hud-box">
@@ -54,8 +87,8 @@
       <div class="sep"></div>
       <button class="t-btn active" id="lblToggle">🏷️ 標籤</button>
       <button class="t-btn" id="recenterBtn" title="回到預設位置與瀏覽大小">🔄 歸位</button>
+      <a class="t-btn" href="./pages/login.html" title="登入或檢視個人探索者檔案" style="text-decoration:none;">🎒 旅人</a>
       <button class="t-btn cat-btn" data-cat="toy" id="toyToolBtn" title="玩具">
-        <a class="t-btn" href="./pages/login.html" title="登入或檢視個人探索者檔案" style="text-decoration:none;">🎒 旅人</a>
         <span class="cat-label-desktop">🪀 玩具</span>
         <span class="cat-label-mobile">🪀</span>
       </button>
@@ -251,9 +284,6 @@
 
   <script src="./data/categories.js"></script>
   <script src="./data/locations.js"></script>
-<script src="./data/categories.js"></script>
-  <script src="./data/locations.js"></script>
   <script src="./js/main.js"></script>
-  
 </body>
 </html>
