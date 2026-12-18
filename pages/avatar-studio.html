@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>探索者像素工坊｜台灣微縮群島</title>
+  <title>探索者 64×64 像素工坊｜台灣微縮群島</title>
   <link rel="stylesheet" href="../css/traveler.css" />
   <link rel="stylesheet" href="../css/avatar-studio.css" />
 </head>
@@ -41,454 +41,35 @@
           </div>
 
           <div class="stage-helper-bar" id="stageHelperBar">
-            <button type="button" class="helper-mini-btn active" data-bg="default">預設背景</button>
+            <button type="button" class="helper-mini-btn active" data-bg="default">草地</button>
             <button type="button" class="helper-mini-btn" data-bg="white">白底</button>
             <button type="button" class="helper-mini-btn" data-bg="gray">灰底</button>
             <button type="button" class="helper-mini-btn" data-bg="transparent">透明</button>
-            <button type="button" class="helper-mini-btn" id="toggleGridBtn">格線</button>
+            <button type="button" class="helper-mini-btn" id="toggleGridBtn">64格線</button>
             <button type="button" class="helper-mini-btn" id="toggleCenterBtn">中心線</button>
             <button type="button" class="helper-mini-btn" id="toggleRatioGuideBtn">比例線</button>
           </div>
 
-          <svg id="avatarSvg" viewBox="0 0 240 340" xmlns="http://www.w3.org/2000/svg">
-            <defs>
-              <filter id="softAoBlur" x="-30%" y="-30%" width="160%" height="160%">
-                <feGaussianBlur stdDeviation="2.2" />
-              </filter>
-              <filter id="spiritGlowFilter" x="-35%" y="-35%" width="170%" height="170%">
-                <feGaussianBlur stdDeviation="1.4" result="blur" />
-                <feMerge>
-                  <feMergeNode in="blur" />
-                  <feMergeNode in="SourceGraphic" />
-                </feMerge>
-              </filter>
-              <pattern id="stageGridPattern" width="20" height="20" patternUnits="userSpaceOnUse">
-                <path d="M 20 0 L 0 0 0 20" fill="none" stroke="#64748B" stroke-width="0.5" opacity="0.28" />
-              </pattern>
-              <linearGradient id="keyToCoolGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" stop-color="#FFF5D6" stop-opacity="0.22" />
-                <stop offset="55%" stop-color="#FFF5D6" stop-opacity="0" />
-                <stop offset="100%" stop-color="#3B4573" stop-opacity="0.16" />
-              </linearGradient>
-              <linearGradient id="animal2dFurGrad" x1="15%" y1="10%" x2="85%" y2="95%">
-                <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.14" />
-                <stop offset="55%" stop-color="#FFFFFF" stop-opacity="0" />
-                <stop offset="100%" stop-color="#0F172A" stop-opacity="0.22" />
-              </linearGradient>
-              <radialGradient id="groundAoGrad" cx="55%" cy="52%" r="50%">
-                <stop offset="0%" stop-color="#29324F" stop-opacity="0.32" />
-                <stop offset="70%" stop-color="#29324F" stop-opacity="0.10" />
-                <stop offset="100%" stop-color="#29324F" stop-opacity="0" />
-              </radialGradient>
-            </defs>
-
-            <g id="stageGuideLayer" pointer-events="none">
-              <rect id="guideGridRect" x="-40" y="-40" width="320" height="420" fill="url(#stageGridPattern)" style="display:none;" />
-              <line id="guideCenterLine" x1="120" y1="-20" x2="120" y2="345" stroke="#0EA5E9" stroke-width="0.9" stroke-dasharray="4 3" opacity="0.55" style="display:none;" />
-              <g id="guideRatioLines" style="display:none;" stroke="#D97706" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.5">
-                <line x1="-20" y1="142" x2="260" y2="142" />
-                <line x1="-20" y1="215" x2="260" y2="215" />
-                <line x1="-20" y1="298" x2="260" y2="298" />
-              </g>
-            </g>
-
-            <ellipse id="groundShadow" cx="122" cy="312" rx="58" ry="11" fill="url(#groundAoGrad)" filter="url(#softAoBlur)" />
-
-            <g id="fullBodyRig" transform="translate(120, 310) scale(1, 1) translate(-120, -310)">
-              <g id="bodyPoseVerticalRig" transform="translate(0, 0)">
-
-                <g id="layerBackEquipBehind" style="display:none;">
-                  <rect id="backPackRectBehind" x="78" y="152" width="84" height="74" rx="18" fill="#6B4F3B" stroke="#3B2A1E" stroke-width="2" />
-                  <rect x="90" y="166" width="60" height="24" rx="8" fill="#8C6A50" />
-                </g>
-
-                <g id="farLimbContainer"></g>
-
-                <!-- 【A. 直立身形骨架】（男生、女生、動物化模式） -->
-                <g id="humanoidRigGroup">
-                  <g id="legsRig" transform="translate(120, 240) scale(1, 1) translate(-120, -240)">
-                    <g id="legLeftHip" transform="translate(105, 238)">
-                      <rect x="-8" y="0" width="16" height="36" rx="7" fill="#3D4F5F" />
-                      <rect x="-8" y="0" width="16" height="7" rx="3.5" fill="#2C3554" opacity="0.26" filter="url(#softAoBlur)" />
-                      <g id="legLeftKnee" transform="translate(0, 32)">
-                        <rect x="-7.5" y="0" width="15" height="34" rx="6.5" fill="#364654" />
-                        <path d="M -5 2 Q 0 5 5 2" fill="none" stroke="#2C3554" stroke-width="1.6" opacity="0.32" stroke-linecap="round" />
-                        <path d="M -12 28 H 11 V 44 C 11 47 8 49 4 49 H -14 C -17 49 -18 46 -16 43 Z" fill="#4A3728" />
-                        <path d="M 11 29 V 44" stroke="#FFF5D6" stroke-width="1.2" opacity="0.5" />
-                        <rect id="legLeftDepthShade" x="-16" y="-32" width="30" height="82" rx="8" fill="#2C3554" opacity="0.14" style="display:none;" pointer-events="none" />
-                      </g>
-                    </g>
-
-                    <g id="legRightHip" transform="translate(135, 238)">
-                      <rect x="-8" y="0" width="16" height="36" rx="7" fill="#3D4F5F" />
-                      <rect x="-8" y="0" width="16" height="7" rx="3.5" fill="#2C3554" opacity="0.26" filter="url(#softAoBlur)" />
-                      <g id="legRightKnee" transform="translate(0, 32)">
-                        <rect x="-7.5" y="0" width="15" height="34" rx="6.5" fill="#364654" />
-                        <path d="M -5 2 Q 0 5 5 2" fill="none" stroke="#2C3554" stroke-width="1.6" opacity="0.32" stroke-linecap="round" />
-                        <path d="M -11 28 H 12 L 16 43 C 18 46 17 49 14 49 H -4 C -8 49 -11 47 -11 44 Z" fill="#4A3728" />
-                        <path d="M 12 29 L 15 43" stroke="#FFF5D6" stroke-width="1.2" opacity="0.5" />
-                        <rect id="legRightDepthShade" x="-14" y="-32" width="32" height="82" rx="8" fill="#2C3554" opacity="0.14" style="display:none;" pointer-events="none" />
-                      </g>
-                    </g>
-                  </g>
-
-                  <g id="upperBodySpineRig" transform="translate(120, 240) rotate(0) translate(-120, -240)">
-                    <g id="backHairBehindTorso">
-                      <path id="hb_longStraight" style="display:none;" d="M 76 74 C 76 44 96 36 120 36 C 144 36 164 44 164 74 C 166 116 164 156 158 176 H 82 C 76 156 74 116 76 74 Z" fill="#3A322C" class="hair-fill" />
-                      <path id="hb_longWavy" style="display:none;" d="M 76 74 C 76 44 96 36 120 36 C 144 36 164 44 164 74 C 174 100 162 122 170 144 C 175 160 164 174 155 178 H 85 C 76 174 65 160 70 144 C 78 122 66 100 76 74 Z" fill="#3A322C" class="hair-fill" />
-                      <g id="hb_highPonytail" style="display:none;">
-                        <path d="M 146 64 C 176 62 186 104 174 146 C 166 134 158 112 152 92 Z" fill="#3A322C" class="hair-fill" />
-                        <circle cx="152" cy="70" r="5" fill="#C98A63" />
-                      </g>
-                      <g id="hb_lowPonytail" style="display:none;">
-                        <path d="M 142 108 C 166 116 172 152 160 182 C 152 172 146 150 142 128 Z" fill="#3A322C" class="hair-fill" />
-                        <circle cx="144" cy="112" r="4.5" fill="#C98A63" />
-                      </g>
-                      <g id="hb_twintails" style="display:none;">
-                        <path d="M 80 76 C 54 84 50 128 62 160 C 70 146 76 120 80 98 Z" fill="#3A322C" class="hair-fill" />
-                        <path d="M 160 76 C 186 84 190 128 178 160 C 170 146 164 120 160 98 Z" fill="#3A322C" class="hair-fill" />
-                        <circle cx="78" cy="82" r="4.5" fill="#C98A63" />
-                        <circle cx="162" cy="82" r="4.5" fill="#C98A63" />
-                      </g>
-                      <g id="hb_doubleBuns" style="display:none;">
-                        <circle cx="82" cy="52" r="15" fill="#3A322C" class="hair-fill" />
-                        <circle cx="158" cy="52" r="15" fill="#3A322C" class="hair-fill" />
-                      </g>
-                      <g id="hb_topBun" style="display:none;">
-                        <circle cx="120" cy="34" r="16" fill="#3A322C" class="hair-fill" />
-                      </g>
-                      <g id="hb_twinBraids" style="display:none;">
-                        <path d="M 82 94 C 72 114 84 132 74 152 C 70 162 78 172 84 176 C 90 168 88 154 84 136 C 92 122 86 106 86 94 Z" fill="#3A322C" class="hair-fill" />
-                        <path d="M 158 94 C 168 114 156 132 166 152 C 170 162 162 172 156 176 C 150 168 152 154 156 136 C 148 122 154 106 154 94 Z" fill="#3A322C" class="hair-fill" />
-                      </g>
-                      <path id="hb_wolfCut" style="display:none;" d="M 74 84 C 74 44 96 36 120 36 C 144 36 166 44 166 84 L 176 140 L 160 134 L 158 158 H 82 L 80 134 L 64 140 Z" fill="#3A322C" class="hair-fill" />
-                      <path id="hb_bobCut" style="display:none;" d="M 74 84 C 74 44 96 36 120 36 C 144 36 166 44 166 84 C 168 118 160 140 146 144 H 94 C 80 140 72 118 74 84 Z" fill="#3A322C" class="hair-fill" />
-                      <path id="hb_himeCut" style="display:none;" d="M 74 84 C 74 44 96 36 120 36 C 144 36 166 44 166 84 V 176 H 74 Z" fill="#3A322C" class="hair-fill" />
-                    </g>
-
-                    <g id="animalizeTailLayer" style="display:none;" transform="translate(120, 224) scale(1, 1)">
-                      <circle id="tailStub" style="display:none;" cx="-36" cy="2" r="10" fill="#A67B5B" stroke="#4A3525" stroke-width="1.6" />
-                      <path id="tailLongCat" style="display:none;" d="M -32 4 C -62 -2 -76 -26 -64 -44 C -58 -52 -48 -46 -52 -36 C -58 -24 -48 -10 -28 -4 Z" fill="#D99B52" stroke="#5C3D1E" stroke-width="1.6" />
-                      <g id="tailFluffyRing" style="display:none;">
-                        <path d="M -30 4 C -68 10 -86 -16 -74 -40 C -64 -56 -44 -46 -48 -28 C -52 -14 -40 -6 -26 -4 Z" fill="#B84A27" stroke="#5C2210" stroke-width="1.6" />
-                        <path d="M -54 -8 Q -64 -14 -68 -6 M -62 -22 Q -72 -26 -74 -18 M -60 -36 Q -68 -38 -68 -30" stroke="#F6E5D3" stroke-width="4" stroke-linecap="round" fill="none" />
-                      </g>
-                      <path id="tailPangolin" style="display:none;" d="M -28 2 C -58 8 -82 24 -76 36 C -68 44 -42 32 -24 14 Z" fill="#8C6239" stroke="#4A3219" stroke-width="1.8" />
-                      <g id="tailBirdPlume" style="display:none;">
-                        <path d="M -28 4 L -78 26 L -70 34 L -26 12 Z" fill="#2563EB" />
-                        <circle cx="-74" cy="30" r="4" fill="#FFFFFF" />
-                      </g>
-                      <path id="tailTurtle" style="display:none;" d="M -30 4 L -50 12 L -32 14 Z" fill="#4A7C59" stroke="#26422E" stroke-width="1.5" />
-                    </g>
-
-                    <g id="torsoRig">
-                      <g id="outfitMale">
-                        <path id="maleTorsoPath" d="M 88 156 C 88 146 99 142 120 142 C 141 142 152 146 152 156 C 154 182 156 208 156 242 H 84 C 84 208 86 182 88 156 Z" fill="#52796F" stroke="#2F4842" stroke-width="2" />
-                        <path id="maleLightOverlay" d="M 88 156 C 88 146 99 142 120 142 C 141 142 152 146 152 156 C 154 182 156 208 156 242 H 84 C 84 208 86 182 88 156 Z" fill="url(#keyToCoolGrad)" pointer-events="none" />
-                        <ellipse id="armpitAoLeftMale" cx="89" cy="168" rx="5" ry="11" fill="#2C3554" opacity="0.22" filter="url(#softAoBlur)" />
-                        <ellipse id="armpitAoRightMale" cx="151" cy="168" rx="5" ry="11" fill="#2C3554" opacity="0.16" filter="url(#softAoBlur)" />
-                        <g id="maleCollar">
-                          <path d="M 107 142 L 120 166 L 133 142" fill="#E8F1F2" />
-                          <path d="M 106 144 L 120 170 L 134 144" fill="none" stroke="#2C3554" stroke-width="2" opacity="0.26" filter="url(#softAoBlur)" />
-                        </g>
-                        <g id="muscleLinesMale" opacity="0.2" stroke="#2F4842" stroke-width="1.6" fill="none" stroke-linecap="round">
-                          <path d="M 96 174 Q 108 180 118 175" />
-                          <path d="M 144 174 Q 132 180 122 175" />
-                          <path d="M 106 196 H 134" />
-                        </g>
-                        <path id="bellyAoMale" d="M 88 220 Q 120 232 152 220 L 155 234 H 85 Z" fill="#2C3554" opacity="0.22" filter="url(#softAoBlur)" pointer-events="none" />
-                        <path id="maleBeltPath" d="M 84 232 Q 120 236 156 232 L 156 241 Q 120 245 84 241 Z" fill="#3B2A1E" />
-                      </g>
-
-                      <g id="outfitFemale" style="display:none;">
-                        <path id="femaleTopPath" d="M 91 156 C 91 146 102 142 120 142 C 138 142 149 146 149 156 C 151 178 153 196 153 214 H 87 C 87 196 89 178 91 156 Z" fill="#7B9E89" stroke="#3D5A4C" stroke-width="2" />
-                        <path id="femaleLightOverlay" d="M 91 156 C 91 146 102 142 120 142 C 138 142 149 146 149 156 C 151 178 153 196 153 214 H 87 C 87 196 89 178 91 156 Z" fill="url(#keyToCoolGrad)" pointer-events="none" />
-                        <ellipse id="armpitAoLeftFemale" cx="92" cy="168" rx="4.5" ry="10" fill="#2C3554" opacity="0.2" filter="url(#softAoBlur)" />
-                        <ellipse id="armpitAoRightFemale" cx="148" cy="168" rx="4.5" ry="10" fill="#2C3554" opacity="0.15" filter="url(#softAoBlur)" />
-                        <path id="femaleSkirtPath" d="M 87 212 Q 120 216 153 212 L 162 246 Q 120 250 78 246 Z" fill="#C98A63" stroke="#7C4E32" stroke-width="2" />
-                        <path d="M 104 216 L 100 245 M 120 217 V 247 M 136 216 L 140 245" stroke="#2C3554" stroke-width="1.4" opacity="0.18" stroke-linecap="round" />
-                        <g id="femaleCollar">
-                          <path d="M 107 142 L 120 162 L 133 142" fill="#FFF8F0" />
-                          <path d="M 106 144 L 120 166 L 134 144" fill="none" stroke="#2C3554" stroke-width="1.8" opacity="0.22" filter="url(#softAoBlur)" />
-                        </g>
-                        <path id="bellyAoFemale" d="M 89 203 Q 120 213 151 203 L 153 213 H 87 Z" fill="#2C3554" opacity="0.2" filter="url(#softAoBlur)" pointer-events="none" />
-                        <g id="muscleLinesFemale" opacity="0.15" stroke="#3D5A4C" stroke-width="1.4" fill="none" stroke-linecap="round">
-                          <path d="M 100 176 Q 110 181 118 177" />
-                          <path d="M 140 176 Q 130 181 122 177" />
-                        </g>
-                      </g>
-
-                      <g id="layerBackEquipFront" style="display:none;">
-                        <rect x="82" y="152" width="76" height="76" rx="16" fill="#6B4F3B" stroke="#3B2A1E" stroke-width="2.2" />
-                        <rect x="92" y="164" width="56" height="24" rx="8" fill="#8C6A50" />
-                        <rect x="94" y="196" width="52" height="22" rx="6" fill="#59402E" />
-                        <path d="M 94 144 V 154 M 146 144 V 154" stroke="#3B2A1E" stroke-width="5" stroke-linecap="round" />
-                      </g>
-
-                      <g id="nearArmContainer">
-                        <g id="armLeftRig" transform="translate(76, 156)">
-                          <g id="armLeftScale" transform="scale(1, 1)">
-                            <rect x="-7" y="0" width="14" height="33" rx="7" fill="#F3D2B3" class="skin-fill" />
-                            <ellipse id="bicepLeft" cx="-3" cy="18" rx="8" ry="11" fill="#F3D2B3" class="skin-fill" opacity="0" />
-                            <g id="armLeftElbow" transform="translate(0, 30) rotate(0)">
-                              <rect x="-6.5" y="0" width="13" height="32" rx="6.5" fill="#F3D2B3" class="skin-fill" />
-                              <path d="M -4 2 Q 0 5 4 2" fill="none" stroke="#2C3554" stroke-width="1.5" opacity="0.28" stroke-linecap="round" />
-                              <circle cx="0" cy="31" r="6.5" fill="#F3D2B3" class="skin-fill" />
-                            </g>
-                          </g>
-                        </g>
-
-                        <g id="armRightRig" transform="translate(164, 156)">
-                          <g id="armRightScale" transform="scale(1, 1)">
-                            <rect x="-7" y="0" width="14" height="33" rx="7" fill="#F3D2B3" class="skin-fill" />
-                            <ellipse id="bicepRight" cx="3" cy="18" rx="8" ry="11" fill="#F3D2B3" class="skin-fill" opacity="0" />
-                            <g id="armRightElbow" transform="translate(0, 30) rotate(0)">
-                              <rect x="-6.5" y="0" width="13" height="32" rx="6.5" fill="#F3D2B3" class="skin-fill" />
-                              <path d="M -4 2 Q 0 5 4 2" fill="none" stroke="#2C3554" stroke-width="1.5" opacity="0.28" stroke-linecap="round" />
-                              <circle id="rightHandNormal" cx="0" cy="31" r="6.5" fill="#F3D2B3" class="skin-fill" />
-                              <g id="rightHandThumbsUp" style="display:none;" transform="translate(0, 31)">
-                                <circle cx="0" cy="1" r="6.8" fill="#F3D2B3" class="skin-fill" />
-                                <rect x="-3" y="-11" width="5.5" height="11" rx="2.7" fill="#F3D2B3" stroke="#C9A282" stroke-width="1.2" class="skin-fill" />
-                              </g>
-                              <g id="rightHandFist" style="display:none;" transform="translate(0, 31)">
-                                <rect x="-7" y="-6" width="14" height="12" rx="5" fill="#F3D2B3" stroke="#C9A282" stroke-width="1.4" class="skin-fill" />
-                                <path d="M -4 -1 H 4" stroke="#C9A282" stroke-width="1.4" stroke-linecap="round" />
-                              </g>
-                              <g id="layerHandEquip" style="display:none;" transform="translate(0, 34)">
-                                <circle cx="0" cy="0" r="15" fill="#D9A74A" stroke="#6E4E1A" stroke-width="2.5" />
-                                <circle cx="0" cy="0" r="10" fill="#F8FAFC" />
-                                <polygon points="0,-8 3,0 0,8 -3,0" fill="#C0392B" />
-                              </g>
-                            </g>
-                          </g>
-                        </g>
-                      </g>
-                    </g>
-
-                    <g id="headRig" transform="translate(120, 142) scale(1, 1) translate(-120, -142)">
-                      <g id="animalizeEarRig" style="display:none;" transform="translate(120, 72) scale(1, 1) translate(-120, -72)">
-                        <g id="animEarRound">
-                          <circle id="animEarCircleL" cx="84" cy="54" r="12" fill="#262428" stroke="#121114" stroke-width="1.6" />
-                          <circle cx="84" cy="55" r="6" fill="#FFF5D6" opacity="0.25" />
-                          <circle id="animEarCircleR" cx="156" cy="54" r="12" fill="#262428" stroke="#121114" stroke-width="1.6" />
-                          <circle cx="156" cy="55" r="6" fill="#FFF5D6" opacity="0.25" />
-                        </g>
-                      </g>
-
-                      <rect x="111" y="124" width="18" height="20" rx="6" fill="#F3D2B3" class="skin-fill" />
-                      <ellipse cx="120" cy="130" rx="11" ry="4.5" fill="#2C3554" opacity="0.25" filter="url(#softAoBlur)" />
-
-                      <g id="earLeft">
-                        <ellipse cx="81" cy="92" rx="4.5" ry="7" fill="#E8BE9A" stroke="#C9A282" stroke-width="1.4" />
-                        <path d="M 81 89 Q 79.5 92 81 95" fill="none" stroke="#2C3554" stroke-width="1.3" opacity="0.28" stroke-linecap="round" />
-                      </g>
-                      <g id="earRight">
-                        <ellipse cx="159" cy="92" rx="4.5" ry="7" fill="#E8BE9A" stroke="#C9A282" stroke-width="1.4" />
-                        <path d="M 159 89 Q 160.5 92 159 95" fill="none" stroke="#2C3554" stroke-width="1.3" opacity="0.28" stroke-linecap="round" />
-                      </g>
-
-                      <path id="faceShapePath" d="M 82 84 C 82 54 100 48 120 48 C 140 48 158 54 158 84 C 158 112 142 128 120 128 C 98 128 82 112 82 84 Z" fill="#F3D2B3" stroke="#C9A282" stroke-width="1.8" class="skin-fill" />
-                      <path id="animalizeFaceOverlay" style="display:none;" d="M 80 86 C 80 52 99 46 120 46 C 141 46 160 52 160 86 C 160 114 143 129 120 129 C 97 129 80 114 80 86 Z" fill="#262428" stroke="#121114" stroke-width="1.8" />
-                      <path id="animalizeFaceTexLayer" style="display:none;" d="M 80 86 C 80 52 99 46 120 46 C 141 46 160 52 160 86 C 160 114 143 129 120 129 C 97 129 80 114 80 86 Z" fill="url(#keyToCoolGrad)" pointer-events="none" />
-
-                      <g id="faceShadingLayer" pointer-events="none">
-                        <path id="faceKeyLightPath" d="M 82 84 C 82 54 100 48 120 48 C 140 48 158 54 158 84 C 158 112 142 128 120 128 C 98 128 82 112 82 84 Z" fill="url(#keyToCoolGrad)" />
-                      </g>
-
-                      <g id="faceFrontGroup">
-                        <ellipse id="cheekLeft" cx="95" cy="102" rx="6" ry="3.5" fill="#E88D8D" opacity="0.35" />
-                        <ellipse id="cheekRight" cx="145" cy="102" rx="6" ry="3.5" fill="#E88D8D" opacity="0.35" />
-
-                        <g id="animalizeMuzzleGroup" style="display:none;">
-                          <ellipse id="muzzlePatch" cx="120" cy="106" rx="20" ry="13" fill="#4A454B" opacity="0.92" />
-                          <ellipse id="animalizeNoseBlob" cx="120" cy="100" rx="7" ry="4.8" fill="#121114" />
-                          <polygon id="animalizeBeak" style="display:none;" points="111,96 129,96 120,113" fill="#E05A47" stroke="#7A261B" stroke-width="1.4" stroke-linejoin="round" />
-                        </g>
-
-                        <g id="facialFeatures">
-                          <g id="leftEyeGroup" transform="translate(103, 90)">
-                            <ellipse id="leftEyeWhite" cx="0" cy="0" rx="7.5" ry="6.2" fill="#FFFFFF" />
-                            <circle id="leftEyeIris" cx="0" cy="0.3" r="4.6" fill="#2C3E50" class="eye-iris" />
-                            <circle cx="0" cy="0.4" r="2.2" fill="#0F172A" />
-                            <circle cx="-1.8" cy="-1.8" r="1.6" fill="#FFFFFF" />
-                            <path id="leftEyeLid" d="M -8 -1 Q 0 -7.5 8 -1" fill="none" stroke="#1E293B" stroke-width="2" stroke-linecap="round" />
-                          </g>
-
-                          <g id="rightEyeGroup" transform="translate(137, 90)">
-                            <ellipse id="rightEyeWhite" cx="0" cy="0" rx="7.5" ry="6.2" fill="#FFFFFF" />
-                            <circle id="rightEyeIris" cx="0" cy="0.3" r="4.6" fill="#2C3E50" class="eye-iris" />
-                            <circle cx="0" cy="0.4" r="2.2" fill="#0F172A" />
-                            <circle cx="-1.8" cy="-1.8" r="1.6" fill="#FFFFFF" />
-                            <path id="rightEyeLid" d="M -8 -1 Q 0 -7.5 8 -1" fill="none" stroke="#1E293B" stroke-width="2" stroke-linecap="round" />
-                          </g>
-
-                          <path id="browLeft" d="M 95 79 Q 103 76 111 79" fill="none" stroke="#3A322C" stroke-width="2.4" stroke-linecap="round" class="hair-stroke" />
-                          <path id="browRight" d="M 129 79 Q 137 76 145 79" fill="none" stroke="#3A322C" stroke-width="2.4" stroke-linecap="round" class="hair-stroke" />
-                          <path id="nosePath" d="M 120 92 L 118 101 L 122 101" fill="none" stroke="#B58969" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
-                          <path id="mouthPath" d="M 112 112 Q 120 117 128 112" fill="none" stroke="#9E5A4C" stroke-width="2.3" stroke-linecap="round" />
-
-                          <g id="specialMarkLayer">
-                            <circle id="markTearMole" style="display:none;" cx="143" cy="99" r="1.6" fill="#3A2A22" />
-                            <circle id="markMouthMole" style="display:none;" cx="108" cy="115" r="1.6" fill="#3A2A22" />
-                            <g id="markFreckles" style="display:none;" fill="#A66E4E" opacity="0.7">
-                              <circle cx="94" cy="100" r="1.1" /><circle cx="98" cy="103" r="1.1" /><circle cx="91" cy="104" r="1.1" />
-                              <circle cx="146" cy="100" r="1.1" /><circle cx="142" cy="103" r="1.1" /><circle cx="149" cy="104" r="1.1" />
-                            </g>
-                            <g id="markBandage" style="display:none;" transform="translate(120, 96) rotate(-12)">
-                              <rect x="-11" y="-3.5" width="22" height="7" rx="2.5" fill="#E6C9A8" stroke="#B58E65" stroke-width="1" />
-                              <rect x="-4" y="-3" width="8" height="6" fill="#F5E6D3" />
-                            </g>
-                            <g id="markCheekScar" style="display:none;" stroke="#B86B5E" stroke-width="1.6" stroke-linecap="round">
-                              <path d="M 91 98 L 101 106" /><path d="M 94 97 L 92 101" /><path d="M 99 102 L 97 106" />
-                            </g>
-                            <g id="markBrowScar" style="display:none;" stroke="#B86B5E" stroke-width="1.8" stroke-linecap="round">
-                              <path d="M 134 73 L 140 84" />
-                            </g>
-                          </g>
-                        </g>
-                      </g>
-
-                      <g id="backHeadHairCover" style="display:none;">
-                        <path id="backHeadCoverShape" d="M 76 84 C 76 46 96 37 120 37 C 144 37 164 46 164 84 C 164 110 148 124 120 124 C 92 124 76 110 76 84 Z" fill="#3A322C" class="hair-fill" />
-                      </g>
-
-                      <g id="frontHairLayers">
-                        <path id="hf_shortCrop" d="M 76 84 C 76 46 96 36 120 36 C 144 36 164 46 164 84 C 156 64 142 60 132 66 C 124 58 114 60 106 68 C 96 60 84 64 76 84 Z" fill="#3A322C" class="hair-fill" />
-                        <path id="hf_sidePart" style="display:none;" d="M 76 86 C 76 44 96 36 120 36 C 144 36 164 44 164 86 C 156 62 134 56 108 72 L 96 62 C 88 66 80 74 76 86 Z" fill="#3A322C" class="hair-fill" />
-                        <path id="hf_spiky" style="display:none;" d="M 76 84 L 72 62 L 88 56 L 92 38 L 108 46 L 120 30 L 132 46 L 148 38 L 152 56 L 168 62 L 164 84 C 152 64 136 60 120 66 C 104 60 88 64 76 84 Z" fill="#3A322C" class="hair-fill" />
-                        <path id="hf_commaBangs" style="display:none;" d="M 76 86 C 76 44 96 36 120 36 C 144 36 164 44 164 86 C 156 66 144 62 134 68 C 126 74 124 82 116 80 C 120 70 116 62 104 66 C 92 62 82 68 76 86 Z" fill="#3A322C" class="hair-fill" />
-                        <path id="hf_centerPart" style="display:none;" d="M 75 90 C 75 44 96 36 120 36 C 144 36 165 44 165 90 C 154 72 134 62 120 56 C 106 62 86 72 75 90 Z" fill="#3A322C" class="hair-fill" />
-                        <path id="hf_curlyFluff" style="display:none;" d="M 74 86 C 68 68 76 46 92 42 C 102 32 138 32 148 42 C 164 46 172 68 166 86 C 154 68 140 64 120 66 C 100 64 86 68 74 86 Z" fill="#3A322C" class="hair-fill" />
-                        <path id="hf_bowlCut" style="display:none;" d="M 75 82 C 75 42 96 36 120 36 C 144 36 165 42 165 82 C 146 72 94 72 75 82 Z" fill="#3A322C" class="hair-fill" />
-                        <path id="hf_buzzCut" style="display:none;" d="M 78 80 C 78 46 98 38 120 38 C 142 38 162 46 162 80 C 152 62 138 56 120 56 C 102 56 88 62 78 80 Z" fill="#3A322C" class="hair-fill" />
-                        <path id="hf_wolfCut" style="display:none;" d="M 74 92 C 74 44 96 36 120 36 C 144 36 166 44 166 92 L 154 72 L 144 82 L 132 66 L 120 80 L 108 66 L 96 82 L 86 72 Z" fill="#3A322C" class="hair-fill" />
-                        <path id="hf_bobCut" style="display:none;" d="M 74 98 C 74 44 96 36 120 36 C 144 36 166 44 166 98 C 156 76 142 70 120 72 C 98 70 84 76 74 98 Z" fill="#3A322C" class="hair-fill" />
-                        <path id="hf_himeCut" style="display:none;" d="M 74 114 V 78 C 74 44 96 36 120 36 C 144 36 166 44 166 78 V 114 H 154 V 74 H 86 V 114 Z" fill="#3A322C" class="hair-fill" />
-                        <path id="hf_longStraight" style="display:none;" d="M 75 90 C 75 44 96 36 120 36 C 144 36 165 44 165 90 C 154 68 138 64 120 70 C 102 64 86 68 75 90 Z" fill="#3A322C" class="hair-fill" />
-                        <path id="hf_longWavy" style="display:none;" d="M 74 92 C 74 44 96 36 120 36 C 144 36 166 44 166 92 C 152 72 136 66 120 62 C 104 66 88 72 74 92 Z" fill="#3A322C" class="hair-fill" />
-                        <path id="hf_highPonytail" style="display:none;" d="M 76 82 C 76 44 96 36 120 36 C 144 36 164 44 164 82 C 152 62 136 58 120 64 C 104 58 88 62 76 82 Z" fill="#3A322C" class="hair-fill" />
-                        <path id="hf_softBangs" style="display:none;" d="M 75 86 C 75 44 96 36 120 36 C 144 36 165 44 165 86 C 154 68 140 66 126 70 L 118 62 L 110 70 C 98 66 86 68 75 86 Z" fill="#3A322C" class="hair-fill" />
-                        <path id="hf_airyBangs" style="display:none;" d="M 76 86 C 76 44 96 36 120 36 C 144 36 164 44 164 86 C 156 68 144 66 134 68 L 128 62 L 120 68 L 112 62 L 106 68 C 96 66 84 68 76 86 Z" fill="#3A322C" class="hair-fill" />
-                        <path id="hf_stubbleBald" style="display:none;" d="M 82 82 C 82 52 100 47 120 47 C 140 47 158 52 158 82 C 156 60 140 50 120 50 C 100 50 84 60 82 82 Z" fill="#94A3B8" opacity="0.55" pointer-events="none" />
-                        <g id="hf_fullBald" style="display:none;"></g>
-                      </g>
-
-                      <g id="layerHeadEquip" style="display:none;">
-                        <ellipse cx="120" cy="48" rx="50" ry="7" fill="#2C3554" opacity="0.24" filter="url(#softAoBlur)" />
-                        <ellipse cx="120" cy="46" rx="56" ry="10" fill="#B69168" stroke="#6E4E2E" stroke-width="2" />
-                        <path d="M 92 46 C 92 26 148 26 148 46 Z" fill="#C9A679" stroke="#6E4E2E" stroke-width="2" />
-                        <rect x="92" y="40" width="56" height="5" fill="#2F5D50" />
-                      </g>
-                    </g>
-                  </g>
-                </g>
-
-                <!-- 【B. 高細緻度 2D 插畫動物立繪群組】 -->
-                <g id="pureAnimalRigGroup" style="display:none;" transform="translate(120, 224) scale(1.28, 1.28)">
-                  <g id="animalBackLegs">
-                    <g id="animBackLegRigF">
-                      <path id="animBackLegF" d="" fill="#1E1C22" stroke="#1E293B" stroke-width="1.6" stroke-linejoin="round" />
-                      <path id="animBackLegFShade" d="" fill="#0F172A" opacity="0.26" pointer-events="none" />
-                      <path id="animSockBackF" style="display:none;" d="" fill="#FFF8F0" stroke="#1E293B" stroke-width="1.1" pointer-events="none" />
-                      <path id="animToeBackF" d="" fill="none" stroke="#0F172A" stroke-width="1.2" opacity="0.52" stroke-linecap="round" pointer-events="none" />
-                    </g>
-                    <g id="animBackLegRigH">
-                      <path id="animBackLegH" d="" fill="#1E1C22" stroke="#1E293B" stroke-width="1.8" stroke-linejoin="round" />
-                      <path id="animBackLegHGrad" d="" fill="url(#animal2dFurGrad)" pointer-events="none" />
-                      <path id="animSockBackH" style="display:none;" d="" fill="#FFF8F0" stroke="#1E293B" stroke-width="1.1" pointer-events="none" />
-                      <path id="animToeBackH" d="" fill="none" stroke="#0F172A" stroke-width="1.2" opacity="0.52" stroke-linecap="round" pointer-events="none" />
-                    </g>
-                  </g>
-
-                  <g id="animalTailAndTraits">
-                    <path id="animTailPath" d="" fill="#262428" stroke="#1E293B" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
-                    <path id="animTailGrad" d="" fill="url(#animal2dFurGrad)" pointer-events="none" />
-                    <path id="animAntlersPath" style="display:none;" d="" fill="none" stroke="#8C5A32" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" />
-                  </g>
-
-                  <g id="animalBodyLayer">
-                    <path id="animBodyPath" d="" fill="#262428" stroke="#1E293B" stroke-width="2" stroke-linejoin="round" />
-                    <path id="animBodyGrad" d="" fill="url(#animal2dFurGrad)" pointer-events="none" />
-                    <path id="animBellyPatch" d="" fill="#F8FAFC" opacity="0.88" />
-                    <path id="animTwoToneOverlay" style="display:none;" d="" fill="#FFF8F0" opacity="0.92" pointer-events="none" />
-                    <path id="animThreeToneOverlay" style="display:none;" d="" fill="#2B2827" opacity="0.78" pointer-events="none" />
-                    <path id="animChestVBadge" style="display:none;" d="" fill="#F8FAFC" opacity="0.96" />
-                    <path id="animSpotsOverlay" style="display:none;" d="" fill="#3E2723" opacity="0.62" />
-                    <path id="animFurStrokes" d="" fill="none" stroke="#FFFFFF" stroke-width="1.0" opacity="0.22" stroke-linecap="round" pointer-events="none" />
-                  </g>
-
-                  <g id="animalFrontLegs">
-                    <g id="animFrontLegRigF">
-                      <path id="animFrontLegF" d="" fill="#262428" stroke="#1E293B" stroke-width="1.6" stroke-linejoin="round" />
-                      <path id="animFrontLegFShade" d="" fill="#0F172A" opacity="0.26" pointer-events="none" />
-                      <path id="animSockFrontF" style="display:none;" d="" fill="#FFF8F0" stroke="#1E293B" stroke-width="1.1" pointer-events="none" />
-                      <path id="animToeFrontF" d="" fill="none" stroke="#0F172A" stroke-width="1.2" opacity="0.52" stroke-linecap="round" pointer-events="none" />
-                    </g>
-                    <g id="animFrontLegRigH">
-                      <path id="animFrontLegH" d="" fill="#262428" stroke="#1E293B" stroke-width="1.8" stroke-linejoin="round" />
-                      <path id="animFrontLegHGrad" d="" fill="url(#animal2dFurGrad)" pointer-events="none" />
-                      <path id="animSockFrontH" style="display:none;" d="" fill="#FFF8F0" stroke="#1E293B" stroke-width="1.1" pointer-events="none" />
-                      <path id="animToeFrontH" d="" fill="none" stroke="#0F172A" stroke-width="1.2" opacity="0.52" stroke-linecap="round" pointer-events="none" />
-                    </g>
-                  </g>
-
-                  <g id="animalHeadLayer">
-                    <path id="animEarBackPath" d="" fill="#1E1C22" stroke="#1E293B" stroke-width="1.6" stroke-linejoin="round" />
-                    <path id="animHeadPath" d="" fill="#262428" stroke="#1E293B" stroke-width="2" stroke-linejoin="round" />
-                    <path id="animHeadGrad" d="" fill="url(#animal2dFurGrad)" pointer-events="none" />
-                    <path id="animEarFrontPath" d="" fill="#262428" stroke="#1E293B" stroke-width="1.8" stroke-linejoin="round" />
-                    <path id="animEarInnerPath" d="" fill="#F3B8B8" opacity="0.52" pointer-events="none" />
-                    <ellipse id="animMuzzleOval" cx="0" cy="0" rx="8" ry="6" fill="#FFF8F0" opacity="0.88" />
-                    <path id="animCatWhiskers" style="display:none;" d="M 30 -13 Q 39 -16 45 -15 M 30 -11 Q 40 -11 46 -9 M 29 -9 Q 38 -6 43 -4" fill="none" stroke="#1E293B" stroke-width="1.15" stroke-linecap="round" pointer-events="none" />
-                    <path id="animBearSmile" style="display:none;" d="" fill="none" stroke="#1E293B" stroke-width="1.5" stroke-linecap="round" pointer-events="none" />
-                    <circle id="animNoseDot" cx="0" cy="0" r="2.8" fill="#0F172A" />
-                    <circle id="animNoseShine" cx="0" cy="0" r="0.9" fill="#FFFFFF" opacity="0.7" pointer-events="none" />
-
-                    <g id="animEyeUnit" transform="translate(0, 0)">
-                      <g class="eye-blink-inner">
-                        <circle class="eye-open-part" cx="0" cy="0" r="3.6" fill="#FFFFFF" />
-                        <circle class="eye-open-part" id="animEyePupil" cx="0.4" cy="0" r="2.2" fill="#0F172A" />
-                        <circle class="eye-open-part" cx="-0.6" cy="-0.9" r="0.9" fill="#FFFFFF" />
-                        <path class="eye-closed-part" style="display:none;" d="M -3.5 0 Q 0 2.5 3.5 0" fill="none" stroke="#1E293B" stroke-width="1.6" stroke-linecap="round" />
-                      </g>
-                    </g>
-
-                    <g id="animEyeUnitRight" style="display:none;" transform="translate(9, -27)">
-                      <g class="eye-blink-inner">
-                        <circle class="eye-open-part" cx="0" cy="0" r="3.6" fill="#FFFFFF" />
-                        <circle class="eye-open-part" cx="0.4" cy="0" r="2.2" fill="#0F172A" />
-                        <circle class="eye-open-part" cx="-0.6" cy="-0.9" r="0.9" fill="#FFFFFF" />
-                        <path class="eye-closed-part" style="display:none;" d="M -3.5 0 Q 0 2.5 3.5 0" fill="none" stroke="#1E293B" stroke-width="1.6" stroke-linecap="round" />
-                      </g>
-                    </g>
-
-                    <g id="animRestZzzGroup" style="display:none;" transform="translate(22, -46)" fill="#334155" font-size="7" font-weight="700">
-                      <text x="0" y="0">z</text>
-                      <text x="5" y="-5" font-size="8">Z</text>
-                    </g>
-                  </g>
-                </g>
-
-              </g>
-            </g>
-          </svg>
+          <div class="pixel-canvas-frame">
+            <canvas id="pixelCanvas" width="256" height="256" aria-label="64x64 像素角色預覽"></canvas>
+          </div>
 
           <div id="equippedTagsBox" class="equipped-tags"></div>
         </div>
         <div class="preview-hint" id="previewHintText">
-          已啟用像素模式｜可於上方切換解析度（64 / 96 / 128）或匯出 PNG。
+          64×64 像素繪製引擎｜所有人物、動物化與動物夥伴皆即時轉換為像素立繪。
         </div>
       </section>
 
       <section class="panel-card">
         <div class="studio-tabs" id="humanStudioTabs">
-          <button type="button" class="studio-tab-btn active" data-pane="paneFace" data-cam="bust">1. 外觀與五官建模</button>
+          <button type="button" class="studio-tab-btn active" data-pane="paneFace" data-cam="bust">1. 外觀與五官</button>
           <button type="button" class="studio-tab-btn" data-pane="paneHair" data-cam="bust">2. 髮型（18款）與配色</button>
           <button type="button" class="studio-tab-btn" data-pane="paneBody" data-cam="full">3. 身體參數與動作</button>
         </div>
 
         <div class="studio-tabs" id="animalStudioTabs" style="display:none;">
-          <button type="button" class="studio-tab-btn active" data-pane="paneAnimalCard" data-cam="full">動物夥伴造型</button>
+          <button type="button" class="studio-tab-btn active" data-pane="paneAnimalCard" data-cam="full">動物夥伴像素造型</button>
         </div>
 
         <div id="paneFace" class="studio-pane active">
@@ -613,7 +194,7 @@
         </div>
 
         <div id="paneHair" class="studio-pane">
-          <div class="param-group-title">髮型選擇（共 18 款造型）</div>
+          <div class="param-group-title">髮型選擇（共 18 款像素造型）</div>
           <div class="hair-grid" id="hairStyleChips">
             <button type="button" class="chip-btn active" data-hair="shortCrop">1. 俐落短髮</button>
             <button type="button" class="chip-btn" data-hair="sidePart">2. 旁分短髮</button>
@@ -631,7 +212,7 @@
             <button type="button" class="chip-btn" data-hair="highPonytail">14. 活力高馬尾</button>
             <button type="button" class="chip-btn" data-hair="lowPonytail">15. 氣質低馬尾</button>
             <button type="button" class="chip-btn" data-hair="twintails">16. 俏麗雙馬尾</button>
-            <button type="button" class="chip-btn" data-hair="stubbleBald">17. 一分頭（微灰短茬）</button>
+            <button type="button" class="chip-btn" data-hair="stubbleBald">17. 一分頭</button>
             <button type="button" class="chip-btn" data-hair="fullBald">18. 全光頭</button>
           </div>
 
@@ -694,7 +275,6 @@
           </div>
         </div>
 
-        <!-- 【純動物 2D 精細插畫分頁】 -->
         <div id="paneAnimalCard" class="studio-pane">
           <div class="param-group-title">切換至其他角色形態</div>
           <div class="control-row full-chips">
@@ -707,7 +287,7 @@
             </div>
           </div>
 
-          <div class="param-group-title">2D 動物夥伴選擇</div>
+          <div class="param-group-title">64×64 像素動物夥伴</div>
           <div class="species-grid" id="speciesChips">
             <button type="button" class="chip-btn active" data-species="blackBear">🐻 台灣黑熊</button>
             <button type="button" class="chip-btn" data-species="leopardCat">🐱 石虎</button>
@@ -718,7 +298,7 @@
           </div>
 
           <div class="soft-note" id="animalCardNote">
-            目前顯示：台灣黑熊 — 2D 精細插畫立繪，支援毛色自由切換。
+            目前顯示：台灣黑熊 — 64×64 像素立繪，支援毛色與動作預覽。
           </div>
 
           <div id="catDogColorPatternBlock" style="display:none; flex-direction:column; gap:10px;">
@@ -741,14 +321,13 @@
             </div>
           </div>
 
-          <div class="param-group-title">2D 動作預覽</div>
+          <div class="param-group-title">像素動作預覽</div>
           <div class="animal-motion-controls" id="animalMotionControls" role="group" aria-label="動物動作預覽">
             <button type="button" class="animal-motion-btn active" data-animal-motion="idle" aria-pressed="true">🌿 待機</button>
             <button type="button" class="animal-motion-btn" data-animal-motion="walk" aria-pressed="false">🐾 行走</button>
             <button type="button" class="animal-motion-btn" data-animal-motion="run" aria-pressed="false">💨 跑步</button>
             <button type="button" class="animal-motion-btn" data-animal-motion="paused" aria-pressed="false">⏸ 停止</button>
           </div>
-          <div class="soft-note">動作只在預覽中播放，不會改動角色外觀或儲存資料；頭部會跟隨身體並略微慢半拍。</div>
 
           <div class="param-group-title">毛色與簡單姿態</div>
           <div class="control-row full-chips">
@@ -798,13 +377,8 @@
   <script src="../js/traveler.js"></script>
   <script src="../js/animal-data.js"></script>
   <script src="../js/avatar-studio.js"></script>
-  <script src="../js/pixel-mode.js"></script>
   <script>
     initAvatarStudioPage();
-    initPixelMode({
-      width: window.innerWidth <= 768 ? 64 : 96,
-      fps: window.innerWidth <= 768 ? 8 : 12
-    });
   </script>
 </body>
 </html>
