@@ -13,6 +13,7 @@ const viewport = document.getElementById("viewport");
 const taiwanMap = document.getElementById("taiwanMap");
 const countyDetailMap = document.getElementById("countyDetailMap");
 const drawer = document.getElementById("drawer");
+const dPortalBtn = document.getElementById("dPortalBtn");
 const jumpSelect = document.getElementById("jumpSelect");
 const mainToolbar = document.getElementById("mainToolbar");
 const recenterBtn = document.getElementById("recenterBtn");
@@ -28,6 +29,78 @@ const blogIndexBtn = document.getElementById("blogIndexBtn");
 const blogReturnTwBtn = document.getElementById("blogReturnTwBtn");
 const blogListScroll = document.getElementById("blogListScroll");
 const blogCountBadge = document.getElementById("blogCountBadge");
+
+// 【更新介紹頁頂部獨立景點入口按鈕】當行政區設有 portal 時，在標籤旁顯示跳轉按鈕
+function updateDrawerPortal(info) {
+  if (!dPortalBtn) return;
+  if (info && info.portal && info.portal.url) {
+    dPortalBtn.href = info.portal.url;
+    dPortalBtn.textContent = info.portal.label || "⛰️♨️ 前往區域島 →";
+    dPortalBtn.style.display = "inline-flex";
+  } else {
+    dPortalBtn.style.display = "none";
+    dPortalBtn.href = "#";
+  }
+}
+
+// 【計算多邊形邊界框】直接從行政區 polygon points 解析外框，確保 SVG 尚未顯示時也能精準定位圖標
+function getPolygonBounds(ptsStr) {
+  const nums = String(ptsStr || "")
+    .trim()
+    .split(/[\s,]+/)
+    .map(Number)
+    .filter(n => !Number.isNaN(n));
+  if (nums.length < 2) return null;
+  let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+  for (let i = 0; i < nums.length - 1; i += 2) {
+    const x = nums[i];
+    const y = nums[i + 1];
+    if (x < minX) minX = x;
+    if (x > maxX) maxX = x;
+    if (y < minY) minY = y;
+    if (y > maxY) maxY = y;
+  }
+  return { x: minX, y: minY, width: maxX - minX, height: maxY - minY };
+}
+
+// 【組裝地圖上的「山＆溫泉」獨立頁面按鈕 SVG】支援自訂圖片（portal.iconSrc）或預設山峰＋溫泉微縮圖標
+function createMapPortalPinHtml(d, portal) {
+  const bbox = getPolygonBounds(d.pts);
+  const cx = portal.x !== undefined
+    ? portal.x
+    : bbox
+      ? bbox.x + bbox.width * (portal.rx ?? 0.22)
+      : Number(d.cx);
+  const cy = portal.y !== undefined
+    ? portal.y
+    : bbox
+      ? bbox.y + bbox.height * (portal.ry ?? 0.58)
+      : Number(d.cy);
+
+  const mapLabel = portal.mapLabel || "太平山";
+  const labelW = Math.max(38, mapLabel.length * 10 + 12);
+
+  const iconInner = portal.iconSrc
+    ? `<image href="${portal.iconSrc}" x="-18" y="-18" width="36" height="36" preserveAspectRatio="xMidYMid meet" />`
+    : `
+      <circle cx="0" cy="0" r="18" fill="#FFFDF8" stroke="#2F6F5E" stroke-width="2.2" />
+      <polygon points="-11,4 -3,-10 5,4" fill="#52796F" />
+      <polygon points="-2,4 5,-7 12,4" fill="#2F5D50" />
+      <polygon points="-5.5,-5.5 -3,-10 -0.5,-5.5 -3,-4.2" fill="#F8FAFC" />
+      <ellipse cx="0" cy="8.5" rx="9.5" ry="4.2" fill="#5E97B2" stroke="#C4B7A6" stroke-width="1.5" />
+      <path d="M-4.5,6 Q-5.5,3 -4,1.5 M0,5.5 Q-1,2.5 0.5,1 M4.5,6 Q3.5,3 5,1.5"
+            fill="none" stroke="#FFF7E6" stroke-width="1.3" stroke-linecap="round" />
+    `;
+
+  return `
+    <g class="map-portal-btn" data-portal-url="${portal.url}" transform="translate(${cx.toFixed(1)}, ${cy.toFixed(1)})">
+      <title>點擊進入${mapLabel}</title>
+      ${iconInner}
+      <rect x="${(-labelW / 2).toFixed(1)}" y="14" width="${labelW}" height="13" rx="6.5" fill="#13293D" stroke="#FFE19C" stroke-width="1" />
+      <text x="0" y="23" text-anchor="middle" font-size="8.2" font-weight="800" fill="#FFE19C">${mapLabel}</text>
+    </g>
+  `;
+}
 
 // 【玩具分類判斷】判斷某筆照片或紀錄是否屬於玩具／公仔類別，方便在「All」總覽中排除或單獨篩選
 function isToyCategory(photoCat) {
@@ -303,6 +376,7 @@ function syncMobileMode() {
 function closeDrawerOnly() {
   drawer.classList.remove("open", "expanded");
   activeDistrictInfo = null;
+  updateDrawerPortal(null);
   syncMobileMode();
   countyDetailMap.querySelectorAll(".district").forEach(d => d.classList.remove("active"));
   if (viewMode === "county" && activeCountyKey) {
@@ -359,7 +433,7 @@ function populateSelect() {
   }
 }
 
-// 【建立縣市微縮立體地圖】依 CUSTOM_COUNTY_MAPS 繪製底座、各行政區多邊形、區名或引線標籤並綁定點擊事件
+// 【建立縣市微縮立體地圖】依 CUSTOM_COUNTY_MAPS 繪製底座、各行政區多邊形、區名／引線與獨立景點入口按鈕
 function buildCountyDiorama(countyKey) {
   const cData = TAIWAN_DB[countyKey];
   const cfg = CUSTOM_COUNTY_MAPS[countyKey];
@@ -378,8 +452,10 @@ function buildCountyDiorama(countyKey) {
 
   let noteIdx = 0;
   let leaderHtml = "";
+  let portalPinsHtml = "";
   cfg.districts.forEach((d, idx) => {
-    const hasNote = Boolean(cData.notes[d.name]);
+    const distInfo = cData.notes ? cData.notes[d.name] : null;
+    const hasNote = Boolean(distInfo);
     const fillCol = hasNote
       ? ACCENT_PALETTE[noteIdx++ % ACCENT_PALETTE.length]
       : CURATED_PALETTE[idx % CURATED_PALETTE.length];
@@ -406,15 +482,31 @@ function buildCountyDiorama(countyKey) {
       html += `<text class="dist-lbl" x="${d.cx}" y="${d.cy + 4}" font-size="${fSize}" font-weight="800" fill="#13293D" text-anchor="middle" pointer-events="none">${d.name}</text>`;
     }
     html += `</g>`;
+
+    if (distInfo && distInfo.portal && distInfo.portal.url) {
+      portalPinsHtml += createMapPortalPinHtml(d, distInfo.portal);
+    }
   });
 
-  html += `<g pointer-events="none">${cfg.props || ""}</g>${leaderHtml}`;
+  html += `<g pointer-events="none">${cfg.props || ""}</g>${leaderHtml}${portalPinsHtml}`;
   countyDetailMap.innerHTML = html;
 
   countyDetailMap.querySelectorAll(".district").forEach(el => {
     el.addEventListener("click", e => {
       e.stopPropagation();
       handleDistrictClick(el.dataset.dname);
+    });
+  });
+
+  countyDetailMap.querySelectorAll(".map-portal-btn").forEach(el => {
+    el.addEventListener("mousedown", e => e.stopPropagation());
+    el.addEventListener("touchstart", e => e.stopPropagation(), { passive: true });
+    el.addEventListener("click", e => {
+      e.stopPropagation();
+      const targetUrl = el.dataset.portalUrl;
+      if (targetUrl) {
+        window.location.href = targetUrl;
+      }
     });
   });
 }
@@ -446,6 +538,7 @@ function handleCountyClick(key) {
   const cData = TAIWAN_DB[key];
   const noteCount = Object.keys(cData.notes).length;
   activeDistrictInfo = null;
+  updateDrawerPortal(null);
   document.getElementById("mainTitle").textContent = `台灣群島 · ${cData.name}`;
   document.getElementById("dChip").textContent = `${cData.districts.length} 個分區${noteCount > 0 ? ` · ${noteCount} 筆已建檔` : ""}`;
   document.getElementById("dTitle").textContent = `${cData.name}（第 2 次點擊展開獨立微縮大圖）`;
@@ -515,6 +608,7 @@ function handleDistrictClick(dName) {
   const info = cData.notes[dName];
   activeDistrictInfo = info || null;
   document.getElementById("mainTitle").textContent = `${cData.name} · ${dName}`;
+  updateDrawerPortal(info);
 
   if (info) {
     document.getElementById("dChip").textContent = info.chip;
@@ -558,6 +652,26 @@ function backToTaiwan() {
   populateSelect();
 }
 
+// 【網址參數自動聚焦】支援從獨立景點頁面返回特定區域（例如 ?focus=datong）
+function applyInitialUrlFocus() {
+  const params = new URLSearchParams(window.location.search);
+  const focus = params.get("focus");
+  const countyParam = params.get("county");
+  const districtParam = params.get("district");
+
+  if (focus === "datong" && TAIWAN_DB.yilan) {
+    enterCountyDetail("yilan", { keepDrawer: true });
+    handleDistrictClick("大同鄉");
+    return;
+  }
+  if (countyParam && TAIWAN_DB[countyParam]) {
+    enterCountyDetail(countyParam, { keepDrawer: Boolean(districtParam) });
+    if (districtParam) {
+      handleDistrictClick(districtParam);
+    }
+  }
+}
+
 // 【全島縣市與標籤點擊綁定】點擊全島地圖上的縣市區塊或名稱標籤時觸發縣市互動
 document.querySelectorAll(".county, .pill").forEach(el => {
   el.addEventListener("click", e => { e.stopPropagation(); handleCountyClick(el.dataset.key); });
@@ -569,6 +683,9 @@ miniTaiwanBtn.onclick = backToTaiwan;
 recenterBtn.onclick = e => { e.stopPropagation(); recenterCurrentMap(); };
 document.getElementById("dClose").onclick = e => { e.stopPropagation(); closeDrawerOnly(); };
 document.getElementById("lightboxClose").onclick = e => { e.stopPropagation(); closeLightbox(); };
+if (dPortalBtn) {
+  dPortalBtn.addEventListener("click", e => e.stopPropagation());
+}
 photoLightbox.addEventListener("click", e => {
   if (e.target === photoLightbox) closeLightbox();
 });
@@ -576,7 +693,7 @@ photoLightbox.addEventListener("click", e => {
 // 【點擊空白處收合介紹面板】當介紹面板開啟且點擊非互動控制項區域時自動收合
 document.addEventListener("click", e => {
   if (!drawer.classList.contains("open")) return;
-  if (e.target.closest("#drawer, #photoLightbox, .cat-bar, #toyToolBtn, #blogIndexBtn, .blog-board, .district, .county, .pill, #jumpSelect, .drill-cta")) return;
+  if (e.target.closest("#drawer, #photoLightbox, .cat-bar, #toyToolBtn, #blogIndexBtn, .blog-board, .district, .county, .pill, .map-portal-btn, #dPortalBtn, #jumpSelect, .drill-cta")) return;
   closeDrawerOnly();
 });
 
@@ -622,7 +739,7 @@ document.getElementById("lblToggle").onclick = function() {
 
 // 【滑鼠拖曳與滾輪縮放】支援拖曳平移地圖與滾輪縮放，滾輪縮放時同樣標記為使用者自訂倍率
 viewport.addEventListener("mousedown", e => {
-  if (e.target.closest(".county, .pill, .district")) return;
+  if (e.target.closest(".county, .pill, .district, .map-portal-btn")) return;
   drag = true; world.classList.add("no-anim"); sx = e.clientX - panX; sy = e.clientY - panY; viewport.classList.add("dragging");
 });
 window.addEventListener("mousemove", e => { if (!drag) return; panX = e.clientX - sx; panY = e.clientY - sy; applyView(); });
@@ -634,9 +751,9 @@ viewport.addEventListener("wheel", e => {
   applyView();
 }, { passive: false });
 
-// 【觸控拖曳平移】單指滑動地圖時更新平移座標，不干擾點擊行政區或縣市
+// 【觸控拖曳平移】單指滑動地圖時更新平移座標，不干擾點擊行政區、縣市或獨立景點圖標
 viewport.addEventListener("touchstart", e => {
-  if (e.target.closest(".county, .pill, .district")) return;
+  if (e.target.closest(".county, .pill, .district, .map-portal-btn")) return;
   if (e.touches.length !== 1) return;
   drag = true;
   world.classList.add("no-anim");
@@ -691,10 +808,11 @@ function setupPortraitLock() {
   document.body.appendChild(guard);
 }
 
-// 【頁面初始化】載入跳轉選單、設定初始視角、套用版面狀態並啟動直向防呆
+// 【頁面初始化】載入跳轉選單、設定初始視角、套用版面狀態、啟動直向防呆並檢查網址焦點參數
 populateSelect();
 const initView = getDefaultOverviewView();
 scale = initView.scale; panX = initView.panX; panY = initView.panY;
 applyView();
 syncMobileMode();
 setupPortraitLock();
+applyInitialUrlFocus();
