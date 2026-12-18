@@ -2,11 +2,12 @@
 <html lang="zh-TW">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>太平山國家森林遊樂區｜森林島導覽</title>
   <script>
-    if (window.innerWidth > 768) {
-      location.replace("index.html" + location.search + location.hash);
+    const isMobilePage = /mobile\.html$/i.test(location.pathname);
+    if (!isMobilePage && window.innerWidth <= 768) {
+      location.replace("mobile.html" + location.search + location.hash);
     }
   </script>
   <style>
@@ -16,7 +17,7 @@
       --muted: #5d706b;
       --accent: #3d7559;
       --accent-warm: #c9684b;
-      --pill-bg: rgba(255, 255, 255, 0.66);
+      --pill-bg: rgba(255, 255, 255, 0.68);
       --pill-border: rgba(34, 49, 46, 0.14);
       --border: rgba(34, 49, 46, 0.14);
       --shadow-soft: 0 12px 28px rgba(18, 36, 36, 0.16);
@@ -35,7 +36,7 @@
     }
 
     body.scene-night {
-      --pill-bg: rgba(244, 248, 247, 0.58);
+      --pill-bg: rgba(244, 248, 247, 0.6);
     }
 
     .hud-layer {
@@ -57,12 +58,12 @@
       -webkit-backdrop-filter: blur(12px);
       border: 1px solid var(--border);
       border-radius: 16px;
-      padding: 10px 12px;
+      padding: 12px 18px;
       box-shadow: var(--shadow-soft);
-      max-width: 195px;
+      max-width: 320px;
     }
     .brand-kicker {
-      font-size: 12px;
+      font-size: 13px;
       letter-spacing: 0.08em;
       font-weight: 900;
       color: var(--accent-warm);
@@ -70,10 +71,16 @@
     }
     .brand-title {
       margin: 4px 0 0;
-      font-size: 15.5px;
+      font-size: 20px;
       font-weight: 800;
       line-height: 1.25;
       color: #1f2e2b;
+    }
+    .brand-sub {
+      margin-top: 4px;
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 600;
     }
     .nav-back {
       margin-top: 8px;
@@ -87,28 +94,31 @@
       background: rgba(61, 117, 89, 0.12);
       padding: 4px 10px;
       border-radius: 999px;
+      transition: background 0.2s ease;
     }
+    .nav-back:hover { background: rgba(61, 117, 89, 0.2); }
 
     .center-dock {
       position: fixed;
       top: 16px;
-      right: 16px;
+      left: 50%;
+      transform: translateX(-50%);
       z-index: 25;
       display: flex;
       flex-direction: column;
-      align-items: flex-end;
+      align-items: center;
       gap: 8px;
     }
     .dock-bar {
       display: inline-flex;
       align-items: center;
-      gap: 4px;
+      gap: 6px;
       background: var(--panel-bg);
       backdrop-filter: blur(12px);
       -webkit-backdrop-filter: blur(12px);
       border: 1px solid var(--border);
       border-radius: 999px;
-      padding: 5px 6px;
+      padding: 6px 8px;
       box-shadow: var(--shadow-soft);
     }
     .dock-btn {
@@ -116,15 +126,17 @@
       background: transparent;
       color: var(--ink);
       border-radius: 999px;
-      padding: 7px 11px;
-      font-size: 12px;
+      padding: 8px 15px;
+      font-size: 13px;
       font-weight: 800;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
-      gap: 5px;
+      gap: 7px;
+      transition: background 0.2s ease, color 0.2s ease;
       white-space: nowrap;
     }
+    .dock-btn:hover { background: rgba(34, 49, 46, 0.08); }
     .dock-btn.active {
       background: #233330;
       color: #fffaf0;
@@ -135,6 +147,7 @@
       height: 8px;
       border-radius: 50%;
       background: #d1d5db;
+      transition: background 0.2s ease, box-shadow 0.2s ease;
     }
     .dock-btn.active .dock-dot {
       background: #fbbf24;
@@ -142,22 +155,20 @@
     }
     .dock-divider {
       width: 1px;
-      height: 18px;
+      height: 20px;
       background: rgba(34, 49, 46, 0.14);
     }
 
     .scene-switcher {
       display: none;
-      flex-wrap: wrap;
-      justify-content: flex-end;
-      max-width: min(320px, 92vw);
+      align-items: center;
       gap: 4px;
       background: var(--panel-bg);
       backdrop-filter: blur(12px);
       -webkit-backdrop-filter: blur(12px);
       border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 6px;
+      border-radius: 999px;
+      padding: 5px 7px;
       box-shadow: var(--shadow-soft);
     }
     .scene-switcher.open { display: inline-flex; }
@@ -170,8 +181,10 @@
       font-size: 12px;
       font-weight: 800;
       cursor: pointer;
+      transition: background 0.18s ease, color 0.18s ease;
       white-space: nowrap;
     }
+    .scene-chip:hover { background: rgba(34, 49, 46, 0.08); }
     .scene-chip.active {
       background: var(--accent);
       color: #fffaf0;
@@ -182,16 +195,18 @@
       width: 100%;
       height: 100%;
       overflow: hidden;
+      cursor: grab;
       user-select: none;
       touch-action: none;
     }
+    .stage-wrap.dragging { cursor: grabbing; }
 
     .stage-canvas {
       position: absolute;
       top: 0;
       left: 0;
-      width: 600px;
-      height: 1066.8px;
+      width: 1000px;
+      height: 720px;
       transform-origin: 0 0;
       will-change: transform;
     }
@@ -275,30 +290,36 @@
       50% { r: 17; opacity: 0.14; }
     }
 
-    .poi-pin { cursor: pointer; }
+    .poi-pin { cursor: pointer; transition: transform 0.18s ease; }
+    .poi-pin:hover .poi-pill-bg {
+      fill: rgba(255, 255, 255, 0.9);
+      stroke: #c9684b;
+      stroke-width: 1.6;
+    }
     .poi-pin.active .poi-pill-bg {
-      fill: rgba(34, 49, 46, 0.88);
+      fill: rgba(34, 49, 46, 0.9);
       stroke: #fbbf24;
       stroke-width: 1.8;
     }
     .poi-pin.active .poi-text { fill: #fffaf0; }
     .poi-pill-bg {
       fill: var(--pill-bg);
-      fill-opacity: 0.72;
+      fill-opacity: 0.74;
       stroke: var(--pill-border);
       stroke-width: 1.2;
       filter: url(#pillShadow);
+      transition: fill 0.18s ease, fill-opacity 0.18s ease, stroke 0.18s ease;
     }
     .poi-text {
       fill: #22312e;
-      font-size: 13px;
+      font-size: 12px;
       font-weight: 800;
       letter-spacing: 0.02em;
       user-select: none;
     }
     .poi-num-text {
       fill: #ffffff;
-      font-size: 10px;
+      font-size: 9.5px;
       font-weight: 900;
       text-anchor: middle;
       dominant-baseline: central;
@@ -335,6 +356,7 @@
       justify-content: center;
       padding: 0 8px;
     }
+    .z-btn:hover { background: rgba(34, 49, 46, 0.08); }
     .z-val {
       font-size: 12px;
       font-weight: 800;
@@ -348,7 +370,7 @@
       top: 16px;
       right: 16px;
       bottom: 16px;
-      width: calc(100vw - 32px);
+      width: min(360px, calc(100vw - 32px));
       background: rgba(252, 250, 245, 0.94);
       backdrop-filter: blur(16px);
       -webkit-backdrop-filter: blur(16px);
@@ -358,12 +380,10 @@
       z-index: 30;
       padding: 20px;
       overflow-y: auto;
-      touch-action: pan-y;
       transform: translateX(calc(100% + 28px));
       transition: transform 0.28s cubic-bezier(.22, .8, .36, 1);
     }
     .drawer.open { transform: translateX(0); }
-    .drawer.swiping { transition: none; }
     .drawer-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
     .drawer-tag {
       font-size: 12px;
@@ -422,15 +442,30 @@
     }
     .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
+    .debug-bar {
+      position: fixed;
+      right: 16px;
+      bottom: 16px;
+      z-index: 45;
+      background: rgba(15, 23, 42, 0.9);
+      color: #fde68a;
+      font-family: ui-monospace, monospace;
+      font-size: 12px;
+      padding: 8px 12px;
+      border-radius: 10px;
+      display: none;
+    }
+    body.debug-mode .debug-bar { display: block; }
     body.embedded .nav-back { display: none; }
   </style>
 </head>
-<body class="tram-active scene-day">
+<body class="tram-active scene-impression">
 
   <header class="hud-layer">
     <div class="brand-card">
       <div class="brand-kicker">TAIPINGSHAN</div>
       <h1 class="brand-title">太平山國家森林遊樂區</h1>
+      <div class="brand-sub" id="brandSub">IMPRESSION · 宜蘭縣大同鄉區域景點島</div>
       <a class="nav-back" id="backLink" href="../../../index.html">← 返回微縮群島地圖</a>
     </div>
   </header>
@@ -439,16 +474,16 @@
     <div class="dock-bar" role="group" aria-label="森林島工具列">
       <button type="button" class="dock-btn active" id="btnTram" aria-pressed="true">
         <span class="dock-dot" aria-hidden="true"></span>
-        <span>🚂 蹦蹦車</span>
+        <span>🚂 蹦蹦車路線</span>
       </button>
       <span class="dock-divider" aria-hidden="true"></span>
       <button type="button" class="dock-btn" id="btnSceneToggle" aria-expanded="false">
-        <span>🖼️ <span id="sceneLabel">平日</span> ▾</span>
+        <span>🖼️ 底圖：<span id="sceneLabel">印象</span> ▾</span>
       </button>
     </div>
 
-    <div class="scene-switcher" id="sceneSwitcher" role="group" aria-label="切換太平山手機版底圖場景">
-      <button type="button" class="scene-chip active" data-scene="day">☀️ 平日</button>
+    <div class="scene-switcher" id="sceneSwitcher" role="group" aria-label="切換太平山電腦版底圖場景">
+      <button type="button" class="scene-chip active" data-scene="impression">🎨 印象</button>
       <button type="button" class="scene-chip" data-scene="morning">🌅 清晨</button>
       <button type="button" class="scene-chip" data-scene="sunset">🌇 夕陽</button>
       <button type="button" class="scene-chip" data-scene="night">🌙 夜幕</button>
@@ -461,17 +496,17 @@
       <img
         id="islandArt"
         class="island-art"
-        src="../../../images/background/taipingshan/平日.jpg"
-        alt="太平山國家森林遊樂區手機版滿版底圖"
+        src="../../../images/background/taipingshan/compute/印象.jpg"
+        alt="太平山國家森林遊樂區電腦版滿版底圖"
       />
       <div class="missing-art-hint" id="missingArtHint">
         <div>
-          <strong>尚未讀取到手機版底圖</strong><br />
-          請確認圖片已放在 <code>images/background/taipingshan/</code>（如 <code>平日.jpg</code>）後重新整理。
+          <strong>尚未讀取到電腦版底圖</strong><br />
+          請確認圖片已放在 <code>images/background/taipingshan/compute/</code>（如 <code>印象.jpg</code>）後重新整理。
         </div>
       </div>
 
-      <svg class="overlay-svg" id="overlaySvg" viewBox="0 0 1000 1778" preserveAspectRatio="none" aria-label="太平山景點與蹦蹦車互動層">
+      <svg class="overlay-svg" id="overlaySvg" viewBox="0 0 1000 720" preserveAspectRatio="none" aria-label="太平山景點與蹦蹦車互動層">
         <defs>
           <filter id="pillShadow" x="-20%" y="-25%" width="140%" height="165%">
             <feDropShadow dx="0" dy="3" stdDeviation="3" flood-color="#142422" flood-opacity="0.22" />
@@ -490,28 +525,28 @@
             id="historicTrackPath"
             class="tram-track-historic"
             fill="none"
-            d="M 595 1045 Q 675 1035 725 995 Q 750 955 715 920 Q 685 900 650 895"
+            d="M 584 386 Q 652 382 694 358 Q 718 340 692 322 Q 672 312 646 310"
           />
           <g id="tramTrackGroup">
             <path
               id="tramTrackGlow"
               class="tram-glow-base"
               fill="none"
-              d="M 548 1185 Q 465 1135 395 1085 Q 332 1038 320 978 Q 312 918 362 858 L 435 805"
+              d="M 538 456 Q 478 424 422 406 Q 374 390 362 362 Q 354 334 384 302 L 424 274"
             />
             <path
               id="tramTrackPath"
               class="tram-track-active"
               fill="none"
-              d="M 548 1185 Q 465 1135 395 1085 Q 332 1038 320 978 Q 312 918 362 858 L 435 805"
+              d="M 538 456 Q 478 424 422 406 Q 374 390 362 362 Q 354 334 384 302 L 424 274"
             />
-            <circle cx="548" cy="1185" r="5.5" fill="#fbbf24" stroke="#22312e" stroke-width="1.8" />
-            <circle cx="435" cy="805" r="5.5" fill="#fbbf24" stroke="#22312e" stroke-width="1.8" />
+            <circle cx="538" cy="456" r="4.5" fill="#fbbf24" stroke="#22312e" stroke-width="1.6" />
+            <circle cx="424" cy="274" r="4.5" fill="#fbbf24" stroke="#22312e" stroke-width="1.6" />
           </g>
-          <g class="tram-runner" id="tramRunner" transform="translate(395, 1085)">
-            <circle class="tram-runner-halo" cx="0" cy="0" r="14" />
-            <circle cx="0" cy="0" r="7.5" fill="#f59e0b" stroke="#fffaf0" stroke-width="2.2" />
-            <circle cx="0" cy="0" r="2.8" fill="#22312e" />
+          <g class="tram-runner" id="tramRunner" transform="translate(422, 406)">
+            <circle class="tram-runner-halo" cx="0" cy="0" r="13" />
+            <circle cx="0" cy="0" r="7" fill="#f59e0b" stroke="#fffaf0" stroke-width="2.2" />
+            <circle cx="0" cy="0" r="2.5" fill="#22312e" />
           </g>
         </g>
 
@@ -540,6 +575,7 @@
   </aside>
 
   <div class="toast" id="toast"></div>
+  <div class="debug-bar" id="debugBar">DEBUG 對位模式：點擊底圖取得 viewBox 座標</div>
 
   <script>
     const isInsideSubfolder = /\/pages\/Yilan\/Taipingshan\/[^/]*$/i.test(location.pathname);
@@ -547,16 +583,17 @@
     const rootPrefix = isInsideSubfolder ? "../../../" : (isUnderYilan ? "../../" : "../../../");
 
     const SCENE_CONFIG = [
-      { key: "day", label: "平日", icon: "☀️", bodyClass: "scene-day", tramOffset: { dx: 0, dy: 0 }, file: "平日.jpg" },
-      { key: "morning", label: "清晨", icon: "🌅", bodyClass: "scene-morning", tramOffset: { dx: 0, dy: 0 }, file: "清晨.jpg" },
-      { key: "sunset", label: "夕陽", icon: "🌇", bodyClass: "scene-sunset", tramOffset: { dx: 0, dy: 0 }, file: "夕陽.jpg" },
-      { key: "night", label: "夜幕", icon: "🌙", bodyClass: "scene-night", tramOffset: { dx: 0, dy: 0 }, file: "夜幕.jpg" },
-      { key: "snow", label: "下雪", icon: "❄️", bodyClass: "scene-snow", tramOffset: { dx: 0, dy: 0 }, file: "下雪.jpg" }
+      { key: "impression", label: "印象", icon: "🎨", bodyClass: "scene-impression", sub: "IMPRESSION · 宜蘭縣大同鄉區域景點島", tramOffset: { dx: 0, dy: 0 }, file: "印象.jpg" },
+      { key: "morning", label: "清晨", icon: "🌅", bodyClass: "scene-morning", sub: "MORNING MIST · 宜蘭縣大同鄉區域景點島", tramOffset: { dx: 0, dy: 0 }, file: "清晨.jpg" },
+      { key: "sunset", label: "夕陽", icon: "🌇", bodyClass: "scene-sunset", sub: "SUNSET GLOW · 宜蘭縣大同鄉區域景點島", tramOffset: { dx: 0, dy: 0 }, file: "夕陽.jpg" },
+      { key: "night", label: "夜幕", icon: "🌙", bodyClass: "scene-night", sub: "NIGHTFALL · 宜蘭縣大同鄉區域景點島", tramOffset: { dx: 0, dy: 0 }, file: "夜幕.jpg" },
+      { key: "snow", label: "下雪", icon: "❄️", bodyClass: "scene-snow", sub: "WINTER SNOW · 宜蘭縣大同鄉區域景點島", tramOffset: { dx: 0, dy: 0 }, file: "下雪.jpg" }
     ];
 
     const artEl = document.getElementById("islandArt");
     const missingHint = document.getElementById("missingArtHint");
     const sceneLabel = document.getElementById("sceneLabel");
+    const brandSub = document.getElementById("brandSub");
     const btnSceneToggle = document.getElementById("btnSceneToggle");
     const sceneSwitcher = document.getElementById("sceneSwitcher");
     const tramTrackGroup = document.getElementById("tramTrackGroup");
@@ -569,8 +606,8 @@
       const rawName = cfg.file || "";
       const encodedName = encodeURIComponent(rawName);
       return [...new Set([
-        `${rootPrefix}images/background/taipingshan/${rawName}`,
-        `${rootPrefix}images/background/taipingshan/${encodedName}`
+        `${rootPrefix}images/background/taipingshan/compute/${rawName}`,
+        `${rootPrefix}images/background/taipingshan/compute/${encodedName}`
       ])];
     }
 
@@ -579,9 +616,10 @@
       currentSceneIdx = normalized;
       const cfg = SCENE_CONFIG[currentSceneIdx];
 
-      document.body.classList.remove("scene-day", "scene-morning", "scene-sunset", "scene-night", "scene-snow");
+      document.body.classList.remove("scene-impression", "scene-morning", "scene-sunset", "scene-night", "scene-snow");
       document.body.classList.add(cfg.bodyClass);
       sceneLabel.textContent = cfg.label;
+      brandSub.textContent = cfg.sub;
 
       const { dx = 0, dy = 0 } = cfg.tramOffset || {};
       tramTrackGroup.setAttribute("transform", `translate(${dx}, ${dy})`);
@@ -633,20 +671,20 @@
     });
 
     const POIS = [
-      { id:"01", name:"售票站", zone:"入口軸線", color:"#c76b56", x:498, y:1285, elev:"365–510m", dist:"宜專一線 3K", time:"入園門戶", desc:"進入太平山國家森林遊樂區的入口售票站，山區海拔溫差較平地低約 5–12°C，起霧路段建議開啟大燈行駛。", bullets:["平日 06:00–20:00、假日 04:00–20:00","建議 18:00 前完成購票，休園關閉通道 20:00","電話：03-9809619"] },
-      { id:"02", name:"鳩之澤溫泉", zone:"地熱湯泉", color:"#5e97b2", x:870, y:1075, elev:"520m", dist:"自然步道 1.2km", time:"步行約 1 小時", desc:"昔日仁澤溫泉，泉質為弱鹼性碳酸氫鈉泉（美人湯），設有露天風呂、湯屋與溫泉煮蛋槽。", bullets:["溫泉與煮蛋槽 09:00–19:00","餐廳午餐 11:30–17:00、咖啡 09:00–18:00","電話：03-9770766"] },
-      { id:"03", name:"中間服務站", zone:"中繼服務", color:"#c76b56", x:660, y:1150, elev:"870m", dist:"宜專一線 7.7K", time:"中繼補給", desc:"連接低海拔鳩之澤與高海拔林帶的中繼站，適合停車休息、補水與確認山區路況。", bullets:["服務時間 08:00–17:00","停車後步行 1–3 分鐘可達販賣部","電話：0910-935132"] },
-      { id:"04", name:"白嶺巨木", zone:"林道地標", color:"#c76b56", x:855, y:830, elev:"1285m", dist:"宜專一線 14.5K", time:"拍照停留", desc:"宜專一線旁具代表性的高聳紅檜巨木，立於林道轉折處，見證太平山百年霧林尺度。", bullets:["位於林道轉彎側，留意會車與起霧視線"] },
-      { id:"05", name:"見晴懷古步道", zone:"寂靜鐵道", color:"#528294", x:735, y:915, elev:"1930m", dist:"0.9km", time:"往返約 1 小時", desc:"由昔日山地運材軌道改建，厚重苔蘚覆蓋舊鐵道枕木與木橋，雲霧繚繞如入森林幻境。", bullets:["依林業署公告局部開放路段為準","路面濕滑，建議穿著止滑鞋具"] },
-      { id:"06", name:"太平山莊", zone:"核心聚落", color:"#c76b56", x:505, y:1035, elev:"2000m", dist:"宜專一線 25.5K", time:"住宿／餐飲", desc:"太平山遊樂區核心據點，中央階梯串聯雲海咖啡館、餐廳、蹦蹦車站與檜木原始林步道。", bullets:["櫃檯／販賣部 08:00–20:00","雲海咖啡館 09:30–20:00","電話：03-9809805"] },
-      { id:"07", name:"蹦蹦車站", zone:"林業軌道", color:"#d69b3a", x:395, y:1135, elev:"約 1950m", dist:"全長 3km（依公告折返）", time:"單程約 20 分鐘", desc:"昔日載運原木的山地運材軌道車，開放式黃色車廂穿梭於木棧橋與雲霧檜木林帶之間。", bullets:["07:00 起現場購票（依官網公告班次與折返點為準）","自售票站行車至太平山莊約 1–1.5 小時，請預留步行時間","電話：03-9809812"] },
-      { id:"08", name:"茂興懷舊步道", zone:"林業遺跡", color:"#b9834c", x:345, y:885, elev:"約 1900m", dist:"0.9km", time:"往返約 1 小時", desc:"沿著昔日運材鐵道延伸的懷舊步道，可近距離觀察苔蘚林床、蕨類與歷史軌道遺跡。", bullets:["出發前請先確認茂興站與步道開放公告"] },
-      { id:"09", name:"檜木原始林步道", zone:"巨木環狀", color:"#467a59", x:575, y:810, elev:"1942–2003m", dist:"0.6km", time:"環狀約 30–60 分", desc:"台灣最容易親近的天然紅檜與台灣扁柏原始林，沿太平山莊後方階梯拾級而上即可抵達，並可見二代木奇景。", bullets:["坡緩好走，適合全家森林浴","雲霧頻繁，建議備薄防風外套"] },
-      { id:"10", name:"鐵杉林自然步道", zone:"稜線步道", color:"#527c61", x:635, y:625, elev:"約 2000m+", dist:"1.3km", time:"往返約 2 小時", desc:"從檜木原始林步道續行而上，進入高海拔台灣鐵杉霧林帶，終點平台可遠眺層疊山海與雲海。", bullets:["階梯落差較大，請備足飲水與保暖衣物"] },
-      { id:"11", name:"翠峰湖", zone:"高山湖泊", color:"#4e87a0", x:185, y:1035, elev:"1840m", dist:"翠峰景觀道路 16.5K", time:"環山步道 3.95km", desc:"台灣最大的高山湖泊，滿水位面積達 25 公頃，周邊翠峰湖環山步道擁有厚實泥炭苔，為國家級寂靜山徑。", bullets:["翠峰湖環山步道往返約 3 小時","清晨易起濃霧且路幅較窄，行車請開大燈"] },
-      { id:"12", name:"翠峰山屋", zone:"生態山屋", color:"#7b9662", x:195, y:1215, elev:"1900m", dist:"翠峰景觀道路 16.6K", time:"住宿／餐飲", desc:"座落翠峰湖畔的生態山屋，提供簡餐補給與住宿，是清晨觀日出與深度觀察霧林生態的絕佳據點。", bullets:["餐廳 11:30–13:30、櫃檯與販賣部 08:00–20:00","電話：0963-357199"] },
-      { id:"13", name:"望洋山步道", zone:"日出稜線", color:"#5c8566", x:245, y:795, elev:"約 2050m", dist:"1.2km", time:"往返約 2 小時", desc:"翠峰湖區看日出的經典稜線步道，天氣晴朗時可遠眺蘭陽平原與外海龜山島。", bullets:["清晨看日出氣溫低，務必攜帶頭燈與防風保暖層"] },
-      { id:"14", name:"台灣山毛櫸步道", zone:"季相秘境", color:"#d69b3a", x:395, y:780, elev:"約 1800m+", dist:"3.8km", time:"往返約 4 小時", desc:"冰河時期孑遺植物台灣山毛櫸純林棲地，每年深秋換上耀眼金黃葉海，為太平山最具代表性的季節景觀。", bullets:["全長往返較長，須評估體力與回程時間","秋季旺季常有交通管制，請先查詢官方公告"] }
+      { id:"01", name:"售票站", zone:"入口軸線", color:"#c76b56", x:496, y:534, elev:"365–510m", dist:"宜專一線 3K", time:"入園門戶", desc:"進入太平山國家森林遊樂區的入口售票站，山區海拔溫差較平地低約 5–12°C，起霧路段建議開啟大燈行駛。", bullets:["平日 06:00–20:00、假日 04:00–20:00","建議 18:00 前完成購票，休園關閉通道 20:00","電話：03-9809619"] },
+      { id:"02", name:"鳩之澤溫泉", zone:"地熱湯泉", color:"#5e97b2", x:884, y:392, elev:"520m", dist:"自然步道 1.2km", time:"步行約 1 小時", desc:"昔日仁澤溫泉，泉質為弱鹼性碳酸氫鈉泉（美人湯），設有露天風呂、湯屋與溫泉煮蛋槽。", bullets:["溫泉與煮蛋槽 09:00–19:00","餐廳午餐 11:30–17:00、咖啡 09:00–18:00","電話：03-9770766"] },
+      { id:"03", name:"中間服務站", zone:"中繼服務", color:"#c76b56", x:642, y:454, elev:"870m", dist:"宜專一線 7.7K", time:"中繼補給", desc:"連接低海拔鳩之澤與高海拔林帶的中繼站，適合停車休息、補水與確認山區路況。", bullets:["服務時間 08:00–17:00","停車後步行 1–3 分鐘可達販賣部","電話：0910-935132"] },
+      { id:"04", name:"白嶺巨木", zone:"林道地標", color:"#c76b56", x:810, y:274, elev:"1285m", dist:"宜專一線 14.5K", time:"拍照停留", desc:"宜專一線旁具代表性的高聳紅檜巨木，立於林道轉折處，見證太平山百年霧林尺度。", bullets:["位於林道轉彎側，留意會車與起霧視線"] },
+      { id:"05", name:"見晴懷古步道", zone:"寂靜鐵道", color:"#528294", x:716, y:318, elev:"1930m", dist:"0.9km", time:"往返約 1 小時", desc:"由昔日山地運材軌道改建，厚重苔蘚覆蓋舊鐵道枕木與木橋，雲霧繚繞如入森林幻境。", bullets:["依林業署公告局部開放路段為準","路面濕滑，建議穿著止滑鞋具"] },
+      { id:"06", name:"太平山莊", zone:"核心聚落", color:"#c76b56", x:504, y:406, elev:"2000m", dist:"宜專一線 25.5K", time:"住宿／餐飲", desc:"太平山遊樂區核心據點，中央階梯串聯雲海咖啡館、餐廳、蹦蹦車站與檜木原始林步道。", bullets:["櫃檯／販賣部 08:00–20:00","雲海咖啡館 09:30–20:00","電話：03-9809805"] },
+      { id:"07", name:"蹦蹦車站", zone:"林業軌道", color:"#d69b3a", x:392, y:464, elev:"約 1950m", dist:"全長 3km（依公告折返）", time:"單程約 20 分鐘", desc:"昔日載運原木的山地運材軌道車，開放式黃色車廂穿梭於木棧橋與雲霧檜木林帶之間。", bullets:["07:00 起現場購票（依官網公告班次與折返點為準）","自售票站行車至太平山莊約 1–1.5 小時，請預留步行時間","電話：03-9809812"] },
+      { id:"08", name:"茂興懷舊步道", zone:"林業遺跡", color:"#b9834c", x:310, y:312, elev:"約 1900m", dist:"0.9km", time:"往返約 1 小時", desc:"沿著昔日運材鐵道延伸的懷舊步道，可近距離觀察苔蘚林床、蕨類與歷史軌道遺跡。", bullets:["出發前請先確認茂興站與步道開放公告"] },
+      { id:"09", name:"檜木原始林步道", zone:"巨木環狀", color:"#467a59", x:562, y:242, elev:"1942–2003m", dist:"0.6km", time:"環狀約 30–60 分", desc:"台灣最容易親近的天然紅檜與台灣扁柏原始林，沿太平山莊後方階梯拾級而上即可抵達，並可見二代木奇景。", bullets:["坡緩好走，適合全家森林浴","雲霧頻繁，建議備薄防風外套"] },
+      { id:"10", name:"鐵杉林自然步道", zone:"稜線步道", color:"#527c61", x:654, y:158, elev:"約 2000m+", dist:"1.3km", time:"往返約 2 小時", desc:"從檜木原始林步道續行而上，進入高海拔台灣鐵杉霧林帶，終點平台可遠眺層疊山海與雲海。", bullets:["階梯落差較大，請備足飲水與保暖衣物"] },
+      { id:"11", name:"翠峰湖", zone:"高山湖泊", color:"#4e87a0", x:154, y:376, elev:"1840m", dist:"翠峰景觀道路 16.5K", time:"環山步道 3.95km", desc:"台灣最大的高山湖泊，滿水位面積達 25 公頃，周邊翠峰湖環山步道擁有厚實泥炭苔，為國家級寂靜山徑。", bullets:["翠峰湖環山步道往返約 3 小時","清晨易起濃霧且路幅較窄，行車請開大燈"] },
+      { id:"12", name:"翠峰山屋", zone:"生態山屋", color:"#7b9662", x:196, y:472, elev:"1900m", dist:"翠峰景觀道路 16.6K", time:"住宿／餐飲", desc:"座落翠峰湖畔的生態山屋，提供簡餐補給與住宿，是清晨觀日出與深度觀察霧林生態的絕佳據點。", bullets:["餐廳 11:30–13:30、櫃檯與販賣部 08:00–20:00","電話：0963-357199"] },
+      { id:"13", name:"望洋山步道", zone:"日出稜線", color:"#5c8566", x:204, y:236, elev:"約 2050m", dist:"1.2km", time:"往返約 2 小時", desc:"翠峰湖區看日出的經典稜線步道，天氣晴朗時可遠眺蘭陽平原與外海龜山島。", bullets:["清晨看日出氣溫低，務必攜帶頭燈與防風保暖層"] },
+      { id:"14", name:"台灣山毛櫸步道", zone:"季相秘境", color:"#d69b3a", x:340, y:234, elev:"約 1800m+", dist:"3.8km", time:"往返約 4 小時", desc:"冰河時期孑遺植物台灣山毛櫸純林棲地，每年深秋換上耀眼金黃葉海，為太平山最具代表性的季節景觀。", bullets:["全長往返較長，須評估體力與回程時間","秋季旺季常有交通管制，請先查詢官方公告"] }
     ];
 
     const params = new URLSearchParams(location.search);
@@ -658,25 +696,21 @@
     } else {
       backLink.href = `${rootPrefix}index.html`;
     }
+    const isDebug = params.get("debug") === "1";
+    if (isDebug) document.body.classList.add("debug-mode");
 
     const poiLayer = document.getElementById("poiLayer");
     const drawer = document.getElementById("drawer");
     const toast = document.getElementById("toast");
     const stageWrap = document.getElementById("stageWrap");
     const stageCanvas = document.getElementById("stageCanvas");
+    const overlaySvg = document.getElementById("overlaySvg");
 
     function showToast(msg) {
       toast.textContent = msg;
       toast.classList.add("show");
       clearTimeout(showToast._t);
       showToast._t = setTimeout(() => toast.classList.remove("show"), 2200);
-    }
-
-    function closeDrawer() {
-      drawer.classList.remove("swiping");
-      drawer.style.transform = "";
-      drawer.classList.remove("open");
-      document.querySelectorAll(".poi-pin").forEach(el => el.classList.remove("active"));
     }
 
     function openPoi(id) {
@@ -696,8 +730,6 @@
       document.getElementById("dDesc").textContent = item.desc;
       document.getElementById("dBullets").innerHTML = item.bullets.map(b => `<li>${b}</li>`).join("");
       document.getElementById("dFoot").textContent = "所屬區域：宜蘭縣大同鄉｜太平山國家森林遊樂區";
-      drawer.classList.remove("swiping");
-      drawer.style.transform = "";
       drawer.classList.add("open");
     }
 
@@ -708,15 +740,15 @@
       g.setAttribute("transform", `translate(${p.x}, ${p.y})`);
 
       const charCount = p.name.length;
-      const pillW = Math.max(82, 38 + charCount * 13.5);
-      const pillH = 28;
+      const pillW = Math.max(76, 36 + charCount * 12.2);
+      const pillH = 26;
       const leftX = -pillW / 2;
 
       g.innerHTML = `
         <rect class="poi-pill-bg" x="${leftX}" y="${-pillH / 2}" width="${pillW}" height="${pillH}" rx="${pillH / 2}" />
-        <circle cx="${leftX + 15}" cy="0" r="10" fill="${p.color}" />
-        <text class="poi-num-text" x="${leftX + 15}" y="0.5">${p.id}</text>
-        <text class="poi-text" x="${leftX + 30}" y="4.5">${p.name}</text>
+        <circle cx="${leftX + 14}" cy="0" r="9.2" fill="${p.color}" />
+        <text class="poi-num-text" x="${leftX + 14}" y="0.5">${p.id}</text>
+        <text class="poi-text" x="${leftX + 28}" y="4.2">${p.name}</text>
       `;
       g.addEventListener("click", e => {
         e.stopPropagation();
@@ -725,52 +757,10 @@
       poiLayer.appendChild(g);
     });
 
-    document.getElementById("dClose").addEventListener("click", closeDrawer);
-
-    // 抽屜右滑關閉
-    let swipeStartX = 0, swipeStartY = 0, swipeStartTime = 0, swipeDeltaX = 0, isSwipeTracking = false;
-    drawer.addEventListener("touchstart", e => {
-      if (!drawer.classList.contains("open") || e.touches.length !== 1) return;
-      swipeStartX = e.touches[0].clientX;
-      swipeStartY = e.touches[0].clientY;
-      swipeStartTime = performance.now();
-      swipeDeltaX = 0;
-      isSwipeTracking = false;
-    }, { passive: true });
-
-    drawer.addEventListener("touchmove", e => {
-      if (!drawer.classList.contains("open") || e.touches.length !== 1) return;
-      const dx = e.touches[0].clientX - swipeStartX;
-      const dy = e.touches[0].clientY - swipeStartY;
-      if (!isSwipeTracking) {
-        if (dx > 14 && Math.abs(dx) > Math.abs(dy) * 1.35) {
-          isSwipeTracking = true;
-          drawer.classList.add("swiping");
-        } else {
-          return;
-        }
-      }
-      if (isSwipeTracking) {
-        swipeDeltaX = Math.max(0, dx);
-        drawer.style.transform = `translateX(${swipeDeltaX}px)`;
-        e.preventDefault();
-      }
-    }, { passive: false });
-
-    function finishDrawerSwipe() {
-      if (!isSwipeTracking) return;
-      const elapsed = Math.max(1, performance.now() - swipeStartTime);
-      const velocity = swipeDeltaX / elapsed;
-      if (swipeDeltaX > 85 || (swipeDeltaX > 45 && velocity > 0.45)) {
-        closeDrawer();
-      } else {
-        drawer.classList.remove("swiping");
-        drawer.style.transform = "";
-      }
-      isSwipeTracking = false;
-    }
-    drawer.addEventListener("touchend", finishDrawerSwipe);
-    drawer.addEventListener("touchcancel", finishDrawerSwipe);
+    document.getElementById("dClose").addEventListener("click", () => {
+      drawer.classList.remove("open");
+      document.querySelectorAll(".poi-pin").forEach(el => el.classList.remove("active"));
+    });
 
     const btnTram = document.getElementById("btnTram");
     const tramTrackPath = document.getElementById("tramTrackPath");
@@ -806,13 +796,10 @@
     }
     animateTram();
 
-    // 鎖定最小縮放為滿版（只能放大，不能縮到比滿版更小）
-    const CANVAS_W = 600;
-    const CANVAS_H = 1066.8;
+    const CANVAS_W = 1000;
+    const CANVAS_H = 720;
     let scale = 1, panX = 0, panY = 0;
     let dragStart = null;
-    const activeTouches = new Map();
-    let pinchState = null;
     const zTxt = document.getElementById("zTxt");
 
     function getMinScale() {
@@ -847,7 +834,7 @@
 
     function setZoomAt(nextScale, anchorClientX, anchorClientY) {
       const minScale = getMinScale();
-      const maxScale = minScale * 2.8;
+      const maxScale = minScale * 2.5;
       const clamped = Math.min(maxScale, Math.max(minScale, nextScale));
       const wrapRect = stageWrap.getBoundingClientRect();
       const ax = (anchorClientX ?? wrapRect.left + wrapRect.width / 2) - wrapRect.left;
@@ -868,73 +855,38 @@
     });
 
     window.addEventListener("resize", () => {
-      if (window.innerWidth > 768) {
-        location.replace("index.html" + location.search + location.hash);
-        return;
-      }
       applyCamera();
     });
 
-    function getTouchMetrics() {
-      const pts = [...activeTouches.values()];
-      const t1 = pts[0], t2 = pts[1];
-      return {
-        dist: Math.hypot(t2.x - t1.x, t2.y - t1.y),
-        midX: (t1.x + t2.x) / 2,
-        midY: (t1.y + t2.y) / 2
-      };
-    }
-
     stageWrap.addEventListener("pointerdown", e => {
       if (e.target.closest(".poi-pin") || e.target.closest(".tram-runner")) return;
-      if (e.pointerType === "touch") {
-        activeTouches.set(e.pointerId, { x: e.clientX, y: e.clientY });
-        if (activeTouches.size === 2) {
-          dragStart = null;
-          const { dist, midX, midY } = getTouchMetrics();
-          pinchState = { dist, midX, midY, scale };
-          return;
-        }
+      if (isDebug) {
+        const pt = overlaySvg.createSVGPoint();
+        pt.x = e.clientX;
+        pt.y = e.clientY;
+        const local = pt.matrixTransform(overlaySvg.getScreenCTM().inverse());
+        document.getElementById("debugBar").textContent = `DEBUG 座標：x: ${Math.round(local.x)}, y: ${Math.round(local.y)}`;
       }
       dragStart = { x: e.clientX - panX, y: e.clientY - panY };
+      stageWrap.classList.add("dragging");
     });
 
     window.addEventListener("pointermove", e => {
-      if (e.pointerType === "touch" && activeTouches.has(e.pointerId)) {
-        activeTouches.set(e.pointerId, { x: e.clientX, y: e.clientY });
-        if (activeTouches.size >= 2 && pinchState) {
-          const { dist, midX, midY } = getTouchMetrics();
-          const ratio = dist / Math.max(1, pinchState.dist);
-          const nextScale = pinchState.scale * ratio;
-          panX += midX - pinchState.midX;
-          panY += midY - pinchState.midY;
-          setZoomAt(nextScale, midX, midY);
-          pinchState.midX = midX;
-          pinchState.midY = midY;
-          return;
-        }
-      }
       if (!dragStart) return;
       panX = e.clientX - dragStart.x;
       panY = e.clientY - dragStart.y;
       applyCamera();
     });
 
-    function releasePointer(e) {
-      if (e.pointerType === "touch") {
-        activeTouches.delete(e.pointerId);
-        if (activeTouches.size < 2) pinchState = null;
-        if (activeTouches.size === 1) {
-          const only = [...activeTouches.values()][0];
-          dragStart = { x: only.x - panX, y: only.y - panY };
-          return;
-        }
-      }
+    window.addEventListener("pointerup", () => {
       dragStart = null;
-    }
+      stageWrap.classList.remove("dragging");
+    });
 
-    window.addEventListener("pointerup", releasePointer);
-    window.addEventListener("pointercancel", releasePointer);
+    stageWrap.addEventListener("wheel", e => {
+      e.preventDefault();
+      setZoomAt(scale * (e.deltaY < 0 ? 1.1 : 0.9), e.clientX, e.clientY);
+    }, { passive: false });
 
     const paramScene = params.get("scene");
     const initialIdx = paramScene ? SCENE_CONFIG.findIndex(s => s.key === paramScene) : 0;
