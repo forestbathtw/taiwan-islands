@@ -44,7 +44,7 @@
       --sea-bottom: #5b6d82;
     }
     body.scene-night {
---sky-top: #1c2b3a;
+      --sky-top: #1c2b3a;
       --sky-mid: #243b4a;
       --sea-bottom: #162633;
       --pill-bg: rgba(244, 248, 247, 0.58);
@@ -224,7 +224,7 @@
       width: min(1240px, 96vw);
       max-height: 92vh;
       aspect-ratio: 1000 / 720;
-      transform-origin: center center;
+      transform-origin: 0 0;
       will-change: transform;
     }
 
@@ -233,7 +233,7 @@
       inset: 0;
       width: 100%;
       height: 100%;
-      object-fit: cover;
+      object-fit: fill;
       border-radius: 22px;
       pointer-events: none;
       box-shadow: 0 26px 56px rgba(19, 44, 48, 0.28);
@@ -311,7 +311,7 @@
     }
 
     .poi-pin { cursor: pointer; transition: transform 0.18s ease; }
-   .poi-pin:hover .poi-pill-bg {
+    .poi-pin:hover .poi-pill-bg {
       fill: rgba(255, 255, 255, 0.88);
       stroke: #c9684b;
       stroke-width: 1.6;
@@ -399,10 +399,12 @@
       z-index: 30;
       padding: 20px;
       overflow-y: auto;
+      touch-action: pan-y;
       transform: translateX(calc(100% + 28px));
       transition: transform 0.28s cubic-bezier(.22, .8, .36, 1);
     }
     .drawer.open { transform: translateX(0); }
+    .drawer.swiping { transition: none; }
     .drawer-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
     .drawer-tag {
       font-size: 12px;
@@ -478,23 +480,36 @@
     body.embedded .nav-back { display: none; }
 
     @media (max-width: 768px) {
-      .brand-card { max-width: 215px; padding: 10px 12px; }
-      .brand-title { font-size: 16px; }
+      .brand-card { max-width: 195px; padding: 10px 12px; }
+      .brand-title { font-size: 15.5px; }
       .brand-sub { display: none; }
       .center-dock {
-        top: auto;
-        bottom: 16px;
-        left: auto;
+        top: 16px;
         right: 16px;
+        left: auto;
         transform: none;
         align-items: flex-end;
       }
+      .dock-bar {
+        padding: 5px 6px;
+        gap: 4px;
+      }
+      .dock-btn {
+        padding: 7px 11px;
+        font-size: 12px;
+        gap: 5px;
+      }
       .scene-switcher {
         flex-wrap: wrap;
-        max-width: 92vw;
+        justify-content: flex-end;
+        max-width: min(320px, 92vw);
         border-radius: 16px;
       }
-      .stage-canvas { width: 145vw; }
+      .stage-canvas {
+        width: 96vw;
+        max-height: none;
+        aspect-ratio: 1000 / 720;
+      }
     }
   </style>
 </head>
@@ -513,11 +528,11 @@
     <div class="dock-bar" role="group" aria-label="森林島工具列">
       <button type="button" class="dock-btn active" id="btnTram" aria-pressed="true">
         <span class="dock-dot" aria-hidden="true"></span>
-        <span>🚂 蹦蹦車路線</span>
+        <span>🚂 蹦蹦車</span>
       </button>
       <span class="dock-divider" aria-hidden="true"></span>
       <button type="button" class="dock-btn" id="btnSceneToggle" aria-expanded="false">
-        <span>🖼️ 底圖：<span id="sceneLabel">森林島</span> ▾</span>
+        <span>🖼️ <span id="sceneLabel">森林島</span> ▾</span>
       </button>
     </div>
 
@@ -547,7 +562,7 @@
         </div>
       </div>
 
-      <svg class="overlay-svg" id="overlaySvg" viewBox="0 0 1000 720" aria-label="太平山景點與蹦蹦車互動層">
+      <svg class="overlay-svg" id="overlaySvg" viewBox="0 0 1000 720" preserveAspectRatio="none" aria-label="太平山景點與蹦蹦車互動層">
         <defs>
           <filter id="pillShadow" x="-20%" y="-25%" width="140%" height="165%">
             <feDropShadow dx="0" dy="3" stdDeviation="3" flood-color="#142422" flood-opacity="0.22" />
@@ -568,22 +583,23 @@
             fill="none"
             d="M 584 386 Q 652 382 694 358 Q 718 340 692 322 Q 672 312 646 310"
           />
-          <!-- 蹦蹦車路線：對齊左側木棧高架鐵道（售票站/山莊前段 → 黃色小火車 → 髮夾彎 → 茂興方向） -->
-          <path
-            id="tramTrackGlow"
-            class="tram-glow-base"
-            fill="none"
-            d="M 508 468 L 415 418 Q 354 384 338 358 Q 328 338 350 314 L 408 264"
-          />
-          <path
-            id="tramTrackPath"
-            class="tram-track-active"
-            fill="none"
-            d="M 508 468 L 415 418 Q 354 384 338 358 Q 328 338 350 314 L 408 264"
-          />
-          <circle cx="508" cy="468" r="4.5" fill="#fbbf24" stroke="#22312e" stroke-width="1.6" />
-          <circle cx="408" cy="264" r="4.5" fill="#fbbf24" stroke="#22312e" stroke-width="1.6" />
-          <g class="tram-runner" id="tramRunner" transform="translate(415, 418)">
+          <g id="tramTrackGroup">
+            <path
+              id="tramTrackGlow"
+              class="tram-glow-base"
+              fill="none"
+              d="M 538 456 Q 478 424 422 406 Q 374 390 362 362 Q 354 334 384 302 L 424 274"
+            />
+            <path
+              id="tramTrackPath"
+              class="tram-track-active"
+              fill="none"
+              d="M 538 456 Q 478 424 422 406 Q 374 390 362 362 Q 354 334 384 302 L 424 274"
+            />
+            <circle id="tramStartDot" cx="538" cy="456" r="4.5" fill="#fbbf24" stroke="#22312e" stroke-width="1.6" />
+            <circle id="tramEndDot" cx="424" cy="274" r="4.5" fill="#fbbf24" stroke="#22312e" stroke-width="1.6" />
+          </g>
+          <g class="tram-runner" id="tramRunner" transform="translate(422, 406)">
             <circle class="tram-runner-halo" cx="0" cy="0" r="13" />
             <circle cx="0" cy="0" r="7" fill="#f59e0b" stroke="#fffaf0" stroke-width="2.2" />
             <circle cx="0" cy="0" r="2.5" fill="#22312e" />
@@ -630,6 +646,7 @@
         icon: "🏝️",
         bodyClass: "scene-island",
         sub: "FOREST ISLAND · 宜蘭縣大同鄉區域景點島",
+        tramOffset: { dx: 0, dy: 0 },
         candidates: [
           "images/background/taipingshan-island.jpeg",
           "images/background/taipingshan-island.jpg",
@@ -643,6 +660,7 @@
         icon: "☀️",
         bodyClass: "scene-day",
         sub: "DAYTIME · 宜蘭縣大同鄉區域景點島",
+        tramOffset: { dx: 0, dy: 0 },
         file: "平日.jpg"
       },
       {
@@ -651,6 +669,7 @@
         icon: "🌅",
         bodyClass: "scene-morning",
         sub: "MORNING MIST · 宜蘭縣大同鄉區域景點島",
+        tramOffset: { dx: 0, dy: 0 },
         file: "清晨.jpg"
       },
       {
@@ -659,6 +678,7 @@
         icon: "🌇",
         bodyClass: "scene-sunset",
         sub: "SUNSET GLOW · 宜蘭縣大同鄉區域景點島",
+        tramOffset: { dx: 0, dy: 0 },
         file: "夕陽.jpg"
       },
       {
@@ -667,6 +687,7 @@
         icon: "🌙",
         bodyClass: "scene-night",
         sub: "NIGHTFALL · 宜蘭縣大同鄉區域景點島",
+        tramOffset: { dx: 0, dy: 0 },
         file: "夜幕.jpg"
       },
       {
@@ -675,6 +696,7 @@
         icon: "❄️",
         bodyClass: "scene-snow",
         sub: "WINTER SNOW · 宜蘭縣大同鄉區域景點島",
+        tramOffset: { dx: 0, dy: 0 },
         file: "下雪.jpg"
       }
     ];
@@ -685,6 +707,7 @@
     const brandSub = document.getElementById("brandSub");
     const btnSceneToggle = document.getElementById("btnSceneToggle");
     const sceneSwitcher = document.getElementById("sceneSwitcher");
+    const tramTrackGroup = document.getElementById("tramTrackGroup");
 
     let currentSceneIdx = 0;
     let sceneFallbackList = [];
@@ -696,11 +719,10 @@
       }
       const rawName = cfg.file || "";
       const encodedName = encodeURIComponent(rawName);
-      const list = [
+      return [...new Set([
         `${rootPrefix}images/background/taipingshan/${rawName}`,
         `${rootPrefix}images/background/taipingshan/${encodedName}`
-      ];
-      return [...new Set(list)];
+      ])];
     }
 
     function applyScene(idx, { showNotice = true } = {}) {
@@ -712,6 +734,9 @@
       document.body.classList.add(cfg.bodyClass);
       sceneLabel.textContent = cfg.label;
       brandSub.textContent = cfg.sub;
+
+      const { dx = 0, dy = 0 } = cfg.tramOffset || {};
+      tramTrackGroup.setAttribute("transform", `translate(${dx}, ${dy})`);
 
       document.querySelectorAll(".scene-chip").forEach(chip => {
         chip.classList.toggle("active", chip.dataset.scene === cfg.key);
@@ -802,6 +827,13 @@
       showToast._t = setTimeout(() => toast.classList.remove("show"), 2200);
     }
 
+    function closeDrawer() {
+      drawer.classList.remove("swiping");
+      drawer.style.transform = "";
+      drawer.classList.remove("open");
+      document.querySelectorAll(".poi-pin").forEach(el => el.classList.remove("active"));
+    }
+
     function openPoi(id) {
       const item = POIS.find(p => p.id === id);
       if (!item) return;
@@ -819,6 +851,8 @@
       document.getElementById("dDesc").textContent = item.desc;
       document.getElementById("dBullets").innerHTML = item.bullets.map(b => `<li>${b}</li>`).join("");
       document.getElementById("dFoot").textContent = "所屬區域：宜蘭縣大同鄉｜太平山國家森林遊樂區";
+      drawer.classList.remove("swiping");
+      drawer.style.transform = "";
       drawer.classList.add("open");
     }
 
@@ -846,10 +880,52 @@
       poiLayer.appendChild(g);
     });
 
-    document.getElementById("dClose").addEventListener("click", () => {
-      drawer.classList.remove("open");
-      document.querySelectorAll(".poi-pin").forEach(el => el.classList.remove("active"));
-    });
+    document.getElementById("dClose").addEventListener("click", closeDrawer);
+
+    // 手機版抽屜右滑關閉
+    let swipeStartX = 0, swipeStartY = 0, swipeStartTime = 0, swipeDeltaX = 0, isSwipeTracking = false;
+    drawer.addEventListener("touchstart", e => {
+      if (!drawer.classList.contains("open") || e.touches.length !== 1) return;
+      swipeStartX = e.touches[0].clientX;
+      swipeStartY = e.touches[0].clientY;
+      swipeStartTime = performance.now();
+      swipeDeltaX = 0;
+      isSwipeTracking = false;
+    }, { passive: true });
+
+    drawer.addEventListener("touchmove", e => {
+      if (!drawer.classList.contains("open") || e.touches.length !== 1) return;
+      const dx = e.touches[0].clientX - swipeStartX;
+      const dy = e.touches[0].clientY - swipeStartY;
+      if (!isSwipeTracking) {
+        if (dx > 14 && Math.abs(dx) > Math.abs(dy) * 1.35) {
+          isSwipeTracking = true;
+          drawer.classList.add("swiping");
+        } else {
+          return;
+        }
+      }
+      if (isSwipeTracking) {
+        swipeDeltaX = Math.max(0, dx);
+        drawer.style.transform = `translateX(${swipeDeltaX}px)`;
+        e.preventDefault();
+      }
+    }, { passive: false });
+
+    function finishDrawerSwipe() {
+      if (!isSwipeTracking) return;
+      const elapsed = Math.max(1, performance.now() - swipeStartTime);
+      const velocity = swipeDeltaX / elapsed;
+      if (swipeDeltaX > 85 || (swipeDeltaX > 45 && velocity > 0.45)) {
+        closeDrawer();
+      } else {
+        drawer.classList.remove("swiping");
+        drawer.style.transform = "";
+      }
+      isSwipeTracking = false;
+    }
+    drawer.addEventListener("touchend", finishDrawerSwipe);
+    drawer.addEventListener("touchcancel", finishDrawerSwipe);
 
     const btnTram = document.getElementById("btnTram");
     const tramTrackPath = document.getElementById("tramTrackPath");
@@ -878,36 +954,86 @@
         if (tramT <= 0) { tramT = 0; tramDir = 1; }
         const total = tramTrackPath.getTotalLength();
         const pt = tramTrackPath.getPointAtLength(total * tramT);
-        tramRunner.setAttribute("transform", `translate(${pt.x.toFixed(1)}, ${pt.y.toFixed(1)})`);
+        const { dx = 0, dy = 0 } = (SCENE_CONFIG[currentSceneIdx] && SCENE_CONFIG[currentSceneIdx].tramOffset) || {};
+        tramRunner.setAttribute("transform", `translate(${(pt.x + dx).toFixed(1)}, ${(pt.y + dy).toFixed(1)})`);
       }
       requestAnimationFrame(animateTram);
     }
     animateTram();
 
+    // 以左上角為原點的相機變換（支援單指拖曳、雙指 pinch-to-zoom、滾輪與按鈕縮放）
     let scale = 1, panX = 0, panY = 0;
     let dragStart = null;
+    const activeTouches = new Map();
+    let pinchState = null;
     const zTxt = document.getElementById("zTxt");
+
+    function fitStageToViewport() {
+      const wrapRect = stageWrap.getBoundingClientRect();
+      const baseW = Math.min(1240, window.innerWidth * 0.96);
+      const baseH = baseW * (720 / 1000);
+      const maxH = window.innerHeight * (window.innerWidth <= 768 ? 0.72 : 0.92);
+      const fitScale = Math.min(1, maxH / baseH);
+      stageCanvas.style.width = `${baseW}px`;
+      stageCanvas.style.height = `${baseH}px`;
+      return { wrapRect, baseW, baseH, fitScale };
+    }
 
     function applyCamera() {
       stageCanvas.style.transform = `translate(${panX}px, ${panY}px) scale(${scale})`;
       zTxt.textContent = `${Math.round(scale * 100)}%`;
     }
 
-    function setZoom(next) {
-      scale = Math.min(2.4, Math.max(0.75, next));
+    function resetCamera() {
+      const { wrapRect, baseW, baseH, fitScale } = fitStageToViewport();
+      scale = fitScale;
+      panX = (wrapRect.width - baseW * scale) / 2;
+      panY = (wrapRect.height - baseH * scale) / 2;
       applyCamera();
     }
 
-    document.getElementById("zIn").addEventListener("click", () => setZoom(scale + 0.15));
-    document.getElementById("zOut").addEventListener("click", () => setZoom(scale - 0.15));
-    document.getElementById("zReset").addEventListener("click", () => {
-      scale = 1; panX = 0; panY = 0;
+    function setZoomAt(nextScale, anchorClientX, anchorClientY) {
+      const clamped = Math.min(2.6, Math.max(0.55, nextScale));
+      const wrapRect = stageWrap.getBoundingClientRect();
+      const ax = (anchorClientX ?? wrapRect.left + wrapRect.width / 2) - wrapRect.left;
+      const ay = (anchorClientY ?? wrapRect.top + wrapRect.height / 2) - wrapRect.top;
+      const worldX = (ax - panX) / scale;
+      const worldY = (ay - panY) / scale;
+      scale = clamped;
+      panX = ax - worldX * scale;
+      panY = ay - worldY * scale;
       applyCamera();
+    }
+
+    document.getElementById("zIn").addEventListener("click", () => setZoomAt(scale + 0.15));
+    document.getElementById("zOut").addEventListener("click", () => setZoomAt(scale - 0.15));
+    document.getElementById("zReset").addEventListener("click", () => {
+      resetCamera();
       showToast("已歸位至全景檢視");
     });
 
+    window.addEventListener("resize", resetCamera);
+
+    function getTouchMetrics() {
+      const pts = [...activeTouches.values()];
+      const t1 = pts[0], t2 = pts[1];
+      const dist = Math.hypot(t2.x - t1.x, t2.y - t1.y);
+      const midX = (t1.x + t2.x) / 2;
+      const midY = (t1.y + t2.y) / 2;
+      return { dist, midX, midY };
+    }
+
     stageWrap.addEventListener("pointerdown", e => {
       if (e.target.closest(".poi-pin") || e.target.closest(".tram-runner")) return;
+      if (e.pointerType === "touch") {
+        activeTouches.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        if (activeTouches.size === 2) {
+          dragStart = null;
+          const { dist, midX, midY } = getTouchMetrics();
+          pinchState = { dist, midX, midY, scale };
+          return;
+        }
+      }
       if (isDebug) {
         const pt = overlaySvg.createSVGPoint();
         pt.x = e.clientX;
@@ -920,26 +1046,52 @@
     });
 
     window.addEventListener("pointermove", e => {
+      if (e.pointerType === "touch" && activeTouches.has(e.pointerId)) {
+        activeTouches.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        if (activeTouches.size >= 2 && pinchState) {
+          const { dist, midX, midY } = getTouchMetrics();
+          const ratio = dist / Math.max(1, pinchState.dist);
+          const nextScale = pinchState.scale * ratio;
+          panX += midX - pinchState.midX;
+          panY += midY - pinchState.midY;
+          setZoomAt(nextScale, midX, midY);
+          pinchState.midX = midX;
+          pinchState.midY = midY;
+          return;
+        }
+      }
       if (!dragStart) return;
       panX = e.clientX - dragStart.x;
       panY = e.clientY - dragStart.y;
       applyCamera();
     });
 
-    window.addEventListener("pointerup", () => {
+    function releasePointer(e) {
+      if (e.pointerType === "touch") {
+        activeTouches.delete(e.pointerId);
+        if (activeTouches.size < 2) pinchState = null;
+        if (activeTouches.size === 1) {
+          const only = [...activeTouches.values()][0];
+          dragStart = { x: only.x - panX, y: only.y - panY };
+          return;
+        }
+      }
       dragStart = null;
       stageWrap.classList.remove("dragging");
-    });
+    }
+
+    window.addEventListener("pointerup", releasePointer);
+    window.addEventListener("pointercancel", releasePointer);
 
     stageWrap.addEventListener("wheel", e => {
       e.preventDefault();
-      setZoom(scale + (e.deltaY < 0 ? 0.12 : -0.12));
+      setZoomAt(scale + (e.deltaY < 0 ? 0.12 : -0.12), e.clientX, e.clientY);
     }, { passive: false });
 
-    // 支援網址參數 ?scene=day|morning|sunset|night|snow|island
     const paramScene = params.get("scene");
     const initialIdx = paramScene ? SCENE_CONFIG.findIndex(s => s.key === paramScene) : 0;
     applyScene(initialIdx >= 0 ? initialIdx : 0, { showNotice: false });
+    resetCamera();
   </script>
 </body>
 </html>
