@@ -14,7 +14,7 @@
       --muted: #5d706b;
       --accent: #3d7559;
       --accent-warm: #c9684b;
-      --pill-bg: rgba(255, 255, 255, 0.94);
+      --pill-bg: rgba(255, 255, 255, 0.66);
       --pill-border: rgba(34, 49, 46, 0.14);
       --border: rgba(34, 49, 46, 0.14);
       --shadow-soft: 0 12px 28px rgba(18, 36, 36, 0.14);
@@ -44,9 +44,10 @@
       --sea-bottom: #5b6d82;
     }
     body.scene-night {
-      --sky-top: #1c2b3a;
+--sky-top: #1c2b3a;
       --sky-mid: #243b4a;
       --sea-bottom: #162633;
+      --pill-bg: rgba(244, 248, 247, 0.58);
     }
     body.scene-snow {
       --sky-top: #dce7ec;
@@ -310,15 +311,23 @@
     }
 
     .poi-pin { cursor: pointer; transition: transform 0.18s ease; }
-    .poi-pin:hover .poi-pill-bg { fill: #ffffff; stroke: #c9684b; stroke-width: 1.6; }
-    .poi-pin.active .poi-pill-bg { fill: #22312e; stroke: #fbbf24; stroke-width: 1.8; }
-    .poi-pin.active .poi-text { fill: #fffaf0; }
+   .poi-pin:hover .poi-pill-bg {
+      fill: rgba(255, 255, 255, 0.88);
+      stroke: #c9684b;
+      stroke-width: 1.6;
+    }
+    .poi-pin.active .poi-pill-bg {
+      fill: rgba(34, 49, 46, 0.88);
+      stroke: #fbbf24;
+      stroke-width: 1.8;
+    }
     .poi-pill-bg {
       fill: var(--pill-bg);
+      fill-opacity: 0.72;
       stroke: var(--pill-border);
       stroke-width: 1.2;
       filter: url(#pillShadow);
-      transition: fill 0.18s ease, stroke 0.18s ease;
+      transition: fill 0.18s ease, fill-opacity 0.18s ease, stroke 0.18s ease;
     }
     .poi-text {
       fill: #22312e;
