@@ -30,6 +30,28 @@
       font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
       color: var(--ink);
       background: linear-gradient(180deg, var(--sky-top) 0%, var(--sky-mid) 44%, var(--sea-bottom) 100%);
+      transition: background 0.45s ease;
+    }
+
+    body.scene-morning {
+      --sky-top: #e8dfd1;
+      --sky-mid: #d6dfd8;
+      --sea-bottom: #8aa8a4;
+    }
+    body.scene-sunset {
+      --sky-top: #e7b89c;
+      --sky-mid: #c99a8e;
+      --sea-bottom: #5b6d82;
+    }
+    body.scene-night {
+      --sky-top: #1c2b3a;
+      --sky-mid: #243b4a;
+      --sea-bottom: #162633;
+    }
+    body.scene-snow {
+      --sky-top: #dce7ec;
+      --sky-mid: #c3d5dc;
+      --sea-bottom: #7c9da8;
     }
 
     .hud-layer {
@@ -97,6 +119,10 @@
       left: 50%;
       transform: translateX(-50%);
       z-index: 25;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
     }
     .dock-bar {
       display: inline-flex;
@@ -115,7 +141,7 @@
       background: transparent;
       color: var(--ink);
       border-radius: 999px;
-      padding: 8px 16px;
+      padding: 8px 15px;
       font-size: 13px;
       font-weight: 800;
       cursor: pointer;
@@ -123,6 +149,7 @@
       align-items: center;
       gap: 7px;
       transition: background 0.2s ease, color 0.2s ease;
+      white-space: nowrap;
     }
     .dock-btn:hover { background: rgba(34, 49, 46, 0.08); }
     .dock-btn.active {
@@ -140,6 +167,42 @@
     .dock-btn.active .dock-dot {
       background: #fbbf24;
       box-shadow: 0 0 8px rgba(251, 191, 36, 0.9);
+    }
+    .dock-divider {
+      width: 1px;
+      height: 20px;
+      background: rgba(34, 49, 46, 0.14);
+    }
+
+    .scene-switcher {
+      display: none;
+      align-items: center;
+      gap: 4px;
+      background: var(--panel-bg);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 5px 7px;
+      box-shadow: var(--shadow-soft);
+    }
+    .scene-switcher.open { display: inline-flex; }
+    .scene-chip {
+      border: 0;
+      background: transparent;
+      color: var(--ink);
+      border-radius: 999px;
+      padding: 5px 11px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: background 0.18s ease, color 0.18s ease;
+      white-space: nowrap;
+    }
+    .scene-chip:hover { background: rgba(34, 49, 46, 0.08); }
+    .scene-chip.active {
+      background: var(--accent);
+      color: #fffaf0;
     }
 
     .stage-wrap {
@@ -209,7 +272,7 @@
 
     .tram-glow-base {
       fill: none;
-      stroke: rgba(251, 191, 36, 0.36);
+      stroke: rgba(251, 191, 36, 0.42);
       stroke-width: 11;
       stroke-linecap: round;
       stroke-linejoin: round;
@@ -409,18 +472,30 @@
       .brand-card { max-width: 215px; padding: 10px 12px; }
       .brand-title { font-size: 16px; }
       .brand-sub { display: none; }
-      .center-dock { top: auto; bottom: 16px; left: auto; right: 16px; transform: none; }
+      .center-dock {
+        top: auto;
+        bottom: 16px;
+        left: auto;
+        right: 16px;
+        transform: none;
+        align-items: flex-end;
+      }
+      .scene-switcher {
+        flex-wrap: wrap;
+        max-width: 92vw;
+        border-radius: 16px;
+      }
       .stage-canvas { width: 145vw; }
     }
   </style>
 </head>
-<body class="tram-active">
+<body class="tram-active scene-island">
 
   <header class="hud-layer">
     <div class="brand-card">
       <div class="brand-kicker">TAIPINGSHAN</div>
       <h1 class="brand-title">太平山國家森林遊樂區</h1>
-      <div class="brand-sub">FOREST ISLAND · 宜蘭縣大同鄉區域景點島</div>
+      <div class="brand-sub" id="brandSub">FOREST ISLAND · 宜蘭縣大同鄉區域景點島</div>
       <a class="nav-back" id="backLink" href="../../../index.html">← 返回微縮群島地圖</a>
     </div>
   </header>
@@ -431,6 +506,19 @@
         <span class="dock-dot" aria-hidden="true"></span>
         <span>🚂 蹦蹦車路線</span>
       </button>
+      <span class="dock-divider" aria-hidden="true"></span>
+      <button type="button" class="dock-btn" id="btnSceneToggle" aria-expanded="false">
+        <span>🖼️ 底圖：<span id="sceneLabel">森林島</span> ▾</span>
+      </button>
+    </div>
+
+    <div class="scene-switcher" id="sceneSwitcher" role="group" aria-label="切換太平山底圖場景">
+      <button type="button" class="scene-chip active" data-scene="island">🏝️ 森林島</button>
+      <button type="button" class="scene-chip" data-scene="day">☀️ 平日</button>
+      <button type="button" class="scene-chip" data-scene="morning">🌅 清晨</button>
+      <button type="button" class="scene-chip" data-scene="sunset">🌇 夕陽</button>
+      <button type="button" class="scene-chip" data-scene="night">🌙 夜幕</button>
+      <button type="button" class="scene-chip" data-scene="snow">❄️ 下雪</button>
     </div>
   </div>
 
@@ -444,9 +532,9 @@
       />
       <div class="missing-art-hint" id="missingArtHint">
         <div>
-          <strong>尚未讀取到純淨底圖</strong><br />
-          請確認底圖已放在 <code>images/background/taipingshan-island.jpeg</code><br />
-          或 <code>pages/Yilan/Taipingshan/taipingshan-island.jpeg</code> 後重新整理。
+          <strong>尚未讀取到底圖</strong><br />
+          請確認底圖已放在 <code>images/background/taipingshan/</code>（如 <code>平日.jpg</code>）<br />
+          或 <code>images/background/taipingshan-island.jpeg</code> 後重新整理。
         </div>
       </div>
 
@@ -471,21 +559,22 @@
             fill="none"
             d="M 584 386 Q 652 382 694 358 Q 718 340 692 322 Q 672 312 646 310"
           />
+          <!-- 蹦蹦車路線：對齊左側木棧高架鐵道（售票站/山莊前段 → 黃色小火車 → 髮夾彎 → 茂興方向） -->
           <path
             id="tramTrackGlow"
             class="tram-glow-base"
             fill="none"
-            d="M 494 476 L 420 438 Q 355 412 325 394 Q 312 380 326 366 Q 345 352 372 338"
+            d="M 508 468 L 415 418 Q 354 384 338 358 Q 328 338 350 314 L 408 264"
           />
           <path
             id="tramTrackPath"
             class="tram-track-active"
             fill="none"
-            d="M 494 476 L 420 438 Q 355 412 325 394 Q 312 380 326 366 Q 345 352 372 338"
+            d="M 508 468 L 415 418 Q 354 384 338 358 Q 328 338 350 314 L 408 264"
           />
-          <circle cx="494" cy="476" r="4.5" fill="#fbbf24" stroke="#22312e" stroke-width="1.6" />
-          <circle cx="372" cy="338" r="4.5" fill="#fbbf24" stroke="#22312e" stroke-width="1.6" />
-          <g class="tram-runner" id="tramRunner" transform="translate(420, 438)">
+          <circle cx="508" cy="468" r="4.5" fill="#fbbf24" stroke="#22312e" stroke-width="1.6" />
+          <circle cx="408" cy="264" r="4.5" fill="#fbbf24" stroke="#22312e" stroke-width="1.6" />
+          <g class="tram-runner" id="tramRunner" transform="translate(415, 418)">
             <circle class="tram-runner-halo" cx="0" cy="0" r="13" />
             <circle cx="0" cy="0" r="7" fill="#f59e0b" stroke="#fffaf0" stroke-width="2.2" />
             <circle cx="0" cy="0" r="2.5" fill="#22312e" />
@@ -525,32 +614,140 @@
     const isUnderYilan = /\/pages\/Yilan\/[^/]+$/i.test(location.pathname);
     const rootPrefix = isInsideSubfolder ? "../../../" : (isUnderYilan ? "../../" : "../../../");
 
+    const SCENE_CONFIG = [
+      {
+        key: "island",
+        label: "森林島",
+        icon: "🏝️",
+        bodyClass: "scene-island",
+        sub: "FOREST ISLAND · 宜蘭縣大同鄉區域景點島",
+        candidates: [
+          "images/background/taipingshan-island.jpeg",
+          "images/background/taipingshan-island.jpg",
+          "images/background/taipingshan/平日.jpg",
+          "pages/Yilan/Taipingshan/taipingshan-island.jpeg"
+        ]
+      },
+      {
+        key: "day",
+        label: "平日",
+        icon: "☀️",
+        bodyClass: "scene-day",
+        sub: "DAYTIME · 宜蘭縣大同鄉區域景點島",
+        file: "平日.jpg"
+      },
+      {
+        key: "morning",
+        label: "清晨",
+        icon: "🌅",
+        bodyClass: "scene-morning",
+        sub: "MORNING MIST · 宜蘭縣大同鄉區域景點島",
+        file: "清晨.jpg"
+      },
+      {
+        key: "sunset",
+        label: "夕陽",
+        icon: "🌇",
+        bodyClass: "scene-sunset",
+        sub: "SUNSET GLOW · 宜蘭縣大同鄉區域景點島",
+        file: "夕陽.jpg"
+      },
+      {
+        key: "night",
+        label: "夜幕",
+        icon: "🌙",
+        bodyClass: "scene-night",
+        sub: "NIGHTFALL · 宜蘭縣大同鄉區域景點島",
+        file: "夜幕.jpg"
+      },
+      {
+        key: "snow",
+        label: "下雪",
+        icon: "❄️",
+        bodyClass: "scene-snow",
+        sub: "WINTER SNOW · 宜蘭縣大同鄉區域景點島",
+        file: "下雪.jpg"
+      }
+    ];
+
     const artEl = document.getElementById("islandArt");
     const missingHint = document.getElementById("missingArtHint");
-    const artCandidates = [
-      `${rootPrefix}images/background/taipingshan-island.jpeg`,
-      "./taipingshan-island.jpeg",
-      `${rootPrefix}images/background/taipingshan-island.jpg`,
-      `${rootPrefix}images/background/taipingshan-island.png`,
-      `${rootPrefix}images/background/taipingshan-island.webp`,
-      "./taipingshan-island.jpg",
-      "./taipingshan-island.png",
-      "./taipingshan-island.webp"
-    ];
-    let artTryIdx = 0;
-    artEl.src = artCandidates[0];
+    const sceneLabel = document.getElementById("sceneLabel");
+    const brandSub = document.getElementById("brandSub");
+    const btnSceneToggle = document.getElementById("btnSceneToggle");
+    const sceneSwitcher = document.getElementById("sceneSwitcher");
+
+    let currentSceneIdx = 0;
+    let sceneFallbackList = [];
+    let sceneFallbackIdx = 0;
+
+    function buildSceneCandidates(cfg) {
+      if (Array.isArray(cfg.candidates)) {
+        return cfg.candidates.map(rel => `${rootPrefix}${rel}`);
+      }
+      const rawName = cfg.file || "";
+      const encodedName = encodeURIComponent(rawName);
+      const list = [
+        `${rootPrefix}images/background/taipingshan/${rawName}`,
+        `${rootPrefix}images/background/taipingshan/${encodedName}`
+      ];
+      return [...new Set(list)];
+    }
+
+    function applyScene(idx, { showNotice = true } = {}) {
+      const normalized = ((idx % SCENE_CONFIG.length) + SCENE_CONFIG.length) % SCENE_CONFIG.length;
+      currentSceneIdx = normalized;
+      const cfg = SCENE_CONFIG[currentSceneIdx];
+
+      document.body.classList.remove("scene-island", "scene-day", "scene-morning", "scene-sunset", "scene-night", "scene-snow");
+      document.body.classList.add(cfg.bodyClass);
+      sceneLabel.textContent = cfg.label;
+      brandSub.textContent = cfg.sub;
+
+      document.querySelectorAll(".scene-chip").forEach(chip => {
+        chip.classList.toggle("active", chip.dataset.scene === cfg.key);
+      });
+
+      sceneFallbackList = buildSceneCandidates(cfg);
+      sceneFallbackIdx = 0;
+      missingHint.classList.remove("show");
+      artEl.style.display = "block";
+      artEl.src = sceneFallbackList[0];
+
+      if (showNotice) {
+        showToast(`${cfg.icon} 已切換為「${cfg.label}」底圖`);
+      }
+    }
+
     artEl.addEventListener("error", () => {
-      artTryIdx += 1;
-      if (artTryIdx < artCandidates.length) {
-        artEl.src = artCandidates[artTryIdx];
+      sceneFallbackIdx += 1;
+      if (sceneFallbackIdx < sceneFallbackList.length) {
+        artEl.src = sceneFallbackList[sceneFallbackIdx];
       } else {
         artEl.style.display = "none";
         missingHint.classList.add("show");
       }
     });
+
     artEl.addEventListener("load", () => {
       artEl.style.display = "block";
       missingHint.classList.remove("show");
+    });
+
+    btnSceneToggle.addEventListener("click", e => {
+      e.stopPropagation();
+      const willOpen = !sceneSwitcher.classList.contains("open");
+      sceneSwitcher.classList.toggle("open", willOpen);
+      btnSceneToggle.classList.toggle("active", willOpen);
+      btnSceneToggle.setAttribute("aria-expanded", String(willOpen));
+    });
+
+    document.querySelectorAll(".scene-chip").forEach(chip => {
+      chip.addEventListener("click", e => {
+        e.stopPropagation();
+        const idx = SCENE_CONFIG.findIndex(s => s.key === chip.dataset.scene);
+        if (idx >= 0) applyScene(idx);
+      });
     });
 
     const POIS = [
@@ -729,6 +926,11 @@
       e.preventDefault();
       setZoom(scale + (e.deltaY < 0 ? 0.12 : -0.12));
     }, { passive: false });
+
+    // 支援網址參數 ?scene=day|morning|sunset|night|snow|island
+    const paramScene = params.get("scene");
+    const initialIdx = paramScene ? SCENE_CONFIG.findIndex(s => s.key === paramScene) : 0;
+    applyScene(initialIdx >= 0 ? initialIdx : 0, { showNotice: false });
   </script>
 </body>
 </html>
