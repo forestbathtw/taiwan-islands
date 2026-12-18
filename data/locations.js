@@ -586,7 +586,14 @@ const TAIWAN_DB = {
             category: "mineral",
             igUrl: "https://www.instagram.com/p/Dgw9NK2Enl4/?img_index=6&hvrq=MW0yZzlqem52dWpuMw%3D%3D"
           }
-        ]
+        ],
+        portal: {
+          label: "⛰️♨️ 太平山森林島 →",
+          mapLabel: "太平山",
+          url: "./pages/Yilan/Taipingshan/index.html?from=datong",
+          rx: 0.22,
+          ry: 0.58
+        }
       },
       "羅東鎮": { chip: "🥾 林業文史", title: "羅東林業文化園區貯木池與前哨站", sum: "昔日太平山木材集散終點，現為市區重要濕地與文化公園。", note: "適合當作前往山區前後的休憩補給站。" },
       "蘇澳鎮": { chip: "💎 變質岩海岸", title: "內埤海灘與蘇澳板岩礫石海岸觀察", sum: "中央山脈北端入海處，海灘遍布板岩、片岩與石英脈礫石。", note: "陡降型海岸浪況變化大，切勿靠近浪區。" }
