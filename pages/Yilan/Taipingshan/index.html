@@ -2,13 +2,15 @@
 <html lang="zh-TW">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>太平山國家森林遊樂區｜森林島導覽</title>
+  <script>
+    if (window.innerWidth > 768) {
+      location.replace("index.html" + location.search + location.hash);
+    }
+  </script>
   <style>
     :root {
-      --sky-top: #cfe1df;
-      --sky-mid: #b9d4d2;
-      --sea-bottom: #73adb4;
       --panel-bg: rgba(251, 249, 244, 0.9);
       --ink: #22312e;
       --muted: #5d706b;
@@ -17,7 +19,7 @@
       --pill-bg: rgba(255, 255, 255, 0.66);
       --pill-border: rgba(34, 49, 46, 0.14);
       --border: rgba(34, 49, 46, 0.14);
-      --shadow-soft: 0 12px 28px rgba(18, 36, 36, 0.14);
+      --shadow-soft: 0 12px 28px rgba(18, 36, 36, 0.16);
     }
 
     * { box-sizing: border-box; }
@@ -29,35 +31,11 @@
       overflow: hidden;
       font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
       color: var(--ink);
-      background: linear-gradient(180deg, var(--sky-top) 0%, var(--sky-mid) 44%, var(--sea-bottom) 100%);
-      transition: background 0.45s ease;
+      background: #1b2a29;
     }
 
-    body.scene-day {
-      --sky-top: #8cbce0;
-      --sky-mid: #cfe4ee;
-      --sea-bottom: #5d8d7a;
-    }
-    body.scene-morning {
-      --sky-top: #e8cfa9;
-      --sky-mid: #c9b99b;
-      --sea-bottom: #486353;
-    }
-    body.scene-sunset {
-      --sky-top: #e5a872;
-      --sky-mid: #9fb4c8;
-      --sea-bottom: #3e697a;
-    }
     body.scene-night {
-      --sky-top: #102038;
-      --sky-mid: #1a334c;
-      --sea-bottom: #122829;
       --pill-bg: rgba(244, 248, 247, 0.58);
-    }
-    body.scene-snow {
-      --sky-top: #8fa4b8;
-      --sky-mid: #c3d1dc;
-      --sea-bottom: #667e8b;
     }
 
     .hud-layer {
@@ -79,12 +57,12 @@
       -webkit-backdrop-filter: blur(12px);
       border: 1px solid var(--border);
       border-radius: 16px;
-      padding: 12px 18px;
+      padding: 10px 12px;
       box-shadow: var(--shadow-soft);
-      max-width: 320px;
+      max-width: 195px;
     }
     .brand-kicker {
-      font-size: 13px;
+      font-size: 12px;
       letter-spacing: 0.08em;
       font-weight: 900;
       color: var(--accent-warm);
@@ -92,16 +70,10 @@
     }
     .brand-title {
       margin: 4px 0 0;
-      font-size: 20px;
+      font-size: 15.5px;
       font-weight: 800;
       line-height: 1.25;
       color: #1f2e2b;
-    }
-    .brand-sub {
-      margin-top: 4px;
-      font-size: 12px;
-      color: var(--muted);
-      font-weight: 600;
     }
     .nav-back {
       margin-top: 8px;
@@ -115,31 +87,28 @@
       background: rgba(61, 117, 89, 0.12);
       padding: 4px 10px;
       border-radius: 999px;
-      transition: background 0.2s ease;
     }
-    .nav-back:hover { background: rgba(61, 117, 89, 0.2); }
 
     .center-dock {
       position: fixed;
       top: 16px;
-      left: 50%;
-      transform: translateX(-50%);
+      right: 16px;
       z-index: 25;
       display: flex;
       flex-direction: column;
-      align-items: center;
+      align-items: flex-end;
       gap: 8px;
     }
     .dock-bar {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
+      gap: 4px;
       background: var(--panel-bg);
       backdrop-filter: blur(12px);
       -webkit-backdrop-filter: blur(12px);
       border: 1px solid var(--border);
       border-radius: 999px;
-      padding: 6px 8px;
+      padding: 5px 6px;
       box-shadow: var(--shadow-soft);
     }
     .dock-btn {
@@ -147,17 +116,15 @@
       background: transparent;
       color: var(--ink);
       border-radius: 999px;
-      padding: 8px 15px;
-      font-size: 13px;
+      padding: 7px 11px;
+      font-size: 12px;
       font-weight: 800;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
-      gap: 7px;
-      transition: background 0.2s ease, color 0.2s ease;
+      gap: 5px;
       white-space: nowrap;
     }
-    .dock-btn:hover { background: rgba(34, 49, 46, 0.08); }
     .dock-btn.active {
       background: #233330;
       color: #fffaf0;
@@ -168,7 +135,6 @@
       height: 8px;
       border-radius: 50%;
       background: #d1d5db;
-      transition: background 0.2s ease, box-shadow 0.2s ease;
     }
     .dock-btn.active .dock-dot {
       background: #fbbf24;
@@ -176,20 +142,22 @@
     }
     .dock-divider {
       width: 1px;
-      height: 20px;
+      height: 18px;
       background: rgba(34, 49, 46, 0.14);
     }
 
     .scene-switcher {
       display: none;
-      align-items: center;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      max-width: min(320px, 92vw);
       gap: 4px;
       background: var(--panel-bg);
       backdrop-filter: blur(12px);
       -webkit-backdrop-filter: blur(12px);
       border: 1px solid var(--border);
-      border-radius: 999px;
-      padding: 5px 7px;
+      border-radius: 16px;
+      padding: 6px;
       box-shadow: var(--shadow-soft);
     }
     .scene-switcher.open { display: inline-flex; }
@@ -202,10 +170,8 @@
       font-size: 12px;
       font-weight: 800;
       cursor: pointer;
-      transition: background 0.18s ease, color 0.18s ease;
       white-space: nowrap;
     }
-    .scene-chip:hover { background: rgba(34, 49, 46, 0.08); }
     .scene-chip.active {
       background: var(--accent);
       color: #fffaf0;
@@ -215,13 +181,10 @@
       position: relative;
       width: 100%;
       height: 100%;
-      display: block;
       overflow: hidden;
-      cursor: grab;
       user-select: none;
       touch-action: none;
     }
-    .stage-wrap.dragging { cursor: grabbing; }
 
     .stage-canvas {
       position: absolute;
@@ -231,19 +194,6 @@
       height: 1066.8px;
       transform-origin: 0 0;
       will-change: transform;
-    }
-
-    /* 電腦版邊緣虛化融入背景 */
-    @media (min-width: 769px) {
-      .stage-canvas {
-        -webkit-mask-image:
-          radial-gradient(ellipse 76% 80% at 50% 50%, #000 56%, rgba(0,0,0,0.62) 78%, transparent 100%),
-          linear-gradient(to right, transparent 0%, #000 10%, #000 90%, transparent 100%),
-          linear-gradient(to bottom, transparent 0%, #000 8%, #000 92%, transparent 100%);
-        -webkit-mask-composite: source-in;
-        mask-image:
-          radial-gradient(ellipse 76% 80% at 50% 50%, #000 56%, rgba(0,0,0,0.62) 78%, transparent 100%);
-      }
     }
 
     .island-art {
@@ -325,24 +275,19 @@
       50% { r: 17; opacity: 0.14; }
     }
 
-    .poi-pin { cursor: pointer; transition: transform 0.18s ease; }
-    .poi-pin:hover .poi-pill-bg {
-      fill: rgba(255, 255, 255, 0.88);
-      stroke: #c9684b;
-      stroke-width: 1.6;
-    }
+    .poi-pin { cursor: pointer; }
     .poi-pin.active .poi-pill-bg {
       fill: rgba(34, 49, 46, 0.88);
       stroke: #fbbf24;
       stroke-width: 1.8;
     }
+    .poi-pin.active .poi-text { fill: #fffaf0; }
     .poi-pill-bg {
       fill: var(--pill-bg);
       fill-opacity: 0.72;
       stroke: var(--pill-border);
       stroke-width: 1.2;
       filter: url(#pillShadow);
-      transition: fill 0.18s ease, fill-opacity 0.18s ease, stroke 0.18s ease;
     }
     .poi-text {
       fill: #22312e;
@@ -390,11 +335,10 @@
       justify-content: center;
       padding: 0 8px;
     }
-    .z-btn:hover { background: rgba(34, 49, 46, 0.08); }
     .z-val {
       font-size: 12px;
       font-weight: 800;
-      min-width: 42px;
+      min-width: 44px;
       text-align: center;
       color: var(--muted);
     }
@@ -404,7 +348,7 @@
       top: 16px;
       right: 16px;
       bottom: 16px;
-      width: min(360px, calc(100vw - 32px));
+      width: calc(100vw - 32px);
       background: rgba(252, 250, 245, 0.94);
       backdrop-filter: blur(16px);
       -webkit-backdrop-filter: blur(16px);
@@ -478,49 +422,7 @@
     }
     .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
-    .debug-bar {
-      position: fixed;
-      right: 16px;
-      bottom: 16px;
-      z-index: 45;
-      background: rgba(15, 23, 42, 0.9);
-      color: #fde68a;
-      font-family: ui-monospace, monospace;
-      font-size: 12px;
-      padding: 8px 12px;
-      border-radius: 10px;
-      display: none;
-    }
-    body.debug-mode .debug-bar { display: block; }
     body.embedded .nav-back { display: none; }
-
-    @media (max-width: 768px) {
-      .brand-card { max-width: 195px; padding: 10px 12px; }
-      .brand-title { font-size: 15.5px; }
-      .brand-sub { display: none; }
-      .center-dock {
-        top: 16px;
-        right: 16px;
-        left: auto;
-        transform: none;
-        align-items: flex-end;
-      }
-      .dock-bar {
-        padding: 5px 6px;
-        gap: 4px;
-      }
-      .dock-btn {
-        padding: 7px 11px;
-        font-size: 12px;
-        gap: 5px;
-      }
-      .scene-switcher {
-        flex-wrap: wrap;
-        justify-content: flex-end;
-        max-width: min(320px, 92vw);
-        border-radius: 16px;
-      }
-    }
   </style>
 </head>
 <body class="tram-active scene-day">
@@ -529,7 +431,6 @@
     <div class="brand-card">
       <div class="brand-kicker">TAIPINGSHAN</div>
       <h1 class="brand-title">太平山國家森林遊樂區</h1>
-      <div class="brand-sub" id="brandSub">DAYTIME · 宜蘭縣大同鄉區域景點島</div>
       <a class="nav-back" id="backLink" href="../../../index.html">← 返回微縮群島地圖</a>
     </div>
   </header>
@@ -546,13 +447,12 @@
       </button>
     </div>
 
-    <div class="scene-switcher" id="sceneSwitcher" role="group" aria-label="切換太平山底圖場景">
+    <div class="scene-switcher" id="sceneSwitcher" role="group" aria-label="切換太平山手機版底圖場景">
       <button type="button" class="scene-chip active" data-scene="day">☀️ 平日</button>
       <button type="button" class="scene-chip" data-scene="morning">🌅 清晨</button>
       <button type="button" class="scene-chip" data-scene="sunset">🌇 夕陽</button>
       <button type="button" class="scene-chip" data-scene="night">🌙 夜幕</button>
       <button type="button" class="scene-chip" data-scene="snow">❄️ 下雪</button>
-      <button type="button" class="scene-chip" data-scene="island">🏝️ 森林島</button>
     </div>
   </div>
 
@@ -562,13 +462,12 @@
         id="islandArt"
         class="island-art"
         src="../../../images/background/taipingshan/平日.jpg"
-        alt="太平山國家森林遊樂區直向場景底圖"
+        alt="太平山國家森林遊樂區手機版滿版底圖"
       />
       <div class="missing-art-hint" id="missingArtHint">
         <div>
-          <strong>尚未讀取到底圖</strong><br />
-          請確認底圖已放在 <code>images/background/taipingshan/</code>（如 <code>平日.jpg</code>）<br />
-          或 <code>images/background/taipingshan-island.jpeg</code> 後重新整理。
+          <strong>尚未讀取到手機版底圖</strong><br />
+          請確認圖片已放在 <code>images/background/taipingshan/</code>（如 <code>平日.jpg</code>）後重新整理。
         </div>
       </div>
 
@@ -606,8 +505,8 @@
               fill="none"
               d="M 548 1185 Q 465 1135 395 1085 Q 332 1038 320 978 Q 312 918 362 858 L 435 805"
             />
-            <circle id="tramStartDot" cx="548" cy="1185" r="5.5" fill="#fbbf24" stroke="#22312e" stroke-width="1.8" />
-            <circle id="tramEndDot" cx="435" cy="805" r="5.5" fill="#fbbf24" stroke="#22312e" stroke-width="1.8" />
+            <circle cx="548" cy="1185" r="5.5" fill="#fbbf24" stroke="#22312e" stroke-width="1.8" />
+            <circle cx="435" cy="805" r="5.5" fill="#fbbf24" stroke="#22312e" stroke-width="1.8" />
           </g>
           <g class="tram-runner" id="tramRunner" transform="translate(395, 1085)">
             <circle class="tram-runner-halo" cx="0" cy="0" r="14" />
@@ -641,7 +540,6 @@
   </aside>
 
   <div class="toast" id="toast"></div>
-  <div class="debug-bar" id="debugBar">DEBUG 對位模式：點擊底圖取得 viewBox 座標</div>
 
   <script>
     const isInsideSubfolder = /\/pages\/Yilan\/Taipingshan\/[^/]*$/i.test(location.pathname);
@@ -649,71 +547,16 @@
     const rootPrefix = isInsideSubfolder ? "../../../" : (isUnderYilan ? "../../" : "../../../");
 
     const SCENE_CONFIG = [
-      {
-        key: "day",
-        label: "平日",
-        icon: "☀️",
-        bodyClass: "scene-day",
-        sub: "DAYTIME · 宜蘭縣大同鄉區域景點島",
-        tramOffset: { dx: 0, dy: 0 },
-        file: "平日.jpg"
-      },
-      {
-        key: "morning",
-        label: "清晨",
-        icon: "🌅",
-        bodyClass: "scene-morning",
-        sub: "MORNING MIST · 宜蘭縣大同鄉區域景點島",
-        tramOffset: { dx: 0, dy: 0 },
-        file: "清晨.jpg"
-      },
-      {
-        key: "sunset",
-        label: "夕陽",
-        icon: "🌇",
-        bodyClass: "scene-sunset",
-        sub: "SUNSET GLOW · 宜蘭縣大同鄉區域景點島",
-        tramOffset: { dx: 0, dy: 0 },
-        file: "夕陽.jpg"
-      },
-      {
-        key: "night",
-        label: "夜幕",
-        icon: "🌙",
-        bodyClass: "scene-night",
-        sub: "NIGHTFALL · 宜蘭縣大同鄉區域景點島",
-        tramOffset: { dx: 0, dy: 0 },
-        file: "夜幕.jpg"
-      },
-      {
-        key: "snow",
-        label: "下雪",
-        icon: "❄️",
-        bodyClass: "scene-snow",
-        sub: "WINTER SNOW · 宜蘭縣大同鄉區域景點島",
-        tramOffset: { dx: 0, dy: 0 },
-        file: "下雪.jpg"
-      },
-      {
-        key: "island",
-        label: "森林島",
-        icon: "🏝️",
-        bodyClass: "scene-island",
-        sub: "FOREST ISLAND · 宜蘭縣大同鄉區域景點島",
-        tramOffset: { dx: 0, dy: 0 },
-        candidates: [
-          "images/background/taipingshan-island.jpeg",
-          "images/background/taipingshan-island.jpg",
-          "images/background/taipingshan/平日.jpg",
-          "pages/Yilan/Taipingshan/taipingshan-island.jpeg"
-        ]
-      }
+      { key: "day", label: "平日", icon: "☀️", bodyClass: "scene-day", tramOffset: { dx: 0, dy: 0 }, file: "平日.jpg" },
+      { key: "morning", label: "清晨", icon: "🌅", bodyClass: "scene-morning", tramOffset: { dx: 0, dy: 0 }, file: "清晨.jpg" },
+      { key: "sunset", label: "夕陽", icon: "🌇", bodyClass: "scene-sunset", tramOffset: { dx: 0, dy: 0 }, file: "夕陽.jpg" },
+      { key: "night", label: "夜幕", icon: "🌙", bodyClass: "scene-night", tramOffset: { dx: 0, dy: 0 }, file: "夜幕.jpg" },
+      { key: "snow", label: "下雪", icon: "❄️", bodyClass: "scene-snow", tramOffset: { dx: 0, dy: 0 }, file: "下雪.jpg" }
     ];
 
     const artEl = document.getElementById("islandArt");
     const missingHint = document.getElementById("missingArtHint");
     const sceneLabel = document.getElementById("sceneLabel");
-    const brandSub = document.getElementById("brandSub");
     const btnSceneToggle = document.getElementById("btnSceneToggle");
     const sceneSwitcher = document.getElementById("sceneSwitcher");
     const tramTrackGroup = document.getElementById("tramTrackGroup");
@@ -723,9 +566,6 @@
     let sceneFallbackIdx = 0;
 
     function buildSceneCandidates(cfg) {
-      if (Array.isArray(cfg.candidates)) {
-        return cfg.candidates.map(rel => `${rootPrefix}${rel}`);
-      }
       const rawName = cfg.file || "";
       const encodedName = encodeURIComponent(rawName);
       return [...new Set([
@@ -739,10 +579,9 @@
       currentSceneIdx = normalized;
       const cfg = SCENE_CONFIG[currentSceneIdx];
 
-      document.body.classList.remove("scene-island", "scene-day", "scene-morning", "scene-sunset", "scene-night", "scene-snow");
+      document.body.classList.remove("scene-day", "scene-morning", "scene-sunset", "scene-night", "scene-snow");
       document.body.classList.add(cfg.bodyClass);
       sceneLabel.textContent = cfg.label;
-      brandSub.textContent = cfg.sub;
 
       const { dx = 0, dy = 0 } = cfg.tramOffset || {};
       tramTrackGroup.setAttribute("transform", `translate(${dx}, ${dy})`);
@@ -819,15 +658,12 @@
     } else {
       backLink.href = `${rootPrefix}index.html`;
     }
-    const isDebug = params.get("debug") === "1";
-    if (isDebug) document.body.classList.add("debug-mode");
 
     const poiLayer = document.getElementById("poiLayer");
     const drawer = document.getElementById("drawer");
     const toast = document.getElementById("toast");
     const stageWrap = document.getElementById("stageWrap");
     const stageCanvas = document.getElementById("stageCanvas");
-    const overlaySvg = document.getElementById("overlaySvg");
 
     function showToast(msg) {
       toast.textContent = msg;
@@ -891,7 +727,7 @@
 
     document.getElementById("dClose").addEventListener("click", closeDrawer);
 
-    // 手機版抽屜右滑關閉
+    // 抽屜右滑關閉
     let swipeStartX = 0, swipeStartY = 0, swipeStartTime = 0, swipeDeltaX = 0, isSwipeTracking = false;
     drawer.addEventListener("touchstart", e => {
       if (!drawer.classList.contains("open") || e.touches.length !== 1) return;
@@ -970,7 +806,7 @@
     }
     animateTram();
 
-    // 以左上角為原點的相機變換（支援單指拖曳、雙指 pinch-to-zoom、滾輪與按鈕縮放）
+    // 鎖定最小縮放為滿版（只能放大，不能縮到比滿版更小）
     const CANVAS_W = 600;
     const CANVAS_H = 1066.8;
     let scale = 1, panX = 0, panY = 0;
@@ -979,34 +815,40 @@
     let pinchState = null;
     const zTxt = document.getElementById("zTxt");
 
+    function getMinScale() {
+      const wrapRect = stageWrap.getBoundingClientRect();
+      return Math.max(wrapRect.width / CANVAS_W, wrapRect.height / CANVAS_H);
+    }
+
+    function clampCamera() {
+      const wrapRect = stageWrap.getBoundingClientRect();
+      const minScale = getMinScale();
+      if (scale < minScale) scale = minScale;
+      const minX = wrapRect.width - CANVAS_W * scale;
+      const minY = wrapRect.height - CANVAS_H * scale;
+      panX = Math.min(0, Math.max(minX, panX));
+      panY = Math.min(0, Math.max(minY, panY));
+    }
+
     function applyCamera() {
+      clampCamera();
       stageCanvas.style.transform = `translate(${panX}px, ${panY}px) scale(${scale})`;
-      zTxt.textContent = `${Math.round(scale * 100)}%`;
+      const minScale = getMinScale();
+      zTxt.textContent = `${Math.round((scale / minScale) * 100)}%`;
     }
 
     function applyDefaultEntryCamera() {
       const wrapRect = stageWrap.getBoundingClientRect();
-      const isMobile = window.innerWidth <= 768;
-
-      if (isMobile) {
-        // 手機版滿版探索：撐滿視窗寬度並聚焦核心聚落與蹦蹦車軸線
-        const coverScale = Math.max(wrapRect.width / CANVAS_W, (wrapRect.height * 0.92) / CANVAS_H);
-        scale = Math.min(2.2, Math.max(0.75, coverScale));
-        const focusX = CANVAS_W * 0.5;
-        const focusY = CANVAS_H * 0.6;
-        panX = wrapRect.width * 0.5 - focusX * scale;
-        panY = wrapRect.height * 0.5 - focusY * scale;
-      } else {
-        const fitScale = Math.min((wrapRect.width * 0.92) / CANVAS_W, (wrapRect.height * 0.96) / CANVAS_H);
-        scale = Math.max(0.55, fitScale);
-        panX = (wrapRect.width - CANVAS_W * scale) / 2;
-        panY = (wrapRect.height - CANVAS_H * scale) / 2;
-      }
+      scale = getMinScale();
+      panX = (wrapRect.width - CANVAS_W * scale) / 2;
+      panY = (wrapRect.height - CANVAS_H * scale) / 2;
       applyCamera();
     }
 
     function setZoomAt(nextScale, anchorClientX, anchorClientY) {
-      const clamped = Math.min(2.6, Math.max(0.55, nextScale));
+      const minScale = getMinScale();
+      const maxScale = minScale * 2.8;
+      const clamped = Math.min(maxScale, Math.max(minScale, nextScale));
       const wrapRect = stageWrap.getBoundingClientRect();
       const ax = (anchorClientX ?? wrapRect.left + wrapRect.width / 2) - wrapRect.left;
       const ay = (anchorClientY ?? wrapRect.top + wrapRect.height / 2) - wrapRect.top;
@@ -1018,21 +860,29 @@
       applyCamera();
     }
 
-    document.getElementById("zIn").addEventListener("click", () => setZoomAt(scale + 0.15));
-    document.getElementById("zOut").addEventListener("click", () => setZoomAt(scale - 0.15));
+    document.getElementById("zIn").addEventListener("click", () => setZoomAt(scale * 1.15));
+    document.getElementById("zOut").addEventListener("click", () => setZoomAt(scale / 1.15));
 
-    // 僅在初次載入或從前頁返回（含 bfcache 還原）時定位到預設視角
     window.addEventListener("pageshow", e => {
       if (e.persisted) applyDefaultEntryCamera();
+    });
+
+    window.addEventListener("resize", () => {
+      if (window.innerWidth > 768) {
+        location.replace("index.html" + location.search + location.hash);
+        return;
+      }
+      applyCamera();
     });
 
     function getTouchMetrics() {
       const pts = [...activeTouches.values()];
       const t1 = pts[0], t2 = pts[1];
-      const dist = Math.hypot(t2.x - t1.x, t2.y - t1.y);
-      const midX = (t1.x + t2.x) / 2;
-      const midY = (t1.y + t2.y) / 2;
-      return { dist, midX, midY };
+      return {
+        dist: Math.hypot(t2.x - t1.x, t2.y - t1.y),
+        midX: (t1.x + t2.x) / 2,
+        midY: (t1.y + t2.y) / 2
+      };
     }
 
     stageWrap.addEventListener("pointerdown", e => {
@@ -1046,15 +896,7 @@
           return;
         }
       }
-      if (isDebug) {
-        const pt = overlaySvg.createSVGPoint();
-        pt.x = e.clientX;
-        pt.y = e.clientY;
-        const local = pt.matrixTransform(overlaySvg.getScreenCTM().inverse());
-        document.getElementById("debugBar").textContent = `DEBUG 座標：x: ${Math.round(local.x)}, y: ${Math.round(local.y)}`;
-      }
       dragStart = { x: e.clientX - panX, y: e.clientY - panY };
-      stageWrap.classList.add("dragging");
     });
 
     window.addEventListener("pointermove", e => {
@@ -1089,16 +931,10 @@
         }
       }
       dragStart = null;
-      stageWrap.classList.remove("dragging");
     }
 
     window.addEventListener("pointerup", releasePointer);
     window.addEventListener("pointercancel", releasePointer);
-
-    stageWrap.addEventListener("wheel", e => {
-      e.preventDefault();
-      setZoomAt(scale + (e.deltaY < 0 ? 0.12 : -0.12), e.clientX, e.clientY);
-    }, { passive: false });
 
     const paramScene = params.get("scene");
     const initialIdx = paramScene ? SCENE_CONFIG.findIndex(s => s.key === paramScene) : 0;
