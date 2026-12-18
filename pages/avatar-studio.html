@@ -377,8 +377,13 @@
   <script src="../js/traveler.js"></script>
   <script src="../js/animal-data.js"></script>
   <script src="../js/avatar-studio.js"></script>
+  <script src="../js/pixel-mode.js"></script>
   <script>
     initAvatarStudioPage();
+    initPixelMode({
+      width: window.innerWidth <= 768 ? 64 : 96,
+      fps: window.innerWidth <= 768 ? 8 : 12
+    });
   </script>
 </body>
 </html>
