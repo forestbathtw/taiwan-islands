@@ -85,7 +85,7 @@
           </div>
 
           <div id="animalizeSpeciesBlock" style="display:none; flex-direction:column; gap:10px;">
-            <div class="param-group-title">動物化物種與毛色</div>
+            <div class="param-group-title">動物化物種與特徵</div>
             <div class="species-grid" id="animalizeSpeciesChips">
               <button type="button" class="chip-btn active" data-species="blackBear">台灣黑熊</button>
               <button type="button" class="chip-btn" data-species="leopardCat">石虎</button>
@@ -93,6 +93,24 @@
               <button type="button" class="chip-btn" data-species="rabbit">兔子</button>
               <button type="button" class="chip-btn" data-species="dog">狗狗</button>
               <button type="button" class="chip-btn" data-species="cat">貓咪</button>
+            </div>
+
+            <div class="control-row full-chips" id="animizeDogEarRow" style="display:none;">
+              <span>狗狗耳型</span>
+              <div class="option-chips" id="animizeDogEarChips">
+                <button type="button" class="chip-btn active" data-dogear="floppy">垂耳</button>
+                <button type="button" class="chip-btn" data-dogear="upright">立耳</button>
+                <button type="button" class="chip-btn" data-dogear="leftUp">立左邊</button>
+                <button type="button" class="chip-btn" data-dogear="rightUp">立右邊</button>
+              </div>
+            </div>
+
+            <div class="control-row full-chips" id="animizeDeerSexRow" style="display:none;">
+              <span>水鹿性別</span>
+              <div class="option-chips" id="animizeDeerSexChips">
+                <button type="button" class="chip-btn active" data-deersex="male">公鹿（有角）</button>
+                <button type="button" class="chip-btn" data-deersex="female">母鹿（無角）</button>
+              </div>
             </div>
           </div>
 
@@ -160,6 +178,7 @@
             <div class="control-row full-chips">
               <span>鼻子造型</span>
               <div class="option-chips" id="noseShapeChips">
+                <button type="button" class="chip-btn" data-nose="none">無</button>
                 <button type="button" class="chip-btn active" data-nose="small">小巧挺鼻</button>
                 <button type="button" class="chip-btn" data-nose="straight">立體直鼻</button>
                 <button type="button" class="chip-btn" data-nose="button">圓潤鼻頭</button>
@@ -188,6 +207,8 @@
                 <button type="button" class="chip-btn" data-mark="bandage">鼻樑OK繃</button>
                 <button type="button" class="chip-btn" data-mark="cheekScar">臉頰冒險傷疤</button>
                 <button type="button" class="chip-btn" data-mark="browScar">眉骨切痕傷疤</button>
+                <button type="button" class="chip-btn" data-mark="eyepatch">眼罩（右眼）</button>
+                <button type="button" class="chip-btn" data-mark="birthmark">胎記（左臉）</button>
               </div>
             </div>
           </div>
@@ -299,6 +320,24 @@
 
           <div class="soft-note" id="animalCardNote">
             目前顯示：台灣黑熊 — 64×64 像素立繪，支援毛色與動作預覽。
+          </div>
+
+          <div class="control-row full-chips" id="animalDogEarRow" style="display:none;">
+            <span>狗狗耳型</span>
+            <div class="option-chips" id="animalDogEarChips">
+              <button type="button" class="chip-btn active" data-dogear="floppy">垂耳</button>
+              <button type="button" class="chip-btn" data-dogear="upright">立耳</button>
+              <button type="button" class="chip-btn" data-dogear="leftUp">立左邊</button>
+              <button type="button" class="chip-btn" data-dogear="rightUp">立右邊</button>
+            </div>
+          </div>
+
+          <div class="control-row full-chips" id="animalDeerSexRow" style="display:none;">
+            <span>水鹿性別</span>
+            <div class="option-chips" id="animalDeerSexChips">
+              <button type="button" class="chip-btn active" data-deersex="male">公鹿（有角）</button>
+              <button type="button" class="chip-btn" data-deersex="female">母鹿（無角）</button>
+            </div>
           </div>
 
           <div id="catDogColorPatternBlock" style="display:none; flex-direction:column; gap:10px;">
