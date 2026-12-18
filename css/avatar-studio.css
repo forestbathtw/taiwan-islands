@@ -464,3 +464,15 @@ body {
   font-weight: 700;
   cursor: pointer;
 }
+
+#avatarSvg {
+  width: 260px;
+  height: 325px;
+  overflow: visible;
+}
+@media (max-width: 860px) {
+  #avatarSvg {
+    width: 220px;
+    height: 210px;
+  }
+}
