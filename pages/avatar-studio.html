@@ -453,6 +453,18 @@
   <script src="../js/avatar-studio.js"></script>
   <script>
     initAvatarStudioPage();
+    (function () {
+  const loader = document.getElementById("studioLoader");
+  const timer = setTimeout(() => {
+    const t = document.getElementById("studioLoaderText");
+    const a = document.getElementById("studioLoaderActions");
+    if (t) t.textContent = "連線較慢，可重新讀取或返回檔案";
+    if (a) a.style.display = "flex";
+  }, 7500);
+  const done = () => { clearTimeout(timer); loader?.classList.add("hidden"); };
+  setTimeout(done, 1200);
+  window.addEventListener("load", () => setTimeout(done, 400), { once: true });
+})();
   </script>
 </body>
 </html>
