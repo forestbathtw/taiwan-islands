@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>編輯人物資料｜台灣微縮群島</title>
+  <link rel="stylesheet" href="../css/traveler.css" />
+  <link rel="stylesheet" href="../css/avatar-studio.css" />
+  <style>
+    .edit-card {
+      max-width: 720px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .field-group label {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--px-ink);
+    }
+    .field-group input,
+    .field-group textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 0;
+      border: 2px solid var(--px-border);
+      background: #FFFDF7;
+      color: var(--px-ink);
+      font-family: inherit;
+      font-size: 0.92rem;
+      box-sizing: border-box;
+    }
+    .field-group textarea {
+      min-height: 120px;
+      resize: vertical;
+    }
+    .form-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      margin-top: 6px;
+    }
+  </style>
+</head>
+<body>
+  <div class="page-wrap">
+    <header class="top-bar" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+      <div class="nav-links" style="display:flex; gap:8px; flex-wrap:wrap;">
+        <a class="nav-btn" href="./my-traveler.html">⬅ 返回探索者檔案</a>
+        <a class="nav-btn" href="./avatar-studio.html">🎨 外觀工坊</a>
+        <a class="nav-btn" href="../index.html">🗺️ 返回地圖</a>
+      </div>
+      <button id="logoutBtn" class="nav-btn" type="button">登出</button>
+    </header>
+
+    <div id="statusMsg" class="status-msg" role="alert"></div>
+
+    <section class="panel-card edit-card" id="editCard" style="display:none;">
+      <div class="param-group-title" style="margin-top:0;">✏️ 編輯基本人物資料（僅限本人）</div>
+
+      <div class="field-group">
+        <label for="travelerNameInput">探索者名稱</label>
+        <input id="travelerNameInput" type="text" maxlength="32" placeholder="請輸入探索者名稱" required />
+      </div>
+
+      <div class="field-group">
+        <label for="travelerBioInput">人物介紹</label>
+        <textarea id="travelerBioInput" maxlength="300" placeholder="寫下你的踏查足跡、偏好的山海路線或收藏主題..."></textarea>
+      </div>
+
+      <div class="soft-note">
+        提示：五官、髮型、毛色與動物形態請至「外觀工坊」調整；裝備穿戴請至「裝備與收藏櫃」。
+      </div>
+
+      <div class="form-actions">
+        <a class="nav-btn" href="./my-traveler.html">取消</a>
+        <button id="saveProfileBtn" class="primary-btn" type="button">💾 儲存資料</button>
+      </div>
+    </section>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="../js/config.js"></script>
+  <script src="../js/auth.js"></script>
+  <script src="../js/traveler.js"></script>
+  <script>
+    let currentTraveler = null;
+
+    function showStatus(text, type) {
+      const el = document.getElementById("statusMsg");
+      el.textContent = text;
+      el.className = `status-msg show ${type}`;
+    }
+
+    document.getElementById("logoutBtn").addEventListener("click", async () => {
+      await signOutUser();
+      window.location.href = "./login.html";
+    });
+
+    document.getElementById("saveProfileBtn").addEventListener("click", async () => {
+      const btn = document.getElementById("saveProfileBtn");
+      const nameVal = document.getElementById("travelerNameInput").value.trim();
+      const bioVal = document.getElementById("travelerBioInput").value.trim();
+      if (!nameVal) {
+        showStatus("請先填寫探索者名稱。", "error");
+        return;
+      }
+
+      btn.disabled = true;
+      try {
+        currentTraveler = await updateTravelerProfile(currentTraveler.id, {
+          name: nameVal,
+          avatarUrl: currentTraveler.avatar_url || "",
+          bio: bioVal
+        });
+        showStatus("人物資料已更新！", "success");
+        setTimeout(() => { window.location.href = "./my-traveler.html"; }, 450);
+      } catch (err) {
+        showStatus(`儲存失敗：${err.message}`, "error");
+        btn.disabled = false;
+      }
+    });
+
+    (async () => {
+      const user = await requireAuthenticatedUser();
+      if (!user) return;
+      try {
+        currentTraveler = await getMyTraveler(user.id);
+        if (!currentTraveler) {
+          window.location.href = "./create-traveler.html";
+          return;
+        }
+        document.getElementById("travelerNameInput").value =
+          currentTraveler.character_name || currentTraveler.name || "";
+        document.getElementById("travelerBioInput").value = currentTraveler.bio || "";
+        document.getElementById("editCard").style.display = "flex";
+      } catch (err) {
+        showStatus(`讀取資料失敗：${err.message}`, "error");
+      }
+    })();
+  </script>
+</body>
+</html>
