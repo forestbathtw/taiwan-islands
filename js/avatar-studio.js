@@ -55,7 +55,6 @@ const BACK_HIDE_EAR_HAIRS = new Set([
   "longStraight", "longWavy", "bobCut", "himeCut", "wolfCut", "bowlCut"
 ]);
 
-// 8 大裝備部位與純動物可視白名單（共用 8 槽位，純動物僅顯示 4 部位）
 const EQUIPMENT_SLOT_KEYS_V3 = [
   "weapon", "head", "top", "pants", "shoes", "accessory", "necklace", "misc"
 ];
@@ -99,14 +98,12 @@ const DEFAULT_CHARACTER_V3 = {
   expression: { current: "neutral", eyes: {}, eyebrows: {}, mouth: {}, customSettings: {} },
   animation: { current: "stand", pose: {}, movement: {}, customSettings: {} },
   equipment: { slots: [], appearanceOverrides: {} },
-  // 初始服裝與換裝設定（男女／動物化：白/黃上衣、和風短/長褲）
   equipmentVisual: {
     starterTop: "default",
     starterPants: "default",
-    topStyle: "default",     // "default" | "white" | "yellow"
-    pantsStyle: "default"    // "default" | "waShort" | "waLong"
+    topStyle: "default",
+    pantsStyle: "default"
   },
-  // 純動物每件服飾的獨立隱藏開關（隱藏時保留穿戴狀態，只不在畫布繪製）
   animalHiddenGear: {
     weapon: false,
     head: false,
@@ -144,8 +141,10 @@ function ensureEquipmentV3Fields(state) {
 }
 
 /* ============================================================================
- * 【區塊 03｜存檔遷移、序列化與色相調色】
+ * 【區塊 03｜存檔遷移、序列化、跨頁同步與色相調色】
  * ============================================================================ */
+const STUDIO_SYNC_CHANNEL = "taiwan_islands_profile_sync";
+
 function resolveSkeletonType(characterType, species) {
   if (characterType === "animal") {
     if (species === "fishOwl") return "bird";
@@ -233,14 +232,36 @@ function serializeCharacterV3(state, fullState) {
   };
 }
 
+function broadcastProfileSync(userId, ts) {
+  try {
+    if (typeof BroadcastChannel !== "undefined") {
+      const ch = new BroadcastChannel(STUDIO_SYNC_CHANNEL);
+      ch.postMessage({ userId, ts, source: "avatar-studio" });
+      ch.close();
+    }
+  } catch (_) {}
+
+  try {
+    window.dispatchEvent(
+      new CustomEvent("taiwan-islands:profile-synced", {
+        detail: { userId, ts, source: "avatar-studio" }
+      })
+    );
+  } catch (_) {}
+}
+
 function syncStudioSaveAfterSave(user, traveler, fullState) {
   const uid = user?.id || currentUser?.id || currentTraveler?.user_id || null;
   const nextTraveler = traveler || currentTraveler || null;
-  const nextFullState = fullState || (typeof currentFullState !== "undefined" ? currentFullState : null);
+  const nextFullState =
+    fullState || (typeof currentFullState !== "undefined" ? currentFullState : null);
   if (!uid || !nextTraveler) return;
+
+  const ts = Date.now();
 
   if (window.ProfileBridge && typeof window.ProfileBridge.syncStudioSaveToCache === "function") {
     window.ProfileBridge.syncStudioSaveToCache(uid, nextTraveler, nextFullState);
+    broadcastProfileSync(uid, ts);
     return;
   }
 
@@ -249,12 +270,13 @@ function syncStudioSaveAfterSave(user, traveler, fullState) {
     const prevRaw = sessionStorage.getItem(key) || localStorage.getItem(key);
     const prev = prevRaw ? JSON.parse(prevRaw) : {};
     const payload = JSON.stringify({
-      ts: Date.now(),
+      ts,
       traveler: nextTraveler,
       fullState: nextFullState || prev.fullState || null
     });
     sessionStorage.setItem(key, payload);
     localStorage.setItem(key, payload);
+    broadcastProfileSync(uid, ts);
   } catch (_) {}
 }
 
@@ -851,7 +873,7 @@ function drawPixelHumanoid(tick) {
 }
 
 /* ============================================================================
- * 【區塊 08｜動物外框描邊與 64×64 純動物立繪（含方案 C 休息特效）】
+ * 【區塊 08｜動物外框描邊與 64×64 純動物立繪】
  * ============================================================================ */
 function applySpriteOutline(ctx, outlineHex) {
   const img = ctx.getImageData(0, 0, 64, 64);
@@ -1646,19 +1668,22 @@ function initAvatarStudioEvents() {
     showStatus("已重置為預設造型，記得點擊「儲存造型設定」。", "success");
   });
 
-  getEl("saveLookBtn")?.addEventListener("click", async () => {
-    if (!currentTraveler) return;
-    getEl("saveLookBtn").disabled = true;
+  getEl("saveLookBtn")?.addEventListener("click", async (e) => {
+    const saveBtn = e.currentTarget || getEl("saveLookBtn");
+    if (!currentTraveler || saveBtn?.disabled) return;
+    if (saveBtn) saveBtn.disabled = true;
+
     try {
       const payload = serializeCharacterV3(studioState, currentFullState);
-      currentTraveler = await updateTravelerAppearance(currentTraveler.id, payload);
+      const updated = await updateTravelerAppearance(currentTraveler.id, payload);
+      currentTraveler = updated || { ...currentTraveler, appearance: payload };
       studioState = migrateCharacterData(currentTraveler.appearance || payload);
       syncStudioSaveAfterSave(currentUser, currentTraveler, currentFullState);
       showStatus("造型設定已儲存！", "success");
     } catch (err) {
-      showStatus(`儲存失敗：${err.message}`, "error");
+      showStatus(`儲存失敗：${err?.message || "未知錯誤"}`, "error");
     } finally {
-      getEl("saveLookBtn").disabled = false;
+      if (saveBtn) saveBtn.disabled = false;
     }
   });
 
@@ -1698,7 +1723,7 @@ async function initAvatarStudioPage() {
     return;
   }
 
-studioState = migrateCharacterData(currentTraveler.appearance);
+  studioState = migrateCharacterData(currentTraveler.appearance);
   currentFullState = await fetchTravelerFullState(currentTraveler.id);
   syncStudioSaveAfterSave(currentUser, currentTraveler, currentFullState);
   setCameraMode(studioState.camera.zoom || "full");
