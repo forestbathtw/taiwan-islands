@@ -1,11 +1,35 @@
 function getSupabaseClient() {
+  // 清除可能損毀、含非英數字元的舊 auth token，避免 headers 報錯
+  try {
+    const key = window.SUPABASE_CONFIG?.storageKey;
+    if (key) {
+      const raw = localStorage.getItem(key);
+      if (raw && /[^\x20-\x7E]/.test(raw)) {
+        localStorage.removeItem(key);
+      }
+    }
+  } catch (_) {}
+
+  // 優先使用 js/config.js 建立好的單例
+  if (window.supabaseClient) {
+    return window.supabaseClient;
+  }
+
   if (!window.supabase || typeof window.supabase.createClient !== "function") {
     throw new Error("Supabase SDK 尚未載入，請檢查網路連線或 CDN 腳本。");
   }
-  if (!SUPABASE_CONFIG || !SUPABASE_CONFIG.url || SUPABASE_CONFIG.url.includes("YOUR-PROJECT-ID")) {
+  const cfg = window.SUPABASE_CONFIG;
+  if (!cfg || !cfg.url || cfg.url.includes("YOUR-PROJECT-ID")) {
     throw new Error("請先在 js/config.js 填入您的 Supabase URL 與公開 anonKey。");
   }
-  return window.supabase.createClient(SUPABASE_CONFIG.url, SUPABASE_CONFIG.anonKey);
+  window.supabaseClient = window.supabase.createClient(cfg.url, cfg.anonKey, {
+    auth: {
+      persistSession: true,
+      autoRefreshToken: true,
+      storageKey: cfg.storageKey
+    }
+  });
+  return window.supabaseClient;
 }
 
 async function signUpWithEmail(email, password) {
