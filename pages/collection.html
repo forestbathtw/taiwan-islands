@@ -9,15 +9,39 @@
   <style>
     .col-layout {
       display: grid;
-      grid-template-columns: 232px 1fr 308px;
+      grid-template-columns: 232px 1fr 300px;
       gap: 14px;
       align-items: start;
     }
+    .left-col-stack { display: flex; flex-direction: column; gap: 12px; }
 
-    /* 穿戴槽位（含右上角眼睛隱藏鍵＋雙向同步深色高亮） */
+    /* 角色預覽卡：桌機黏在左欄頂端，手機獨立 sticky 跟隨 */
+    .avatar-sticky-card {
+      position: sticky;
+      top: 12px;
+      z-index: 25;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .mini-stage-px {
+      background: #F6EED9;
+      border: 2.5px solid #2A1D18;
+      padding: 8px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+    #colAvatarCanvas {
+      width: 152px;
+      height: 152px;
+      display: block;
+      image-rendering: pixelated;
+    }
+
+    /* 穿戴槽位（合併眼睛隱藏鍵＋雙向同步深色高亮） */
     .slot-list-px { display: flex; flex-direction: column; gap: 7px; }
     .slot-row-px {
-      position: relative;
       display: flex;
       align-items: stretch;
       border: 2px solid var(--px-border);
@@ -54,10 +78,7 @@
       align-items: center;
       justify-content: center;
     }
-    .slot-row-px.selected .eye-toggle-btn {
-      background: #3F322C;
-      color: #FFFDF7;
-    }
+    .slot-row-px.selected .eye-toggle-btn { background: #3F322C; color: #FFFDF7; }
 
     /* 中欄：裝備箱 + 8 部位分頁 */
     .box-with-tabs {
@@ -75,7 +96,6 @@
     }
     .slot-tabs-mobile {
       display: none;
-      margin-top: 8px;
       gap: 5px;
       grid-template-columns: repeat(4, minmax(0, 1fr));
     }
@@ -114,28 +134,9 @@
     }
     .item-tile-px.selected { background: #E9F3EC; outline: 2px solid var(--px-green); }
 
-    .right-sticky-col {
+    .detail-box-px {
       position: sticky;
       top: 12px;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-    .mini-stage-px {
-      background: #F6EED9;
-      border: 2.5px solid #2A1D18;
-      padding: 8px;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-    }
-    #colAvatarCanvas {
-      width: 152px;
-      height: 152px;
-      display: block;
-      image-rendering: pixelated;
-    }
-    .detail-box-px {
       background: #FFFDF7;
       border: 2px solid var(--px-border);
       padding: 10px 12px;
@@ -146,14 +147,27 @@
 
     @media (max-width: 980px) {
       .col-layout { grid-template-columns: 1fr; }
-      .right-sticky-col { position: sticky; top: 6px; z-index: 25; gap: 8px; }
-      #colAvatarCanvas { width: 96px; height: 96px; }
+      .avatar-sticky-card {
+        position: sticky;
+        top: 6px;
+        z-index: 30;
+        flex-direction: row;
+        align-items: center;
+        padding: 8px 10px;
+        gap: 10px;
+      }
+      .avatar-sticky-card .param-group-title { display: none; }
+      .mini-stage-px { padding: 4px; flex-shrink: 0; }
+      #colAvatarCanvas { width: 78px; height: 78px; }
+
       .box-with-tabs { display: flex; flex-direction: column; gap: 8px; }
       .slot-tabs-desktop { display: none; }
-      .slot-tabs-mobile { display: grid; }
-      /* 手機版：穿戴裝備清單放在收換式分頁下方 */
-      .mobile-equipped-after-tabs { order: 3; }
+      .slot-tabs-mobile { display: grid; order: 1; }
+      #mobileEquippedSummary { order: 2; }
+      #equipmentGrid { order: 3; }
+
       .slot-list-px { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .detail-box-px { position: static; }
     }
   </style>
 </head>
@@ -171,13 +185,23 @@
     <div id="statusMsg" class="status-msg" role="alert"></div>
 
     <div class="col-layout">
-      <!-- 左欄：8 部位穿戴槽位（合併手機眼睛隱藏鍵＋雙向同步深色高亮） -->
-      <section class="panel-card" style="display:flex; flex-direction:column; gap:8px;">
-        <div class="param-group-title" style="margin:0;">🛡️ 穿戴槽位</div>
-        <div id="equipSlotGrid" class="slot-list-px"></div>
-      </section>
+      <!-- 左欄：角色預覽（穿戴槽位之上、滑動跟隨）＋ 8 部位穿戴槽位 -->
+      <div class="left-col-stack">
+        <section class="panel-card avatar-sticky-card">
+          <div class="param-group-title" style="margin:0;">🧍 角色預覽</div>
+          <div class="mini-stage-px">
+            <canvas id="colAvatarCanvas" width="160" height="160"></canvas>
+          </div>
+          <div id="animalSlotHint" class="muted" style="font-size:0.74rem; text-align:center;"></div>
+        </section>
 
-      <!-- 中欄：裝備箱（8 分頁＋手機穿戴清單在下）與物品箱 -->
+        <section class="panel-card" style="display:flex; flex-direction:column; gap:8px;">
+          <div class="param-group-title" style="margin:0;">🛡️ 穿戴槽位</div>
+          <div id="equipSlotGrid" class="slot-list-px"></div>
+        </section>
+      </div>
+
+      <!-- 中欄：裝備箱（手機先選 8 分頁 → 再看穿戴清單與裝備箱）與物品箱 -->
       <section class="panel-card" style="display:flex; flex-direction:column; gap:14px;">
         <div>
           <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:6px;">
@@ -191,10 +215,8 @@
           <div class="box-with-tabs">
             <div id="equipmentGrid" class="item-grid-px"></div>
             <div class="slot-tabs-desktop" id="slotTabsDesktop" role="tablist" aria-label="裝備部位分頁"></div>
-            <!-- 手機版：兩排共 8 個分頁 -->
             <div class="slot-tabs-mobile" id="slotTabsMobile" role="tablist" aria-label="手機裝備部位分頁"></div>
-            <!-- 手機版：目前穿戴裝備清單位於收換式選單下方 -->
-            <div id="mobileEquippedSummary" class="soft-note mobile-equipped-after-tabs" style="display:none;"></div>
+            <div id="mobileEquippedSummary" class="soft-note" style="display:none;"></div>
           </div>
         </div>
 
@@ -207,23 +229,13 @@
         </div>
       </section>
 
-      <!-- 右欄：常駐動態角色預覽窗 + 獨立介紹卡 -->
-      <aside class="right-sticky-col">
-        <section class="panel-card" style="display:flex; flex-direction:column; gap:6px;">
-          <div class="param-group-title" style="margin:0;">🧍 角色預覽（同步動態）</div>
-          <div class="mini-stage-px">
-            <canvas id="colAvatarCanvas" width="160" height="160"></canvas>
-          </div>
-          <div id="animalSlotHint" class="muted" style="font-size:0.74rem; text-align:center;"></div>
-        </section>
-
-        <section class="panel-card detail-box-px" id="detailPanel">
-          <div class="param-group-title" style="margin:0;">📜 裝備與收藏介紹</div>
-          <div id="detailTitle" style="font-size:0.98rem; font-weight:700;">請點選槽位或道具</div>
-          <div id="detailMeta" class="muted" style="font-size:0.78rem;">部位／來源：—</div>
-          <div id="detailDesc" class="soft-note">點選任一裝備、槽位或紀念品即可查看說明與穿戴／隱藏操作。</div>
-          <div id="detailActions" style="display:flex; gap:6px; flex-wrap:wrap;"></div>
-        </section>
+      <!-- 右欄：獨立介紹卡 -->
+      <aside class="panel-card detail-box-px" id="detailPanel">
+        <div class="param-group-title" style="margin:0;">📜 裝備與收藏介紹</div>
+        <div id="detailTitle" style="font-size:0.98rem; font-weight:700;">請點選槽位或道具</div>
+        <div id="detailMeta" class="muted" style="font-size:0.78rem;">部位／來源：—</div>
+        <div id="detailDesc" class="soft-note">點選任一裝備、槽位或紀念品即可查看說明與穿戴操作。</div>
+        <div id="detailActions" style="display:flex; gap:6px; flex-wrap:wrap;"></div>
       </aside>
     </div>
   </div>
@@ -265,6 +277,13 @@
       return { ...raw };
     }
 
+    function syncCache() {
+      ProfileBridge.writeProfileCache(currentUserId, {
+        traveler: currentTraveler,
+        fullState: { unlocks: latestUnlocks, equipmentSlots: latestSlots }
+      });
+    }
+
     async function toggleSlotHidden(slotKey, e) {
       if (e) e.stopPropagation();
       if (isBusy || !currentTraveler) return;
@@ -275,12 +294,9 @@
         const nextApp = JSON.parse(JSON.stringify(currentTraveler.appearance || {}));
         nextApp.animalHiddenGear = { ...hiddenMap, [slotKey]: nextHidden };
         currentTraveler = await updateTravelerAppearance(currentTraveler.id, nextApp);
-        ProfileBridge.writeProfileCache(currentUserId, {
-          traveler: currentTraveler,
-          fullState: { unlocks: latestUnlocks, equipmentSlots: latestSlots }
-        });
+        syncCache();
         showStatus(nextHidden ? `已隱藏【${SLOT_MAP[slotKey]}】外觀` : `已顯示【${SLOT_MAP[slotKey]}】外觀`, "success");
-        await renderAll();
+        await renderAll(true);
       } catch (err) {
         showStatus(`切換隱藏失敗：${err.message}`, "error");
       } finally {
@@ -306,7 +322,7 @@
           activeFilterSlot = key;
           selectedSlotKey = key;
           selectedItemId = null;
-          renderAll();
+          renderAll(true);
         };
       });
     }
@@ -320,7 +336,6 @@
 
       const mode = currentTraveler?.appearance?.identity?.characterType || currentTraveler?.appearance?.characterMode || "male";
       const isAnimal = mode === "animal";
-      const hiddenMap = getHiddenMap();
       const equippedIds = new Set(Array.from(equippedMap.values()).map(s => s.item_id));
 
       const unlock = latestUnlocks.find(u => u.items && u.items.id === selectedItemId);
@@ -351,7 +366,7 @@
               activeFilterSlot = slotKey;
               selectedSlotKey = slotKey;
               showStatus(isEq ? "已卸下裝備。" : "裝備穿戴成功！", "success");
-              await renderAll();
+              await renderAll(false);
             } catch (err) {
               showStatus(`操作失敗：${err.message}`, "error");
             } finally {
@@ -383,7 +398,7 @@
           try {
             await unequipSlot(currentTraveler.id, slotKey);
             showStatus("已卸下裝備。", "success");
-            await renderAll();
+            await renderAll(false);
           } catch (err) {
             showStatus(`卸下失敗：${err.message}`, "error");
           } finally {
@@ -401,22 +416,15 @@
         const data = await fetchInventoryAndSlots(currentTraveler.id);
         latestUnlocks = data.unlocks || [];
         latestSlots = data.slots || [];
-        ProfileBridge.writeProfileCache(currentUserId, {
-          traveler: currentTraveler,
-          fullState: { unlocks: latestUnlocks, equipmentSlots: latestSlots }
-        });
+        syncCache();
       }
 
-      const equippedMap = new Map();
-      latestSlots.forEach(s => {
-        if (s.item_id && s.items) equippedMap.set(normalizeSlotKey(s.slot_type), s);
-      });
+      const equippedMap = ProfileBridge.buildEquippedMap(latestSlots);
       const equippedIds = new Set(Array.from(equippedMap.values()).map(s => s.item_id));
       const hiddenMap = getHiddenMap();
       const mode = currentTraveler?.appearance?.identity?.characterType || currentTraveler?.appearance?.characterMode || "male";
       const isAnimal = mode === "animal";
 
-      // 1. 穿戴槽位（合併眼睛隱藏鍵＋雙向同步深色高亮）
       const slotGrid = document.getElementById("equipSlotGrid");
       slotGrid.innerHTML = SLOT_ORDER.map(([key, label]) => {
         const active = equippedMap.get(key);
@@ -447,7 +455,6 @@
         btn.onclick = (e) => toggleSlotHidden(btn.dataset.eyeSlot, e);
       });
 
-      // 手機版：穿戴裝備清單移至收換式分頁下方
       const mobileSum = document.getElementById("mobileEquippedSummary");
       const activeList = Array.from(equippedMap.entries()).map(([k, v]) => `${SLOT_MAP[k]}：${v.items.name}`);
       if (mobileSum) {
@@ -455,7 +462,6 @@
         mobileSum.textContent = activeList.length ? `目前穿戴：${activeList.join("、")}` : "目前穿戴：無";
       }
 
-      // 2. 裝備箱
       const allEquip = latestUnlocks.filter(u => u.items && u.items.item_type === "equipment");
       const filteredEquip = activeFilterSlot === "all"
         ? allEquip
@@ -490,7 +496,6 @@
         });
       }
 
-      // 3. 物品箱
       const collectibles = latestUnlocks.filter(u => u.items && u.items.item_type === "collectible");
       const colGrid = document.getElementById("collectibleGrid");
       document.getElementById("collectibleCount").textContent = `${collectibles.length} 件`;
@@ -515,7 +520,6 @@
         });
       }
 
-      // 4. 同步動態角色預覽
       ProfileBridge.renderAvatarCanvas(
         document.getElementById("colAvatarCanvas"),
         currentTraveler,
@@ -524,7 +528,7 @@
       );
       document.getElementById("animalSlotHint").textContent = isAnimal
         ? "純動物僅顯示：武器／頭部／上衣／鞋子"
-        : "人形／動物化：同步動態預覽";
+        : "人形／動物化：外觀與穿戴同步";
 
       renderDetailPanel(equippedMap);
     }
