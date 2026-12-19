@@ -1,3 +1,6 @@
+/* ============================================================================
+ * 【區塊 01｜DOM 快取與數值工具】
+ * ============================================================================ */
 const domCache = Object.create(null);
 
 function getEl(id) {
@@ -15,6 +18,9 @@ function toFiniteNumber(val, fallback) {
   return Number.isFinite(n) ? n : fallback;
 }
 
+/* ============================================================================
+ * 【區塊 02｜物種常數、標籤與 V3 預設資料結構】
+ * ============================================================================ */
 const ANIMAL_META = {
   blackBear:  { label: "台灣黑熊", fur: "#2B2827", muzzle: "#C69C72", belly: "#3A3533", note: "厚實肩背、圓耳與胸前醒目的白色 V 字斑紋，是台灣特有的大型熊類。" },
   leopardCat: { label: "石虎",     fur: "#D99B52", muzzle: "#FFF8F0", belly: "#FFF8F0", note: "台灣現存唯一的原生貓科動物，具有圓耳、額頭縱紋、梅花斑點與粗尾巴。" },
@@ -89,6 +95,9 @@ const DEFAULT_CHARACTER_V3 = {
   metadata: { createdAt: null, updatedAt: null }
 };
 
+/* ============================================================================
+ * 【區塊 03｜存檔遷移、序列化與色相調色】
+ * ============================================================================ */
 function resolveSkeletonType(characterType, species) {
   if (characterType === "animal") {
     if (species === "fishOwl") return "bird";
@@ -185,7 +194,9 @@ function shadeHex(hex, percent, tint = "neutral") {
   return `rgb(${clamp(nr)},${clamp(ng)},${clamp(nb)})`;
 }
 
-// === 64×64 像素繪圖雙畫布 ===
+/* ============================================================================
+ * 【區塊 04｜64×64 雙畫布、底層像素原語與工坊狀態】
+ * ============================================================================ */
 const offCanvas = document.createElement("canvas");
 offCanvas.width = 64;
 offCanvas.height = 64;
@@ -235,6 +246,9 @@ let showGrid = false;
 let showCenterLine = false;
 let animFrame = 0;
 
+/* ============================================================================
+ * 【區塊 05｜主畫布地面草坪繪製】
+ * ============================================================================ */
 function drawGround(showGrass, isRunning) {
   if (!showGrass) return;
   activeCtx = offCtx;
@@ -254,7 +268,9 @@ function drawGround(showGrass, isRunning) {
   px(14 + ((17 + scroll) % 36), 57, "#F6E05E", 1, 1);
 }
 
-// === 人形五官與髮型 ===
+/* ============================================================================
+ * 【區塊 06｜人形五官、臉型與前後髮型繪製】
+ * ============================================================================ */
 function drawEyebrows(browType, shiftX, headY, col) {
   const lx = 26 + shiftX, rx = 34 + shiftX, y = headY + 6;
   if (browType === "straight") { px(lx, y, col, 4, 1); px(rx, y, col, 4, 1); }
@@ -496,7 +512,9 @@ function drawFrontHair(style, fStartX, faceW, headY, hair, hairDark, hairLight, 
   else if (style === "twintails") { px(fStartX + 1, headY + 3, hair, 3, 3); px(fStartX + 6, headY + 3, hair, 4, 2); px(fStartX + faceW - 4, headY + 3, hair, 3, 3); }
 }
 
-// === 1. 繪製 64×64 精細 RPG 像素人形（男生／女生／動物化含黃魚鴞） ===
+/* ============================================================================
+ * 【區塊 07｜64×64 人形／動物化立繪繪製】
+ * ============================================================================ */
 function drawPixelHumanoid(tick) {
   activeCtx = offCtx;
   const id = studioState.identity;
@@ -751,6 +769,9 @@ function drawPixelHumanoid(tick) {
   }
 }
 
+/* ============================================================================
+ * 【區塊 08｜動物外框描邊與 64×64 純動物立繪（含方案 C 休息特效）】
+ * ============================================================================ */
 function applySpriteOutline(ctx, outlineHex) {
   const img = ctx.getImageData(0, 0, 64, 64);
   const d = img.data;
@@ -776,7 +797,6 @@ function applySpriteOutline(ctx, outlineHex) {
   for (const [x, y] of toDraw) ctx.fillRect(x, y, 1, 1);
 }
 
-// === 2. 繪製 64×64 無縫一體成型純動物夥伴（含坐下／休息微呼吸與貓咪修正） ===
 function drawPixelAnimal(tick) {
   spriteCtx.clearRect(0, 0, 64, 64);
   activeCtx = spriteCtx;
@@ -829,6 +849,7 @@ function drawPixelAnimal(tick) {
     }
   };
 
+  // --- 08-A｜黃魚鴞（雛鳥／幼鳥／成鳥） ---
   if (sp === "fishOwl") {
     const stage = app.fur.owlStage || "adult";
     const isFlying = isRun || isJump;
@@ -892,6 +913,7 @@ function drawPixelAnimal(tick) {
         px(35, oy + 5, "#FACC15", 3, 3); px(36, oy + 6, "#0F172A", 1, 1);
       } else { px(26, oy + 6, outline, 3, 1); px(35, oy + 6, outline, 3, 1); }
     }
+  // --- 08-B｜台灣黑熊 ---
   } else if (sp === "blackBear") {
     if (isCrouch) {
       const cy = 41 + restBreath;
@@ -924,6 +946,7 @@ function drawPixelAnimal(tick) {
       if (!blink) { px(21, by + 7, "#FFFFFF", 3, 2); px(21, by + 7, "#0F172A", 2, 2); }
       else px(21, by + 8, "#F8FAFC", 3, 1);
     }
+  // --- 08-C｜貓咪與石虎 ---
   } else if (sp === "cat" || sp === "leopardCat") {
     const isLeopard = sp === "leopardCat";
     if (isCrouch) {
@@ -939,16 +962,14 @@ function drawPixelAnimal(tick) {
         [24, sy, 16, 22 - restBreath], [22, sy - 13, 16, 14],
         [22, sy - 13 - earH, 4, earH + 1], [34, sy - 13 - earH, 4, earH + 1],
         [40, 42, 6, 10], [43, 36 + tailWag, 4, 8],
-        [22, 50, 5, 3], [37, 49, 5, 4] // 坐下前腳掌與後腿弧度
+        [22, 50, 5, 3], [37, 49, 5, 4]
       ], fur, outline);
       if (!isLeopard) { px(20, sy - 7, fur, 2, 2); px(38, sy - 7, fur, 2, 2); }
       px(26, sy + 5, meta.belly, 10, 14 - restBreath);
-      // 併攏圓潤前腳掌（帶趾縫）
       px(24, 50, hasSocks ? "#FFF8F0" : furLight, 5, 3); px(26, 51, outline, 1, 2);
       px(30, 50, hasSocks ? "#FFF8F0" : furLight, 5, 3); px(32, 51, outline, 1, 2);
       px(37, 50, furDark, 4, 3);
       px(25, sy - 5, "#FFF8F0", 10, 4); px(29, sy - 4, "#C9684B", 2, 1);
-      // 修正貓咪眼神：自然聚焦不鬥雞眼
       if (!blink) {
         px(24, sy - 9, "#FFFFFF", 3, 3); px(24, sy - 8, "#0F172A", 2, 2); px(24, sy - 9, "#FFFFFF", 1, 1);
         px(33, sy - 9, "#FFFFFF", 3, 3); px(34, sy - 8, "#0F172A", 2, 2); px(35, sy - 9, "#FFFFFF", 1, 1);
@@ -969,19 +990,19 @@ function drawPixelAnimal(tick) {
         if (coatZone === "saddle") px(21, by + 19, "#FFF8F0", 22, 6);
         else if (coatZone === "chestBelly") { px(19, by + 17, "#FFF8F0", 8, 8); px(22, by + 21, "#FFF8F0", 20, 4); }
         else { px(22, by + 14, "#FFF8F0", 9, 4); px(34, by + 18, "#FFF8F0", 9, 4); }
-        if (coatMode === "tricolor") { px(24, by + 15, "#2B2827", 6, 4); px(35, by + 16, "#2B2827", 5, 4); }
+        if (coatMode === "tricolor") px(24, by + 15, "#2B2827", 6, 4); px(35, by + 16, "#2B2827", 5, 4);
       }
       if (isLeopard) {
         [[23,16],[29,15],[36,17],[26,20],[33,20],[40,19],[46,13]].forEach(([sx, sy]) => px(sx, by + sy, "#4A2C18", 2, 2));
         px(21, by + 5, "#4A2C18", 1, 3); px(25, by + 5, "#4A2C18", 1, 3);
       }
       px(18, by + 11, "#FFF8F0", 10, 4); px(22, by + 12, "#C9684B", 2, 1);
-      // 修正站立貓咪眼神：自然清亮不鬥雞眼
       if (!blink) {
         px(18, by + 7, "#FFFFFF", 3, 3); px(18, by + 8, "#0F172A", 2, 2);
         px(26, by + 7, "#FFFFFF", 3, 3); px(27, by + 8, "#0F172A", 2, 2);
       } else { px(18, by + 9, outline, 3, 1); px(26, by + 9, outline, 3, 1); }
     }
+  // --- 08-D｜台灣水鹿 ---
   } else if (sp === "sambarDeer") {
     const isMale = (app.fur.deerSex || "male") === "male";
     const drawAntlers = (ax, ay) => {
@@ -1008,6 +1029,7 @@ function drawPixelAnimal(tick) {
       if (!blink) { px(22, by + 3, "#FFFFFF", 2, 2); px(22, by + 4, "#0F172A", 2, 2); }
       else px(21, by + 5, outline, 3, 1);
     }
+  // --- 08-E｜兔子 ---
   } else if (sp === "rabbit") {
     if (isCrouch) {
       const cy = 40 + restBreath;
@@ -1033,6 +1055,7 @@ function drawPixelAnimal(tick) {
       px(19, by + 13, "#FFF8F0", 5, 3); px(18, by + 13, "#E88D8D", 2, 1);
       if (!blink) px(23, by + 10, "#0F172A", 2, 2); else px(23, by + 11, outline, 2, 1);
     }
+  // --- 08-F｜狗狗（柴犬／柯基／臘腸／狼犬） ---
   } else {
     const breed = app.fur.dogBreed || "standard";
     const earStyle = app.fur.dogEarStyle || "upright";
@@ -1131,10 +1154,29 @@ function drawPixelAnimal(tick) {
 
   applySpriteOutline(spriteCtx, outline);
 
+  // --- 08-G｜休息動態特效（方案 C：伏地休息飄升小泡泡 / 坐下發呆「· · ·」） ---
   if (isCrouch) {
-    const zy = 31 + (tick % 2);
-    px(42, zy, "#334155", 3, 1); px(43, zy + 1, "#334155", 1, 1); px(42, zy + 2, "#334155", 3, 1);
-    px(46, zy - 4, "#334155", 4, 1); px(48, zy - 3, "#334155", 1, 1); px(47, zy - 2, "#334155", 1, 1); px(46, zy - 1, "#334155", 4, 1);
+    const p = tick % 8;
+    const b1y = 33 - Math.floor(p * 0.8);
+    const b1x = 42 + (p % 2 === 0 ? 0 : 1);
+    px(b1x, b1y, "#93C5FD", 3, 3);
+    px(b1x, b1y, "#EFF6FF", 1, 1);
+
+    const p2 = (p + 4) % 8;
+    const b2y = 29 - Math.floor(p2 * 0.85);
+    const b2x = 47 + (p2 % 2 === 0 ? 1 : 0);
+    px(b2x, b2y, "#BAE6FD", 4, 4);
+    px(b2x, b2y, "#FFFFFF", 1, 1);
+  } else if (isSit) {
+    const phase = tick % 9;
+    const dots = [
+      [41, 27 - (phase % 3 === 0 ? 1 : 0), phase >= 0],
+      [45, 27 - (phase % 3 === 1 ? 1 : 0), phase >= 3],
+      [49, 27 - (phase % 3 === 2 ? 1 : 0), phase >= 6]
+    ];
+    for (const [dx, dy, on] of dots) {
+      if (on) px(dx, dy, "#475569", 2, 2);
+    }
   }
 
   const aScale = toFiniteNumber(studioState.body.animal.scale, 1.0);
@@ -1146,6 +1188,9 @@ function drawPixelAnimal(tick) {
   offCtx.restore();
 }
 
+/* ============================================================================
+ * 【區塊 09｜主畫布與右側地圖小人合成渲染】
+ * ============================================================================ */
 function renderPixelAvatar() {
   const canvas = getEl("pixelCanvas");
   if (!canvas) return;
@@ -1230,6 +1275,9 @@ function renderPixelAvatar() {
   }
 }
 
+/* ============================================================================
+ * 【區塊 10｜鏡頭、動物動作開關與狀態提示】
+ * ============================================================================ */
 function setCameraMode(mode) {
   currentCam = mode === "bust" ? "bust" : "full";
   studioState.camera.zoom = currentCam;
@@ -1241,7 +1289,6 @@ function setCameraMode(mode) {
 function setAnimalMotion(mode) {
   const controls = getEl("animalMotionControls");
   if (mode === "paused") {
-    // 暫停鍵支援開關切換（再點一次即恢復播放）
     isAnimalMotionPaused = !isAnimalMotionPaused;
   } else {
     currentAnimalMotion = ["idle", "walk", "run"].includes(mode) ? mode : "idle";
@@ -1267,6 +1314,9 @@ function showStatus(text, type) {
   showStatus._timer = setTimeout(() => el.classList.remove("show"), 3500);
 }
 
+/* ============================================================================
+ * 【區塊 11｜控制面板顯示切換與 UI 同步】
+ * ============================================================================ */
 function updateStudioInterface(characterType) {
   const mode = characterType || "male";
   const isFullAnimal = mode === "animal";
@@ -1359,6 +1409,9 @@ function syncControlsUI() {
   updateStudioInterface(id.characterType);
 }
 
+/* ============================================================================
+ * 【區塊 12｜事件綁定、隨機搭配、重置、Supabase 存檔與頁面初始化】
+ * ============================================================================ */
 function bindSimpleChip(elId, attr, onSelect) {
   const container = getEl(elId);
   if (!container) return;
