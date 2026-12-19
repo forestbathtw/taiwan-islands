@@ -50,7 +50,6 @@
     } catch (_) {}
   }
 
-  // 工坊存檔後同步跨頁快取（保留既有 fullState，避免覆蓋裝備／解鎖清單）
   function syncStudioSaveToCache(userId, traveler, fallbackFullState) {
     if (!userId || !traveler) return;
     const prev = readProfileCache(userId) || {};
