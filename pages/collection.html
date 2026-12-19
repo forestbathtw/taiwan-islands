@@ -124,6 +124,31 @@
       gap: 7px;
     }
 
+    /* 讀取遮罩（含逾時保底） */
+    .page-loader-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 999;
+      background: rgba(245, 236, 215, 0.96);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      transition: opacity 0.2s ease;
+    }
+    .page-loader-overlay.hidden { opacity: 0; pointer-events: none; }
+    .loader-box-px {
+      width: min(360px, 100%);
+      background: var(--px-panel);
+      border: 3px solid var(--px-border);
+      box-shadow: var(--px-shadow);
+      padding: 20px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      text-align: center;
+    }
+
     @media (max-width: 980px) {
       .col-layout { grid-template-columns: 1fr; }
       .avatar-sticky-top { padding: 8px; gap: 4px; }
@@ -140,6 +165,17 @@
   </style>
 </head>
 <body>
+  <div id="pageLoader" class="page-loader-overlay" role="status" aria-live="polite">
+    <div class="loader-box-px">
+      <div style="font-size:1.05rem; font-weight:700;">🎒 正在同步裝備與收藏櫃 · · ·</div>
+      <div id="loaderStatusText" class="muted" style="font-size:0.82rem;">驗證登入狀態與讀取槽位</div>
+      <div id="loaderTimeoutActions" style="display:none; justify-content:center; gap:8px; margin-top:4px;">
+        <button type="button" class="primary-btn" onclick="location.reload()">重新讀取</button>
+        <a class="nav-btn" href="../index.html">返回地圖</a>
+      </div>
+    </div>
+  </div>
+
   <div class="page-wrap">
     <header class="top-bar" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:nowrap; gap:8px;">
       <div class="nav-links" style="display:flex; gap:6px; flex-wrap:wrap; flex:1; min-width:0;">
@@ -226,6 +262,7 @@
     let selectedItemId = null;
     let isBusy = false;
     let animTick = 0;
+    let lastAppliedTs = 0;
 
     function showStatus(text, type) {
       const el = document.getElementById("statusMsg");
@@ -233,6 +270,10 @@
       el.className = `status-msg show ${type}`;
       clearTimeout(showStatus._t);
       showStatus._t = setTimeout(() => el.classList.remove("show"), 3200);
+    }
+
+    function hideLoader() {
+      document.getElementById("pageLoader")?.classList.add("hidden");
     }
 
     function getHiddenMap() {
@@ -243,10 +284,26 @@
     }
 
     function syncCache() {
+      const ts = Date.now();
+      lastAppliedTs = ts;
       ProfileBridge.writeProfileCache(currentUserId, {
+        ts,
         traveler: currentTraveler,
         fullState: { unlocks: latestUnlocks, equipmentSlots: latestSlots }
       });
+    }
+
+    function applyCachedPayload(cached) {
+      if (!cached || !cached.traveler) return false;
+      const ts = Number(cached.ts || 0);
+      if (ts && ts < lastAppliedTs) return false;
+      lastAppliedTs = ts || Date.now();
+      currentTraveler = cached.traveler;
+      if (cached.fullState) {
+        latestSlots = cached.fullState.equipmentSlots || latestSlots;
+        latestUnlocks = cached.fullState.unlocks || latestUnlocks;
+      }
+      return true;
     }
 
     async function toggleSlotHidden(slotKey, e) {
@@ -496,6 +553,20 @@
       renderDetailPanel(equippedMap);
     }
 
+    // 跨分頁／切回分頁時同步工坊最新存檔
+    window.addEventListener("storage", (e) => {
+      if (!currentUserId || !e.key) return;
+      if (e.key === `taiwan_islands_profile_cache_${currentUserId}`) {
+        const cached = ProfileBridge.readProfileCache(currentUserId);
+        if (applyCachedPayload(cached)) renderAll(true);
+      }
+    });
+    document.addEventListener("visibilitychange", async () => {
+      if (document.visibilityState !== "visible" || !currentUserId) return;
+      const cached = ProfileBridge.readProfileCache(currentUserId);
+      if (applyCachedPayload(cached)) await renderAll(true);
+    });
+
     document.getElementById("filterAllBtn").addEventListener("click", () => {
       activeFilterSlot = "all";
       selectedItemId = null;
@@ -509,19 +580,25 @@
     });
 
     (async () => {
-      const user = await requireAuthenticatedUser();
-      if (!user) return;
-      currentUserId = user.id;
-
-      const cached = ProfileBridge.readProfileCache(user.id);
-      if (cached?.traveler && cached?.fullState) {
-        currentTraveler = cached.traveler;
-        latestSlots = cached.fullState.equipmentSlots || [];
-        latestUnlocks = cached.fullState.unlocks || [];
-        await renderAll(true);
-      }
+      const timeoutId = setTimeout(() => {
+        const act = document.getElementById("loaderTimeoutActions");
+        const txt = document.getElementById("loaderStatusText");
+        if (txt) txt.textContent = "連線較慢，可重新讀取或返回地圖";
+        if (act) act.style.display = "flex";
+        hideLoader();
+      }, 7500);
 
       try {
+        const user = await requireAuthenticatedUser();
+        if (!user) return;
+        currentUserId = user.id;
+
+        const cached = ProfileBridge.readProfileCache(user.id);
+        if (applyCachedPayload(cached)) {
+          await renderAll(true);
+          hideLoader();
+        }
+
         currentTraveler = await getMyTraveler(user.id);
         if (!currentTraveler) {
           window.location.href = "./create-traveler.html";
@@ -530,6 +607,9 @@
         await renderAll(false);
       } catch (err) {
         showStatus(`讀取裝備箱失敗：${err.message}`, "error");
+      } finally {
+        clearTimeout(timeoutId);
+        hideLoader();
       }
 
       setInterval(() => {
