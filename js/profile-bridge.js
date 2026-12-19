@@ -1,4 +1,4 @@
-/* js/profile-bridge.js — 探索者快取秒開、8 部位標準化與共用像素立繪橋接 */
+/* js/profile-bridge.js — 探索者快取秒開、8 部位標準化、互通結算與共用像素立繪橋接 */
 (function (global) {
   const SLOT_ORDER = [
     ["weapon",    "⚔️ 武器"],
@@ -55,7 +55,37 @@
     } catch (_) {}
   }
 
-  // 共用像素渲染：若頁面已載入 OverworldEngine / PixelCore 則走引擎，否則退回暖色像素立繪
+  function buildEquippedMap(equipmentSlots) {
+    const map = new Map();
+    for (const s of (equipmentSlots || [])) {
+      if (s && s.item_id && s.items) {
+        map.set(normalizeSlotKey(s.slot_type), s);
+      }
+    }
+    return map;
+  }
+
+  // 供人物頁、裝備頁與未來地圖 Q 版共用的「最終可視裝備清單」
+  function getVisibleEquipmentSlots(traveler, equipmentSlots) {
+    const app = (traveler?.appearance && typeof traveler.appearance === "object")
+      ? traveler.appearance : {};
+    const mode = app.identity?.characterType || app.characterMode || "male";
+    const isAnimal = mode === "animal";
+    const hiddenMap = (app.animalHiddenGear && typeof app.animalHiddenGear === "object")
+      ? app.animalHiddenGear : {};
+
+    const result = [];
+    for (const s of (equipmentSlots || [])) {
+      if (!s || !s.item_id || !s.items) continue;
+      const key = normalizeSlotKey(s.slot_type);
+      if (hiddenMap[key]) continue;
+      if (isAnimal && !ANIMAL_VISIBLE_SLOTS.has(key)) continue;
+      result.push({ ...s, slot_type: key });
+    }
+    return result;
+  }
+
+  // 同步完整 appearance 至引擎（支援靜態與動態）
   function renderAvatarCanvas(canvas, traveler, fullState, opts = {}) {
     if (!canvas) return;
     const ctx = canvas.getContext("2d");
@@ -66,11 +96,14 @@
     const id = app.identity || {};
     const mode = id.characterType || app.characterMode || "male";
     const isAnimal = mode === "animal";
-    const pose = opts.pose || app.animation?.current || "stand";
-    const tick = opts.tick || 0;
     const animated = !!opts.animated;
+    const tick = animated ? (opts.tick || 0) : 0;
+    const pose = animated
+      ? (opts.pose || app.animation?.current || "stand")
+      : (app.animation?.current === "crouch" ? "crouch" : "stand");
 
-    // 優先使用 OverworldEngine（支援黃魚鴞三階段、動物/動物化姿態與呼吸氣泡）
+    const visibleSlots = getVisibleEquipmentSlots(traveler, fullState?.equipmentSlots || []);
+
     if (global.OverworldEngine && global.PixelCore && global.OVERWORLD_SPECIES) {
       const state = {
         identity: {
@@ -95,7 +128,8 @@
           eyes: { color: app.eyes?.color || "#2C3E50" },
           markings: { specialMark: app.markings?.specialMark || "none" }
         },
-        body: { humanoid: app.body?.humanoid || {} }
+        body: { humanoid: app.body?.humanoid || {} },
+        equipmentVisual: app.equipmentVisual || null
       };
 
       const buf = document.createElement("canvas");
@@ -107,12 +141,12 @@
       global.OverworldEngine.render(bctx, state, {
         dir: opts.dir || "down",
         frame: animated ? [0, 1, 2, 1][tick % 4] : 1,
-        tick: animated ? tick : 0,
-        style: isAnimal ? "chibi" : "rpg",
-        pose: animated ? pose : "stand",
+        tick,
+        style: opts.style || (isAnimal ? "chibi" : "rpg"),
+        pose,
         showGrass: opts.showGrass !== false,
         isRunningGrass: false,
-        equipmentSlots: fullState?.equipmentSlots || []
+        equipmentSlots: visibleSlots
       });
 
       ctx.clearRect(0, 0, canvas.width, canvas.height);
@@ -126,7 +160,6 @@
 
     // 後備靜態像素繪圖（防呆）
     const outline = "#2A1D18";
-    const breath = animated ? (tick % 6 >= 3 ? 1 : 0) : 0;
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     const s = canvas.width / 64;
     const px = (x, y, col, w, h) => {
@@ -134,11 +167,11 @@
       ctx.fillRect(Math.round(x * s), Math.round(y * s), Math.round(w * s), Math.round(h * s));
     };
     const fur = app.fur?.color || app.furColor || "#2B2827";
-    px(18, 14 + breath, outline, 10, 10); px(19, 15 + breath, fur, 8, 8);
-    px(36, 14 + breath, outline, 10, 10); px(37, 15 + breath, fur, 8, 8);
-    px(16, 21 + breath, outline, 32, 26); px(17, 22 + breath, fur, 30, 24);
-    px(23, 29 + breath, "#FFF", 4, 4); px(24, 30 + breath, "#0F172A", 2, 2);
-    px(37, 29 + breath, "#FFF", 4, 4); px(38, 30 + breath, "#0F172A", 2, 2);
+    px(18, 14, outline, 10, 10); px(19, 15, fur, 8, 8);
+    px(36, 14, outline, 10, 10); px(37, 15, fur, 8, 8);
+    px(16, 21, outline, 32, 26); px(17, 22, fur, 30, 24);
+    px(23, 29, "#FFF", 4, 4); px(24, 30, "#0F172A", 2, 2);
+    px(37, 29, "#FFF", 4, 4); px(38, 30, "#0F172A", 2, 2);
   }
 
   global.ProfileBridge = {
@@ -149,6 +182,8 @@
     readProfileCache,
     writeProfileCache,
     clearProfileCache,
+    buildEquippedMap,
+    getVisibleEquipmentSlots,
     renderAvatarCanvas
   };
 })(window);
