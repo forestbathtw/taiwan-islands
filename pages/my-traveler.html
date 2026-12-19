@@ -7,20 +7,16 @@
   <link rel="stylesheet" href="../css/traveler.css" />
   <link rel="stylesheet" href="../css/avatar-studio.css" />
   <style>
-    .profile-stack {
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-    }
+    .profile-stack { display: flex; flex-direction: column; gap: 14px; }
     .profile-top-split {
       display: grid;
-      grid-template-columns: 152px 1fr;
+      grid-template-columns: 164px 1fr;
       gap: 16px;
       align-items: center;
     }
-    .static-portrait-box {
-      width: 152px;
-      height: 152px;
+    .portrait-box-px {
+      width: 164px;
+      height: 164px;
       border: 3px solid var(--px-border);
       box-shadow: var(--px-shadow-sm);
       background: #F6EED9;
@@ -30,7 +26,7 @@
       overflow: hidden;
       flex-shrink: 0;
     }
-    #profileStaticCanvas {
+    #profileLiveCanvas {
       width: 100%;
       height: 100%;
       display: block;
@@ -45,13 +41,8 @@
       align-items: center;
       flex-wrap: wrap;
       gap: 8px;
-      font-size: 0.84rem;
+      font-size: 0.86rem;
       font-weight: 700;
-    }
-    .profile-actions-row {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
     }
     .equip-grid-px {
       display: grid;
@@ -76,19 +67,63 @@
       align-items: center;
       gap: 8px;
     }
+
+    /* 方案 A：同頁像素讀取遮罩 */
+    .page-loader-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 999;
+      background: rgba(245, 236, 215, 0.96);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      transition: opacity 0.2s ease;
+    }
+    .page-loader-overlay.hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+    .loader-box-px {
+      width: min(360px, 100%);
+      background: var(--px-panel);
+      border: 3px solid var(--px-border);
+      box-shadow: var(--px-shadow);
+      padding: 20px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      text-align: center;
+    }
+    .loader-dots-px::after {
+      content: "· · ·";
+      display: inline-block;
+      animation: pxBlink 1.1s steps(3, end) infinite;
+    }
+    @keyframes pxBlink {
+      0%, 100% { opacity: 0.25; }
+      50% { opacity: 1; }
+    }
+
     @media (max-width: 640px) {
-      .profile-top-split {
-        grid-template-columns: 112px 1fr;
-        gap: 12px;
-      }
-      .static-portrait-box {
-        width: 112px;
-        height: 112px;
-      }
+      .profile-top-split { grid-template-columns: 120px 1fr; gap: 12px; }
+      .portrait-box-px { width: 120px; height: 120px; }
     }
   </style>
 </head>
 <body>
+  <!-- 方案 A 讀取遮罩 -->
+  <div id="pageLoader" class="page-loader-overlay" role="status" aria-live="polite">
+    <div class="loader-box-px">
+      <div style="font-size:1.05rem; font-weight:700;">🧭 正在同步探索者檔案<span class="loader-dots-px"></span></div>
+      <div id="loaderStatusText" class="muted" style="font-size:0.82rem;">驗證登入狀態與讀取裝備紀錄</div>
+      <div id="loaderTimeoutActions" style="display:none; justify-content:center; gap:8px; margin-top:4px;">
+        <button type="button" class="primary-btn" onclick="location.reload()">重新讀取</button>
+        <a class="nav-btn" href="../index.html">返回地圖</a>
+      </div>
+    </div>
+  </div>
+
   <div class="page-wrap">
     <header class="top-bar" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
       <div class="nav-links" style="display:flex; gap:8px; flex-wrap:wrap;">
@@ -108,14 +143,14 @@
       </div>
 
       <div class="profile-top-split">
-        <div class="static-portrait-box" title="靜態 64×64 像素立繪">
-          <canvas id="profileStaticCanvas" width="128" height="128"></canvas>
+        <div class="portrait-box-px" title="同步存檔角色預覽">
+          <canvas id="profileLiveCanvas" width="160" height="160"></canvas>
         </div>
         <div style="display:flex; flex-direction:column; gap:8px; min-width:0;">
           <span class="equipped-tag-pill" style="width:fit-content;">🔒 僅限本人檢視</span>
           <h1 id="travelerName" style="margin:0; font-size:1.25rem;">探索者</h1>
           <div class="muted" id="travelerEmail" style="font-size:0.82rem; word-break:break-all;"></div>
-          <div class="profile-actions-row">
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
             <a class="nav-btn" href="./edit-traveler.html">✏️ 編輯人物資料</a>
           </div>
         </div>
@@ -145,76 +180,25 @@
   <script src="../js/config.js"></script>
   <script src="../js/auth.js"></script>
   <script src="../js/traveler.js"></script>
+  <script src="../js/pixel-core.js"></script>
+  <script src="../js/overworld-species.js"></script>
+  <script src="../js/overworld-engine.js"></script>
+  <script src="../js/profile-bridge.js"></script>
   <script>
+    let currentUserId = null;
+    let latestTraveler = null;
+    let latestFullState = null;
+    let animTick = 0;
+
     function showStatus(text, type) {
       const el = document.getElementById("statusMsg");
       el.textContent = text;
       el.className = `status-msg show ${type}`;
     }
 
-    // 靜態像素立繪：純動物顯示全身；人形／動物化顯示上半身特寫（不播動畫）
-    function renderStaticPortrait(appData) {
-      const canvas = document.getElementById("profileStaticCanvas");
-      if (!canvas) return;
-      const ctx = canvas.getContext("2d");
-      ctx.imageSmoothingEnabled = false;
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-      const buf = document.createElement("canvas");
-      buf.width = 64;
-      buf.height = 64;
-      const bctx = buf.getContext("2d");
-      bctx.imageSmoothingEnabled = false;
-
-      const app = appData && typeof appData === "object" ? appData : {};
-      const id = app.identity && typeof app.identity === "object" ? app.identity : {};
-      const mode = id.characterType || app.characterMode || "male";
-      const outline = "#2A1D18";
-
-      const px = (x, y, col, w = 1, h = 1) => {
-        bctx.fillStyle = col;
-        bctx.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h));
-      };
-
-      if (mode === "animal") {
-        const sp = id.species || app.species || "blackBear";
-        const fur = app.fur?.color || app.furColor || "#2B2827";
-        const isBear = sp === "blackBear";
-        px(17, 13, outline, 11, 11); px(18, 14, fur, 9, 9);
-        px(36, 13, outline, 11, 11); px(37, 14, fur, 9, 9);
-        px(15, 20, outline, 34, 28); px(16, 21, fur, 32, 26);
-        if (isBear) {
-          px(23, 35, "#F8FAFC", 4, 3);
-          px(37, 35, "#F8FAFC", 4, 3);
-          px(27, 38, "#F8FAFC", 10, 3);
-        }
-        px(22, 28, "#FFFFFF", 5, 5); px(24, 30, "#0F172A", 2, 2);
-        px(37, 28, "#FFFFFF", 5, 5); px(38, 30, "#0F172A", 2, 2);
-        px(27, 33, "#FFF8F0", 10, 6); px(31, 34, "#0F172A", 2, 2);
-        ctx.drawImage(buf, 0, 0, 64, 64, 0, 0, canvas.width, canvas.height);
-        return;
-      }
-
-      const isAnimalize = mode === "animalize";
-      const isFemale = mode === "female";
-      const skin = isAnimalize ? (app.fur?.color || "#2B2827") : (app.skin?.color || "#F3D2B3");
-      const hair = app.hair?.color || "#3A322C";
-      const eyeCol = app.eyes?.color || "#2C3E50";
-      const tunic = isFemale ? "#4E8969" : "#256396";
-
-      px(14, 42, outline, 36, 22); px(15, 43, tunic, 34, 21);
-      px(20, 12, outline, 24, 28); px(21, 13, skin, 22, 26);
-      px(20, 10, outline, 24, 9); px(21, 11, hair, 22, 7);
-      if (isAnimalize) {
-        px(19, 8, outline, 7, 7); px(20, 9, skin, 5, 5);
-        px(38, 8, outline, 7, 7); px(39, 9, skin, 5, 5);
-      }
-      px(25, 24, "#FFFFFF", 5, 5); px(26, 25, eyeCol, 3, 3);
-      px(34, 24, "#FFFFFF", 5, 5); px(35, 25, eyeCol, 3, 3);
-      px(29, 34, "#9E5343", 6, 2);
-
-      // 上半身特寫裁切
-      ctx.drawImage(buf, 12, 4, 40, 40, 0, 0, canvas.width, canvas.height);
+    function hideLoader() {
+      const loader = document.getElementById("pageLoader");
+      if (loader) loader.classList.add("hidden");
     }
 
     function computeAdventureRank(storiesCount, unlocksCount) {
@@ -224,82 +208,135 @@
       return `Lv.${lv} ${title}`;
     }
 
-    document.getElementById("logoutBtn").addEventListener("click", async () => {
-      await signOutUser();
-      window.location.href = "../index.html";
-    });
+    function paintProfileView(userEmail, traveler, fullState) {
+      latestTraveler = traveler;
+      latestFullState = fullState || { equipmentSlots: [], unlocks: [], storyProgress: [] };
 
-    (async () => {
-      const user = await requireAuthenticatedUser();
-      if (!user) return;
-      try {
-        const traveler = await getMyTraveler(user.id);
-        if (!traveler) {
-          window.location.href = "./create-traveler.html";
-          return;
-        }
-        const fullState = await fetchTravelerFullState(traveler.id);
-        const stories = fullState.storyProgress || [];
-        const unlocks = fullState.unlocks || [];
+      const stories = latestFullState.storyProgress || [];
+      const unlocks = latestFullState.unlocks || [];
+      const slots = latestFullState.equipmentSlots || [];
 
-        document.getElementById("travelerName").textContent = traveler.character_name || traveler.name || "探索者";
-        document.getElementById("travelerEmail").textContent = `登入帳號：${user.email || ""}`;
-        document.getElementById("travelerBio").textContent = traveler.bio || "尚未填寫人物介紹";
-        document.getElementById("adventureRankText").textContent = computeAdventureRank(stories.length, unlocks.length);
-        renderStaticPortrait(traveler.appearance);
-        document.getElementById("profileCard").style.display = "flex";
+      document.getElementById("travelerName").textContent = traveler.character_name || traveler.name || "探索者";
+      document.getElementById("travelerEmail").textContent = `登入帳號：${userEmail || ""}`;
+      document.getElementById("travelerBio").textContent = traveler.bio || "尚未填寫人物介紹";
+      document.getElementById("adventureRankText").textContent = computeAdventureRank(stories.length, unlocks.length);
 
-        const equippedListEl = document.getElementById("equippedList");
-        const activeSlots = (fullState.equipmentSlots || []).filter(s => s.items);
-        if (activeSlots.length === 0) {
-          equippedListEl.innerHTML = `<div class="empty-tip" style="grid-column:1/-1;">目前尚未穿戴裝備，可前往裝備與收藏櫃穿戴。</div>`;
-        } else {
-          equippedListEl.innerHTML = activeSlots.map(slot => `
+      const equippedListEl = document.getElementById("equippedList");
+      const activeSlots = slots.filter(s => s.items);
+      if (!activeSlots.length) {
+        equippedListEl.innerHTML = `<div class="empty-tip" style="grid-column:1/-1;">目前尚未穿戴裝備，可前往裝備與收藏櫃穿戴。</div>`;
+      } else {
+        equippedListEl.innerHTML = activeSlots.map(slot => {
+          const slotKey = ProfileBridge.normalizeSlotKey(slot.slot_type);
+          const label = ProfileBridge.SLOT_MAP[slotKey] || slot.slot_type;
+          return `
             <div class="equip-box-px">
-              <div style="font-size:0.76rem; font-weight:700; color:var(--px-green-dark);">【${slot.slot_type}】</div>
+              <div style="font-size:0.76rem; font-weight:700; color:var(--px-green-dark);">【${label}】</div>
               <div style="font-weight:700;">${slot.items.name}</div>
               <div class="muted" style="font-size:0.8rem;">${slot.items.description || ""}</div>
               <button class="nav-btn" style="margin-top:6px; width:fit-content;" type="button" onclick="handleUnequip('${slot.slot_type}')">卸下</button>
             </div>
-          `).join("");
-        }
-        document.getElementById("equipmentCard").style.display = "flex";
-
-        const storyListEl = document.getElementById("storyList");
-        document.getElementById("storyCount").textContent = `${stories.length} 篇`;
-        if (stories.length === 0) {
-          storyListEl.innerHTML = `<div class="empty-tip">尚未有故事完成紀錄，快去微縮群島地圖探索吧！</div>`;
-        } else {
-          storyListEl.innerHTML = stories.map(st => {
-            const title = st.stories?.title || st.story_title || st.story_slug || "已完成故事";
-            return `
-              <div class="story-row-px">
-                <div>
-                  <strong>${title}</strong>
-                  <div class="muted" style="font-size:0.8rem;">狀態：${st.status || "已完成"}</div>
-                </div>
-                <span class="equipped-tag-pill">已探索</span>
-              </div>
-            `;
-          }).join("");
-        }
-        document.getElementById("storyCard").style.display = "flex";
-      } catch (err) {
-        showStatus(`讀取探索者資料失敗：${err.message}`, "error");
+          `;
+        }).join("");
       }
-    })();
+
+      const storyListEl = document.getElementById("storyList");
+      document.getElementById("storyCount").textContent = `${stories.length} 篇`;
+      if (!stories.length) {
+        storyListEl.innerHTML = `<div class="empty-tip">尚未有故事完成紀錄，快去微縮群島地圖探索吧！</div>`;
+      } else {
+        storyListEl.innerHTML = stories.map(st => {
+          const title = st.stories?.title || st.story_title || st.story_slug || "已完成故事";
+          return `
+            <div class="story-row-px">
+              <div>
+                <strong>${title}</strong>
+                <div class="muted" style="font-size:0.8rem;">狀態：${st.status || "已完成"}</div>
+              </div>
+              <span class="equipped-tag-pill">已探索</span>
+            </div>
+          `;
+        }).join("");
+      }
+
+      document.getElementById("profileCard").style.display = "flex";
+      document.getElementById("equipmentCard").style.display = "flex";
+      document.getElementById("storyCard").style.display = "flex";
+
+      ProfileBridge.renderAvatarCanvas(
+        document.getElementById("profileLiveCanvas"),
+        latestTraveler,
+        latestFullState,
+        { animated: true, tick: animTick, bust: true, showGrass: true }
+      );
+    }
+
+    document.getElementById("logoutBtn").addEventListener("click", async () => {
+      ProfileBridge.clearProfileCache(currentUserId);
+      await signOutUser();
+      window.location.href = "../index.html";
+    });
 
     async function handleUnequip(slotType) {
       try {
         const user = await getCurrentUser();
         const traveler = await getMyTraveler(user.id);
         await updateEquipmentSlot(traveler.id, slotType, null);
-        showStatus(`已卸下【${slotType}】裝備`, "success");
-        setTimeout(() => window.location.reload(), 400);
+        const fullState = await fetchTravelerFullState(traveler.id);
+        ProfileBridge.writeProfileCache(user.id, { traveler, fullState });
+        paintProfileView(user.email, traveler, fullState);
+        showStatus(`已卸下裝備`, "success");
       } catch (err) {
         showStatus(`卸下失敗：${err.message}`, "error");
       }
     }
+
+    (async () => {
+      const timeoutId = setTimeout(() => {
+        const el = document.getElementById("loaderTimeoutActions");
+        if (el) el.style.display = "flex";
+        document.getElementById("loaderStatusText").textContent = "連線較慢，可重新讀取或返回地圖";
+      }, 7500);
+
+      const user = await requireAuthenticatedUser();
+      if (!user) { clearTimeout(timeoutId); return; }
+      currentUserId = user.id;
+
+      // 快取秒開
+      const cached = ProfileBridge.readProfileCache(user.id);
+      if (cached?.traveler) {
+        paintProfileView(user.email, cached.traveler, cached.fullState);
+        hideLoader();
+      }
+
+      try {
+        const traveler = await getMyTraveler(user.id);
+        if (!traveler) {
+          clearTimeout(timeoutId);
+          window.location.href = "./create-traveler.html";
+          return;
+        }
+        const fullState = await fetchTravelerFullState(traveler.id);
+        ProfileBridge.writeProfileCache(user.id, { traveler, fullState });
+        paintProfileView(user.email, traveler, fullState);
+      } catch (err) {
+        showStatus(`讀取探索者資料失敗：${err.message}`, "error");
+      } finally {
+        clearTimeout(timeoutId);
+        hideLoader();
+      }
+
+      setInterval(() => {
+        if (!latestTraveler) return;
+        animTick = (animTick + 1) % 48;
+        ProfileBridge.renderAvatarCanvas(
+          document.getElementById("profileLiveCanvas"),
+          latestTraveler,
+          latestFullState,
+          { animated: true, tick: animTick, bust: true, showGrass: true }
+        );
+      }, 240);
+    })();
   </script>
 </body>
 </html>
