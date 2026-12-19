@@ -8,6 +8,25 @@
   <link rel="stylesheet" href="../css/avatar-studio.css" />
 </head>
 <body>
+  <style>
+  .studio-loader-overlay {
+    position: fixed; inset: 0; z-index: 999;
+    background: rgba(245, 236, 215, 0.96);
+    display: flex; align-items: center; justify-content: center; padding: 16px;
+    transition: opacity 0.2s ease;
+  }
+  .studio-loader-overlay.hidden { opacity: 0; pointer-events: none; }
+</style>
+<div id="studioLoader" class="studio-loader-overlay" role="status" aria-live="polite">
+  <div class="panel-card" style="width:min(360px,100%); text-align:center; display:flex; flex-direction:column; gap:10px;">
+    <div style="font-size:1.05rem; font-weight:700;">🎨 正在載入角色工坊 · · ·</div>
+    <div id="studioLoaderText" class="muted" style="font-size:0.82rem;">同步造型存檔與裝備槽位</div>
+    <div id="studioLoaderActions" style="display:none; justify-content:center; gap:8px;">
+      <button type="button" class="primary-btn" onclick="location.reload()">重新讀取</button>
+      <a class="nav-btn" href="./my-traveler.html">返回檔案</a>
+    </div>
+  </div>
+</div>
   <div class="page-wrap">
     <header class="top-bar" style="flex-wrap:wrap; gap:8px;">
       <div class="nav-links">
