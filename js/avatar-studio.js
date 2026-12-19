@@ -521,10 +521,8 @@ function drawPixelHumanoid(tick) {
 
   drawBackHair(app.hair.style, fStartX, faceW, headY, hair, hairDark, hairLight, outline, isBack);
 
-  // 動物化：黃魚鴞收合翅膀 或 哺乳動物尾巴
   if (isAnimalize) {
     if (sp === "fishOwl") {
-      // 黃魚鴞動物化：背後一對收合像素翅膀（帶深色飛羽橫紋）
       drawSeamless([[14 - shExtra, torsoTopY + 3, 7, 13], [12 - shExtra, torsoTopY + 6, 4, 8]], fur, outline);
       px(13 - shExtra, torsoTopY + 8, furDark, 5, 1); px(14 - shExtra, torsoTopY + 11, furDark, 5, 1);
       drawSeamless([[43 + shExtra, torsoTopY + 3, 7, 13], [48 + shExtra, torsoTopY + 6, 4, 8]], fur, outline);
@@ -534,7 +532,6 @@ function drawPixelHumanoid(tick) {
     }
   }
 
-  // 披風
   const capeW = 20 + shExtra * 2;
   const capeX = 32 - Math.floor(capeW / 2);
   px(capeX, torsoTopY + 3, outline, capeW, torsoH + 4);
@@ -549,7 +546,6 @@ function drawPixelHumanoid(tick) {
     px(40 + shExtra, torsoTopY + 2, "#A67B5B", 5, 3);
   }
 
-  // 雙腿與冒險靴
   const strideOffset = pose === "stride" ? (tick % 2 === 0 ? 2 : -2) : 0;
   const jumpSpread = pose === "jump" ? 2 : 0;
   const legW = 4 + limbThick;
@@ -567,7 +563,6 @@ function drawPixelHumanoid(tick) {
   drawLeg(26 - limbThick - jumpSpread, strideOffset, true);
   drawLeg(34 + jumpSpread, -strideOffset, false);
 
-  // 軀幹與探險服
   const torsoW = 14 + shExtra * 2 + limbThick * 2;
   const torsoX = 32 - Math.floor(torsoW / 2);
   drawRoundedBox(torsoX - 1, torsoTopY, torsoW + 2, torsoH + 2, tunic, outline);
@@ -600,7 +595,6 @@ function drawPixelHumanoid(tick) {
     px(26, torsoTopY + 4, "#A67B5B", 12, 4); px(26, torsoTopY + 10, "#59402E", 12, 3);
   }
 
-  // 手臂
   const armLen = Math.round(toFiniteNumber(hum.armLength, 1) * 10);
   const armW = 3 + limbThick;
   if (pose === "jump") {
@@ -628,16 +622,13 @@ function drawPixelHumanoid(tick) {
     drawRoundedBox(cx, cy, 5, 5, "#D9A74A", outline); px(cx + 2, cy + 2, "#C0392B", 1, 1);
   }
 
-  // 頸部
   px(29, torsoTopY - 2, outline, 6, 3); px(30, torsoTopY - 2, skinDark, 4, 2);
 
-  // 耳朵與動物化頭飾
   if (isAnimalize) {
     if (sp === "blackBear" || sp === "leopardCat") {
       drawRoundedBox(fStartX, headY - 4, 5, 5, fur, outline); drawRoundedBox(fStartX + faceW - 5, headY - 4, 5, 5, fur, outline);
       if (sp === "leopardCat" && isBack) { px(fStartX + 2, headY - 2, "#FFFFFF", 1, 1); px(fStartX + faceW - 3, headY - 2, "#FFFFFF", 1, 1); }
     } else if (sp === "fishOwl") {
-      // 黃魚鴞招牌水平外張凌亂耳羽
       drawSeamless([[fStartX - 5, headY - 1, 6, 3], [fStartX - 3, headY - 2, 4, 2]], fur, outline);
       drawSeamless([[fStartX + faceW - 1, headY - 1, 6, 3], [fStartX + faceW - 1, headY - 2, 4, 2]], fur, outline);
     } else if (sp === "cat") {
@@ -683,7 +674,6 @@ function drawPixelHumanoid(tick) {
     const eyeYOff = (isAnimalize && sp === "sambarDeer") ? 1 : 0;
 
     if (isAnimalize && sp === "fishOwl") {
-      // 黃魚鴞灰白眉斑
       px(26 + shiftX, headY + 6, "#F1ECE4", 4, 2);
       px(34 + shiftX, headY + 6, "#F1ECE4", 4, 2);
     } else {
@@ -694,7 +684,6 @@ function drawPixelHumanoid(tick) {
     if (isAnimalize) {
       const mY = headY + headH - 6;
       if (sp === "fishOwl") {
-        // 黃魚鴞小勾嘴
         px(30 + shiftX, mY, "#64748B", 4, 2);
         px(31 + shiftX, mY + 2, "#334155", 2, 2);
       } else {
@@ -882,7 +871,7 @@ function drawPixelAnimal(tick) {
       drawSeamless([
         [17, by + 9, 30, 18], [21, by + 7, 18, 5],
         [16, by + 3, 18, 15], [16, by, 5, 5], [29, by, 5, 5],
-        [46, by + 18, 4, 4] // 補上台灣黑熊短圓尾
+        [46, by + 18, 4, 4]
       ], fur, outline);
       px(22, by + 8, furLight, 16, 2);
       px(18, by + 23, furDark, 28, 3);
@@ -985,7 +974,6 @@ function drawPixelAnimal(tick) {
       if (!blink) px(23, by + 10, "#0F172A", 2, 2); else px(23, by + 11, outline, 2, 1);
     }
   } else {
-    // === 狗狗（4 品種差異化坐姿＋露出腳腳＋面向鏡頭立耳內側加深） ===
     const breed = app.fur.dogBreed || "standard";
     const earStyle = app.fur.dogEarStyle || "upright";
     const frontUp = earStyle === "upright" || earStyle === "rightUp";
@@ -1013,11 +1001,11 @@ function drawPixelAnimal(tick) {
       const sy = bCfg.sitTop;
       const headTop = sy - 12;
       const sitRects = [
-        [sx, sy, bCfg.sitW, bCfg.sitH], // 依品種變化高度與寬度
-        [sx - 2, headTop, 15, 13], // 頭
-        [sx - 2 - bCfg.snoutW + 2, headTop + 5, bCfg.snoutW, 5], // 依品種變化吻部
-        [sx - 4, 50, 5, 3], // 向前伸出的前腳掌
-        [sx + bCfg.sitW - 5, 49, 6, 4] // 側後方折疊後腿腳掌
+        [sx, sy, bCfg.sitW, bCfg.sitH],
+        [sx - 2, headTop, 15, 13],
+        [sx - 2 - bCfg.snoutW + 2, headTop + 5, bCfg.snoutW, 5],
+        [sx - 4, 50, 5, 3],
+        [sx + bCfg.sitW - 5, 49, 6, 4]
       ];
       if (bCfg.tail === "curl") sitRects.push([sx + bCfg.sitW - 1, sy + bCfg.sitH - 12, 6, 8], [sx + bCfg.sitW + 1, sy + bCfg.sitH - 14, 4, 4]);
       else if (bCfg.tail === "stub") sitRects.push([sx + bCfg.sitW - 1, sy + bCfg.sitH - 6, 4, 4]);
@@ -1028,16 +1016,14 @@ function drawPixelAnimal(tick) {
       if (frontUp) sitRects.push([sx + 8, headTop - bCfg.earH + 1, 4, bCfg.earH]);
 
       drawSeamless(sitRects, fur, outline);
-      // 面向鏡頭那一側立耳：耳內加深陰影
       if (frontUp) px(sx + 9, headTop - bCfg.earH + 2, furDeep, 2, bCfg.earH - 2);
       else drawRoundedBox(sx + 8, headTop + 3, 5, breed === "dachshund" ? 10 : 8, furDark, outline);
 
-      // 胸口淺毛與腳掌分界細節
       px(sx + 1, sy + 3, "#FFF8F0", Math.min(9, bCfg.sitW - 5), bCfg.sitH - 6);
       px(sx - 4, 50, hasSocks ? "#FFF8F0" : furLight, 5, 3);
-      px(sx - 1, 51, outline, 1, 2); // 前腳趾縫
-      px(sx + bCfg.sitW - 5, 49, furDark, 5, 2); // 後腿折疊陰影
-      px(sx + bCfg.sitW - 4, 51, hasSocks ? "#FFF8F0" : furLight, 5, 2); // 後腳掌
+      px(sx - 1, 51, outline, 1, 2);
+      px(sx + bCfg.sitW - 5, 49, furDark, 5, 2);
+      px(sx + bCfg.sitW - 4, 51, hasSocks ? "#FFF8F0" : furLight, 5, 2);
 
       px(sx - 2 - bCfg.snoutW + 2, headTop + 6, "#FFF8F0", bCfg.snoutW, 3);
       px(sx - 2 - bCfg.snoutW + 1, headTop + 5, outline, 2, 2);
@@ -1064,7 +1050,6 @@ function drawPixelAnimal(tick) {
       drawSeamless(rects, fur, outline);
       px(bx + 2, dy + 14, furLight, bCfg.bw - 6, 2);
 
-      // 面向鏡頭那一側立耳：耳內加深陰影
       if (frontUp) {
         px(bx + 7, dy + 4 - bCfg.earH + 2, furDeep, 2, bCfg.earH - 2);
       } else {
@@ -1083,7 +1068,6 @@ function drawPixelAnimal(tick) {
     }
   }
 
-  // 統一補齊外圍 1px 深色外框（在 zZ 之前執行，避免文字被描邊）
   applySpriteOutline(spriteCtx, outline);
 
   if (isCrouch) {
@@ -1100,6 +1084,89 @@ function drawPixelAnimal(tick) {
   offCtx.drawImage(spriteCanvas, -32, -57);
   offCtx.restore();
 }
+
+function renderPixelAvatar() {
+  const canvas = getEl("pixelCanvas");
+  if (!canvas) return;
+  const ctx = canvas.getContext("2d");
+  ctx.imageSmoothingEnabled = false;
+
+  const id = studioState.identity;
+  const mode = id.characterType || "male";
+  const isFullAnimal = mode === "animal";
+  const pose = studioState.animation.current || "stand";
+
+  const modeBadge = getEl("stageModeLabel");
+  const poseBadge = getEl("stagePoseLabel");
+  if (modeBadge) {
+    modeBadge.textContent = (mode === "animal" || mode === "animalize")
+      ? `${MODE_LABELS[mode]} · ${getAnimalMeta(id.species).label}`
+      : MODE_LABELS[mode];
+  }
+  if (poseBadge) {
+    poseBadge.textContent = `動作：${POSE_LABELS[pose] || "自然站立"}`;
+  }
+
+  offCtx.clearRect(0, 0, 64, 64);
+  const isRunningGrass = isFullAnimal && !isAnimalMotionPaused && currentAnimalMotion === "run" && pose !== "crouch" && pose !== "sit";
+  drawGround(stageBgMode === "default", isRunningGrass);
+
+  if (isFullAnimal) drawPixelAnimal(animFrame);
+  else drawPixelHumanoid(animFrame);
+
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  if (currentCam === "bust" && !isFullAnimal) {
+    ctx.drawImage(offCanvas, 12, 0, 40, 40, 0, 0, canvas.width, canvas.height);
+  } else {
+    ctx.drawImage(offCanvas, 0, 0, 64, 64, 0, 0, canvas.width, canvas.height);
+  }
+
+  if (showGrid) {
+    ctx.strokeStyle = "rgba(44, 34, 30, 0.16)";
+    ctx.lineWidth = 1;
+    const step = canvas.width / 64;
+    for (let i = 0; i <= 64; i += 2) {
+      const p = Math.round(i * step) + 0.5;
+      ctx.beginPath(); ctx.moveTo(p, 0); ctx.lineTo(p, canvas.height); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(0, p); ctx.lineTo(canvas.width, p); ctx.stroke();
+    }
+  }
+  if (showCenterLine) {
+    ctx.strokeStyle = "#0EA5E9"; ctx.setLineDash([4, 4]);
+    ctx.beginPath(); ctx.moveTo(canvas.width / 2, 0); ctx.lineTo(canvas.width / 2, canvas.height); ctx.stroke();
+    ctx.setLineDash([]);
+  }
+  if (showRatioLines) {
+    ctx.strokeStyle = "#D97706"; ctx.setLineDash([4, 4]);
+    [0.35, 0.62, 0.88].forEach(r => { const y = Math.round(canvas.height * r); ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(canvas.width, y); ctx.stroke(); });
+    ctx.setLineDash([]);
+  }
+
+  const activeSlots = (currentFullState?.equipmentSlots || []).filter(s => s.items);
+  const tagsBox = getEl("equippedTagsBox");
+  if (tagsBox) tagsBox.innerHTML = activeSlots.map(s => `<span class="equipped-tag-pill">✨ ${s.items.name}</span>`).join("");
+}
+
+function setCameraMode(mode) {
+  currentCam = mode === "bust" ? "bust" : "full";
+  studioState.camera.zoom = currentCam;
+  const btnEl = getEl("camToggleBtn");
+  if (btnEl) btnEl.textContent = currentCam === "bust" ? "🧍 切換全身檢視" : "🔍 切換半身特寫";
+  renderPixelAvatar();
+}
+
+function setAnimalMotion(mode) {
+  const controls = getEl("animalMotionControls");
+  if (mode === "paused") isAnimalMotionPaused = true;
+  else { currentAnimalMotion = ["idle", "walk", "run"].includes(mode) ? mode : "idle"; isAnimalMotionPaused = false; }
+  if (controls) {
+    controls.querySelectorAll("[data-animal-motion]").forEach(btn => {
+      const m = btn.dataset.animalMotion;
+      const active = isAnimalMotionPaused ? m === "paused" : m === currentAnimalMotion;
+      btn.classList.toggle("active", active);
+      btn.setAttribute("aria-pressed", active ? "true" : "false");
+    });
+  }
   renderPixelAvatar();
 }
 
@@ -1130,7 +1197,6 @@ function updateStudioInterface(characterType) {
   if (getEl("animalDeerSexRow")) getEl("animalDeerSexRow").style.display = (isFullAnimal && sp === "sambarDeer") ? "grid" : "none";
   if (getEl("animalOwlStageRow")) getEl("animalOwlStageRow").style.display = (isFullAnimal && sp === "fishOwl") ? "grid" : "none";
 
-  // 黃魚鴞將「跑步」按鈕動態切換為「飛行」
   const runBtn = getEl("animalRunMotionBtn");
   if (runBtn) runBtn.textContent = sp === "fishOwl" ? "🦅 飛行" : "💨 跑步";
 
