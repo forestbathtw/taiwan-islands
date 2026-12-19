@@ -1,4 +1,5 @@
-/* js/profile-bridge.js — 探索者快取秒開、8 部位標準化、互通結算與共用像素立繪橋接 */
+
+/* js/profile-bridge.js — 探索者快取秒開、8 部位標準化、互通結算與單一主立繪橋接 */
 (function (global) {
   const SLOT_ORDER = [
     ["weapon",    "⚔️ 武器"],
@@ -164,7 +165,8 @@
     };
   }
 
-  function renderAvatarPairCanvas(canvas, traveler, fullState, opts = {}) {
+  // 單一主角色置中渲染（不畫右側 Q 版縮圖，動/靜態由呼叫端 opts.animated 控制）
+  function renderSingleAvatarCanvas(canvas, traveler, fullState, opts = {}) {
     if (!canvas) return;
     const ctx = canvas.getContext("2d");
     ctx.imageSmoothingEnabled = false;
@@ -182,21 +184,15 @@
 
     if (!global.OverworldEngine || !global.PixelCore || !global.OVERWORLD_SPECIES) return;
 
-    const W = canvas.width;
-    const H = canvas.height;
-    const pad = Math.round(W * 0.04);
-    const chibiW = Math.round(W * 0.27);
-    const mainW = Math.max(48, W - chibiW - pad * 3);
-    const boxH = H - pad * 2;
+    const srcSize = 160;
+    const buf = document.createElement("canvas");
+    buf.width = srcSize;
+    buf.height = srcSize;
+    const bctx = buf.getContext("2d");
+    bctx.imageSmoothingEnabled = false;
 
-    const mainBuf = document.createElement("canvas");
-    mainBuf.width = 160;
-    mainBuf.height = 160;
-    const mctx = mainBuf.getContext("2d");
-    mctx.imageSmoothingEnabled = false;
-
-    global.OverworldEngine.render(mctx, state, {
-      dir: "down",
+    global.OverworldEngine.render(bctx, state, {
+      dir: opts.dir || "down",
       frame: animated ? [0, 1, 2, 1][tick % 4] : 1,
       tick,
       style: isAnimal ? "chibi" : "rpg",
@@ -206,36 +202,23 @@
       equipmentSlots: visibleSlots
     });
 
-    const mainScale = Math.min(mainW / 160, boxH / 160);
-    const mw = Math.round(160 * mainScale);
-    const mh = Math.round(160 * mainScale);
-    const mx = pad + Math.floor((mainW - mw) / 2);
-    const my = pad + (boxH - mh);
-    ctx.drawImage(mainBuf, 0, 0, 160, 160, mx, my, mw, mh);
+    const W = canvas.width;
+    const H = canvas.height;
+    const pad = Math.round(Math.min(W, H) * 0.06);
+    const availW = Math.max(32, W - pad * 2);
+    const availH = Math.max(32, H - pad * 2);
+    const scale = Math.min(availW / srcSize, availH / srcSize);
+    const dw = Math.round(srcSize * scale);
+    const dh = Math.round(srcSize * scale);
+    const dx = Math.floor((W - dw) / 2);
+    const dy = Math.floor((H - dh) / 2) + Math.round((availH - dh) * 0.25);
 
-    const chibiBuf = document.createElement("canvas");
-    chibiBuf.width = 96;
-    chibiBuf.height = 96;
-    const cctx = chibiBuf.getContext("2d");
-    cctx.imageSmoothingEnabled = false;
+    ctx.drawImage(buf, 0, 0, srcSize, srcSize, dx, dy, dw, dh);
+  }
 
-    global.OverworldEngine.render(cctx, state, {
-      dir: animated ? ["down", "left", "right", "up"][Math.floor(tick / 8) % 4] : "down",
-      frame: animated ? [0, 1, 2, 1][tick % 4] : 1,
-      tick,
-      style: "chibi",
-      pose,
-      showGrass: opts.showGrass !== false,
-      isRunningGrass: false,
-      equipmentSlots: visibleSlots
-    });
-
-    const chibiScale = Math.min(chibiW / 96, boxH / 96);
-    const cw = Math.round(96 * chibiScale);
-    const ch = Math.round(96 * chibiScale);
-    const cx = pad * 2 + mainW + Math.floor((chibiW - cw) / 2);
-    const cy = pad + (boxH - ch);
-    ctx.drawImage(chibiBuf, 0, 0, 96, 96, cx, cy, cw, ch);
+  // 保留相容名稱，改為單一主角色渲染
+  function renderAvatarPairCanvas(canvas, traveler, fullState, opts = {}) {
+    return renderSingleAvatarCanvas(canvas, traveler, fullState, opts);
   }
 
   global.ProfileBridge = {
@@ -250,6 +233,7 @@
     buildEquippedMap,
     getVisibleEquipmentSlots,
     toEngineState,
+    renderSingleAvatarCanvas,
     renderAvatarPairCanvas
   };
 })(window);
