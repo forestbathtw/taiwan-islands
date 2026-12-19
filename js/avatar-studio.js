@@ -204,7 +204,7 @@ function migrateCharacterData(oldData) {
   base.body.humanoid.muscleLevel = toFiniteNumber(srcBody.humanoid?.muscleLevel ?? srcBody.muscleLevel, 20);
   base.body.animal.scale = toFiniteNumber(srcBody.animal?.scale, 1.0);
 
-base.animation.current = srcAnim.current ?? srcBody.pose ?? "stand";
+  base.animation.current = srcAnim.current ?? srcBody.pose ?? "stand";
   base.overworld = { style: oldData.overworld?.style === "rpg" ? "rpg" : "chibi" };
   base.camera.view = inferredMode === "animal" ? "front" : (srcCam.view ?? "front");
   base.camera.zoom = srcCam.zoom || "full";
@@ -231,6 +231,31 @@ function serializeCharacterV3(state, fullState) {
     equipment: { ...state.equipment, slots: activeSlots },
     metadata: { ...state.metadata, updatedAt: new Date().toISOString() }
   };
+}
+
+function syncStudioSaveAfterSave(user, traveler, fullState) {
+  const uid = user?.id || currentUser?.id || currentTraveler?.user_id || null;
+  const nextTraveler = traveler || currentTraveler || null;
+  const nextFullState = fullState || (typeof currentFullState !== "undefined" ? currentFullState : null);
+  if (!uid || !nextTraveler) return;
+
+  if (window.ProfileBridge && typeof window.ProfileBridge.syncStudioSaveToCache === "function") {
+    window.ProfileBridge.syncStudioSaveToCache(uid, nextTraveler, nextFullState);
+    return;
+  }
+
+  try {
+    const key = `taiwan_islands_profile_cache_${uid}`;
+    const prevRaw = sessionStorage.getItem(key) || localStorage.getItem(key);
+    const prev = prevRaw ? JSON.parse(prevRaw) : {};
+    const payload = JSON.stringify({
+      ts: Date.now(),
+      traveler: nextTraveler,
+      fullState: nextFullState || prev.fullState || null
+    });
+    sessionStorage.setItem(key, payload);
+    localStorage.setItem(key, payload);
+  } catch (_) {}
 }
 
 function hexToRgb(hex) {
@@ -905,7 +930,6 @@ function drawPixelAnimal(tick) {
     }
   };
 
-  // --- 08-A｜黃魚鴞（雛鳥／幼鳥／成鳥） ---
   if (sp === "fishOwl") {
     const stage = app.fur.owlStage || "adult";
     const isFlying = isRun || isJump;
@@ -969,7 +993,6 @@ function drawPixelAnimal(tick) {
         px(35, oy + 5, "#FACC15", 3, 3); px(36, oy + 6, "#0F172A", 1, 1);
       } else { px(26, oy + 6, outline, 3, 1); px(35, oy + 6, outline, 3, 1); }
     }
-  // --- 08-B｜台灣黑熊 ---
   } else if (sp === "blackBear") {
     if (isCrouch) {
       const cy = 41 + restBreath;
@@ -1002,7 +1025,6 @@ function drawPixelAnimal(tick) {
       if (!blink) { px(21, by + 7, "#FFFFFF", 3, 2); px(21, by + 7, "#0F172A", 2, 2); }
       else px(21, by + 8, "#F8FAFC", 3, 1);
     }
-  // --- 08-C｜貓咪與石虎 ---
   } else if (sp === "cat" || sp === "leopardCat") {
     const isLeopard = sp === "leopardCat";
     if (isCrouch) {
@@ -1058,7 +1080,6 @@ function drawPixelAnimal(tick) {
         px(26, by + 7, "#FFFFFF", 3, 3); px(27, by + 8, "#0F172A", 2, 2);
       } else { px(18, by + 9, outline, 3, 1); px(26, by + 9, outline, 3, 1); }
     }
-  // --- 08-D｜台灣水鹿 ---
   } else if (sp === "sambarDeer") {
     const isMale = (app.fur.deerSex || "male") === "male";
     const drawAntlers = (ax, ay) => {
@@ -1085,7 +1106,6 @@ function drawPixelAnimal(tick) {
       if (!blink) { px(22, by + 3, "#FFFFFF", 2, 2); px(22, by + 4, "#0F172A", 2, 2); }
       else px(21, by + 5, outline, 3, 1);
     }
-  // --- 08-E｜兔子 ---
   } else if (sp === "rabbit") {
     if (isCrouch) {
       const cy = 40 + restBreath;
@@ -1111,7 +1131,6 @@ function drawPixelAnimal(tick) {
       px(19, by + 13, "#FFF8F0", 5, 3); px(18, by + 13, "#E88D8D", 2, 1);
       if (!blink) px(23, by + 10, "#0F172A", 2, 2); else px(23, by + 11, outline, 2, 1);
     }
-  // --- 08-F｜狗狗（柴犬／柯基／臘腸／狼犬） ---
   } else {
     const breed = app.fur.dogBreed || "standard";
     const earStyle = app.fur.dogEarStyle || "upright";
@@ -1210,7 +1229,6 @@ function drawPixelAnimal(tick) {
 
   applySpriteOutline(spriteCtx, outline);
 
-  // --- 08-G｜休息動態特效（方案 C：伏地休息飄升小泡泡 / 坐下發呆「· · ·」） ---
   if (isCrouch) {
     const p = tick % 8;
     const b1y = 33 - Math.floor(p * 0.8);
@@ -1635,6 +1653,7 @@ function initAvatarStudioEvents() {
       const payload = serializeCharacterV3(studioState, currentFullState);
       currentTraveler = await updateTravelerAppearance(currentTraveler.id, payload);
       studioState = migrateCharacterData(currentTraveler.appearance || payload);
+      syncStudioSaveAfterSave(currentUser, currentTraveler, currentFullState);
       showStatus("造型設定已儲存！", "success");
     } catch (err) {
       showStatus(`儲存失敗：${err.message}`, "error");
@@ -1681,7 +1700,9 @@ async function initAvatarStudioPage() {
 
   studioState = migrateCharacterData(currentTraveler.appearance);
   currentFullState = await fetchTravelerFullState(currentTraveler.id);
+  syncStudioSaveAfterSave(currentUser, currentTraveler, currentFullState);
   setCameraMode(studioState.camera.zoom || "full");
   syncControlsUI();
   renderPixelAvatar();
+}
 }
