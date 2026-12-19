@@ -268,17 +268,13 @@
         const el = document.getElementById("loaderTimeoutActions");
         if (el) el.style.display = "flex";
         document.getElementById("loaderStatusText").textContent = "連線較慢，可重新讀取或返回地圖";
-      }, 7500);
+      }, 6500);
 
       const user = await requireAuthenticatedUser();
       if (!user) { clearTimeout(timeoutId); return; }
       currentUserId = user.id;
 
       const cached = ProfileBridge.readProfileCache(user.id);
-      if (cached?.traveler) {
-        paintProfileView(user.email, cached.traveler, cached.fullState);
-      }
-
       try {
         const traveler = await getMyTraveler(user.id);
         if (!traveler) {
@@ -290,6 +286,7 @@
         ProfileBridge.writeProfileCache(user.id, { traveler, fullState });
         paintProfileView(user.email, traveler, fullState);
       } catch (err) {
+        if (cached?.traveler) paintProfileView(user.email, cached.traveler, cached.fullState);
         showStatus(`讀取探索者資料失敗：${err.message}`, "error");
       } finally {
         clearTimeout(timeoutId);
