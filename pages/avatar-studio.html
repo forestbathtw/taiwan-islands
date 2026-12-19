@@ -465,6 +465,27 @@
   setTimeout(done, 1200);
   window.addEventListener("load", () => setTimeout(done, 400), { once: true });
 })();
-  </script>
+<script>
+  (async function () {
+    const loader = document.getElementById("studioLoader");
+    const textEl = document.getElementById("studioLoaderText");
+    const actEl = document.getElementById("studioLoaderActions");
+
+    const timeoutId = setTimeout(() => {
+      if (textEl) textEl.textContent = "連線較慢，可重新讀取或返回檔案";
+      if (actEl) actEl.style.display = "flex";
+    }, 7500);
+
+    try {
+      await initAvatarStudioPage();
+    } catch (err) {
+      if (textEl) textEl.textContent = `讀取失敗：${err.message || "請稍後再試"}`;
+      if (actEl) actEl.style.display = "flex";
+    } finally {
+      clearTimeout(timeoutId);
+      loader?.classList.add("hidden");
+    }
+  })();
+</script>
 </body>
 </html>
