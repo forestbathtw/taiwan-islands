@@ -223,58 +223,97 @@ function drawGround(showGrass, isRunning) {
   px(f3, 56, "#F6E05E", 1, 1);
 }
 
-// === 繪製 5 種眉毛 ===
+// === 64×64 精細像素輔助：繪製帶階梯圓角與陰影的區塊 ===
+function drawRoundedBox(x, y, w, h, fill, outline) {
+  px(x + 1, y, outline, w - 2, 1);
+  px(x + 1, y + h - 1, outline, w - 2, 1);
+  px(x, y + 1, outline, 1, h - 2);
+  px(x + w - 1, y + 1, outline, 1, h - 2);
+  px(x + 1, y + 1, fill, w - 2, h - 2);
+}
+
+// === 繪製 5 種眉毛（64×64 精細版） ===
 function drawEyebrows(browType, shiftX, headY, col) {
-  const lx = 27 + shiftX;
+  const lx = 26 + shiftX;
   const rx = 34 + shiftX;
-  const y = headY + 5;
+  const y = headY + 6;
   if (browType === "straight") {
-    px(lx, y, col, 3, 1);
-    px(rx, y, col, 3, 1);
+    px(lx, y, col, 4, 1);
+    px(rx, y, col, 4, 1);
   } else if (browType === "arched") {
-    px(lx, y, col, 2, 1); px(lx + 2, y - 1, col, 1, 1);
-    px(rx, y - 1, col, 1, 1); px(rx + 1, y, col, 2, 1);
+    px(lx, y, col, 2, 1); px(lx + 2, y - 1, col, 2, 1);
+    px(rx, y - 1, col, 2, 1); px(rx + 2, y, col, 2, 1);
   } else if (browType === "gentle") {
-    px(lx, y + 1, col, 1, 1); px(lx + 1, y, col, 2, 1);
-    px(rx, y, col, 2, 1); px(rx + 2, y + 1, col, 1, 1);
+    px(lx, y + 1, col, 2, 1); px(lx + 2, y, col, 2, 1);
+    px(rx, y, col, 2, 1); px(rx + 2, y + 1, col, 2, 1);
   } else if (browType === "thick") {
-    px(lx, y - 1, col, 3, 2);
-    px(rx, y - 1, col, 3, 2);
+    px(lx, y - 1, col, 4, 2);
+    px(rx, y - 1, col, 4, 2);
   } else {
-    // natural 自然平彎
-    px(lx, y, col, 1, 1); px(lx + 1, y - 1, col, 1, 1); px(lx + 2, y, col, 1, 1);
-    px(rx, y, col, 1, 1); px(rx + 1, y - 1, col, 1, 1); px(rx + 2, y, col, 1, 1);
+    px(lx, y, col, 1, 1); px(lx + 1, y - 1, col, 2, 1); px(lx + 3, y, col, 1, 1);
+    px(rx, y, col, 1, 1); px(rx + 1, y - 1, col, 2, 1); px(rx + 3, y, col, 1, 1);
   }
 }
 
-// === 繪製 5 種眼型 ===
+// === 繪製 5 種眼型（64×64 精細版：含雙層眼線與高光） ===
 function drawEyes(eyeShape, eyeCol, shiftX, headY, blink, outline) {
-  const lx = 27 + shiftX;
+  const lx = 26 + shiftX;
   const rx = 34 + shiftX;
-  const y = headY + 7;
+  const y = headY + 8;
+  const eyeDark = shadeHex(eyeCol, -0.35);
+
   if (blink) {
-    px(lx, y + 1, outline, 3, 1);
-    px(rx, y + 1, outline, 3, 1);
+    px(lx, y + 2, outline, 4, 1);
+    px(rx, y + 2, outline, 4, 1);
     return;
   }
+
   if (eyeShape === "round") {
-    px(lx, y, "#FFFFFF", 3, 3); px(lx + 1, y, eyeCol, 2, 3); px(lx + 1, y, "#FFFFFF", 1, 1);
-    px(rx, y, "#FFFFFF", 3, 3); px(rx, y, eyeCol, 2, 3); px(rx, y, "#FFFFFF", 1, 1);
+    // 圓亮大眼（4×4）
+    px(lx, y, outline, 4, 1);
+    px(lx, y + 1, "#FFFFFF", 4, 3);
+    px(lx + 1, y + 1, eyeCol, 2, 3);
+    px(lx + 1, y + 1, eyeDark, 2, 1);
+    px(lx + 1, y + 1, "#FFFFFF", 1, 1);
+
+    px(rx, y, outline, 4, 1);
+    px(rx, y + 1, "#FFFFFF", 4, 3);
+    px(rx + 1, y + 1, eyeCol, 2, 3);
+    px(rx + 1, y + 1, eyeDark, 2, 1);
+    px(rx + 1, y + 1, "#FFFFFF", 1, 1);
   } else if (eyeShape === "almond") {
-    px(lx, y, outline, 3, 1); px(lx, y + 1, "#FFFFFF", 3, 2); px(lx + 1, y + 1, eyeCol, 2, 2);
-    px(rx, y, outline, 3, 1); px(rx, y + 1, "#FFFFFF", 3, 2); px(rx, y + 1, eyeCol, 2, 2);
+    // 溫柔杏眼
+    px(lx, y + 1, outline, 4, 1);
+    px(lx, y + 2, "#FFFFFF", 4, 2);
+    px(lx + 1, y + 2, eyeCol, 2, 2);
+    px(lx + 1, y + 2, "#FFFFFF", 1, 1);
+
+    px(rx, y + 1, outline, 4, 1);
+    px(rx, y + 2, "#FFFFFF", 4, 2);
+    px(rx + 1, y + 2, eyeCol, 2, 2);
+    px(rx + 1, y + 2, "#FFFFFF", 1, 1);
   } else if (eyeShape === "sharp") {
-    // 銳利鳳眼：外眼角上提 1px
-    px(lx, y, outline, 1, 1); px(lx, y + 1, "#FFFFFF", 3, 1); px(lx + 1, y + 1, eyeCol, 2, 2);
-    px(rx + 2, y, outline, 1, 1); px(rx, y + 1, "#FFFFFF", 3, 1); px(rx, y + 1, eyeCol, 2, 2);
+    // 銳利鳳眼：外眼角上提
+    px(lx, y, outline, 2, 1); px(lx + 2, y + 1, outline, 2, 1);
+    px(lx, y + 1, "#FFFFFF", 2, 2); px(lx + 1, y + 1, eyeCol, 2, 2); px(lx + 1, y + 1, "#FFFFFF", 1, 1);
+
+    px(rx + 2, y, outline, 2, 1); px(rx, y + 1, outline, 2, 1);
+    px(rx + 2, y + 1, "#FFFFFF", 2, 2); px(rx + 1, y + 1, eyeCol, 2, 2); px(rx + 1, y + 1, "#FFFFFF", 1, 1);
   } else if (eyeShape === "droopy") {
-    // 無辜下垂眼：外眼角下垂 1px
-    px(lx, y + 1, "#FFFFFF", 3, 2); px(lx, y + 2, eyeCol, 2, 1); px(lx + 1, y + 1, eyeCol, 2, 2); px(lx + 1, y + 1, "#FFFFFF", 1, 1);
-    px(rx, y + 1, "#FFFFFF", 3, 2); px(rx + 1, y + 2, eyeCol, 2, 1); px(rx, y + 1, eyeCol, 2, 2); px(rx, y + 1, "#FFFFFF", 1, 1);
+    // 無辜下垂眼：外眼角下垂
+    px(lx + 1, y + 1, outline, 3, 1); px(lx, y + 2, outline, 1, 1);
+    px(lx, y + 2, "#FFFFFF", 4, 2); px(lx + 1, y + 2, eyeCol, 2, 2); px(lx, y + 3, eyeCol, 2, 1);
+    px(lx + 1, y + 2, "#FFFFFF", 1, 1);
+
+    px(rx, y + 1, outline, 3, 1); px(rx + 3, y + 2, outline, 1, 1);
+    px(rx, y + 2, "#FFFFFF", 4, 2); px(rx + 1, y + 2, eyeCol, 2, 2); px(rx + 2, y + 3, eyeCol, 2, 1);
+    px(rx + 1, y + 2, "#FFFFFF", 1, 1);
   } else {
-    // narrow 沉穩細長眼
-    px(lx, y + 1, "#FFFFFF", 3, 1); px(lx + 1, y + 1, eyeCol, 2, 1);
-    px(rx, y + 1, "#FFFFFF", 3, 1); px(rx, y + 1, eyeCol, 2, 1);
+    // 沉穩細長眼
+    px(lx, y + 1, outline, 4, 1);
+    px(lx, y + 2, "#FFFFFF", 4, 1); px(lx + 1, y + 2, eyeCol, 2, 1);
+    px(rx, y + 1, outline, 4, 1);
+    px(rx, y + 2, "#FFFFFF", 4, 1); px(rx + 1, y + 2, eyeCol, 2, 1);
   }
 }
 
@@ -282,7 +321,7 @@ function drawEyes(eyeShape, eyeCol, shiftX, headY, blink, outline) {
 function drawNose(noseType, shiftX, headY, skinDark) {
   if (noseType === "none") return;
   const cx = 31 + shiftX;
-  const y = headY + 9;
+  const y = headY + 11;
   if (noseType === "minimal") {
     px(cx, y + 1, skinDark, 1, 1);
   } else if (noseType === "small") {
@@ -298,8 +337,8 @@ function drawNose(noseType, shiftX, headY, skinDark) {
 // === 繪製 5 種嘴型 ===
 function drawMouth(mouthType, shiftX, headY, outline) {
   const cx = 30 + shiftX;
-  const y = headY + 12;
-  const lip = "#8C4A3B";
+  const y = headY + 14;
+  const lip = "#9E5343";
   if (mouthType === "smile") {
     px(cx, y - 1, lip, 1, 1);
     px(cx + 1, y, lip, 2, 1);
@@ -317,187 +356,193 @@ function drawMouth(mouthType, shiftX, headY, outline) {
   }
 }
 
-// === 繪製特殊特徵（人類與動物化共用，含眼罩與胎記） ===
+// === 繪製特殊特徵（人類與動物化共用） ===
 function drawSpecialMarks(mark, shiftX, headY, outline, isDarkFace) {
   if (!mark || mark === "none") return;
   const moleCol = isDarkFace ? "#F8FAFC" : outline;
   if (mark === "tearMole") {
-    px(37 + shiftX, headY + 10, moleCol, 1, 1);
+    px(37 + shiftX, headY + 12, moleCol, 1, 1);
   } else if (mark === "mouthMole") {
-    px(29 + shiftX, headY + 12, moleCol, 1, 1);
+    px(28 + shiftX, headY + 14, moleCol, 1, 1);
   } else if (mark === "freckles") {
     const fc = isDarkFace ? "#E2C29B" : "#B57B50";
-    px(26 + shiftX, headY + 10, fc, 1, 1); px(28 + shiftX, headY + 11, fc, 1, 1);
-    px(36 + shiftX, headY + 10, fc, 1, 1); px(37 + shiftX, headY + 11, fc, 1, 1);
+    px(25 + shiftX, headY + 12, fc, 1, 1); px(27 + shiftX, headY + 13, fc, 1, 1);
+    px(36 + shiftX, headY + 12, fc, 1, 1); px(38 + shiftX, headY + 13, fc, 1, 1);
   } else if (mark === "bandage") {
-    px(30 + shiftX, headY + 9, "#F5E6D3", 4, 2);
-    px(31 + shiftX, headY + 9, "#E2C29B", 2, 2);
+    px(30 + shiftX, headY + 11, "#F5E6D3", 4, 2);
+    px(31 + shiftX, headY + 11, "#E2C29B", 2, 2);
   } else if (mark === "cheekScar") {
-    px(26 + shiftX, headY + 10, "#C95B50", 3, 1);
-    px(27 + shiftX, headY + 9, "#C95B50", 1, 3);
+    px(25 + shiftX, headY + 12, "#C95B50", 3, 1);
+    px(26 + shiftX, headY + 11, "#C95B50", 1, 3);
   } else if (mark === "browScar") {
-    px(35 + shiftX, headY + 4, "#C95B50", 1, 4);
+    px(35 + shiftX, headY + 5, "#C95B50", 1, 4);
   } else if (mark === "eyepatch") {
-    // 眼罩（右眼，角色右側即畫面左眼側或右眼側；此處置於畫面右側眼睛）
-    px(33 + shiftX, headY + 6, "#1E1B18", 5, 4);
-    px(34 + shiftX, headY + 7, "#3A322C", 3, 2);
-    px(32 + shiftX, headY + 6, "#1E1B18", 1, 1);
-    px(31 + shiftX, headY + 5, "#1E1B18", 1, 1);
-    px(38 + shiftX, headY + 7, "#1E1B18", 2, 1);
+    px(33 + shiftX, headY + 7, "#1E1B18", 5, 4);
+    px(34 + shiftX, headY + 8, "#3A322C", 3, 2);
+    px(32 + shiftX, headY + 7, "#1E1B18", 1, 1);
+    px(31 + shiftX, headY + 6, "#1E1B18", 1, 1);
+    px(38 + shiftX, headY + 8, "#1E1B18", 2, 1);
   } else if (mark === "birthmark") {
-    // 胎記（左臉）
     const bm = isDarkFace ? "#7C4A3B" : "#A65D4E";
-    px(25 + shiftX, headY + 10, bm, 3, 2);
-    px(26 + shiftX, headY + 9, bm, 2, 1);
+    px(24 + shiftX, headY + 12, bm, 3, 2);
+    px(25 + shiftX, headY + 11, bm, 2, 1);
   }
 }
 
-// === 18 款像素髮型（後髮層，畫在身體與衣服後面） ===
+// === 後髮層（畫在披風與身體後方，正面不擋衣服） ===
 function drawBackHair(style, fStartX, faceW, headY, hair, hairDark, hairLight, outline, isBack) {
   if (style === "fullBald" || style === "stubbleBald") return;
   if (style === "longStraight") {
-    px(fStartX - 3, headY + 3, outline, faceW + 6, 22);
-    px(fStartX - 2, headY + 4, hairDark, faceW + 4, 20);
-    if (isBack) px(fStartX, headY + 5, hair, faceW, 18);
+    drawRoundedBox(fStartX - 3, headY + 3, faceW + 6, 25, hairDark, outline);
+    px(fStartX - 1, headY + 6, hair, 2, 19);
+    px(fStartX + faceW - 1, headY + 6, hair, 2, 19);
+    if (isBack) {
+      px(fStartX, headY + 5, hair, faceW, 20);
+      px(fStartX + 3, headY + 8, hairLight, 2, 12);
+      px(fStartX + faceW - 5, headY + 8, hairLight, 2, 12);
+    }
   } else if (style === "longWavy") {
-    px(fStartX - 4, headY + 4, outline, faceW + 8, 22);
-    px(fStartX - 3, headY + 5, hairDark, faceW + 6, 20);
-    // 波浪明暗層次
-    for (let ry = 0; ry < 18; ry += 4) {
-      px(fStartX - 2, headY + 6 + ry, hair, 3, 2);
-      px(fStartX + faceW - 1, headY + 6 + ry, hair, 3, 2);
-      px(fStartX - 1, headY + 8 + ry, hairLight, 2, 1);
-      px(fStartX + faceW - 1, headY + 8 + ry, hairLight, 2, 1);
+    drawRoundedBox(fStartX - 4, headY + 4, faceW + 8, 25, hairDark, outline);
+    for (let ry = 0; ry < 20; ry += 4) {
+      px(fStartX - 3, headY + 6 + ry, hair, 3, 2);
+      px(fStartX + faceW, headY + 6 + ry, hair, 3, 2);
+      px(fStartX - 2, headY + 8 + ry, hairLight, 2, 1);
+      px(fStartX + faceW, headY + 8 + ry, hairLight, 2, 1);
     }
     if (isBack) {
-      px(fStartX, headY + 6, hair, faceW, 18);
-      for (let ry = 2; ry < 16; ry += 4) px(fStartX + 2, headY + 6 + ry, hairLight, faceW - 4, 1);
+      px(fStartX, headY + 6, hair, faceW, 20);
+      for (let ry = 2; ry < 18; ry += 4) px(fStartX + 2, headY + 6 + ry, hairLight, faceW - 4, 1);
     }
   } else if (style === "wolfCut") {
-    px(fStartX - 3, headY + 5, outline, faceW + 6, 16);
-    px(fStartX - 2, headY + 6, hairDark, faceW + 4, 14);
-    px(fStartX - 4, headY + 15, hair, 3, 4);
-    px(fStartX + faceW + 1, headY + 15, hair, 3, 4);
+    drawRoundedBox(fStartX - 3, headY + 5, faceW + 6, 18, hairDark, outline);
+    px(fStartX - 4, headY + 17, hair, 3, 4);
+    px(fStartX + faceW + 1, headY + 17, hair, 3, 4);
   } else if (style === "bobCut") {
-    px(fStartX - 3, headY + 3, outline, faceW + 6, 15);
-    px(fStartX - 2, headY + 4, hairDark, faceW + 4, 13);
+    drawRoundedBox(fStartX - 3, headY + 3, faceW + 6, 17, hairDark, outline);
   } else if (style === "himeCut") {
-    px(fStartX - 3, headY + 3, outline, faceW + 6, 21);
-    px(fStartX - 2, headY + 4, hairDark, faceW + 4, 19);
+    drawRoundedBox(fStartX - 3, headY + 3, faceW + 6, 23, hairDark, outline);
   } else if (style === "highPonytail") {
-    px(fStartX + faceW, headY - 2, outline, 6, 14);
-    px(fStartX + faceW + 1, headY - 1, hair, 4, 12);
-    px(fStartX + faceW + 2, headY + 1, hairLight, 2, 4);
-    px(fStartX + faceW, headY + 1, "#C9684B", 2, 2);
+    drawRoundedBox(fStartX + faceW, headY - 2, 6, 16, hair, outline);
+    px(fStartX + faceW + 2, headY + 1, hairLight, 2, 6);
+    px(fStartX + faceW, headY + 2, "#C9684B", 2, 2);
   } else if (style === "lowPonytail") {
-    px(fStartX + faceW - 1, headY + 9, outline, 6, 14);
-    px(fStartX + faceW, headY + 10, hair, 4, 12);
-    px(fStartX + faceW - 1, headY + 10, "#C9684B", 2, 2);
+    drawRoundedBox(fStartX + faceW - 1, headY + 10, 6, 15, hair, outline);
+    px(fStartX + faceW - 1, headY + 11, "#C9684B", 2, 2);
   } else if (style === "twintails") {
-    px(fStartX - 6, headY + 4, outline, 5, 16);
-    px(fStartX - 5, headY + 5, hair, 3, 14);
-    px(fStartX + faceW + 1, headY + 4, outline, 5, 16);
-    px(fStartX + faceW + 2, headY + 5, hair, 3, 14);
-    px(fStartX - 2, headY + 5, "#C9684B", 2, 2);
-    px(fStartX + faceW, headY + 5, "#C9684B", 2, 2);
+    drawRoundedBox(fStartX - 6, headY + 4, 5, 18, hair, outline);
+    drawRoundedBox(fStartX + faceW + 1, headY + 4, 5, 18, hair, outline);
+    px(fStartX - 2, headY + 6, "#C9684B", 2, 2);
+    px(fStartX + faceW, headY + 6, "#C9684B", 2, 2);
   }
 }
 
-// === 18 款像素髮型（前髮與頭頂層） ===
+// === 前髮與頭頂層（64×64 日系 RPG 蓬鬆髮束感） ===
 function drawFrontHair(style, fStartX, faceW, headY, hair, hairDark, hairLight, outline, isBack) {
   if (style === "fullBald") return;
   if (style === "stubbleBald") {
-    px(fStartX, headY + 1, "#94A3B8", faceW, isBack ? 13 : 3);
+    px(fStartX + 1, headY + 1, "#94A3B8", faceW - 2, isBack ? 14 : 3);
     return;
   }
 
   if (isBack) {
-    // 背面完整覆蓋後腦杓與頸部，不露脖子
-    px(fStartX - 1, headY - 1, outline, faceW + 2, 18);
-    px(fStartX, headY, hair, faceW, 16);
-    px(fStartX + 2, headY + 1, hairLight, faceW - 4, 2);
-    px(fStartX, headY + 13, hairDark, faceW, 3);
+    drawRoundedBox(fStartX - 1, headY - 2, faceW + 2, 20, hair, outline);
+    px(fStartX + 2, headY, hairLight, faceW - 4, 2);
+    px(fStartX, headY + 14, hairDark, faceW, 3);
     return;
   }
 
-  // 共同頭頂基底
   if (style === "buzzCut") {
-    px(fStartX - 1, headY - 1, outline, faceW + 2, 5);
-    px(fStartX, headY, hair, faceW, 3);
+    drawRoundedBox(fStartX - 1, headY - 1, faceW + 2, 6, hair, outline);
+    px(fStartX + 2, headY, hairLight, faceW - 4, 1);
     return;
   }
 
-  px(fStartX - 2, headY - 2, outline, faceW + 4, 7);
-  px(fStartX - 1, headY - 1, hair, faceW + 2, 5);
-  px(fStartX + 1, headY, hairLight, faceW - 4, 1);
+  // 階梯狀自然頭頂輪廓（取代原本死板的方塊）
+  px(fStartX + 1, headY - 4, outline, faceW - 2, 1);
+  px(fStartX - 1, headY - 3, outline, faceW + 2, 1);
+  px(fStartX - 2, headY - 2, outline, faceW + 4, 6);
+  px(fStartX + 1, headY - 3, hair, faceW - 2, 1);
+  px(fStartX - 1, headY - 2, hair, faceW + 2, 5);
+  // 蓬鬆頂部高光與髮束陰影
+  px(fStartX + 2, headY - 2, hairLight, faceW - 5, 2);
+  px(fStartX + 4, headY - 1, hair, 2, 1);
+  px(fStartX + faceW - 5, headY - 1, hair, 2, 1);
+
+  // 兩側鬢角收邊
+  px(fStartX - 2, headY + 3, outline, 2, 4);
+  px(fStartX - 1, headY + 3, hairDark, 2, 4);
+  px(fStartX + faceW, headY + 3, outline, 2, 4);
+  px(fStartX + faceW - 1, headY + 3, hairDark, 2, 4);
 
   if (style === "shortCrop") {
-    px(fStartX, headY + 3, hair, 3, 2);
-    px(fStartX + 5, headY + 3, hair, 4, 2);
-    px(fStartX + faceW - 3, headY + 3, hair, 3, 2);
+    // 經典 RPG 層次短髮瀏海（參考勇者髮束）
+    px(fStartX + 3, headY - 5, outline, 4, 2); px(fStartX + 4, headY - 4, hair, 3, 2);
+    px(fStartX + 10, headY - 5, outline, 3, 2); px(fStartX + 10, headY - 4, hair, 2, 2);
+    px(fStartX + 1, headY + 3, hair, 3, 3);
+    px(fStartX + 5, headY + 3, hair, 4, 3); px(fStartX + 6, headY + 5, hairDark, 2, 1);
+    px(fStartX + 11, headY + 3, hair, 4, 3);
   } else if (style === "sidePart") {
-    px(fStartX, headY + 3, hair, 9, 2);
-    px(fStartX + 10, headY + 2, hairDark, 2, 2);
-    px(fStartX + faceW - 3, headY + 3, hair, 3, 2);
+    px(fStartX + 1, headY + 3, hair, 10, 3);
+    px(fStartX + 11, headY + 2, hairDark, 2, 2);
+    px(fStartX + faceW - 3, headY + 3, hair, 2, 3);
   } else if (style === "spiky") {
-    px(26, headY - 4, outline, 3, 3); px(27, headY - 3, hair, 2, 2);
-    px(31, headY - 5, outline, 3, 4); px(32, headY - 4, hair, 2, 3);
-    px(36, headY - 4, outline, 3, 3); px(36, headY - 3, hair, 2, 2);
-    px(fStartX, headY + 3, hair, 3, 3);
-    px(fStartX + faceW - 3, headY + 3, hair, 3, 3);
+    px(25, headY - 6, outline, 3, 3); px(26, headY - 5, hair, 2, 3);
+    px(31, headY - 7, outline, 4, 4); px(32, headY - 6, hair, 2, 4);
+    px(37, headY - 6, outline, 3, 3); px(37, headY - 5, hair, 2, 3);
+    px(fStartX + 1, headY + 3, hair, 3, 3);
+    px(fStartX + 7, headY + 3, hair, 3, 4);
+    px(fStartX + faceW - 4, headY + 3, hair, 3, 3);
   } else if (style === "commaBangs") {
-    px(fStartX, headY + 3, hair, 5, 3);
-    px(fStartX + 4, headY + 5, hairDark, 2, 1);
-    px(fStartX + faceW - 4, headY + 3, hair, 4, 2);
+    px(fStartX + 1, headY + 3, hair, 6, 3);
+    px(fStartX + 5, headY + 5, hairDark, 2, 2);
+    px(fStartX + faceW - 5, headY + 3, hair, 4, 3);
   } else if (style === "centerPart") {
-    px(fStartX, headY + 3, hair, 6, 3);
-    px(fStartX + faceW - 6, headY + 3, hair, 6, 3);
-    px(31, headY + 1, hairDark, 2, 2);
+    px(fStartX + 1, headY + 3, hair, 6, 4);
+    px(fStartX + faceW - 7, headY + 3, hair, 6, 4);
+    px(31, headY + 1, hairDark, 2, 3);
   } else if (style === "curlyFluff") {
-    px(fStartX - 3, headY - 3, outline, faceW + 6, 8);
-    px(fStartX - 2, headY - 2, hair, faceW + 4, 6);
+    drawRoundedBox(fStartX - 3, headY - 4, faceW + 6, 9, hair, outline);
     for (let cx = fStartX; cx < fStartX + faceW; cx += 3) {
-      px(cx, headY - 1, hairLight, 2, 2);
+      px(cx, headY - 2, hairLight, 2, 2);
       px(cx + 1, headY + 2, hairDark, 2, 2);
     }
   } else if (style === "bowlCut") {
     px(fStartX - 2, headY + 2, outline, faceW + 4, 4);
     px(fStartX - 1, headY + 2, hair, faceW + 2, 3);
   } else if (style === "wolfCut") {
-    px(fStartX - 1, headY + 3, hair, 3, 6);
-    px(fStartX + faceW - 2, headY + 3, hair, 3, 6);
-    px(fStartX + 4, headY + 3, hairDark, 2, 2);
-    px(fStartX + 9, headY + 3, hairDark, 2, 2);
+    px(fStartX - 1, headY + 3, hair, 3, 7);
+    px(fStartX + faceW - 2, headY + 3, hair, 3, 7);
+    px(fStartX + 4, headY + 3, hairDark, 2, 3);
+    px(fStartX + 10, headY + 3, hairDark, 2, 3);
   } else if (style === "bobCut") {
-    px(fStartX - 2, headY + 3, hair, 3, 10);
-    px(fStartX + faceW - 1, headY + 3, hair, 3, 10);
-    px(fStartX + 2, headY + 3, hair, faceW - 4, 2);
+    px(fStartX - 2, headY + 3, hair, 3, 11);
+    px(fStartX + faceW - 1, headY + 3, hair, 3, 11);
+    px(fStartX + 2, headY + 3, hair, faceW - 4, 3);
   } else if (style === "himeCut") {
-    // 經典公主切：齊瀏海＋兩側直切鬢角
-    px(fStartX, headY + 2, hair, faceW, 3);
-    px(fStartX - 1, headY + 4, hair, 3, 9);
-    px(fStartX + faceW - 2, headY + 4, hair, 3, 9);
+    px(fStartX + 1, headY + 2, hair, faceW - 2, 3);
+    px(fStartX - 1, headY + 4, hair, 3, 10);
+    px(fStartX + faceW - 2, headY + 4, hair, 3, 10);
   } else if (style === "longStraight") {
-    px(fStartX - 1, headY + 3, hair, 2, 7);
-    px(fStartX + faceW - 1, headY + 3, hair, 2, 7);
-    px(fStartX + 2, headY + 3, hair, faceW - 4, 2);
+    px(fStartX - 1, headY + 3, hair, 2, 8);
+    px(fStartX + faceW - 1, headY + 3, hair, 2, 8);
+    px(fStartX + 2, headY + 3, hair, faceW - 4, 3);
   } else if (style === "longWavy") {
-    px(fStartX - 1, headY + 3, hair, 3, 6);
-    px(fStartX + faceW - 2, headY + 3, hair, 3, 6);
+    px(fStartX - 1, headY + 3, hair, 3, 7);
+    px(fStartX + faceW - 2, headY + 3, hair, 3, 7);
     px(fStartX + 3, headY + 3, hairLight, 4, 2);
-    px(fStartX + 9, headY + 3, hairDark, 4, 2);
+    px(fStartX + 10, headY + 3, hairDark, 4, 2);
   } else if (style === "highPonytail" || style === "lowPonytail") {
-    px(fStartX, headY + 3, hair, 3, 3);
-    px(fStartX + faceW - 3, headY + 3, hair, 3, 3);
-    px(fStartX + 4, headY + 3, hair, 3, 2);
+    px(fStartX + 1, headY + 3, hair, 3, 3);
+    px(fStartX + faceW - 4, headY + 3, hair, 3, 3);
+    px(fStartX + 5, headY + 3, hair, 4, 2);
   } else if (style === "twintails") {
-    px(fStartX + 1, headY + 3, hair, 3, 2);
+    px(fStartX + 1, headY + 3, hair, 3, 3);
     px(fStartX + 6, headY + 3, hair, 4, 2);
-    px(fStartX + faceW - 4, headY + 3, hair, 3, 2);
+    px(fStartX + faceW - 4, headY + 3, hair, 3, 3);
   }
 }
 
-// === 1. 繪製 64×64 像素人形（男生／女生／動物化） ===
+// === 1. 繪製 64×64 精細 RPG 像素人形（男生／女生／動物化） ===
 function drawPixelHumanoid(tick) {
   activeCtx = offCtx;
   const id = studioState.identity;
@@ -515,25 +560,31 @@ function drawPixelHumanoid(tick) {
 
   const outline = "#241914";
   const skin = app.skin.color || "#F3D2B3";
+  const skinLight = shadeHex(skin, 0.08);
   const skinDark = shadeHex(skin, -0.18);
   const hair = app.hair.color || "#3A322C";
-  const hairLight = shadeHex(hair, 0.22);
+  const hairLight = shadeHex(hair, 0.24);
   const hairDark = shadeHex(hair, -0.25);
   const fur = app.fur.color || "#2B2827";
   const furDark = shadeHex(fur, -0.22);
   const eyeCol = app.eyes.color || "#2C3E50";
 
-  const tunic = isFemale ? "#5A8F73" : "#2D6A8E";
-  const tunicDark = shadeHex(tunic, -0.22);
-  const cape = isFemale ? "#C9684B" : "#A83232";
-  const capeDark = shadeHex(cape, -0.24);
+  // 四階 RPG 服裝配色
+  const tunic = isFemale ? "#4E8969" : "#256396";
+  const tunicLight = shadeHex(tunic, 0.18);
+  const tunicDark = shadeHex(tunic, -0.26);
+  const cape = isFemale ? "#C96045" : "#A82A2A";
+  const capeLight = shadeHex(cape, 0.16);
+  const capeDark = shadeHex(cape, -0.28);
   const pants = isFemale ? "#C98A63" : "#D6C5A3";
-  const boot = "#6E4427";
+  const pantsDark = shadeHex(pants, -0.2);
+  const boot = "#7A4B2A";
+  const bootLight = "#9A623B";
   const bootDark = "#4A2C18";
 
-  // 身高鎖定腳底在草地（y=55），透過伸縮腿長與軀幹長高
+  // 身高鎖定腳底在草地（y=56）
   const heightVal = toFiniteNumber(hum.height, 1.0);
-  const heightDelta = Math.round((heightVal - 1.0) * 14); // -2 ~ +2
+  const heightDelta = Math.round((heightVal - 1.0) * 14);
   const legLenVal = toFiniteNumber(hum.legLength, 1.0);
   const legExtra = Math.round((legLenVal - 1.0) * 6) + Math.round(heightDelta * 0.6);
   const torsoExtra = Math.round(heightDelta * 0.4);
@@ -543,117 +594,141 @@ function drawPixelHumanoid(tick) {
   const limbThick = muscle >= 70 ? 2 : (muscle >= 40 ? 1 : 0);
 
   const breath = (pose === "stand" && tick % 2 === 1) ? 1 : 0;
-  const jumpY = pose === "jump" ? -6 : (pose === "crouch" ? 3 : 0);
+  const jumpY = pose === "jump" ? -5 : (pose === "crouch" ? 3 : 0);
 
-  const legH = Math.max(5, 8 + legExtra);
-  const torsoH = Math.max(12, 15 + torsoExtra);
-  const footBottomY = 55 + jumpY;
-  const legTopY = footBottomY - (legH + 5);
+  const legH = Math.max(6, 9 + legExtra);
+  const torsoH = Math.max(13, 15 + torsoExtra);
+  const footBottomY = 56 + jumpY;
+  const legTopY = footBottomY - (legH + 6);
   const torsoTopY = legTopY - torsoH + breath;
-  const headH = (isAnimalize && sp === "sambarDeer") ? 17 : 15;
-  const headY = torsoTopY - headH;
+  const headH = (isAnimalize && sp === "sambarDeer") ? 18 : 16;
+  const headY = torsoTopY - headH - 1;
 
   const faceW = isAnimalize
-    ? (sp === "sambarDeer" ? 14 : (sp === "rabbit" ? 16 : 16))
-    : (app.face.shape === "round" ? 18 : (app.face.shape === "pointed" ? 14 : 16));
+    ? (sp === "sambarDeer" ? 16 : 18)
+    : (app.face.shape === "round" ? 19 : (app.face.shape === "pointed" ? 16 : 18));
   const fStartX = 32 - Math.floor(faceW / 2);
 
-  // 1) 後髮層（畫在披風與身體後方，正面完全不擋衣服）
+  // 1) 後髮層
   drawBackHair(app.hair.style, fStartX, faceW, headY, hair, hairDark, hairLight, outline, isBack);
 
   // 2) 動物化尾巴
   if (isAnimalize) {
-    px(17, legTopY - 4, outline, 7, 4);
-    px(18, legTopY - 3, fur, 5, 2);
+    drawRoundedBox(15, legTopY - 4, 8, 5, fur, outline);
   }
 
-  // 3) 披風
-  px(22 - shExtra, torsoTopY + 1, outline, 20 + shExtra * 2, torsoH + 1);
-  px(23 - shExtra, torsoTopY + 2, capeDark, 18 + shExtra * 2, torsoH - 1);
-  px(24 - shExtra, torsoTopY + 2, cape, 16 + shExtra * 2, torsoH - 3);
+  // 3) 飄逸 RPG 披風（下襬自然外擴＋皺褶陰影）
+  const capeW = 20 + shExtra * 2;
+  const capeX = 32 - Math.floor(capeW / 2);
+  px(capeX, torsoTopY + 3, outline, capeW, torsoH + 4);
+  px(capeX + 1, torsoTopY + 4, capeDark, capeW - 2, torsoH + 2);
+  px(capeX + 2, torsoTopY + 4, cape, capeW - 4, torsoH);
+  // 下襬外擴
+  px(capeX - 2, legTopY + 1, outline, 4, 6); px(capeX - 1, legTopY + 2, cape, 3, 4);
+  px(capeX + capeW - 2, legTopY + 1, outline, 4, 6); px(capeX + capeW - 2, legTopY + 2, cape, 3, 4);
 
   // 4) 裝備：背包（非背面時在側後方）
   const slots = new Set((currentFullState?.equipmentSlots || []).filter(s => s.items).map(s => String(s.slot_type).toLowerCase()));
   if (slots.has("back") && !isBack) {
-    px(39 + shExtra, torsoTopY, outline, 6, 9);
-    px(40 + shExtra, torsoTopY + 1, "#8C6239", 4, 7);
+    drawRoundedBox(39 + shExtra, torsoTopY, 7, 10, "#8C6239", outline);
+    px(40 + shExtra, torsoTopY + 2, "#A67B5B", 5, 3);
   }
 
-  // 5) 雙腿與靴子（支援肌肉加粗與跳躍微張）
+  // 5) 雙腿與翻口冒險靴
   const strideOffset = pose === "stride" ? (tick % 2 === 0 ? 2 : -2) : 0;
   const jumpSpread = pose === "jump" ? 2 : 0;
-  const legW = 3 + limbThick;
-  const leftLegX = 27 - limbThick - jumpSpread;
+  const legW = 4 + limbThick;
+  const leftLegX = 26 - limbThick - jumpSpread;
   const rightLegX = 34 + jumpSpread;
 
-  px(leftLegX - 1, legTopY + strideOffset, outline, legW + 2, legH + 5);
-  px(leftLegX, legTopY + strideOffset, pants, legW, legH);
-  px(leftLegX, legTopY + legH + strideOffset, boot, legW, 4);
-  px(leftLegX - 1, legTopY + legH + 3 + strideOffset, bootDark, legW + 1, 2);
+  const drawLeg = (lx, yOff, isLeft) => {
+    const ly = legTopY + yOff;
+    px(lx - 1, ly, outline, legW + 2, legH + 6);
+    // 褲管＋內側陰影
+    px(lx, ly, pants, legW, legH);
+    px(isLeft ? lx + legW - 1 : lx, ly, pantsDark, 1, legH);
+    // 翻口靴緣（比小腿寬 1px）
+    px(lx - 1, ly + legH - 1, outline, legW + 2, 2);
+    px(lx, ly + legH, bootLight, legW, 1);
+    // 靴身與高光
+    px(lx, ly + legH + 1, boot, legW, 4);
+    px(isLeft ? lx + 1 : lx + legW - 2, ly + legH + 1, bootLight, 1, 3);
+    // 鞋尖
+    px(isLeft ? lx - 1 : lx, ly + legH + 4, bootDark, legW + 1, 2);
+  };
+  drawLeg(leftLegX, strideOffset, true);
+  drawLeg(rightLegX, -strideOffset, false);
 
-  px(rightLegX - 1, legTopY - strideOffset, outline, legW + 2, legH + 5);
-  px(rightLegX, legTopY - strideOffset, pants, legW, legH);
-  px(rightLegX, legTopY + legH - strideOffset, boot, legW, 4);
-  px(rightLegX, legTopY + legH + 3 - strideOffset, bootDark, legW + 1, 2);
-
-  // 6) 軀幹與上衣
+  // 6) 軀幹與 RPG 探險服
   const torsoW = 14 + shExtra * 2 + limbThick * 2;
   const torsoX = 32 - Math.floor(torsoW / 2);
-  px(torsoX - 1, torsoTopY, outline, torsoW + 2, torsoH + 1);
-  px(torsoX, torsoTopY + 1, tunic, torsoW, torsoH - 1);
-  px(torsoX, torsoTopY + 1, tunicDark, 2, torsoH - 1);
-  px(torsoX + torsoW - 2, torsoTopY + 1, tunicDark, 2, torsoH - 1);
-  // 肌肉胸線（非背面且肌肉 >= 45%）
-  if (!isBack && muscle >= 45) {
-    px(32 - 4, torsoTopY + 6, tunicDark, 3, 1);
-    px(32 + 1, torsoTopY + 6, tunicDark, 3, 1);
+  drawRoundedBox(torsoX - 1, torsoTopY, torsoW + 2, torsoH + 2, tunic, outline);
+  // 胸口亮面與兩側陰影
+  px(torsoX + 2, torsoTopY + 4, tunicLight, torsoW - 4, 4);
+  px(torsoX, torsoTopY + 1, tunicDark, 2, torsoH);
+  px(torsoX + torsoW - 2, torsoTopY + 1, tunicDark, 2, torsoH);
+  // 金色中央飾線
+  if (!isBack) {
+    px(31, torsoTopY + 5, "#D9A74A", 2, 4);
+    if (muscle >= 45) {
+      px(32 - 4, torsoTopY + 7, tunicDark, 3, 1);
+      px(32 + 1, torsoTopY + 7, tunicDark, 3, 1);
+    }
   }
+  // 立體領巾＋金色領扣
+  px(torsoX - 1, torsoTopY + 1, outline, torsoW + 2, 4);
   px(torsoX, torsoTopY + 1, cape, torsoW, 3);
+  px(torsoX + 2, torsoTopY + 1, capeLight, torsoW - 4, 1);
+  px(torsoX + 1, torsoTopY + 3, capeDark, torsoW - 2, 1);
+  if (!isBack) px(34, torsoTopY + 2, "#F6E05E", 2, 2);
+
+  // 皮革腰帶與金色腰帶扣
   px(torsoX, legTopY - 4, "#4A2C18", torsoW, 2);
+  px(30, legTopY - 4, "#B7791F", 4, 2);
   px(31, legTopY - 4, "#F6E05E", 2, 2);
+
+  // 衣襬／短裙
   if (isFemale) {
-    px(torsoX - 2, legTopY - 2, outline, torsoW + 4, 5);
-    px(torsoX - 1, legTopY - 1, pants, torsoW + 2, 3);
+    drawRoundedBox(torsoX - 2, legTopY - 2, torsoW + 4, 6, pants, outline);
+    px(torsoX, legTopY - 1, pantsDark, 2, 4);
+    px(torsoX + torsoW - 2, legTopY - 1, pantsDark, 2, 4);
+  } else {
+    px(torsoX, legTopY - 2, tunic, torsoW, 3);
+    px(31, legTopY - 1, outline, 2, 2); // 前開衩
   }
 
   if (slots.has("back") && isBack) {
-    px(25, torsoTopY + 1, outline, 14, 13);
-    px(26, torsoTopY + 2, "#8C6239", 12, 11);
-    px(27, torsoTopY + 4, "#A67B5B", 10, 4);
+    drawRoundedBox(24, torsoTopY + 2, 16, 14, "#8C6239", outline);
+    px(26, torsoTopY + 4, "#A67B5B", 12, 4);
+    px(26, torsoTopY + 10, "#59402E", 12, 3);
   }
 
-  // 7) 手臂（支援跳躍斜舉歡呼、右手揮手、肌肉加粗）
+  // 7) 手臂（含護腕與圓潤手掌）
   const armLen = Math.round(toFiniteNumber(hum.armLength, 1) * 10);
-  const armW = 2 + limbThick;
+  const armW = 3 + limbThick;
 
   if (pose === "jump") {
-    // 跳躍歡呼：雙手斜向外展高舉 \o/
     for (let i = 0; i < 4; i++) {
-      px(torsoX - 3 - i * 2, torsoTopY + 2 - i * 2, outline, armW + 2, 4);
-      px(torsoX - 2 - i * 2, torsoTopY + 3 - i * 2, i === 3 ? skin : tunic, armW, 2);
-
-      px(torsoX + torsoW - 1 + i * 2, torsoTopY + 2 - i * 2, outline, armW + 2, 4);
-      px(torsoX + torsoW + i * 2, torsoTopY + 3 - i * 2, i === 3 ? skin : tunic, armW, 2);
+      drawRoundedBox(torsoX - 3 - i * 2, torsoTopY + 2 - i * 2, armW + 1, 4, i === 3 ? skin : (i === 2 ? boot : tunic), outline);
+      drawRoundedBox(torsoX + torsoW - 1 + i * 2, torsoTopY + 2 - i * 2, armW + 1, 4, i === 3 ? skin : (i === 2 ? boot : tunic), outline);
     }
   } else {
-    // 左臂自然垂放
-    px(torsoX - armW - 2, torsoTopY + 2, outline, armW + 2, armLen);
-    px(torsoX - armW - 1, torsoTopY + 3, tunic, armW, Math.max(3, armLen - 4));
-    px(torsoX - armW - 1, torsoTopY + armLen - 1, skin, armW, 2);
+    // 左臂
+    drawRoundedBox(torsoX - armW - 1, torsoTopY + 2, armW + 1, armLen + 1, tunic, outline);
+    px(torsoX - armW, torsoTopY + armLen - 4, boot, armW - 1, 3); // 皮革護腕
+    px(torsoX - armW, torsoTopY + armLen - 1, skin, armW - 1, 2);
 
     if (pose === "wave") {
-      // 親切揮手：右手向外彎折高舉並左右擺動
       const waveShift = tick % 2 === 0 ? 0 : 1;
       px(torsoX + torsoW, torsoTopY + 2, outline, 5, 4);
       px(torsoX + torsoW, torsoTopY + 3, tunic, 4, 2);
-      px(torsoX + torsoW + 3 + waveShift, torsoTopY - 4, outline, armW + 2, 9);
-      px(torsoX + torsoW + 4 + waveShift, torsoTopY - 3, skin, armW, 3);
-      px(torsoX + torsoW + 4 + waveShift, torsoTopY, tunic, armW, 4);
+      drawRoundedBox(torsoX + torsoW + 3 + waveShift, torsoTopY - 4, armW + 1, 10, tunic, outline);
+      px(torsoX + torsoW + 4 + waveShift, torsoTopY - 3, skin, armW - 1, 3);
+      px(torsoX + torsoW + 4 + waveShift, torsoTopY, boot, armW - 1, 2);
     } else {
-      // 右臂自然垂放
-      px(torsoX + torsoW, torsoTopY + 2, outline, armW + 2, armLen);
-      px(torsoX + torsoW + 1, torsoTopY + 3, tunic, armW, Math.max(3, armLen - 4));
-      px(torsoX + torsoW + 1, torsoTopY + armLen - 1, skin, armW, 2);
+      drawRoundedBox(torsoX + torsoW, torsoTopY + 2, armW + 1, armLen + 1, tunic, outline);
+      px(torsoX + torsoW + 1, torsoTopY + armLen - 4, boot, armW - 1, 3);
+      px(torsoX + torsoW + 1, torsoTopY + armLen - 1, skin, armW - 1, 2);
     }
   }
 
@@ -661,36 +736,32 @@ function drawPixelHumanoid(tick) {
   if (slots.has("hand") || slots.has("accessory")) {
     const cx = pose === "wave" ? torsoX + torsoW + 5 : torsoX + torsoW + armW + 1;
     const cy = pose === "wave" ? torsoTopY - 6 : torsoTopY + armLen - 3;
-    px(cx, cy, outline, 5, 5);
-    px(cx + 1, cy + 1, "#D9A74A", 3, 3);
+    drawRoundedBox(cx, cy, 5, 5, "#D9A74A", outline);
     px(cx + 2, cy + 2, "#C0392B", 1, 1);
   }
 
-  // 8) 動物化專屬耳朵與鹿角
+  // 8) 頸部與陰影
+  px(29, torsoTopY - 2, outline, 6, 3);
+  px(30, torsoTopY - 2, skinDark, 4, 2);
+
+  // 9) 動物化耳朵與鹿角
   if (isAnimalize) {
-    if (sp === "blackBear") {
-      px(fStartX - 1, headY - 4, outline, 5, 5); px(fStartX, headY - 3, fur, 3, 3);
-      px(fStartX + faceW - 4, headY - 4, outline, 5, 5); px(fStartX + faceW - 3, headY - 3, fur, 3, 3);
-    } else if (sp === "leopardCat") {
-      // 石虎圓耳（背面帶白色耳背斑）
-      px(fStartX, headY - 4, outline, 5, 5); px(fStartX + 1, headY - 3, fur, 3, 3);
-      px(fStartX + faceW - 5, headY - 4, outline, 5, 5); px(fStartX + faceW - 4, headY - 3, fur, 3, 3);
-      if (isBack) {
+    if (sp === "blackBear" || sp === "leopardCat") {
+      drawRoundedBox(fStartX, headY - 4, 5, 5, fur, outline);
+      drawRoundedBox(fStartX + faceW - 5, headY - 4, 5, 5, fur, outline);
+      if (sp === "leopardCat" && isBack) {
         px(fStartX + 2, headY - 2, "#FFFFFF", 1, 1);
         px(fStartX + faceW - 3, headY - 2, "#FFFFFF", 1, 1);
       }
     } else if (sp === "cat") {
-      // 貓咪尖立耳
       px(fStartX, headY - 5, outline, 5, 6); px(fStartX + 1, headY - 4, fur, 3, 4); px(fStartX + 2, headY - 3, "#F4B8B8", 1, 2);
       px(fStartX + faceW - 5, headY - 5, outline, 5, 6); px(fStartX + faceW - 4, headY - 4, fur, 3, 4); px(fStartX + faceW - 3, headY - 3, "#F4B8B8", 1, 2);
     } else if (sp === "rabbit") {
-      // 兔子細長立耳
-      px(fStartX + 1, headY - 10, outline, 5, 11); px(fStartX + 2, headY - 9, fur, 3, 9); px(fStartX + 3, headY - 7, "#F5B8B8", 1, 6);
-      px(fStartX + faceW - 6, headY - 10, outline, 5, 11); px(fStartX + faceW - 5, headY - 9, fur, 3, 9); px(fStartX + faceW - 4, headY - 7, "#F5B8B8", 1, 6);
+      drawRoundedBox(fStartX + 1, headY - 10, 5, 11, fur, outline); px(fStartX + 3, headY - 7, "#F5B8B8", 1, 6);
+      drawRoundedBox(fStartX + faceW - 6, headY - 10, 5, 11, fur, outline); px(fStartX + faceW - 4, headY - 7, "#F5B8B8", 1, 6);
     } else if (sp === "sambarDeer") {
-      // 台灣水鹿：兩側大耳＋公鹿分枝鹿角
-      px(fStartX - 4, headY + 1, outline, 5, 4); px(fStartX - 3, headY + 2, fur, 3, 2);
-      px(fStartX + faceW - 1, headY + 1, outline, 5, 4); px(fStartX + faceW, headY + 2, fur, 3, 2);
+      drawRoundedBox(fStartX - 4, headY + 1, 5, 4, fur, outline);
+      drawRoundedBox(fStartX + faceW - 1, headY + 1, 5, 4, fur, outline);
       if ((app.fur.deerSex || "male") === "male") {
         px(fStartX + 1, headY - 7, "#6E4427", 2, 7); px(fStartX - 2, headY - 5, "#6E4427", 3, 2);
         px(fStartX + faceW - 3, headY - 7, "#6E4427", 2, 7); px(fStartX + faceW - 1, headY - 5, "#6E4427", 3, 2);
@@ -699,43 +770,38 @@ function drawPixelHumanoid(tick) {
       const earStyle = app.fur.dogEarStyle || "floppy";
       const leftUp = earStyle === "upright" || earStyle === "leftUp";
       const rightUp = earStyle === "upright" || earStyle === "rightUp";
-      if (leftUp) {
-        px(fStartX, headY - 5, outline, 5, 6); px(fStartX + 1, headY - 4, fur, 3, 4);
-      } else {
-        px(fStartX - 4, headY + 2, outline, 4, 9); px(fStartX - 3, headY + 3, furDark, 2, 7);
-      }
-      if (rightUp) {
-        px(fStartX + faceW - 5, headY - 5, outline, 5, 6); px(fStartX + faceW - 4, headY - 4, fur, 3, 4);
-      } else {
-        px(fStartX + faceW, headY + 2, outline, 4, 9); px(fStartX + faceW + 1, headY + 3, furDark, 2, 7);
-      }
+      if (leftUp) drawRoundedBox(fStartX, headY - 5, 5, 6, fur, outline);
+      else drawRoundedBox(fStartX - 4, headY + 2, 4, 9, furDark, outline);
+      if (rightUp) drawRoundedBox(fStartX + faceW - 5, headY - 5, 5, 6, fur, outline);
+      else drawRoundedBox(fStartX + faceW, headY + 2, 4, 9, furDark, outline);
     }
+  } else {
+    // 人類耳朵
+    px(fStartX - 2, headY + 8, outline, 2, 4); px(fStartX - 1, headY + 9, skinDark, 1, 2);
+    px(fStartX + faceW, headY + 8, outline, 2, 4); px(fStartX + faceW, headY + 9, skinDark, 1, 2);
   }
 
-  // 9) 臉部輪廓（動物化依物種變化頭型）
+  // 10) 階梯圓弧臉型（不再是直角方塊）
   const faceColor = isAnimalize ? fur : skin;
   const faceShade = isAnimalize ? furDark : skinDark;
-  if (isAnimalize && (sp === "leopardCat" || sp === "cat")) {
-    // 圓潤倒三角形（下巴內縮）
-    px(fStartX - 1, headY, outline, faceW + 2, headH - 3);
-    px(fStartX + 1, headY + headH - 3, outline, faceW - 2, 3);
-    px(fStartX, headY + 1, faceColor, faceW, headH - 4);
-    px(fStartX + 2, headY + headH - 3, faceColor, faceW - 4, 2);
-  } else if (isAnimalize && sp === "rabbit") {
-    // 額頭略窄、兩頰飽滿
-    px(fStartX, headY, outline, faceW, 6);
-    px(fStartX - 2, headY + 5, outline, faceW + 4, headH - 5);
-    px(fStartX + 1, headY + 1, faceColor, faceW - 2, 5);
-    px(fStartX - 1, headY + 6, faceColor, faceW + 2, headH - 7);
-  } else {
-    px(fStartX - 1, headY, outline, faceW + 2, headH);
-    px(fStartX, headY + 1, faceColor, faceW, headH - 2);
-    px(fStartX, headY + headH - 3, faceShade, faceW, 2);
-  }
+  px(fStartX + 1, headY, outline, faceW - 2, 1);
+  px(fStartX - 1, headY + 1, outline, faceW + 2, headH - 4);
+  px(fStartX, headY + headH - 3, outline, faceW, 2);
+  px(fStartX + 2, headY + headH - 1, outline, faceW - 4, 1);
 
-  // 10) 五官與動物化臉部細節（非背面）
+  px(fStartX + 1, headY + 1, faceColor, faceW - 2, headH - 4);
+  px(fStartX, headY + 2, faceColor, faceW, headH - 5);
+  px(fStartX + 2, headY + headH - 3, faceColor, faceW - 4, 2);
+  // 臉部立體光影（額頭亮面＋下巴與右側柔和陰影）
+  if (!isAnimalize) {
+    px(fStartX + 2, headY + 2, skinLight, faceW - 6, 3);
+  }
+  px(fStartX + 2, headY + headH - 3, faceShade, faceW - 4, 1);
+  px(fStartX + faceW - 2, headY + 3, faceShade, 1, headH - 6);
+
+  // 11) 五官與特殊特徵（非背面）
   if (!isBack) {
-    const shiftX = isSide ? 3 : (is3Q ? 2 : 0);
+    const shiftX = isSide ? 2 : (is3Q ? 1 : 0);
     const blink = tick % 12 === 0;
     const eyeYOff = (isAnimalize && sp === "sambarDeer") ? 1 : 0;
 
@@ -743,40 +809,39 @@ function drawPixelHumanoid(tick) {
     drawEyes(app.eyes.shape, eyeCol, shiftX, headY + eyeYOff, blink, outline);
 
     if (isAnimalize) {
-      const mY = headY + headH - 5;
+      const mY = headY + headH - 6;
       px(29 + shiftX, mY, getAnimalMeta(sp).muzzle, 6, 3);
       px(31 + shiftX, mY, sp === "rabbit" ? "#E88D8D" : outline, 2, 1);
       if (sp === "cat" || sp === "leopardCat") {
-        // 貓咪／石虎鬍鬚
         px(fStartX - 3, mY, outline, 3, 1); px(fStartX - 3, mY + 2, outline, 3, 1);
         px(fStartX + faceW, mY, outline, 3, 1); px(fStartX + faceW, mY + 2, outline, 3, 1);
         if (sp === "leopardCat") {
-          px(30 + shiftX, headY + 2, "#4A2C18", 1, 2);
-          px(33 + shiftX, headY + 2, "#4A2C18", 1, 2);
+          px(30 + shiftX, headY + 3, "#4A2C18", 1, 2);
+          px(33 + shiftX, headY + 3, "#4A2C18", 1, 2);
         }
       }
     } else {
+      // 淡淡腮紅
+      px(fStartX + 2 + shiftX, headY + 12, "#E8A09A", 2, 1);
+      px(fStartX + faceW - 4 + shiftX, headY + 12, "#E8A09A", 2, 1);
       drawNose(app.nose.shape, shiftX, headY, skinDark);
       drawMouth(app.mouth.shape, shiftX, headY, outline);
     }
 
-    // 特殊特徵（覆蓋於最上層，動物化也適用）
     drawSpecialMarks(app.markings.specialMark, shiftX, headY + eyeYOff, outline, isAnimalize && sp === "blackBear");
   }
 
-  // 11) 前髮與頭頂層
+  // 12) 前髮與頭頂層
   drawFrontHair(app.hair.style, fStartX, faceW, headY, hair, hairDark, hairLight, outline, isBack);
 
-  // 12) 裝備：探險帽
+  // 13) 裝備：探險帽
   if (slots.has("head")) {
-    px(fStartX - 4, headY - 1, outline, faceW + 8, 3);
-    px(fStartX - 3, headY, "#B69168", faceW + 6, 1);
-    px(fStartX, headY - 5, outline, faceW, 5);
-    px(fStartX + 1, headY - 4, "#C9A679", faceW - 2, 3);
-    px(fStartX + 1, headY - 2, "#2F5D50", faceW - 2, 1);
+    px(fStartX - 3, headY - 2, outline, faceW + 6, 3);
+    px(fStartX - 2, headY - 1, "#B69168", faceW + 4, 1);
+    drawRoundedBox(fStartX, headY - 7, faceW, 6, "#C9A679", outline);
+    px(fStartX + 1, headY - 3, "#2F5D50", faceW - 2, 1);
   }
 }
-
 // === 2. 繪製 64×64 像素純動物夥伴（繪於 spriteCanvas 以支援腳底錨點縮放） ===
 function drawPixelAnimal(tick) {
   spriteCtx.clearRect(0, 0, 64, 64);
