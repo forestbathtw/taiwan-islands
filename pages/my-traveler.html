@@ -10,13 +10,13 @@
     .profile-stack { display: flex; flex-direction: column; gap: 14px; }
     .profile-top-split {
       display: grid;
-      grid-template-columns: 164px 1fr;
+      grid-template-columns: 236px 1fr;
       gap: 16px;
       align-items: center;
     }
-    .portrait-box-px {
-      width: 164px;
-      height: 164px;
+    .portrait-pair-box {
+      width: 236px;
+      height: 168px;
       border: 3px solid var(--px-border);
       box-shadow: var(--px-shadow-sm);
       background: #F6EED9;
@@ -26,12 +26,7 @@
       overflow: hidden;
       flex-shrink: 0;
     }
-    #profileStaticCanvas {
-      width: 100%;
-      height: 100%;
-      display: block;
-      image-rendering: pixelated;
-    }
+    #profileStaticCanvas { width: 100%; height: 100%; display: block; image-rendering: pixelated; }
     .level-card {
       background: var(--px-panel-dark);
       border: 2px solid var(--px-border);
@@ -44,11 +39,7 @@
       font-size: 0.86rem;
       font-weight: 700;
     }
-    .equip-grid-px {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
-      gap: 10px;
-    }
+    .equip-grid-px { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 10px; }
     .equip-box-px {
       background: #FFFDF7;
       border: 2px solid var(--px-border);
@@ -67,8 +58,6 @@
       align-items: center;
       gap: 8px;
     }
-
-    /* 方案 A：同頁像素讀取遮罩 */
     .page-loader-overlay {
       position: fixed;
       inset: 0;
@@ -92,16 +81,12 @@
       gap: 10px;
       text-align: center;
     }
-    .loader-dots-px::after {
-      content: "· · ·";
-      display: inline-block;
-      animation: pxBlink 1.1s steps(3, end) infinite;
-    }
+    .loader-dots-px::after { content: "· · ·"; display: inline-block; animation: pxBlink 1.1s steps(3, end) infinite; }
     @keyframes pxBlink { 0%, 100% { opacity: 0.25; } 50% { opacity: 1; } }
 
-    @media (max-width: 640px) {
-      .profile-top-split { grid-template-columns: 120px 1fr; gap: 12px; }
-      .portrait-box-px { width: 120px; height: 120px; }
+    @media (max-width: 720px) {
+      .profile-top-split { grid-template-columns: 1fr; gap: 12px; }
+      .portrait-pair-box { width: 100%; max-width: 300px; height: 186px; }
     }
   </style>
 </head>
@@ -136,8 +121,8 @@
       </div>
 
       <div class="profile-top-split">
-        <div class="portrait-box-px" title="靜態同步存檔立繪">
-          <canvas id="profileStaticCanvas" width="160" height="160"></canvas>
+        <div class="portrait-pair-box" title="靜態同步存檔立繪與 Q 版小人">
+          <canvas id="profileStaticCanvas" width="280" height="196"></canvas>
         </div>
         <div style="display:flex; flex-direction:column; gap:8px; min-width:0;">
           <span class="equipped-tag-pill" style="width:fit-content;">🔒 僅限本人檢視</span>
@@ -187,8 +172,7 @@
     }
 
     function hideLoader() {
-      const loader = document.getElementById("pageLoader");
-      if (loader) loader.classList.add("hidden");
+      document.getElementById("pageLoader")?.classList.add("hidden");
     }
 
     function computeAdventureRank(storiesCount, unlocksCount) {
@@ -251,12 +235,11 @@
       document.getElementById("equipmentCard").style.display = "flex";
       document.getElementById("storyCard").style.display = "flex";
 
-      const mode = traveler?.appearance?.identity?.characterType || traveler?.appearance?.characterMode || "male";
-      ProfileBridge.renderAvatarCanvas(
+      ProfileBridge.renderAvatarPairCanvas(
         document.getElementById("profileStaticCanvas"),
         traveler,
         safeFull,
-        { animated: false, bust: mode !== "animal", showGrass: true }
+        { animated: false, showGrass: true }
       );
     }
 
