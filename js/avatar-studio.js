@@ -84,6 +84,7 @@ const DEFAULT_CHARACTER_V3 = {
   expression: { current: "neutral", eyes: {}, eyebrows: {}, mouth: {}, customSettings: {} },
   animation: { current: "stand", pose: {}, movement: {}, customSettings: {} },
   equipment: { slots: [], appearanceOverrides: {} },
+  overworld: { style: "chibi" },
   camera: { view: "front", zoom: "full" },
   metadata: { createdAt: null, updatedAt: null }
 };
@@ -147,6 +148,7 @@ function migrateCharacterData(oldData) {
   base.body.animal.scale = toFiniteNumber(srcBody.animal?.scale, 1.0);
 
   base.animation.current = srcAnim.current ?? srcBody.pose ?? "stand";
+  base.overworld = { style: oldData.overworld?.style === "rpg" ? "rpg" : "chibi" };
   base.camera.view = inferredMode === "animal" ? "front" : (srcCam.view ?? "front");
   base.camera.zoom = srcCam.zoom || "full";
   base.metadata.createdAt = srcMeta.createdAt || new Date().toISOString();
@@ -1145,6 +1147,24 @@ function renderPixelAvatar() {
   const activeSlots = (currentFullState?.equipmentSlots || []).filter(s => s.items);
   const tagsBox = getEl("equippedTagsBox");
   if (tagsBox) tagsBox.innerHTML = activeSlots.map(s => `<span class="equipped-tag-pill">✨ ${s.items.name}</span>`).join("");
+
+  // 同步渲染右下角地圖四向行走小窗
+  const owCanvas = getEl("overworldMiniCanvas");
+  if (owCanvas && window.OverworldEngine) {
+    const dirs = ["down", "left", "right", "up"];
+    const owDir = window._owManualDir || dirs[Math.floor(animFrame / 8) % 4];
+    const owFrame = [0, 1, 2, 1][animFrame % 4];
+    const owStyle = studioState.overworld?.style || "chibi";
+    window.OverworldEngine.render(owCanvas.getContext("2d"), studioState, {
+      dir: owDir,
+      frame: owFrame,
+      style: owStyle,
+      equipmentSlots: currentFullState?.equipmentSlots || []
+    });
+    const dirIcons = { down: "↓", left: "←", right: "→", up: "↑" };
+    if (getEl("owDirBtn")) getEl("owDirBtn").textContent = (window._owManualDir ? "鎖定" : "自動") + dirIcons[owDir];
+    if (getEl("owStyleBtn")) getEl("owStyleBtn").textContent = owStyle === "rpg" ? "RPG" : "Q版";
+  }
 }
 
 function setCameraMode(mode) {
@@ -1448,6 +1468,20 @@ function initAvatarStudioEvents() {
       getEl("saveLookBtn").disabled = false;
     }
   });
+
+  // 右下角地圖四向行走小窗按鈕事件
+  getEl("owStyleBtn")?.addEventListener("click", () => {
+    studioState.overworld = studioState.overworld || { style: "chibi" };
+    studioState.overworld.style = studioState.overworld.style === "rpg" ? "chibi" : "rpg";
+    renderPixelAvatar();
+  });
+  const cycleOwDir = () => {
+    const seq = [null, "down", "left", "right", "up"];
+    window._owManualDir = seq[(seq.indexOf(window._owManualDir || null) + 1) % seq.length];
+    renderPixelAvatar();
+  };
+  getEl("owDirBtn")?.addEventListener("click", cycleOwDir);
+  getEl("overworldMiniCanvas")?.addEventListener("click", cycleOwDir);
 }
 
 async function initAvatarStudioPage() {
