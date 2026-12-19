@@ -16,6 +16,15 @@
     .left-col-stack { display: flex; flex-direction: column; gap: 12px; }
 
     .avatar-card-px { display: flex; flex-direction: column; gap: 6px; }
+    .avatar-sticky-top {
+      position: sticky;
+      top: 6px;
+      z-index: 40;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      background: var(--px-panel);
+    }
     .mini-stage-px {
       background: #F6EED9;
       border: 2.5px solid #2A1D18;
@@ -108,7 +117,9 @@
 
     @media (max-width: 980px) {
       .col-layout { grid-template-columns: 1fr; }
-      #colAvatarCanvas { max-width: 300px; }
+      .avatar-sticky-top { padding: 8px; gap: 4px; }
+      .avatar-sticky-top .mini-stage-px { padding: 4px; }
+      .avatar-sticky-top #colAvatarCanvas { max-width: 240px; width: 100%; height: auto; }
       .box-with-tabs { display: flex; flex-direction: column; gap: 8px; }
       .slot-tabs-desktop { display: none; }
       .slot-tabs-mobile { display: grid; order: 1; }
@@ -120,20 +131,20 @@
 </head>
 <body>
   <div class="page-wrap">
-    <header class="top-bar" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-      <div class="nav-links" style="display:flex; gap:8px; flex-wrap:wrap;">
+    <header class="top-bar" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:nowrap; gap:8px;">
+      <div class="nav-links" style="display:flex; gap:6px; flex-wrap:wrap; flex:1; min-width:0;">
         <a class="nav-btn" href="../index.html">⬅ 返回地圖</a>
         <a class="nav-btn" href="./my-traveler.html">🧭 人物主頁</a>
         <a class="nav-btn" href="./avatar-studio.html">🎨 外觀工坊</a>
       </div>
-      <button id="logoutBtn" class="nav-btn" type="button">登出</button>
+      <button id="logoutBtn" class="nav-btn" type="button" style="flex-shrink:0; align-self:flex-start;">登出</button>
     </header>
 
     <div id="statusMsg" class="status-msg" role="alert"></div>
 
     <div class="col-layout">
       <div class="left-col-stack">
-        <section class="panel-card avatar-card-px">
+        <section class="panel-card avatar-card-px avatar-sticky-top">
           <div class="param-group-title" style="margin:0;">🧍 角色預覽</div>
           <div class="mini-stage-px">
             <canvas id="colAvatarCanvas" width="280" height="196"></canvas>
