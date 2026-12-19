@@ -6,27 +6,36 @@
   <title>探索者 64×64 像素工坊｜台灣微縮群島</title>
   <link rel="stylesheet" href="../css/traveler.css" />
   <link rel="stylesheet" href="../css/avatar-studio.css" />
+  <style>
+    .studio-loader-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 999;
+      background: rgba(245, 236, 215, 0.96);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      transition: opacity 0.2s ease;
+    }
+    .studio-loader-overlay.hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+  </style>
 </head>
 <body>
-  <style>
-  .studio-loader-overlay {
-    position: fixed; inset: 0; z-index: 999;
-    background: rgba(245, 236, 215, 0.96);
-    display: flex; align-items: center; justify-content: center; padding: 16px;
-    transition: opacity 0.2s ease;
-  }
-  .studio-loader-overlay.hidden { opacity: 0; pointer-events: none; }
-</style>
-<div id="studioLoader" class="studio-loader-overlay" role="status" aria-live="polite">
-  <div class="panel-card" style="width:min(360px,100%); text-align:center; display:flex; flex-direction:column; gap:10px;">
-    <div style="font-size:1.05rem; font-weight:700;">🎨 正在載入角色工坊 · · ·</div>
-    <div id="studioLoaderText" class="muted" style="font-size:0.82rem;">同步造型存檔與裝備槽位</div>
-    <div id="studioLoaderActions" style="display:none; justify-content:center; gap:8px;">
-      <button type="button" class="primary-btn" onclick="location.reload()">重新讀取</button>
-      <a class="nav-btn" href="./my-traveler.html">返回檔案</a>
+  <div id="studioLoader" class="studio-loader-overlay" role="status" aria-live="polite">
+    <div class="panel-card" style="width:min(360px,100%); text-align:center; display:flex; flex-direction:column; gap:10px;">
+      <div style="font-size:1.05rem; font-weight:700;">🎨 正在載入角色工坊 · · ·</div>
+      <div id="studioLoaderText" class="muted" style="font-size:0.82rem;">同步造型存檔與裝備槽位</div>
+      <div id="studioLoaderActions" style="display:none; justify-content:center; gap:8px;">
+        <button type="button" class="primary-btn" onclick="location.reload()">重新讀取</button>
+        <a class="nav-btn" href="./my-traveler.html">返回檔案</a>
+      </div>
     </div>
   </div>
-</div>
+
   <div class="page-wrap">
     <header class="top-bar" style="flex-wrap:wrap; gap:8px;">
       <div class="nav-links">
@@ -450,42 +459,35 @@
   <script src="../js/pixel-core.js"></script>
   <script src="../js/overworld-species.js"></script>
   <script src="../js/overworld-engine.js"></script>
+  <script src="../js/profile-bridge.js"></script>
   <script src="../js/avatar-studio.js"></script>
   <script>
-    initAvatarStudioPage();
-    (function () {
-  const loader = document.getElementById("studioLoader");
-  const timer = setTimeout(() => {
-    const t = document.getElementById("studioLoaderText");
-    const a = document.getElementById("studioLoaderActions");
-    if (t) t.textContent = "連線較慢，可重新讀取或返回檔案";
-    if (a) a.style.display = "flex";
-  }, 7500);
-  const done = () => { clearTimeout(timer); loader?.classList.add("hidden"); };
-  setTimeout(done, 1200);
-  window.addEventListener("load", () => setTimeout(done, 400), { once: true });
-})();
-<script>
-  (async function () {
-    const loader = document.getElementById("studioLoader");
-    const textEl = document.getElementById("studioLoaderText");
-    const actEl = document.getElementById("studioLoaderActions");
+    (async function () {
+      const loader = document.getElementById("studioLoader");
+      const textEl = document.getElementById("studioLoaderText");
+      const actEl = document.getElementById("studioLoaderActions");
+      const hide = () => loader?.classList.add("hidden");
 
-    const timeoutId = setTimeout(() => {
-      if (textEl) textEl.textContent = "連線較慢，可重新讀取或返回檔案";
-      if (actEl) actEl.style.display = "flex";
-    }, 7500);
+      const softTimer = setTimeout(() => {
+        if (textEl) textEl.textContent = "連線較慢，已解除遮罩，可點重新讀取";
+        if (actEl) actEl.style.display = "flex";
+        hide();
+      }, 6500);
 
-    try {
-      await initAvatarStudioPage();
-    } catch (err) {
-      if (textEl) textEl.textContent = `讀取失敗：${err.message || "請稍後再試"}`;
-      if (actEl) actEl.style.display = "flex";
-    } finally {
-      clearTimeout(timeoutId);
-      loader?.classList.add("hidden");
-    }
-  })();
-</script>
+      try {
+        if (typeof initAvatarStudioPage === "function") {
+          await initAvatarStudioPage();
+        } else {
+          throw new Error("avatar-studio.js 未成功載入");
+        }
+      } catch (err) {
+        if (textEl) textEl.textContent = `讀取失敗：${err?.message || "請稍後再試"}`;
+        if (actEl) actEl.style.display = "flex";
+      } finally {
+        clearTimeout(softTimer);
+        hide();
+      }
+    })();
+  </script>
 </body>
 </html>
