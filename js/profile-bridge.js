@@ -13,18 +13,6 @@
   const SLOT_MAP = Object.fromEntries(SLOT_ORDER);
   const ANIMAL_VISIBLE_SLOTS = new Set(["weapon", "head", "top", "shoes"]);
 
-  const mainBuf = document.createElement("canvas");
-  mainBuf.width = 160;
-  mainBuf.height = 160;
-  const mctx = mainBuf.getContext("2d");
-  mctx.imageSmoothingEnabled = false;
-
-  const chibiBuf = document.createElement("canvas");
-  chibiBuf.width = 96;
-  chibiBuf.height = 96;
-  const cctx = chibiBuf.getContext("2d");
-  cctx.imageSmoothingEnabled = false;
-
   function normalizeSlotKey(raw) {
     const k = String(raw || "").toLowerCase().trim();
     if (SLOT_MAP[k]) return k;
@@ -38,31 +26,12 @@
     return `taiwan_islands_profile_cache_${userId || "anon"}`;
   }
 
-  function getTravelerStamp(traveler) {
-    const app = traveler?.appearance;
-    const t =
-      traveler?.updated_at ||
-      app?.metadata?.updatedAt ||
-      app?.updatedAt ||
-      "";
-    const parsed = Date.parse(t);
-    return Number.isFinite(parsed) ? parsed : 0;
-  }
-
   function readProfileCache(userId) {
     try {
-      const key = getCacheKey(userId);
-      const sRaw = sessionStorage.getItem(key);
-      const lRaw = localStorage.getItem(key);
-      const sObj = sRaw ? JSON.parse(sRaw) : null;
-      const lObj = lRaw ? JSON.parse(lRaw) : null;
-
-      if (sObj && lObj) {
-        const sStamp = Math.max(Number(sObj.ts) || 0, getTravelerStamp(sObj.traveler));
-        const lStamp = Math.max(Number(lObj.ts) || 0, getTravelerStamp(lObj.traveler));
-        return lStamp > sStamp ? lObj : sObj;
-      }
-      return sObj || lObj || null;
+      const raw = sessionStorage.getItem(getCacheKey(userId)) || localStorage.getItem(getCacheKey(userId));
+      if (!raw) return null;
+      const parsed = JSON.parse(raw);
+      return parsed && typeof parsed === "object" ? parsed : null;
     } catch (_) {
       return null;
     }
@@ -71,12 +40,9 @@
   function writeProfileCache(userId, payload) {
     try {
       if (!userId) return;
-      const traveler = payload?.traveler || null;
-      const now = Date.now();
       const serialized = JSON.stringify({
-        ts: now,
-        stamp: Math.max(now, getTravelerStamp(traveler)),
-        traveler,
+        ts: Number(payload?.ts) || Date.now(),
+        traveler: payload?.traveler || null,
         fullState: payload?.fullState || null
       });
       sessionStorage.setItem(getCacheKey(userId), serialized);
@@ -84,10 +50,12 @@
     } catch (_) {}
   }
 
+  // 工坊存檔後同步跨頁快取（保留既有 fullState，避免覆蓋裝備／解鎖清單）
   function syncStudioSaveToCache(userId, traveler, fallbackFullState) {
     if (!userId || !traveler) return;
     const prev = readProfileCache(userId) || {};
     writeProfileCache(userId, {
+      ts: Date.now(),
       traveler,
       fullState: fallbackFullState || prev.fullState || null
     });
@@ -96,9 +64,8 @@
   function clearProfileCache(userId) {
     try {
       if (!userId) return;
-      const key = getCacheKey(userId);
-      sessionStorage.removeItem(key);
-      localStorage.removeItem(key);
+      sessionStorage.removeItem(getCacheKey(userId));
+      localStorage.removeItem(getCacheKey(userId));
     } catch (_) {}
   }
 
@@ -112,13 +79,25 @@
     return map;
   }
 
+  function getAppearanceContainers(traveler) {
+    const rawApp = (traveler?.appearance && typeof traveler.appearance === "object")
+      ? traveler.appearance
+      : {};
+    const inner = (rawApp.appearance && typeof rawApp.appearance === "object")
+      ? rawApp.appearance
+      : rawApp;
+    return { rawApp, inner };
+  }
+
   function getVisibleEquipmentSlots(traveler, equipmentSlots) {
-    const app = (traveler?.appearance && typeof traveler.appearance === "object")
-      ? traveler.appearance : {};
-    const mode = app.identity?.characterType || app.characterMode || "male";
+    const { rawApp, inner } = getAppearanceContainers(traveler);
+    const id = rawApp.identity || inner.identity || {};
+    const mode = id.characterType || rawApp.characterMode || inner.characterMode || "male";
     const isAnimal = mode === "animal";
-    const hiddenMap = (app.animalHiddenGear && typeof app.animalHiddenGear === "object")
-      ? app.animalHiddenGear : {};
+    const hiddenMap = (rawApp.animalHiddenGear && typeof rawApp.animalHiddenGear === "object")
+      ? rawApp.animalHiddenGear
+      : ((inner.animalHiddenGear && typeof inner.animalHiddenGear === "object")
+          ? inner.animalHiddenGear : {});
 
     const result = [];
     for (const s of (equipmentSlots || [])) {
@@ -131,22 +110,24 @@
     return result;
   }
 
-  function getPreferredOverworldStyle(traveler) {
-    const app = (traveler?.appearance && typeof traveler.appearance === "object")
-      ? traveler.appearance : {};
-    return app.overworld?.style === "rpg" ? "rpg" : "chibi";
-  }
-
   function toEngineState(traveler) {
-    const app = (traveler?.appearance && typeof traveler.appearance === "object")
-      ? traveler.appearance : {};
-    const id = app.identity || {};
-    const mode = id.characterType || app.characterMode || "male";
-    const species = id.species || app.species || "blackBear";
-    const owStyle = app.overworld?.style === "rpg" ? "rpg" : "chibi";
+    const { rawApp, inner } = getAppearanceContainers(traveler);
+    const id = rawApp.identity || inner.identity || {};
+    const mode = id.characterType || rawApp.characterMode || inner.characterMode || "male";
+    const species = id.species || rawApp.species || inner.species || "blackBear";
+
+    const furSrc = inner.fur || rawApp.fur || {};
+    const hairSrc = inner.hair || rawApp.hair || {};
+    const skinSrc = inner.skin || rawApp.skin || {};
+    const eyesSrc = inner.eyes || rawApp.eyes || {};
+    const browsSrc = inner.eyebrows || rawApp.eyebrows || {};
+    const noseSrc = inner.nose || rawApp.nose || {};
+    const mouthSrc = inner.mouth || rawApp.mouth || {};
+    const faceSrc = inner.face || rawApp.face || {};
+    const marksSrc = inner.markings || rawApp.markings || {};
+    const bodySrc = rawApp.body || inner.body || {};
 
     return {
-      version: app.version || 3,
       identity: {
         characterName: id.characterName || traveler?.character_name || traveler?.name || "",
         species,
@@ -154,37 +135,33 @@
         gender: mode === "female" ? "female" : "male"
       },
       appearance: {
-        face: app.face || { shape: "oval" },
-        eyes: app.eyes || { shape: "round", color: "#2C3E50" },
-        eyebrows: app.eyebrows || { shape: "natural" },
-        nose: app.nose || { shape: "small" },
-        mouth: app.mouth || { shape: "smile" },
-        hair: app.hair || { style: "shortCrop", color: "#3A322C" },
-        skin: app.skin || { color: "#F3D2B3" },
-        fur: {
-          color: app.fur?.color || app.furColor || "#2B2827",
-          traitOverride: app.fur?.traitOverride || "auto",
-          coatPattern: app.fur?.coatPattern || "single",
-          coatZone: app.fur?.coatZone || "saddle",
-          dogBreed: app.fur?.dogBreed || "standard",
-          dogEarStyle: app.fur?.dogEarStyle || "upright",
-          deerSex: app.fur?.deerSex || "male",
-          owlStage: app.fur?.owlStage || "adult"
+        face: { shape: faceSrc.shape || "oval" },
+        eyes: { shape: eyesSrc.shape || "round", color: eyesSrc.color || "#2C3E50" },
+        eyebrows: { shape: browsSrc.shape || "natural" },
+        nose: { shape: noseSrc.shape || "small" },
+        mouth: { shape: mouthSrc.shape || "smile" },
+        hair: {
+          style: hairSrc.style || "shortCrop",
+          color: hairSrc.color || "#3A322C"
         },
-        markings: app.markings || { specialMark: "none" },
-        colors: app.colors || {},
-        materials: app.materials || { surfaceType: "fur" },
-        specialEffects: app.specialEffects || { runeStyle: "mountain", spiritGlow: "#5EEAD4" }
+        skin: { color: skinSrc.color || "#F3D2B3" },
+        fur: {
+          color: furSrc.color || rawApp.furColor || inner.furColor || "#D99B52",
+          coatPattern: furSrc.coatPattern || "single",
+          coatZone: furSrc.coatZone || "saddle",
+          dogBreed: furSrc.dogBreed || "standard",
+          dogEarStyle: furSrc.dogEarStyle || "upright",
+          deerSex: furSrc.deerSex || "male",
+          owlStage: furSrc.owlStage || "adult"
+        },
+        markings: { specialMark: marksSrc.specialMark || "none" }
       },
       body: {
-        skeletonType: app.body?.skeletonType || "humanoid",
-        humanoid: app.body?.humanoid || { height: 1, shoulderWidth: 1, armLength: 1, legLength: 1, muscleLevel: 20 },
-        animal: app.body?.animal || { scale: 1 }
+        humanoid: bodySrc.humanoid || { height: 1, shoulderWidth: 1, armLength: 1, legLength: 1, muscleLevel: 20 },
+        animal: bodySrc.animal || { scale: 1 }
       },
-      animation: app.animation || { current: "stand" },
-      equipment: app.equipment || { slots: [], appearanceOverrides: {} },
-      equipmentVisual: app.equipmentVisual || null,
-      overworld: { style: owStyle }
+      animation: rawApp.animation || inner.animation || { current: "stand" },
+      equipmentVisual: rawApp.equipmentVisual || inner.equipmentVisual || null
     };
   }
 
@@ -203,7 +180,6 @@
       ? (opts.pose || state.animation?.current || "stand")
       : (state.animation?.current === "crouch" ? "crouch" : "stand");
     const visibleSlots = getVisibleEquipmentSlots(traveler, fullState?.equipmentSlots || []);
-    const preferredStyle = opts.style || state.overworld?.style || "chibi";
 
     if (!global.OverworldEngine || !global.PixelCore || !global.OVERWORLD_SPECIES) return;
 
@@ -214,43 +190,53 @@
     const mainW = Math.max(48, W - chibiW - pad * 3);
     const boxH = H - pad * 2;
 
-    mctx.clearRect(0, 0, mainBuf.width, mainBuf.height);
+    const mainBuf = document.createElement("canvas");
+    mainBuf.width = 160;
+    mainBuf.height = 160;
+    const mctx = mainBuf.getContext("2d");
+    mctx.imageSmoothingEnabled = false;
+
     global.OverworldEngine.render(mctx, state, {
-      dir: opts.mainDir || "down",
+      dir: "down",
       frame: animated ? [0, 1, 2, 1][tick % 4] : 1,
       tick,
-      style: isAnimal ? "chibi" : (opts.mainStyle || "rpg"),
+      style: isAnimal ? "chibi" : "rpg",
       pose,
       showGrass: opts.showGrass !== false,
       isRunningGrass: false,
       equipmentSlots: visibleSlots
     });
 
-    const mainScale = Math.min(mainW / mainBuf.width, boxH / mainBuf.height);
-    const mw = Math.round(mainBuf.width * mainScale);
-    const mh = Math.round(mainBuf.height * mainScale);
+    const mainScale = Math.min(mainW / 160, boxH / 160);
+    const mw = Math.round(160 * mainScale);
+    const mh = Math.round(160 * mainScale);
     const mx = pad + Math.floor((mainW - mw) / 2);
     const my = pad + (boxH - mh);
-    ctx.drawImage(mainBuf, 0, 0, mainBuf.width, mainBuf.height, mx, my, mw, mh);
+    ctx.drawImage(mainBuf, 0, 0, 160, 160, mx, my, mw, mh);
 
-    cctx.clearRect(0, 0, chibiBuf.width, chibiBuf.height);
+    const chibiBuf = document.createElement("canvas");
+    chibiBuf.width = 96;
+    chibiBuf.height = 96;
+    const cctx = chibiBuf.getContext("2d");
+    cctx.imageSmoothingEnabled = false;
+
     global.OverworldEngine.render(cctx, state, {
-      dir: opts.overworldDir || (animated ? ["down", "left", "right", "up"][Math.floor(tick / 8) % 4] : "down"),
+      dir: animated ? ["down", "left", "right", "up"][Math.floor(tick / 8) % 4] : "down",
       frame: animated ? [0, 1, 2, 1][tick % 4] : 1,
       tick,
-      style: preferredStyle,
+      style: "chibi",
       pose,
       showGrass: opts.showGrass !== false,
       isRunningGrass: false,
       equipmentSlots: visibleSlots
     });
 
-    const chibiScale = Math.min(chibiW / chibiBuf.width, boxH / chibiBuf.height);
-    const cw = Math.round(chibiBuf.width * chibiScale);
-    const ch = Math.round(chibiBuf.height * chibiScale);
+    const chibiScale = Math.min(chibiW / 96, boxH / 96);
+    const cw = Math.round(96 * chibiScale);
+    const ch = Math.round(96 * chibiScale);
     const cx = pad * 2 + mainW + Math.floor((chibiW - cw) / 2);
     const cy = pad + (boxH - ch);
-    ctx.drawImage(chibiBuf, 0, 0, chibiBuf.width, chibiBuf.height, cx, cy, cw, ch);
+    ctx.drawImage(chibiBuf, 0, 0, 96, 96, cx, cy, cw, ch);
   }
 
   global.ProfileBridge = {
@@ -258,14 +244,12 @@
     SLOT_MAP,
     ANIMAL_VISIBLE_SLOTS,
     normalizeSlotKey,
-    getTravelerStamp,
     readProfileCache,
     writeProfileCache,
     syncStudioSaveToCache,
     clearProfileCache,
     buildEquippedMap,
     getVisibleEquipmentSlots,
-    getPreferredOverworldStyle,
     toEngineState,
     renderAvatarPairCanvas
   };
