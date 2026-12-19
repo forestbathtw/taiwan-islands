@@ -7,19 +7,6 @@
   <link rel="stylesheet" href="../css/traveler.css" />
   <link rel="stylesheet" href="../css/avatar-studio.css" />
   <style>
-    /* 裝備箱與物品箱：超過上限高度時改為框內滑動卷軸 */
-.item-grid-px {
-  max-height: 360px;
-  overflow-y: auto;
-  padding-right: 4px;
-  scrollbar-gutter: stable;
-}
-
-@media (max-width: 980px) {
-  .item-grid-px {
-    max-height: 280px;
-  }
-}
     .col-layout {
       display: grid;
       grid-template-columns: 268px 1fr 296px;
@@ -103,7 +90,16 @@
     }
     .tab-pill-px.active { background: #2C221E; color: #FFFDF7; }
 
-    .item-grid-px { display: grid; grid-template-columns: repeat(auto-fill, minmax(136px, 1fr)); gap: 8px; }
+    /* 裝備箱與物品箱：超過上限高度時改為框內滑動卷軸 */
+    .item-grid-px {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(136px, 1fr));
+      gap: 8px;
+      max-height: 360px;
+      overflow-y: auto;
+      padding-right: 4px;
+      scrollbar-gutter: stable;
+    }
     .item-tile-px {
       background: #FFFDF7;
       border: 2px solid var(--px-border);
@@ -138,6 +134,7 @@
       .slot-tabs-mobile { display: grid; order: 1; }
       #mobileEquippedSummary { order: 2; }
       #equipmentGrid { order: 3; }
+      .item-grid-px { max-height: 280px; }
       .slot-list-px { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
   </style>
