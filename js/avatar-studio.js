@@ -723,6 +723,32 @@ function drawPixelHumanoid(tick) {
   }
 }
 
+// 自動補齊外圍 1px 深色外框（避免口鼻或花紋蓋掉邊緣線條，且不重複加粗既有外框）
+function applySpriteOutline(ctx, outlineHex) {
+  const img = ctx.getImageData(0, 0, 64, 64);
+  const d = img.data;
+  const { r: or, g: og, b: ob } = hexToRgb(outlineHex);
+  const isOutlineCol = (idx) =>
+    Math.abs(d[idx] - or) <= 2 && Math.abs(d[idx + 1] - og) <= 2 && Math.abs(d[idx + 2] - ob) <= 2;
+
+  const toDraw = [];
+  for (let y = 1; y < 63; y++) {
+    for (let x = 1; x < 63; x++) {
+      const i = (y * 64 + x) * 4;
+      if (d[i + 3] >= 128) continue;
+      const nbs = [i - 4, i + 4, i - 256, i + 256];
+      for (const n of nbs) {
+        if (d[n + 3] >= 128 && !isOutlineCol(n)) {
+          toDraw.push([x, y]);
+          break;
+        }
+      }
+    }
+  }
+  ctx.fillStyle = outlineHex;
+  for (const [x, y] of toDraw) ctx.fillRect(x, y, 1, 1);
+}
+
 // === 2. 繪製 64×64 無縫一體成型純動物夥伴（7 物種＋狗狗 4 品種＋黃魚鴞三形態＋坐下/休息/飛行） ===
 function drawPixelAnimal(tick) {
   spriteCtx.clearRect(0, 0, 64, 64);
@@ -761,7 +787,6 @@ function drawPixelAnimal(tick) {
   const coatZone = app.fur.coatZone || "saddle";
   const hasSocks = (coatMode === "bicolor" || coatMode === "tricolor") && coatZone === "chestBelly";
 
-  // 通用四肢繪製器（支援景深與跳躍）
   const drawQuadLegs = (fx, bx, topY, w, h, pawCol) => {
     const farF = (x, y) => { drawSeamless([[x, y, w, h]], furDeep, outline); if (hasSocks) px(x, y + h - 3, "#E8DFD3", w, 3); if (pawCol) px(x, y + h - 2, pawCol, w, 2); };
     const nearF = (x, y) => { drawSeamless([[x, y, w, h]], fur, outline); if (hasSocks) px(x, y + h - 3, "#FFF8F0", w, 3); if (pawCol) px(x, y + h - 2, pawCol, w, 2); };
@@ -776,79 +801,54 @@ function drawPixelAnimal(tick) {
   };
 
   if (sp === "fishOwl") {
-    // === 黃魚鴞（雛鳥／幼鳥／成鳥＋展翅飛行） ===
     const stage = app.fur.owlStage || "adult";
     const isFlying = isRun || isJump;
     const flap = tick % 2 === 0 ? -4 : 3;
 
     if (stage === "chick") {
-      // 雛鳥：米白圓滾滾絨毛球，點「飛行」時原地拍翅學飛
       const cy = isCrouch ? 36 : (isFlying ? 31 + (tick % 2) : 33 + bob);
       const wingFlap = isFlying ? (tick % 2 === 0 ? -3 : 1) : 0;
       drawSeamless([
-        [23, cy, 18, 17], [21, cy + 4, 22, 12], // 圓滾身體＋頭一體
-        [18, cy + 8 + wingFlap, 4, 6], [42, cy + 8 + wingFlap, 4, 6] // 小翅膀
+        [23, cy, 18, 17], [21, cy + 4, 22, 12],
+        [18, cy + 8 + wingFlap, 4, 6], [42, cy + 8 + wingFlap, 4, 6]
       ], fur, outline);
       px(25, cy + 2, furLight, 12, 4);
       px(23, cy + 12, furDark, 18, 4);
-      // 絨毛小爪
-      if (!isCrouch) {
-        px(26, cy + 17, "#94A3B8", 3, 2); px(35, cy + 17, "#94A3B8", 3, 2);
-      }
-      // 臉與小勾嘴
+      if (!isCrouch) { px(26, cy + 17, "#94A3B8", 3, 2); px(35, cy + 17, "#94A3B8", 3, 2); }
       px(29, cy + 8, "#64748B", 6, 3); px(31, cy + 10, "#334155", 2, 2);
       if (!blink) {
         px(26, cy + 6, "#EAB308", 2, 2); px(27, cy + 6, "#0F172A", 1, 1);
         px(36, cy + 6, "#EAB308", 2, 2); px(36, cy + 6, "#0F172A", 1, 1);
-      } else {
-        px(26, cy + 7, outline, 3, 1); px(35, cy + 7, outline, 3, 1);
-      }
+      } else { px(26, cy + 7, outline, 3, 1); px(35, cy + 7, outline, 3, 1); }
     } else {
-      // 幼鳥／成鳥
       const isAdult = stage === "adult";
       const oy = isCrouch ? 32 : (isFlying ? 16 + (tick % 2 === 0 ? -2 : 2) : (isSit ? 25 : 22 + bob));
 
       if (isFlying) {
-        // 展翅飛行：寬大橫紋雙翼
         const wRects = [
-          [24, oy + 4, 16, 18], [26, oy, 12, 8], // 頭身一體
-          [7, oy + 6 + flap, 18, 9], [4, oy + 8 + flap, 6, 6], // 左翼
-          [39, oy + 6 + flap, 18, 9], [54, oy + 8 + flap, 6, 6], // 右翼
-          [27, oy + 21, 10, 6] // 展開尾羽
+          [24, oy + 4, 16, 18], [26, oy, 12, 8],
+          [7, oy + 6 + flap, 18, 9], [4, oy + 8 + flap, 6, 6],
+          [39, oy + 6 + flap, 18, 9], [54, oy + 8 + flap, 6, 6],
+          [27, oy + 21, 10, 6]
         ];
-        if (isAdult) {
-          wRects.push([21, oy, 6, 3], [37, oy, 6, 3]); // 水平耳羽
-        }
+        if (isAdult) wRects.push([21, oy, 6, 3], [37, oy, 6, 3]);
         drawSeamless(wRects, fur, outline);
-        // 翅膀深淺橫紋（參考體型比較圖）
         for (let wx = 8; wx <= 22; wx += 4) px(wx, oy + 8 + flap, furDeep, 2, 6);
         for (let wx = 41; wx <= 55; wx += 4) px(wx, oy + 8 + flap, furDeep, 2, 6);
         px(27, oy + 23, furDeep, 10, 2);
       } else {
-        // 站立／棲息／縮頸打盹
         const bodyH = isCrouch ? 19 : (isAdult ? 26 : 23);
-        const rects = [
-          [23, oy + 5, 18, bodyH], [25, oy + 1, 14, 10], // 頭身無縫
-          [21, oy + 11, 22, bodyH - 8] // 兩側收合翅膀
-        ];
-        if (isAdult) {
-          rects.push([19, oy + 1, 7, 3], [38, oy + 1, 7, 3]); // 水平凌亂耳羽
-        } else {
-          rects.push([23, oy, 3, 2], [38, oy, 3, 2]); // 幼鳥小耳羽
-        }
+        const rects = [[23, oy + 5, 18, bodyH], [25, oy + 1, 14, 10], [21, oy + 11, 22, bodyH - 8]];
+        if (isAdult) rects.push([19, oy + 1, 7, 3], [38, oy + 1, 7, 3]);
+        else rects.push([23, oy, 3, 2], [38, oy, 3, 2]);
         drawSeamless(rects, fur, outline);
-        // 胸腹縱斑（成鳥明顯，幼鳥偏毛茸）
         px(26, oy + 10, meta.belly, 12, bodyH - 10);
         if (isAdult) {
           for (let py = oy + 12; py < oy + bodyH - 2; py += 4) {
             px(27, py, furDeep, 2, 2); px(31, py + 1, furDeep, 2, 2); px(35, py, furDeep, 2, 2);
           }
         }
-        // 翅膀橫紋
-        for (let py = oy + 13; py < oy + bodyH - 1; py += 3) {
-          px(21, py, furDeep, 3, 1); px(40, py, furDeep, 3, 1);
-        }
-        // 裸露淡灰黃腳脛與利爪
+        for (let py = oy + 13; py < oy + bodyH - 1; py += 3) { px(21, py, furDeep, 3, 1); px(40, py, furDeep, 3, 1); }
         if (!isCrouch) {
           const ly = oy + 5 + bodyH;
           const stepL = isWalk ? (tick % 2 === 0 ? -1 : 1) : 0;
@@ -856,27 +856,22 @@ function drawPixelAnimal(tick) {
           px(35, ly - stepL, "#D6CEB8", 3, 5); px(34, ly + 4 - stepL, "#64748B", 5, 2);
         }
       }
-      // 黃魚鴞臉部：白眉斑＋亮黃大眼＋勾嘴
       px(26, oy + 3, "#F1ECE4", 4, 2); px(34, oy + 3, "#F1ECE4", 4, 2);
       px(30, oy + 7, "#64748B", 4, 2); px(31, oy + 9, "#334155", 2, 2);
       if (!blink) {
         px(26, oy + 5, "#FACC15", 3, 3); px(27, oy + 6, "#0F172A", 1, 1);
         px(35, oy + 5, "#FACC15", 3, 3); px(36, oy + 6, "#0F172A", 1, 1);
-      } else {
-        px(26, oy + 6, outline, 3, 1); px(35, oy + 6, outline, 3, 1);
-      }
+      } else { px(26, oy + 6, outline, 3, 1); px(35, oy + 6, outline, 3, 1); }
     }
   } else if (sp === "blackBear") {
-    // === 台灣黑熊（無縫厚實肩峰＋坐下正面露 V 領＋團起趴睡） ===
     if (isCrouch) {
-      drawSeamless([[18, 41, 28, 13], [21, 38, 22, 12], [18, 36, 4, 4], [38, 36, 4, 4]], fur, outline);
+      drawSeamless([[18, 41, 28, 13], [21, 38, 22, 12], [18, 36, 4, 4], [38, 36, 4, 4], [45, 47, 4, 4]], fur, outline);
       px(22, 40, furLight, 14, 3);
       px(22, 46, meta.muzzle, 8, 5); px(24, 47, "#111", 3, 2);
       px(21, 44, "#F8FAFC", 3, 1);
     } else if (isSit) {
       drawSeamless([[20, 29, 24, 24], [22, 15, 20, 16], [20, 13, 5, 5], [39, 13, 5, 5], [17, 45, 7, 8], [40, 45, 7, 8]], fur, outline);
       px(24, 17, furLight, 14, 2);
-      // 正面清晰白 V 領
       px(25, 33, "#F8FAFC", 3, 2); px(36, 33, "#F8FAFC", 3, 2);
       px(27, 35, "#F8FAFC", 10, 2); px(30, 37, "#F8FAFC", 4, 2);
       px(27, 23, meta.muzzle, 10, 6); px(30, 24, "#111", 4, 2);
@@ -885,19 +880,18 @@ function drawPixelAnimal(tick) {
     } else {
       drawQuadLegs(19, 39, by + 24, 5, 9, "#E2D5BE");
       drawSeamless([
-        [17, by + 9, 30, 18], [21, by + 7, 18, 5], // 肩峰隆起
-        [16, by + 3, 18, 15], [16, by, 5, 5], [29, by, 5, 5] // 頭與圓耳無縫融入
+        [17, by + 9, 30, 18], [21, by + 7, 18, 5],
+        [16, by + 3, 18, 15], [16, by, 5, 5], [29, by, 5, 5],
+        [46, by + 18, 4, 4] // 補上台灣黑熊短圓尾
       ], fur, outline);
       px(22, by + 8, furLight, 16, 2);
       px(18, by + 23, furDark, 28, 3);
-      // 胸前白 V
       px(18, by + 18, "#F8FAFC", 3, 2); px(21, by + 20, "#F8FAFC", 6, 2); px(26, by + 18, "#F8FAFC", 3, 2);
       px(16, by + 10, meta.muzzle, 8, 5); px(16, by + 10, "#111", 3, 2);
       if (!blink) { px(21, by + 7, "#FFFFFF", 3, 2); px(21, by + 7, "#0F172A", 2, 2); }
       else px(21, by + 8, "#F8FAFC", 3, 1);
     }
   } else if (sp === "cat" || sp === "leopardCat") {
-    // === 貓咪（臉頰毛簇＋香箱趴睡＋坐下）／石虎（圓耳＋梅花斑點） ===
     const isLeopard = sp === "leopardCat";
     if (isCrouch) {
       drawSeamless([[18, 43, 27, 11], [17, 39, 15, 11], [17, 36, 4, 4], [28, 36, 4, 4], [43, 46, 5, 6]], fur, outline);
@@ -911,7 +905,7 @@ function drawPixelAnimal(tick) {
         [22, 18 - earH, 4, earH + 1], [34, 18 - earH, 4, earH + 1],
         [40, 42, 6, 10], [43, 36, 4, 8]
       ], fur, outline);
-      if (!isLeopard) { px(20, 24, fur, 2, 2); px(38, 24, fur, 2, 2); } // 臉頰毛簇
+      if (!isLeopard) { px(20, 24, fur, 2, 2); px(38, 24, fur, 2, 2); }
       px(26, 36, meta.belly, 10, 15);
       px(25, 26, "#FFF8F0", 10, 4); px(29, 27, "#C9684B", 2, 1);
       px(24, 22, "#FFFFFF", 3, 3); px(25, 23, "#0F172A", 2, 2);
@@ -925,7 +919,7 @@ function drawPixelAnimal(tick) {
         [16, by + 4 - earH, 4, earH + 1], [28, by + 4 - earH, 4, earH + 1],
         [44, by + 11 + tailShift, 4, 9], [46, by + 5 + tailShift, 4, 8]
       ], fur, outline);
-      if (!isLeopard) { px(14, by + 10, fur, 2, 2); px(32, by + 10, fur, 2, 2); } // 臉頰毛簇
+      if (!isLeopard) { px(14, by + 10, fur, 2, 2); px(32, by + 10, fur, 2, 2); }
       px(21, by + 14, furLight, 16, 2);
       px(21, by + 22, meta.belly, 22, 3);
       if (!isLeopard && (coatMode === "bicolor" || coatMode === "tricolor")) {
@@ -943,7 +937,6 @@ function drawPixelAnimal(tick) {
       else { px(19, by + 9, outline, 3, 1); px(26, by + 9, outline, 3, 1); }
     }
   } else if (sp === "sambarDeer") {
-    // === 台灣水鹿（無縫長頸＋公母切換＋折腳臥姿） ===
     const isMale = (app.fur.deerSex || "male") === "male";
     const drawAntlers = (ax, ay) => {
       if (!isMale) return;
@@ -970,7 +963,6 @@ function drawPixelAnimal(tick) {
       else px(21, by + 5, outline, 3, 1);
     }
   } else if (sp === "rabbit") {
-    // === 兔子（梨形無縫身軀＋麻糬趴睡） ===
     if (isCrouch) {
       drawSeamless([[20, 40, 23, 14], [18, 43, 12, 10], [23, 31, 4, 10], [29, 32, 4, 9], [42, 45, 5, 5]], fur, outline);
       px(25, 33, "#F5B8B8", 1, 6); px(31, 34, "#F5B8B8", 1, 5);
@@ -993,32 +985,63 @@ function drawPixelAnimal(tick) {
       if (!blink) px(23, by + 10, "#0F172A", 2, 2); else px(23, by + 11, outline, 2, 1);
     }
   } else {
-    // === 狗狗（4 品種：柴犬/柯基/臘腸/狼犬 ＋ 4 耳型 ＋ 坐下/團起趴睡） ===
+    // === 狗狗（4 品種差異化坐姿＋露出腳腳＋面向鏡頭立耳內側加深） ===
     const breed = app.fur.dogBreed || "standard";
     const earStyle = app.fur.dogEarStyle || "upright";
     const frontUp = earStyle === "upright" || earStyle === "rightUp";
     const backUp = earStyle === "upright" || earStyle === "leftUp";
 
     const bCfg = breed === "corgi"
-      ? { bw: 27, bh: 12, lh: 5, byOff: 5, snoutW: 6, tail: "stub" }
+      ? { bw: 27, bh: 12, lh: 5, byOff: 5, snoutW: 6, tail: "stub", sitW: 19, sitH: 16, sitTop: 37, earH: 7 }
       : breed === "dachshund"
-      ? { bw: 33, bh: 10, lh: 5, byOff: 7, snoutW: 8, tail: "long" }
+      ? { bw: 33, bh: 10, lh: 5, byOff: 7, snoutW: 8, tail: "long", sitW: 21, sitH: 14, sitTop: 39, earH: 5 }
       : breed === "shepherd"
-      ? { bw: 28, bh: 14, lh: 12, byOff: -2, snoutW: 8, tail: "bushy" }
-      : { bw: 24, bh: 13, lh: 10, byOff: 0, snoutW: 6, tail: "curl" };
+      ? { bw: 28, bh: 14, lh: 12, byOff: -2, snoutW: 8, tail: "bushy", sitW: 16, sitH: 25, sitTop: 28, earH: 7 }
+      : { bw: 24, bh: 13, lh: 10, byOff: 0, snoutW: 6, tail: "curl", sitW: 16, sitH: 21, sitTop: 32, earH: 6 };
 
     if (isCrouch) {
       drawSeamless([[18, 42, 27, 12], [16, 39, 14, 10], [43, 46, 5, 5]], fur, outline);
-      if (frontUp) drawSeamless([[25, 34, 4, 5]], furDark, outline); else px(26, 42, furDark, 4, 6);
+      if (frontUp) {
+        drawSeamless([[25, 34, 4, 5]], fur, outline);
+        px(26, 35, furDeep, 2, 3);
+      } else {
+        px(26, 42, furDark, 4, 6);
+      }
       px(16, 44, "#FFF8F0", 6, 3); px(15, 44, outline, 2, 2); px(21, 43, outline, 3, 1);
     } else if (isSit) {
-      drawSeamless([
-        [24, 30, 16, 23], [20, 17, 15, 14], [15, 22, bCfg.snoutW, 5],
-        [40, 41, 6, 9]
-      ], fur, outline);
-      if (backUp) drawSeamless([[22, 12, 4, 6]], fur, outline);
-      if (frontUp) drawSeamless([[30, 12, 4, 6]], furDark, outline); else px(30, 21, furDark, 5, 8);
-      px(25, 34, "#FFF8F0", 10, 16); px(15, 22, outline, 2, 2); px(23, 21, "#0F172A", 2, 2);
+      const sx = 23;
+      const sy = bCfg.sitTop;
+      const headTop = sy - 12;
+      const sitRects = [
+        [sx, sy, bCfg.sitW, bCfg.sitH], // 依品種變化高度與寬度
+        [sx - 2, headTop, 15, 13], // 頭
+        [sx - 2 - bCfg.snoutW + 2, headTop + 5, bCfg.snoutW, 5], // 依品種變化吻部
+        [sx - 4, 50, 5, 3], // 向前伸出的前腳掌
+        [sx + bCfg.sitW - 5, 49, 6, 4] // 側後方折疊後腿腳掌
+      ];
+      if (bCfg.tail === "curl") sitRects.push([sx + bCfg.sitW - 1, sy + bCfg.sitH - 12, 6, 8], [sx + bCfg.sitW + 1, sy + bCfg.sitH - 14, 4, 4]);
+      else if (bCfg.tail === "stub") sitRects.push([sx + bCfg.sitW - 1, sy + bCfg.sitH - 6, 4, 4]);
+      else if (bCfg.tail === "long") sitRects.push([sx + bCfg.sitW - 1, sy + bCfg.sitH - 4, 8, 3]);
+      else sitRects.push([sx + bCfg.sitW - 1, sy + bCfg.sitH - 7, 8, 6]);
+
+      if (backUp) sitRects.push([sx, headTop - bCfg.earH + 1, 4, bCfg.earH]);
+      if (frontUp) sitRects.push([sx + 8, headTop - bCfg.earH + 1, 4, bCfg.earH]);
+
+      drawSeamless(sitRects, fur, outline);
+      // 面向鏡頭那一側立耳：耳內加深陰影
+      if (frontUp) px(sx + 9, headTop - bCfg.earH + 2, furDeep, 2, bCfg.earH - 2);
+      else drawRoundedBox(sx + 8, headTop + 3, 5, breed === "dachshund" ? 10 : 8, furDark, outline);
+
+      // 胸口淺毛與腳掌分界細節
+      px(sx + 1, sy + 3, "#FFF8F0", Math.min(9, bCfg.sitW - 5), bCfg.sitH - 6);
+      px(sx - 4, 50, hasSocks ? "#FFF8F0" : furLight, 5, 3);
+      px(sx - 1, 51, outline, 1, 2); // 前腳趾縫
+      px(sx + bCfg.sitW - 5, 49, furDark, 5, 2); // 後腿折疊陰影
+      px(sx + bCfg.sitW - 4, 51, hasSocks ? "#FFF8F0" : furLight, 5, 2); // 後腳掌
+
+      px(sx - 2 - bCfg.snoutW + 2, headTop + 6, "#FFF8F0", bCfg.snoutW, 3);
+      px(sx - 2 - bCfg.snoutW + 1, headTop + 5, outline, 2, 2);
+      px(sx + 1, headTop + 4, "#0F172A", 2, 2);
     } else {
       const dy = by + bCfg.byOff;
       const bx = 32 - Math.floor(bCfg.bw / 2);
@@ -1026,30 +1049,33 @@ function drawPixelAnimal(tick) {
       drawQuadLegs(bx + 2, bx + bCfg.bw - 5, dy + 12 + bCfg.bh, 3, bCfg.lh, null);
 
       const rects = [
-        [bx, dy + 13, bCfg.bw, bCfg.bh], // 身體
-        [bx - 3, dy + 4, 15, 13], // 頭部無縫融合
-        [bx - 3 - bCfg.snoutW + 2, dy + 9, bCfg.snoutW, 5] // 吻部
+        [bx, dy + 13, bCfg.bw, bCfg.bh],
+        [bx - 3, dy + 4, 15, 13],
+        [bx - 3 - bCfg.snoutW + 2, dy + 9, bCfg.snoutW, 5]
       ];
       if (bCfg.tail === "curl") rects.push([bx + bCfg.bw - 1, dy + 8 + wag, 5, 7], [bx + bCfg.bw - 3, dy + 7 + wag, 4, 4]);
       else if (bCfg.tail === "stub") rects.push([bx + bCfg.bw - 1, dy + 13, 3, 4]);
       else if (bCfg.tail === "long") rects.push([bx + bCfg.bw - 1, dy + 14 + wag, 6, 3]);
       else rects.push([bx + bCfg.bw - 1, dy + 14 + wag, 7, 5]);
 
-      if (backUp) rects.push([bx - 2, dy - 1, 4, 6]);
-      if (frontUp) rects.push([bx + 6, dy - 1, 4, 6]);
+      if (backUp) rects.push([bx - 2, dy + 4 - bCfg.earH + 1, 4, bCfg.earH]);
+      if (frontUp) rects.push([bx + 6, dy + 4 - bCfg.earH + 1, 4, bCfg.earH]);
 
       drawSeamless(rects, fur, outline);
       px(bx + 2, dy + 14, furLight, bCfg.bw - 6, 2);
 
-      // 單／雙／三色分區
+      // 面向鏡頭那一側立耳：耳內加深陰影
+      if (frontUp) {
+        px(bx + 7, dy + 4 - bCfg.earH + 2, furDeep, 2, bCfg.earH - 2);
+      } else {
+        drawRoundedBox(bx + 7, dy + 7, 5, breed === "dachshund" ? 10 : 8, furDark, outline);
+      }
+
       if (coatMode === "bicolor" || coatMode === "tricolor") {
         if (coatZone === "saddle") px(bx + 2, dy + 13 + bCfg.bh - 5, "#FFF8F0", bCfg.bw - 4, 5);
         else if (coatZone === "chestBelly") { px(bx, dy + 15, "#FFF8F0", 7, bCfg.bh - 2); px(bx + 2, dy + 13 + bCfg.bh - 4, "#FFF8F0", bCfg.bw - 4, 4); }
         else { px(bx + 3, dy + 14, "#FFF8F0", 8, 4); px(bx + bCfg.bw - 10, dy + 17, "#FFF8F0", 7, 4); }
         if (coatMode === "tricolor") px(bx + 7, dy + 14, "#2B2827", 8, 5);
-      }
-      if (!frontUp) {
-        drawRoundedBox(bx + 7, dy + 7, 5, breed === "dachshund" ? 10 : 8, furDark, outline);
       }
       px(bx - 3 - bCfg.snoutW + 2, dy + 10, "#FFF8F0", bCfg.snoutW, 3);
       px(bx - 3 - bCfg.snoutW + 1, dy + 9, outline, 2, 2);
@@ -1057,7 +1083,9 @@ function drawPixelAnimal(tick) {
     }
   }
 
-  // 伏地休息時頭頂顯示跳動像素 zZ
+  // 統一補齊外圍 1px 深色外框（在 zZ 之前執行，避免文字被描邊）
+  applySpriteOutline(spriteCtx, outline);
+
   if (isCrouch) {
     const zy = 31 + (tick % 2);
     px(42, zy, "#334155", 3, 1); px(43, zy + 1, "#334155", 1, 1); px(42, zy + 2, "#334155", 3, 1);
@@ -1072,89 +1100,6 @@ function drawPixelAnimal(tick) {
   offCtx.drawImage(spriteCanvas, -32, -57);
   offCtx.restore();
 }
-
-function renderPixelAvatar() {
-  const canvas = getEl("pixelCanvas");
-  if (!canvas) return;
-  const ctx = canvas.getContext("2d");
-  ctx.imageSmoothingEnabled = false;
-
-  const id = studioState.identity;
-  const mode = id.characterType || "male";
-  const isFullAnimal = mode === "animal";
-  const pose = studioState.animation.current || "stand";
-
-  const modeBadge = getEl("stageModeLabel");
-  const poseBadge = getEl("stagePoseLabel");
-  if (modeBadge) {
-    modeBadge.textContent = (mode === "animal" || mode === "animalize")
-      ? `${MODE_LABELS[mode]} · ${getAnimalMeta(id.species).label}`
-      : MODE_LABELS[mode];
-  }
-  if (poseBadge) {
-    poseBadge.textContent = `動作：${POSE_LABELS[pose] || "自然站立"}`;
-  }
-
-  offCtx.clearRect(0, 0, 64, 64);
-  const isRunningGrass = isFullAnimal && !isAnimalMotionPaused && currentAnimalMotion === "run" && pose !== "crouch" && pose !== "sit";
-  drawGround(stageBgMode === "default", isRunningGrass);
-
-  if (isFullAnimal) drawPixelAnimal(animFrame);
-  else drawPixelHumanoid(animFrame);
-
-  ctx.clearRect(0, 0, canvas.width, canvas.height);
-  if (currentCam === "bust" && !isFullAnimal) {
-    ctx.drawImage(offCanvas, 12, 0, 40, 40, 0, 0, canvas.width, canvas.height);
-  } else {
-    ctx.drawImage(offCanvas, 0, 0, 64, 64, 0, 0, canvas.width, canvas.height);
-  }
-
-  if (showGrid) {
-    ctx.strokeStyle = "rgba(44, 34, 30, 0.16)";
-    ctx.lineWidth = 1;
-    const step = canvas.width / 64;
-    for (let i = 0; i <= 64; i += 2) {
-      const p = Math.round(i * step) + 0.5;
-      ctx.beginPath(); ctx.moveTo(p, 0); ctx.lineTo(p, canvas.height); ctx.stroke();
-      ctx.beginPath(); ctx.moveTo(0, p); ctx.lineTo(canvas.width, p); ctx.stroke();
-    }
-  }
-  if (showCenterLine) {
-    ctx.strokeStyle = "#0EA5E9"; ctx.setLineDash([4, 4]);
-    ctx.beginPath(); ctx.moveTo(canvas.width / 2, 0); ctx.lineTo(canvas.width / 2, canvas.height); ctx.stroke();
-    ctx.setLineDash([]);
-  }
-  if (showRatioLines) {
-    ctx.strokeStyle = "#D97706"; ctx.setLineDash([4, 4]);
-    [0.35, 0.62, 0.88].forEach(r => { const y = Math.round(canvas.height * r); ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(canvas.width, y); ctx.stroke(); });
-    ctx.setLineDash([]);
-  }
-
-  const activeSlots = (currentFullState?.equipmentSlots || []).filter(s => s.items);
-  const tagsBox = getEl("equippedTagsBox");
-  if (tagsBox) tagsBox.innerHTML = activeSlots.map(s => `<span class="equipped-tag-pill">✨ ${s.items.name}</span>`).join("");
-}
-
-function setCameraMode(mode) {
-  currentCam = mode === "bust" ? "bust" : "full";
-  studioState.camera.zoom = currentCam;
-  const btnEl = getEl("camToggleBtn");
-  if (btnEl) btnEl.textContent = currentCam === "bust" ? "🧍 切換全身檢視" : "🔍 切換半身特寫";
-  renderPixelAvatar();
-}
-
-function setAnimalMotion(mode) {
-  const controls = getEl("animalMotionControls");
-  if (mode === "paused") isAnimalMotionPaused = true;
-  else { currentAnimalMotion = ["idle", "walk", "run"].includes(mode) ? mode : "idle"; isAnimalMotionPaused = false; }
-  if (controls) {
-    controls.querySelectorAll("[data-animal-motion]").forEach(btn => {
-      const m = btn.dataset.animalMotion;
-      const active = isAnimalMotionPaused ? m === "paused" : m === currentAnimalMotion;
-      btn.classList.toggle("active", active);
-      btn.setAttribute("aria-pressed", active ? "true" : "false");
-    });
-  }
   renderPixelAvatar();
 }
 
