@@ -1,4 +1,4 @@
-/* js/config.js — 全站唯一 Supabase Client 單例（含 getSupabaseClient 與 createClient 攔截） */
+/* js/config.js — 全站唯一 Supabase Client 單例（相容 SUPABASE_CONFIG 與 getSupabaseClient） */
 (function (global) {
   const SUPABASE_URL = global.SUPABASE_URL || "https://qglhzgehadtmebzaduke.supabase.co";
   const SUPABASE_ANON_KEY = global.SUPABASE_ANON_KEY || "請保留你原本的_ANON_KEY";
@@ -6,6 +6,14 @@
 
   global.SUPABASE_URL = SUPABASE_URL;
   global.SUPABASE_ANON_KEY = SUPABASE_ANON_KEY;
+
+  // 補回舊版 auth.js / traveler.js / inventory.js 會讀取的 SUPABASE_CONFIG
+  global.SUPABASE_CONFIG = {
+    url: SUPABASE_URL,
+    anonKey: SUPABASE_ANON_KEY,
+    supabaseUrl: SUPABASE_URL,
+    supabaseAnonKey: SUPABASE_ANON_KEY
+  };
 
   if (!global.supabase || typeof global.supabase.createClient !== "function") {
     console.warn("[config.js] 尚未載入 @supabase/supabase-js");
@@ -29,7 +37,6 @@
     return global.__TAIWAN_ISLANDS_SUPABASE__;
   }
 
-  // 攔截外部誤呼叫的 createClient，統一導回同一個實例
   global.supabase.createClient = function (...args) {
     if (global.__TAIWAN_ISLANDS_SUPABASE__) {
       return global.__TAIWAN_ISLANDS_SUPABASE__;
