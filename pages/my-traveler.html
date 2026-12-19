@@ -5,118 +5,139 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>探索者個人檔案｜台灣微縮群島</title>
   <link rel="stylesheet" href="../css/traveler.css" />
+  <link rel="stylesheet" href="../css/avatar-studio.css" />
   <style>
-    .profile-hero-card {
+    .profile-stack {
       display: flex;
       flex-direction: column;
       gap: 14px;
     }
     .profile-top-split {
       display: grid;
-      grid-template-columns: 168px 1fr;
+      grid-template-columns: 152px 1fr;
       gap: 16px;
       align-items: center;
     }
-    .profile-avatar-box {
-      width: 168px;
-      height: 168px;
-      border-radius: 16px;
-      background: radial-gradient(circle at 30% 20%, #F8FBF9 0%, #DCEAE4 58%, #B6CCC3 100%);
-      border: 1px solid var(--border-soft, #cbd5e1);
+    .static-portrait-box {
+      width: 152px;
+      height: 152px;
+      border: 3px solid var(--px-border);
+      box-shadow: var(--px-shadow-sm);
+      background: #F6EED9;
       display: flex;
       align-items: center;
       justify-content: center;
       overflow: hidden;
       flex-shrink: 0;
     }
-    .profile-avatar-box svg {
+    #profileStaticCanvas {
       width: 100%;
       height: 100%;
+      display: block;
+      image-rendering: pixelated;
     }
-    .profile-meta-col {
+    .level-card {
+      background: var(--px-panel-dark);
+      border: 2px solid var(--px-border);
+      padding: 8px 12px;
       display: flex;
-      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
       gap: 8px;
-      min-width: 0;
+      font-size: 0.84rem;
+      font-weight: 700;
     }
     .profile-actions-row {
       display: flex;
       gap: 8px;
       flex-wrap: wrap;
-      margin-top: 2px;
     }
-    .profile-bio-banner {
-      width: 100%;
-      padding: 10px 14px;
-      border-radius: 12px;
-      background: rgba(241, 245, 249, 0.9);
-      border: 1px solid var(--border-soft, #cbd5e1);
-      font-size: 0.9rem;
-      color: var(--ink, #13293D);
+    .equip-grid-px {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+      gap: 10px;
     }
-
+    .equip-box-px {
+      background: #FFFDF7;
+      border: 2px solid var(--px-border);
+      box-shadow: var(--px-shadow-sm);
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .story-row-px {
+      background: #FFFDF7;
+      border: 2px solid var(--px-border);
+      padding: 10px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
     @media (max-width: 640px) {
       .profile-top-split {
-        grid-template-columns: 120px 1fr;
+        grid-template-columns: 112px 1fr;
         gap: 12px;
       }
-      .profile-avatar-box {
-        width: 120px;
-        height: 120px;
-      }
-      .profile-actions-row .nav-btn,
-      .profile-actions-row .primary-btn {
-        font-size: 0.8rem;
-        padding: 7px 10px;
+      .static-portrait-box {
+        width: 112px;
+        height: 112px;
       }
     }
   </style>
 </head>
 <body>
   <div class="page-wrap">
-    <header class="top-bar" style="flex-wrap:wrap; gap:8px;">
-      <div class="nav-links">
+    <header class="top-bar" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+      <div class="nav-links" style="display:flex; gap:8px; flex-wrap:wrap;">
         <a class="nav-btn" href="../index.html">⬅ 返回微縮群島地圖</a>
-        <a class="nav-btn" href="./avatar-studio.html">🎨 外觀與五官建模工坊</a>
-        <a class="nav-btn" href="./inventory.html">🎒 裝備與收藏櫃</a>
+        <a class="nav-btn" href="./avatar-studio.html">🎨 外觀工坊</a>
+        <a class="nav-btn" href="./collection.html">🎒 裝備與收藏櫃</a>
       </div>
-      <button id="logoutBtn" class="danger-btn" type="button">登出</button>
+      <button id="logoutBtn" class="nav-btn" type="button">登出</button>
     </header>
 
     <div id="statusMsg" class="status-msg" role="alert"></div>
 
-    <section class="panel-card profile-hero-card" id="profileCard" style="display:none;">
+    <section class="panel-card profile-stack" id="profileCard" style="display:none;">
+      <div class="level-card">
+        <span>🏅 冒險者等級卡</span>
+        <span id="adventureRankText">Lv.1 見習旅人</span>
+      </div>
+
       <div class="profile-top-split">
-        <div class="profile-avatar-box" id="profileAvatarWrap"></div>
-        <div class="profile-meta-col">
-          <div>
-            <span class="badge-pill">🔒 僅限本人檢視・私人探索者檔案</span>
-          </div>
-          <h1 id="travelerName" style="margin:2px 0;">探索者</h1>
-          <div class="muted" id="travelerEmail" style="font-size:0.86rem; word-break:break-all;"></div>
+        <div class="static-portrait-box" title="靜態 64×64 像素立繪">
+          <canvas id="profileStaticCanvas" width="128" height="128"></canvas>
+        </div>
+        <div style="display:flex; flex-direction:column; gap:8px; min-width:0;">
+          <span class="equipped-tag-pill" style="width:fit-content;">🔒 僅限本人檢視</span>
+          <h1 id="travelerName" style="margin:0; font-size:1.25rem;">探索者</h1>
+          <div class="muted" id="travelerEmail" style="font-size:0.82rem; word-break:break-all;"></div>
           <div class="profile-actions-row">
-            <a class="primary-btn" href="./avatar-studio.html">🎨 調整五官與身形</a>
             <a class="nav-btn" href="./edit-traveler.html">✏️ 編輯人物資料</a>
           </div>
         </div>
       </div>
-      <div class="profile-bio-banner" id="travelerBio">尚未填寫人物介紹</div>
+
+      <div class="soft-note" id="travelerBio">尚未填寫人物介紹</div>
     </section>
 
-    <section class="panel-card" id="equipmentCard" style="display:none;">
+    <section class="panel-card profile-stack" id="equipmentCard" style="display:none;">
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-        <h2 style="margin:0;">🎒 目前穿戴裝備欄</h2>
-        <a class="nav-btn" href="./inventory.html">完整裝備櫃 →</a>
+        <div class="param-group-title" style="margin:0;">🎒 目前穿戴裝備欄</div>
+        <a class="nav-btn" href="./collection.html">裝備與收藏櫃 →</a>
       </div>
-      <div id="equippedList" class="equip-grid" style="margin-top:12px;"></div>
+      <div id="equippedList" class="equip-grid-px"></div>
     </section>
 
-    <section class="panel-card" id="storyCard" style="display:none;">
+    <section class="panel-card profile-stack" id="storyCard" style="display:none;">
       <div style="display:flex; justify-content:space-between; align-items:center;">
-        <h2 style="margin:0;">📖 故事完成紀錄</h2>
-        <span class="muted" id="storyCount">0 篇</span>
+        <div class="param-group-title" style="margin:0;">📖 故事完成紀錄</div>
+        <span class="muted" id="storyCount" style="font-size:0.84rem; font-weight:700;">0 篇</span>
       </div>
-      <div id="storyList" class="story-list" style="margin-top:12px;"></div>
+      <div id="storyList" style="display:flex; flex-direction:column; gap:8px;"></div>
     </section>
   </div>
 
@@ -131,44 +152,76 @@
       el.className = `status-msg show ${type}`;
     }
 
-    function renderProfileAvatarSvg(appData) {
+    // 靜態像素立繪：純動物顯示全身；人形／動物化顯示上半身特寫（不播動畫）
+    function renderStaticPortrait(appData) {
+      const canvas = document.getElementById("profileStaticCanvas");
+      if (!canvas) return;
+      const ctx = canvas.getContext("2d");
+      ctx.imageSmoothingEnabled = false;
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      const buf = document.createElement("canvas");
+      buf.width = 64;
+      buf.height = 64;
+      const bctx = buf.getContext("2d");
+      bctx.imageSmoothingEnabled = false;
+
       const app = appData && typeof appData === "object" ? appData : {};
       const id = app.identity && typeof app.identity === "object" ? app.identity : {};
-      const f = app.face && typeof app.face === "object" ? app.face : {};
-      const e = app.eyes && typeof app.eyes === "object" ? app.eyes : {};
-      const h = app.hair && typeof app.hair === "object" ? app.hair : {};
-      const sk = app.skin && typeof app.skin === "object" ? app.skin : {};
-
       const mode = id.characterType || app.characterMode || "male";
-      const skinColor = sk.color || app.skinColor || "#F3D2B3";
-      const hairColor = h.color || app.hairColor || "#3A322C";
-      const eyeColor = e.color || app.eyeColor || "#2C3E50";
-      const isFemale = mode === "female";
+      const outline = "#2A1D18";
+
+      const px = (x, y, col, w = 1, h = 1) => {
+        bctx.fillStyle = col;
+        bctx.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h));
+      };
 
       if (mode === "animal") {
         const sp = id.species || app.species || "blackBear";
-        const furColor = app.fur?.color || app.furColor || "#2B2827";
+        const fur = app.fur?.color || app.furColor || "#2B2827";
         const isBear = sp === "blackBear";
-        return `<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
-          <circle cx="38" cy="40" r="12" fill="${furColor}" stroke="#1E293B" stroke-width="2" />
-          <circle cx="82" cy="40" r="12" fill="${furColor}" stroke="#1E293B" stroke-width="2" />
-          <ellipse cx="60" cy="66" rx="34" ry="30" fill="${furColor}" stroke="#1E293B" stroke-width="2" />
-          ${isBear ? `<path d="M 42 78 L 60 92 L 78 78 L 74 84 L 60 96 L 46 84 Z" fill="#F8FAFC" />` : ""}
-          <circle cx="48" cy="60" r="4" fill="#FFFFFF" /><circle cx="48.5" cy="60" r="2.2" fill="#0F172A" />
-          <circle cx="72" cy="60" r="4" fill="#FFFFFF" /><circle cx="72.5" cy="60" r="2.2" fill="#0F172A" />
-          <ellipse cx="60" cy="70" rx="10" ry="7" fill="#FFF8F0" opacity="0.85" />
-          <circle cx="60" cy="67" r="2.5" fill="#0F172A" />
-        </svg>`;
+        px(17, 13, outline, 11, 11); px(18, 14, fur, 9, 9);
+        px(36, 13, outline, 11, 11); px(37, 14, fur, 9, 9);
+        px(15, 20, outline, 34, 28); px(16, 21, fur, 32, 26);
+        if (isBear) {
+          px(23, 35, "#F8FAFC", 4, 3);
+          px(37, 35, "#F8FAFC", 4, 3);
+          px(27, 38, "#F8FAFC", 10, 3);
+        }
+        px(22, 28, "#FFFFFF", 5, 5); px(24, 30, "#0F172A", 2, 2);
+        px(37, 28, "#FFFFFF", 5, 5); px(38, 30, "#0F172A", 2, 2);
+        px(27, 33, "#FFF8F0", 10, 6); px(31, 34, "#0F172A", 2, 2);
+        ctx.drawImage(buf, 0, 0, 64, 64, 0, 0, canvas.width, canvas.height);
+        return;
       }
 
-      return `<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
-        <path d="M 32 110 C 32 88 44 82 60 82 C 76 82 88 88 88 110 Z" fill="${isFemale ? "#7B9E89" : "#52796F"}" stroke="#2F4842" stroke-width="2" />
-        <rect x="53" y="68" width="14" height="16" rx="5" fill="${skinColor}" />
-        <ellipse cx="60" cy="52" rx="24" ry="27" fill="${skinColor}" stroke="#C9A282" stroke-width="1.8" />
-        <circle cx="50" cy="52" r="4" fill="${eyeColor}" /><circle cx="70" cy="52" r="4" fill="${eyeColor}" />
-        <path d="M 54 64 Q 60 68 66 64" fill="none" stroke="#9E5A4C" stroke-width="2" stroke-linecap="round" />
-        <path d="M 36 48 C 36 22 84 22 84 48 C 76 34 44 34 36 48 Z" fill="${hairColor}" />
-      </svg>`;
+      const isAnimalize = mode === "animalize";
+      const isFemale = mode === "female";
+      const skin = isAnimalize ? (app.fur?.color || "#2B2827") : (app.skin?.color || "#F3D2B3");
+      const hair = app.hair?.color || "#3A322C";
+      const eyeCol = app.eyes?.color || "#2C3E50";
+      const tunic = isFemale ? "#4E8969" : "#256396";
+
+      px(14, 42, outline, 36, 22); px(15, 43, tunic, 34, 21);
+      px(20, 12, outline, 24, 28); px(21, 13, skin, 22, 26);
+      px(20, 10, outline, 24, 9); px(21, 11, hair, 22, 7);
+      if (isAnimalize) {
+        px(19, 8, outline, 7, 7); px(20, 9, skin, 5, 5);
+        px(38, 8, outline, 7, 7); px(39, 9, skin, 5, 5);
+      }
+      px(25, 24, "#FFFFFF", 5, 5); px(26, 25, eyeCol, 3, 3);
+      px(34, 24, "#FFFFFF", 5, 5); px(35, 25, eyeCol, 3, 3);
+      px(29, 34, "#9E5343", 6, 2);
+
+      // 上半身特寫裁切
+      ctx.drawImage(buf, 12, 4, 40, 40, 0, 0, canvas.width, canvas.height);
+    }
+
+    function computeAdventureRank(storiesCount, unlocksCount) {
+      const score = storiesCount * 2 + unlocksCount;
+      const lv = Math.min(99, 1 + Math.floor(score / 3));
+      const title = lv >= 8 ? "群島踏查大師" : (lv >= 4 ? "山海巡守者" : "見習旅人");
+      return `Lv.${lv} ${title}`;
     }
 
     document.getElementById("logoutBtn").addEventListener("click", async () => {
@@ -179,54 +232,58 @@
     (async () => {
       const user = await requireAuthenticatedUser();
       if (!user) return;
-
       try {
         const traveler = await getMyTraveler(user.id);
         if (!traveler) {
           window.location.href = "./create-traveler.html";
           return;
         }
-
         const fullState = await fetchTravelerFullState(traveler.id);
-        document.getElementById("travelerName").textContent = traveler.character_name;
+        const stories = fullState.storyProgress || [];
+        const unlocks = fullState.unlocks || [];
+
+        document.getElementById("travelerName").textContent = traveler.character_name || traveler.name || "探索者";
         document.getElementById("travelerEmail").textContent = `登入帳號：${user.email || ""}`;
         document.getElementById("travelerBio").textContent = traveler.bio || "尚未填寫人物介紹";
-        document.getElementById("profileAvatarWrap").innerHTML = renderProfileAvatarSvg(traveler.appearance);
-        document.getElementById("profileCard").style.display = "block";
+        document.getElementById("adventureRankText").textContent = computeAdventureRank(stories.length, unlocks.length);
+        renderStaticPortrait(traveler.appearance);
+        document.getElementById("profileCard").style.display = "flex";
 
         const equippedListEl = document.getElementById("equippedList");
         const activeSlots = (fullState.equipmentSlots || []).filter(s => s.items);
         if (activeSlots.length === 0) {
-          equippedListEl.innerHTML = `<p class="muted">目前尚未穿戴任何裝備，可前往裝備櫃穿戴。</p>`;
+          equippedListEl.innerHTML = `<div class="empty-tip" style="grid-column:1/-1;">目前尚未穿戴裝備，可前往裝備與收藏櫃穿戴。</div>`;
         } else {
           equippedListEl.innerHTML = activeSlots.map(slot => `
-            <div class="equip-card">
-              <div class="equip-slot-label">【${slot.slot_type}】</div>
-              <div class="equip-name">${slot.items.name}</div>
-              <div class="muted" style="font-size:0.84rem;">${slot.items.description || ""}</div>
-              <button class="nav-btn" style="margin-top:8px;" type="button" onclick="handleUnequip('${slot.slot_type}')">卸下</button>
+            <div class="equip-box-px">
+              <div style="font-size:0.76rem; font-weight:700; color:var(--px-green-dark);">【${slot.slot_type}】</div>
+              <div style="font-weight:700;">${slot.items.name}</div>
+              <div class="muted" style="font-size:0.8rem;">${slot.items.description || ""}</div>
+              <button class="nav-btn" style="margin-top:6px; width:fit-content;" type="button" onclick="handleUnequip('${slot.slot_type}')">卸下</button>
             </div>
           `).join("");
         }
-        document.getElementById("equipmentCard").style.display = "block";
+        document.getElementById("equipmentCard").style.display = "flex";
 
         const storyListEl = document.getElementById("storyList");
-        const stories = fullState.storyProgress || [];
         document.getElementById("storyCount").textContent = `${stories.length} 篇`;
         if (stories.length === 0) {
-          storyListEl.innerHTML = `<p class="muted">尚未有故事完成紀錄，快去微縮群島地圖探索吧！</p>`;
+          storyListEl.innerHTML = `<div class="empty-tip">尚未有故事完成紀錄，快去微縮群島地圖探索吧！</div>`;
         } else {
-          storyListEl.innerHTML = stories.map(st => `
-            <div class="story-item">
-              <div>
-                <strong>${st.story_title || st.story_slug}</strong>
-                <div class="muted" style="font-size:0.82rem;">狀態：${st.status || "已完成"}</div>
+          storyListEl.innerHTML = stories.map(st => {
+            const title = st.stories?.title || st.story_title || st.story_slug || "已完成故事";
+            return `
+              <div class="story-row-px">
+                <div>
+                  <strong>${title}</strong>
+                  <div class="muted" style="font-size:0.8rem;">狀態：${st.status || "已完成"}</div>
+                </div>
+                <span class="equipped-tag-pill">已探索</span>
               </div>
-              <span class="badge-pill">已探索</span>
-            </div>
-          `).join("");
+            `;
+          }).join("");
         }
-        document.getElementById("storyCard").style.display = "block";
+        document.getElementById("storyCard").style.display = "flex";
       } catch (err) {
         showStatus(`讀取探索者資料失敗：${err.message}`, "error");
       }
@@ -236,9 +293,9 @@
       try {
         const user = await getCurrentUser();
         const traveler = await getMyTraveler(user.id);
-        await unequipSlot(traveler.id, slotType);
+        await updateEquipmentSlot(traveler.id, slotType, null);
         showStatus(`已卸下【${slotType}】裝備`, "success");
-        setTimeout(() => window.location.reload(), 500);
+        setTimeout(() => window.location.reload(), 400);
       } catch (err) {
         showStatus(`卸下失敗：${err.message}`, "error");
       }
