@@ -213,7 +213,6 @@ function drawRoundedBox(x, y, w, h, fill, outline) {
   px(x + 1, y + 1, fill, w - 2, h - 2);
 }
 
-// 核心無縫一體成型繪製：先畫出所有區塊的外圍 1px 輪廓，再統一填色，徹底消除頭身隔斷線
 function drawSeamless(rects, fill, outline) {
   for (const [x, y, w, h] of rects) {
     px(x - 1, y, outline, w + 2, h);
@@ -322,49 +321,86 @@ function drawSpecialMarks(mark, shiftX, headY, outline, isDarkFace) {
   else if (mark === "cheekScar") { px(25 + shiftX, headY + 12, "#C95B50", 3, 1); px(26 + shiftX, headY + 11, "#C95B50", 1, 3); }
   else if (mark === "browScar") px(35 + shiftX, headY + 5, "#C95B50", 1, 4);
   else if (mark === "eyepatch") {
-    px(33 + shiftX, headY + 7, "#1E1B18", 5, 4); px(34 + shiftX, headY + 8, "#3A322C", 3, 2);
-    px(32 + shiftX, headY + 7, "#1E1B18", 1, 1); px(31 + shiftX, headY + 6, "#1E1B18", 1, 1); px(38 + shiftX, headY + 8, "#1E1B18", 2, 1);
+    // 加寬加高，徹底覆蓋右眼不露眼白
+    px(33 + shiftX, headY + 7, "#1E1B18", 6, 5);
+    px(34 + shiftX, headY + 8, "#3A322C", 4, 3);
+    px(32 + shiftX, headY + 7, "#1E1B18", 1, 1);
+    px(31 + shiftX, headY + 6, "#1E1B18", 1, 1);
+    px(39 + shiftX, headY + 8, "#1E1B18", 2, 1);
   } else if (mark === "birthmark") {
     const bm = isDarkFace ? "#7C4A3B" : "#A65D4E";
     px(24 + shiftX, headY + 12, bm, 3, 2); px(25 + shiftX, headY + 11, bm, 2, 1);
   }
 }
 
+// 五種臉型（頭頂統一左右內縮 2px 階梯圓弧，光頭與一分頭不再平頭）
 function drawHumanFaceShape(faceType, fStartX, faceW, headY, headH, faceColor, faceLight, faceShade, outline, isAnimalize, hasBangsShadow) {
   if (isAnimalize) {
-    px(fStartX + 1, headY, outline, faceW - 2, 1);
-    px(fStartX - 1, headY + 1, outline, faceW + 2, headH - 4);
+    px(fStartX + 2, headY, outline, faceW - 4, 1);
+    px(fStartX, headY + 1, outline, faceW, 1);
+    px(fStartX - 1, headY + 2, outline, faceW + 2, headH - 5);
     px(fStartX, headY + headH - 3, outline, faceW, 2);
     px(fStartX + 2, headY + headH - 1, outline, faceW - 4, 1);
-    px(fStartX + 1, headY + 1, faceColor, faceW - 2, headH - 4);
-    px(fStartX, headY + 2, faceColor, faceW, headH - 5);
+    px(fStartX + 2, headY + 1, faceColor, faceW - 4, 1);
+    px(fStartX + 1, headY + 2, faceColor, faceW - 2, headH - 5);
+    px(fStartX, headY + 3, faceColor, faceW, headH - 6);
     px(fStartX + 2, headY + headH - 3, faceColor, faceW - 4, 2);
     px(fStartX + faceW - 4, headY + headH - 3, faceShade, 2, 1);
     return;
   }
 
   if (faceType === "square") {
-    px(fStartX, headY, outline, faceW, 1); px(fStartX - 1, headY + 1, outline, faceW + 2, headH - 2); px(fStartX, headY + headH - 1, outline, faceW, 1);
-    px(fStartX, headY + 1, faceColor, faceW, headH - 2);
+    px(fStartX + 2, headY, outline, faceW - 4, 1);
+    px(fStartX, headY + 1, outline, faceW, 1);
+    px(fStartX - 1, headY + 2, outline, faceW + 2, headH - 3);
+    px(fStartX, headY + headH - 1, outline, faceW, 1);
+    px(fStartX + 2, headY + 1, faceColor, faceW - 4, 1);
+    px(fStartX, headY + 2, faceColor, faceW, headH - 3);
   } else if (faceType === "round") {
-    px(fStartX + 2, headY, outline, faceW - 4, 1); px(fStartX, headY + 1, outline, faceW, 2); px(fStartX - 1, headY + 3, outline, faceW + 2, headH - 6);
-    px(fStartX, headY + headH - 3, outline, faceW, 2); px(fStartX + 2, headY + headH - 1, outline, faceW - 4, 1);
-    px(fStartX + 1, headY + 1, faceColor, faceW - 2, headH - 3); px(fStartX, headY + 3, faceColor, faceW, headH - 6);
+    px(fStartX + 2, headY, outline, faceW - 4, 1);
+    px(fStartX, headY + 1, outline, faceW, 2);
+    px(fStartX - 1, headY + 3, outline, faceW + 2, headH - 6);
+    px(fStartX, headY + headH - 3, outline, faceW, 2);
+    px(fStartX + 2, headY + headH - 1, outline, faceW - 4, 1);
+    px(fStartX + 2, headY + 1, faceColor, faceW - 4, 1);
+    px(fStartX + 1, headY + 2, faceColor, faceW - 2, headH - 4);
+    px(fStartX, headY + 3, faceColor, faceW, headH - 6);
   } else if (faceType === "pointed") {
-    px(fStartX + 1, headY, outline, faceW - 2, 1); px(fStartX - 1, headY + 1, outline, faceW + 2, headH - 6);
-    px(fStartX, headY + headH - 5, outline, faceW, 2); px(fStartX + 2, headY + headH - 3, outline, faceW - 4, 1);
-    px(fStartX + 4, headY + headH - 2, outline, faceW - 8, 1); px(fStartX + 6, headY + headH - 1, outline, faceW - 12, 1);
-    px(fStartX, headY + 1, faceColor, faceW, headH - 6); px(fStartX + 1, headY + headH - 5, faceColor, faceW - 2, 2);
-    px(fStartX + 3, headY + headH - 3, faceColor, faceW - 6, 1); px(fStartX + 5, headY + headH - 2, faceColor, faceW - 10, 1);
+    px(fStartX + 2, headY, outline, faceW - 4, 1);
+    px(fStartX, headY + 1, outline, faceW, 1);
+    px(fStartX - 1, headY + 2, outline, faceW + 2, headH - 7);
+    px(fStartX, headY + headH - 5, outline, faceW, 2);
+    px(fStartX + 2, headY + headH - 3, outline, faceW - 4, 1);
+    px(fStartX + 4, headY + headH - 2, outline, faceW - 8, 1);
+    px(fStartX + 6, headY + headH - 1, outline, faceW - 12, 1);
+    px(fStartX + 2, headY + 1, faceColor, faceW - 4, 1);
+    px(fStartX, headY + 2, faceColor, faceW, headH - 7);
+    px(fStartX + 1, headY + headH - 5, faceColor, faceW - 2, 2);
+    px(fStartX + 3, headY + headH - 3, faceColor, faceW - 6, 1);
+    px(fStartX + 5, headY + headH - 2, faceColor, faceW - 10, 1);
   } else if (faceType === "heart") {
-    px(fStartX, headY, outline, faceW, 1); px(fStartX - 2, headY + 1, outline, faceW + 4, 7); px(fStartX - 1, headY + 8, outline, faceW + 2, 4);
-    px(fStartX + 1, headY + 12, outline, faceW - 2, 2); px(fStartX + 3, headY + 14, outline, faceW - 6, 1); px(fStartX + 5, headY + 15, outline, faceW - 10, 1);
-    px(fStartX - 1, headY + 1, faceColor, faceW + 2, 7); px(fStartX, headY + 8, faceColor, faceW, 4);
-    px(fStartX + 2, headY + 12, faceColor, faceW - 4, 2); px(fStartX + 4, headY + 14, faceColor, faceW - 8, 1);
+    px(fStartX + 2, headY, outline, faceW - 4, 1);
+    px(fStartX, headY + 1, outline, faceW, 1);
+    px(fStartX - 2, headY + 2, outline, faceW + 4, 6);
+    px(fStartX - 1, headY + 8, outline, faceW + 2, 4);
+    px(fStartX + 1, headY + 12, outline, faceW - 2, 2);
+    px(fStartX + 3, headY + 14, outline, faceW - 6, 1);
+    px(fStartX + 5, headY + 15, outline, faceW - 10, 1);
+    px(fStartX + 2, headY + 1, faceColor, faceW - 4, 1);
+    px(fStartX - 1, headY + 2, faceColor, faceW + 2, 6);
+    px(fStartX, headY + 8, faceColor, faceW, 4);
+    px(fStartX + 2, headY + 12, faceColor, faceW - 4, 2);
+    px(fStartX + 4, headY + 14, faceColor, faceW - 8, 1);
   } else {
-    px(fStartX + 1, headY, outline, faceW - 2, 1); px(fStartX - 1, headY + 1, outline, faceW + 2, headH - 4);
-    px(fStartX, headY + headH - 3, outline, faceW, 2); px(fStartX + 2, headY + headH - 1, outline, faceW - 4, 1);
-    px(fStartX, headY + 1, faceColor, faceW, headH - 4); px(fStartX + 1, headY + headH - 3, faceColor, faceW - 2, 1); px(fStartX + 3, headY + headH - 2, faceColor, faceW - 6, 1);
+    px(fStartX + 2, headY, outline, faceW - 4, 1);
+    px(fStartX, headY + 1, outline, faceW, 1);
+    px(fStartX - 1, headY + 2, outline, faceW + 2, headH - 5);
+    px(fStartX, headY + headH - 3, outline, faceW, 2);
+    px(fStartX + 2, headY + headH - 1, outline, faceW - 4, 1);
+    px(fStartX + 2, headY + 1, faceColor, faceW - 4, 1);
+    px(fStartX, headY + 2, faceColor, faceW, headH - 5);
+    px(fStartX + 1, headY + headH - 3, faceColor, faceW - 2, 1);
+    px(fStartX + 3, headY + headH - 2, faceColor, faceW - 6, 1);
   }
 
   px(fStartX + 2, headY + 2, faceLight, Math.max(4, faceW - 8), 2);
@@ -408,7 +444,11 @@ function drawBackHair(style, fStartX, faceW, headY, hair, hairDark, hairLight, o
 
 function drawFrontHair(style, fStartX, faceW, headY, hair, hairDark, hairLight, outline, isBack) {
   if (style === "fullBald") return;
-  if (style === "stubbleBald") { px(fStartX + 1, headY + 1, "#94A3B8", faceW - 2, isBack ? 14 : 3); return; }
+  if (style === "stubbleBald") {
+    px(fStartX + 2, headY + 1, "#94A3B8", faceW - 4, 1);
+    px(fStartX + 1, headY + 2, "#94A3B8", faceW - 2, isBack ? 13 : 2);
+    return;
+  }
   if (isBack) {
     const coverH = BACK_HIDE_EAR_HAIRS.has(style) ? 20 : 19;
     drawRoundedBox(fStartX - 1, headY - 2, faceW + 2, coverH, hair, outline);
@@ -681,7 +721,8 @@ function drawPixelHumanoid(tick) {
     } else {
       drawEyebrows(app.eyebrows.shape, shiftX, headY + eyeYOff, isAnimalize ? outline : hairDark);
     }
-    drawEyes(app.eyes.shape, (isAnimalize && sp === "fishOwl") ? "#EAB308" : eyeCol, shiftX, headY + eyeYOff, blink, outline);
+    // 黃魚鴞動物化也即時跟隨瞳孔選色
+    drawEyes(app.eyes.shape, eyeCol, shiftX, headY + eyeYOff, blink, outline);
 
     if (isAnimalize) {
       const mY = headY + headH - 6;
@@ -714,7 +755,6 @@ function drawPixelHumanoid(tick) {
   }
 }
 
-// 自動補齊外圍 1px 深色外框（避免口鼻或花紋蓋掉邊緣線條，且不重複加粗既有外框）
 function applySpriteOutline(ctx, outlineHex) {
   const img = ctx.getImageData(0, 0, 64, 64);
   const d = img.data;
@@ -740,7 +780,7 @@ function applySpriteOutline(ctx, outlineHex) {
   for (const [x, y] of toDraw) ctx.fillRect(x, y, 1, 1);
 }
 
-// === 2. 繪製 64×64 無縫一體成型純動物夥伴（7 物種＋狗狗 4 品種＋黃魚鴞三形態＋坐下/休息/飛行） ===
+// === 2. 繪製 64×64 無縫一體成型純動物夥伴 ===
 function drawPixelAnimal(tick) {
   spriteCtx.clearRect(0, 0, 64, 64);
   activeCtx = spriteCtx;
@@ -859,7 +899,9 @@ function drawPixelAnimal(tick) {
       drawSeamless([[18, 41, 28, 13], [21, 38, 22, 12], [18, 36, 4, 4], [38, 36, 4, 4], [45, 47, 4, 4]], fur, outline);
       px(22, 40, furLight, 14, 3);
       px(22, 46, meta.muzzle, 8, 5); px(24, 47, "#111", 3, 2);
+      // 伏地休息改為對稱雙閉眼
       px(21, 44, "#F8FAFC", 3, 1);
+      px(28, 44, "#F8FAFC", 3, 1);
     } else if (isSit) {
       drawSeamless([[20, 29, 24, 24], [22, 15, 20, 16], [20, 13, 5, 5], [39, 13, 5, 5], [17, 45, 7, 8], [40, 45, 7, 8]], fur, outline);
       px(24, 17, furLight, 14, 2);
@@ -1148,7 +1190,7 @@ function renderPixelAvatar() {
   const tagsBox = getEl("equippedTagsBox");
   if (tagsBox) tagsBox.innerHTML = activeSlots.map(s => `<span class="equipped-tag-pill">✨ ${s.items.name}</span>`).join("");
 
-  // 同步渲染右下角地圖四向行走小窗
+  // 同步渲染右側地圖四向小人（含迷你草坪、動作連動與純符號按鈕）
   const owCanvas = getEl("overworldMiniCanvas");
   if (owCanvas && window.OverworldEngine) {
     const dirs = ["down", "left", "right", "up"];
@@ -1158,12 +1200,22 @@ function renderPixelAvatar() {
     window.OverworldEngine.render(owCanvas.getContext("2d"), studioState, {
       dir: owDir,
       frame: owFrame,
+      tick: animFrame,
       style: owStyle,
+      pose: pose,
+      showGrass: stageBgMode === "default",
+      isRunningGrass: isRunningGrass,
       equipmentSlots: currentFullState?.equipmentSlots || []
     });
     const dirIcons = { down: "↓", left: "←", right: "→", up: "↑" };
-    if (getEl("owDirBtn")) getEl("owDirBtn").textContent = (window._owManualDir ? "鎖定" : "自動") + dirIcons[owDir];
-    if (getEl("owStyleBtn")) getEl("owStyleBtn").textContent = owStyle === "rpg" ? "RPG" : "Q版";
+    if (getEl("owDirBtn")) {
+      getEl("owDirBtn").textContent = window._owManualDir ? dirIcons[owDir] : "↻";
+      getEl("owDirBtn").title = window._owManualDir ? "目前鎖定方向（點擊切換）" : "四向自動巡迴（點擊切換）";
+    }
+    if (getEl("owStyleBtn")) {
+      getEl("owStyleBtn").textContent = owStyle === "rpg" ? "RPG" : "Q";
+      getEl("owStyleBtn").title = owStyle === "rpg" ? "經典 RPG 比例（點擊切換 Q 版）" : "Q 版二頭身（點擊切換 RPG）";
+    }
   }
 }
 
@@ -1469,7 +1521,7 @@ function initAvatarStudioEvents() {
     }
   });
 
-  // 右下角地圖四向行走小窗按鈕事件
+  // 右側地圖四向小人按鈕事件
   getEl("owStyleBtn")?.addEventListener("click", () => {
     studioState.overworld = studioState.overworld || { style: "chibi" };
     studioState.overworld.style = studioState.overworld.style === "rpg" ? "chibi" : "rpg";
