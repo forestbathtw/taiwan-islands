@@ -33,7 +33,14 @@
       justify-content: center;
       align-items: center;
     }
-    #colAvatarCanvas { width: 100%; max-width: 244px; height: auto; aspect-ratio: 280 / 196; display: block; image-rendering: pixelated; }
+    #colAvatarCanvas {
+      width: 100%;
+      max-width: 224px;
+      aspect-ratio: 1 / 1;
+      height: auto;
+      display: block;
+      image-rendering: pixelated;
+    }
 
     .slot-list-px { display: flex; flex-direction: column; gap: 7px; }
     .slot-row-px {
@@ -90,7 +97,6 @@
     }
     .tab-pill-px.active { background: #2C221E; color: #FFFDF7; }
 
-    /* 裝備箱與物品箱：超過上限高度時改為框內滑動卷軸 */
     .item-grid-px {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(136px, 1fr));
@@ -124,7 +130,6 @@
       gap: 7px;
     }
 
-    /* 讀取遮罩（含逾時保底） */
     .page-loader-overlay {
       position: fixed;
       inset: 0;
@@ -153,7 +158,7 @@
       .col-layout { grid-template-columns: 1fr; }
       .avatar-sticky-top { padding: 8px; gap: 4px; }
       .avatar-sticky-top .mini-stage-px { padding: 4px; }
-      .avatar-sticky-top #colAvatarCanvas { max-width: 240px; width: 100%; height: auto; }
+      .avatar-sticky-top #colAvatarCanvas { max-width: 220px; width: 100%; height: auto; }
       .box-with-tabs { display: flex; flex-direction: column; gap: 8px; }
       .slot-tabs-desktop { display: none; }
       .slot-tabs-mobile { display: grid; order: 1; }
@@ -193,7 +198,7 @@
         <section class="panel-card avatar-card-px avatar-sticky-top">
           <div class="param-group-title" style="margin:0;">🧍 角色預覽</div>
           <div class="mini-stage-px">
-            <canvas id="colAvatarCanvas" width="280" height="196"></canvas>
+            <canvas id="colAvatarCanvas" width="224" height="224"></canvas>
           </div>
           <div id="animalSlotHint" class="muted" style="font-size:0.74rem; text-align:center;"></div>
         </section>
@@ -540,7 +545,7 @@
         });
       }
 
-      ProfileBridge.renderAvatarPairCanvas(
+      ProfileBridge.renderSingleAvatarCanvas(
         document.getElementById("colAvatarCanvas"),
         currentTraveler,
         { equipmentSlots: latestSlots },
@@ -553,7 +558,6 @@
       renderDetailPanel(equippedMap);
     }
 
-    // 跨分頁／切回分頁時同步工坊最新存檔
     window.addEventListener("storage", (e) => {
       if (!currentUserId || !e.key) return;
       if (e.key === `taiwan_islands_profile_cache_${currentUserId}`) {
@@ -615,7 +619,7 @@
       setInterval(() => {
         if (!currentTraveler) return;
         animTick = (animTick + 1) % 48;
-        ProfileBridge.renderAvatarPairCanvas(
+        ProfileBridge.renderSingleAvatarCanvas(
           document.getElementById("colAvatarCanvas"),
           currentTraveler,
           { equipmentSlots: latestSlots },
