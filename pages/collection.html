@@ -9,37 +9,23 @@
   <style>
     .col-layout {
       display: grid;
-      grid-template-columns: 232px 1fr 300px;
+      grid-template-columns: 268px 1fr 296px;
       gap: 14px;
       align-items: start;
     }
     .left-col-stack { display: flex; flex-direction: column; gap: 12px; }
 
-    /* 角色預覽卡：桌機黏在左欄頂端，手機獨立 sticky 跟隨 */
-    .avatar-sticky-card {
-      position: sticky;
-      top: 12px;
-      z-index: 25;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
+    .avatar-card-px { display: flex; flex-direction: column; gap: 6px; }
     .mini-stage-px {
       background: #F6EED9;
       border: 2.5px solid #2A1D18;
-      padding: 8px;
+      padding: 6px;
       display: flex;
       justify-content: center;
       align-items: center;
     }
-    #colAvatarCanvas {
-      width: 152px;
-      height: 152px;
-      display: block;
-      image-rendering: pixelated;
-    }
+    #colAvatarCanvas { width: 100%; max-width: 244px; height: auto; aspect-ratio: 280 / 196; display: block; image-rendering: pixelated; }
 
-    /* 穿戴槽位（合併眼睛隱藏鍵＋雙向同步深色高亮） */
     .slot-list-px { display: flex; flex-direction: column; gap: 7px; }
     .slot-row-px {
       display: flex;
@@ -74,31 +60,12 @@
       font-size: 0.85rem;
       padding: 0 9px;
       cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
     }
     .slot-row-px.selected .eye-toggle-btn { background: #3F322C; color: #FFFDF7; }
 
-    /* 中欄：裝備箱 + 8 部位分頁 */
-    .box-with-tabs {
-      display: grid;
-      grid-template-columns: 1fr 104px;
-      gap: 10px;
-      align-items: start;
-    }
-    .slot-tabs-desktop {
-      display: flex;
-      flex-direction: column;
-      gap: 5px;
-      position: sticky;
-      top: 12px;
-    }
-    .slot-tabs-mobile {
-      display: none;
-      gap: 5px;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-    }
+    .box-with-tabs { display: grid; grid-template-columns: 1fr 104px; gap: 10px; align-items: start; }
+    .slot-tabs-desktop { display: flex; flex-direction: column; gap: 5px; }
+    .slot-tabs-mobile { display: none; gap: 5px; grid-template-columns: repeat(4, minmax(0, 1fr)); }
     .tab-pill-px {
       border: 2px solid var(--px-border);
       background: #FFFDF7;
@@ -114,11 +81,7 @@
     }
     .tab-pill-px.active { background: #2C221E; color: #FFFDF7; }
 
-    .item-grid-px {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(136px, 1fr));
-      gap: 8px;
-    }
+    .item-grid-px { display: grid; grid-template-columns: repeat(auto-fill, minmax(136px, 1fr)); gap: 8px; }
     .item-tile-px {
       background: #FFFDF7;
       border: 2px solid var(--px-border);
@@ -135,8 +98,6 @@
     .item-tile-px.selected { background: #E9F3EC; outline: 2px solid var(--px-green); }
 
     .detail-box-px {
-      position: sticky;
-      top: 12px;
       background: #FFFDF7;
       border: 2px solid var(--px-border);
       padding: 10px 12px;
@@ -147,27 +108,13 @@
 
     @media (max-width: 980px) {
       .col-layout { grid-template-columns: 1fr; }
-      .avatar-sticky-card {
-        position: sticky;
-        top: 6px;
-        z-index: 30;
-        flex-direction: row;
-        align-items: center;
-        padding: 8px 10px;
-        gap: 10px;
-      }
-      .avatar-sticky-card .param-group-title { display: none; }
-      .mini-stage-px { padding: 4px; flex-shrink: 0; }
-      #colAvatarCanvas { width: 78px; height: 78px; }
-
+      #colAvatarCanvas { max-width: 300px; }
       .box-with-tabs { display: flex; flex-direction: column; gap: 8px; }
       .slot-tabs-desktop { display: none; }
       .slot-tabs-mobile { display: grid; order: 1; }
       #mobileEquippedSummary { order: 2; }
       #equipmentGrid { order: 3; }
-
       .slot-list-px { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
-      .detail-box-px { position: static; }
     }
   </style>
 </head>
@@ -185,12 +132,11 @@
     <div id="statusMsg" class="status-msg" role="alert"></div>
 
     <div class="col-layout">
-      <!-- 左欄：角色預覽（穿戴槽位之上、滑動跟隨）＋ 8 部位穿戴槽位 -->
       <div class="left-col-stack">
-        <section class="panel-card avatar-sticky-card">
+        <section class="panel-card avatar-card-px">
           <div class="param-group-title" style="margin:0;">🧍 角色預覽</div>
           <div class="mini-stage-px">
-            <canvas id="colAvatarCanvas" width="160" height="160"></canvas>
+            <canvas id="colAvatarCanvas" width="280" height="196"></canvas>
           </div>
           <div id="animalSlotHint" class="muted" style="font-size:0.74rem; text-align:center;"></div>
         </section>
@@ -201,7 +147,6 @@
         </section>
       </div>
 
-      <!-- 中欄：裝備箱（手機先選 8 分頁 → 再看穿戴清單與裝備箱）與物品箱 -->
       <section class="panel-card" style="display:flex; flex-direction:column; gap:14px;">
         <div>
           <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:6px;">
@@ -229,7 +174,6 @@
         </div>
       </section>
 
-      <!-- 右欄：獨立介紹卡 -->
       <aside class="panel-card detail-box-px" id="detailPanel">
         <div class="param-group-title" style="margin:0;">📜 裝備與收藏介紹</div>
         <div id="detailTitle" style="font-size:0.98rem; font-weight:700;">請點選槽位或道具</div>
@@ -430,23 +374,21 @@
         const active = equippedMap.get(key);
         const isSel = selectedSlotKey === key;
         const isHidden = !!hiddenMap[key];
-        const eyeIcon = isHidden ? "🙈" : "👁";
         return `
           <div class="slot-row-px ${isSel ? "selected" : ""}">
             <button type="button" class="slot-main-btn" data-slot-key="${key}">
               <span class="slot-sub-px">【${label}】</span>
               <span style="font-size:0.83rem; font-weight:700;">${active ? active.items.name : "空欄位"}</span>
             </button>
-            <button type="button" class="eye-toggle-btn" data-eye-slot="${key}" title="${isHidden ? "顯示外觀" : "隱藏外觀"}">${eyeIcon}</button>
+            <button type="button" class="eye-toggle-btn" data-eye-slot="${key}" title="${isHidden ? "顯示外觀" : "隱藏外觀"}">${isHidden ? "🙈" : "👁"}</button>
           </div>
         `;
       }).join("");
 
       slotGrid.querySelectorAll("[data-slot-key]").forEach(btn => {
         btn.onclick = () => {
-          const key = btn.dataset.slotKey;
-          selectedSlotKey = key;
-          activeFilterSlot = key;
+          selectedSlotKey = btn.dataset.slotKey;
+          activeFilterSlot = btn.dataset.slotKey;
           selectedItemId = null;
           renderAll(true);
         };
@@ -520,11 +462,11 @@
         });
       }
 
-      ProfileBridge.renderAvatarCanvas(
+      ProfileBridge.renderAvatarPairCanvas(
         document.getElementById("colAvatarCanvas"),
         currentTraveler,
         { equipmentSlots: latestSlots },
-        { animated: true, tick: animTick, bust: !isAnimal, showGrass: true }
+        { animated: true, tick: animTick, showGrass: true }
       );
       document.getElementById("animalSlotHint").textContent = isAnimal
         ? "純動物僅顯示：武器／頭部／上衣／鞋子"
@@ -572,12 +514,11 @@
       setInterval(() => {
         if (!currentTraveler) return;
         animTick = (animTick + 1) % 48;
-        const mode = currentTraveler?.appearance?.identity?.characterType || currentTraveler?.appearance?.characterMode || "male";
-        ProfileBridge.renderAvatarCanvas(
+        ProfileBridge.renderAvatarPairCanvas(
           document.getElementById("colAvatarCanvas"),
           currentTraveler,
           { equipmentSlots: latestSlots },
-          { animated: true, tick: animTick, bust: mode !== "animal", showGrass: true }
+          { animated: true, tick: animTick, showGrass: true }
         );
       }, 240);
     })();
