@@ -55,6 +55,15 @@ const BACK_HIDE_EAR_HAIRS = new Set([
   "longStraight", "longWavy", "bobCut", "himeCut", "wolfCut", "bowlCut"
 ]);
 
+// 8 大裝備部位與純動物可視白名單（共用 8 槽位，純動物僅顯示 4 部位）
+const EQUIPMENT_SLOT_KEYS_V3 = [
+  "weapon", "head", "top", "pants", "shoes", "accessory", "necklace", "misc"
+];
+
+const ANIMAL_VISIBLE_SLOTS_V3 = new Set([
+  "weapon", "head", "top", "shoes"
+]);
+
 const DEFAULT_CHARACTER_V3 = {
   version: 3,
   identity: { characterName: "", species: "blackBear", characterType: "male", gender: "male" },
@@ -90,10 +99,49 @@ const DEFAULT_CHARACTER_V3 = {
   expression: { current: "neutral", eyes: {}, eyebrows: {}, mouth: {}, customSettings: {} },
   animation: { current: "stand", pose: {}, movement: {}, customSettings: {} },
   equipment: { slots: [], appearanceOverrides: {} },
+  // 初始服裝與換裝設定（男女／動物化：白/黃上衣、和風短/長褲）
+  equipmentVisual: {
+    starterTop: "default",
+    starterPants: "default",
+    topStyle: "default",     // "default" | "white" | "yellow"
+    pantsStyle: "default"    // "default" | "waShort" | "waLong"
+  },
+  // 純動物每件服飾的獨立隱藏開關（隱藏時保留穿戴狀態，只不在畫布繪製）
+  animalHiddenGear: {
+    weapon: false,
+    head: false,
+    top: false,
+    pants: false,
+    shoes: false,
+    accessory: false,
+    necklace: false,
+    misc: false
+  },
   overworld: { style: "chibi" },
   camera: { view: "front", zoom: "full" },
   metadata: { createdAt: null, updatedAt: null }
 };
+
+function ensureEquipmentV3Fields(state) {
+  if (!state || typeof state !== "object") return state;
+  if (!state.equipmentVisual || typeof state.equipmentVisual !== "object") {
+    state.equipmentVisual = { ...DEFAULT_CHARACTER_V3.equipmentVisual };
+  } else {
+    state.equipmentVisual = {
+      ...DEFAULT_CHARACTER_V3.equipmentVisual,
+      ...state.equipmentVisual
+    };
+  }
+  if (!state.animalHiddenGear || typeof state.animalHiddenGear !== "object") {
+    state.animalHiddenGear = { ...DEFAULT_CHARACTER_V3.animalHiddenGear };
+  }
+  for (const key of EQUIPMENT_SLOT_KEYS_V3) {
+    if (typeof state.animalHiddenGear[key] !== "boolean") {
+      state.animalHiddenGear[key] = false;
+    }
+  }
+  return state;
+}
 
 /* ============================================================================
  * 【區塊 03｜存檔遷移、序列化與色相調色】
@@ -109,7 +157,7 @@ function resolveSkeletonType(characterType, species) {
 
 function migrateCharacterData(oldData) {
   const base = JSON.parse(JSON.stringify(DEFAULT_CHARACTER_V3));
-  if (!oldData || typeof oldData !== "object") return base;
+  if (!oldData || typeof oldData !== "object") return ensureEquipmentV3Fields(base);
 
   const srcApp = oldData.appearance && typeof oldData.appearance === "object" ? oldData.appearance : oldData;
   const srcBody = oldData.body && typeof oldData.body === "object" ? oldData.body : oldData;
@@ -156,13 +204,21 @@ function migrateCharacterData(oldData) {
   base.body.humanoid.muscleLevel = toFiniteNumber(srcBody.humanoid?.muscleLevel ?? srcBody.muscleLevel, 20);
   base.body.animal.scale = toFiniteNumber(srcBody.animal?.scale, 1.0);
 
-  base.animation.current = srcAnim.current ?? srcBody.pose ?? "stand";
+base.animation.current = srcAnim.current ?? srcBody.pose ?? "stand";
   base.overworld = { style: oldData.overworld?.style === "rpg" ? "rpg" : "chibi" };
   base.camera.view = inferredMode === "animal" ? "front" : (srcCam.view ?? "front");
   base.camera.zoom = srcCam.zoom || "full";
   base.metadata.createdAt = srcMeta.createdAt || new Date().toISOString();
   base.metadata.updatedAt = new Date().toISOString();
-  return base;
+
+  if (oldData.equipmentVisual && typeof oldData.equipmentVisual === "object") {
+    base.equipmentVisual = { ...base.equipmentVisual, ...oldData.equipmentVisual };
+  }
+  if (oldData.animalHiddenGear && typeof oldData.animalHiddenGear === "object") {
+    base.animalHiddenGear = { ...base.animalHiddenGear, ...oldData.animalHiddenGear };
+  }
+
+  return ensureEquipmentV3Fields(base);
 }
 
 function serializeCharacterV3(state, fullState) {
