@@ -42,12 +42,22 @@
       if (!userId) return;
       const serialized = JSON.stringify({
         ts: Date.now(),
-        traveler: payload.traveler || null,
-        fullState: payload.fullState || null
+        traveler: payload?.traveler || null,
+        fullState: payload?.fullState || null
       });
       sessionStorage.setItem(getCacheKey(userId), serialized);
       localStorage.setItem(getCacheKey(userId), serialized);
     } catch (_) {}
+  }
+
+  // 工坊存檔後同步跨頁快取（保留既有 fullState，避免覆蓋裝備／解鎖清單）
+  function syncStudioSaveToCache(userId, traveler, fallbackFullState) {
+    if (!userId || !traveler) return;
+    const prev = readProfileCache(userId) || {};
+    writeProfileCache(userId, {
+      traveler,
+      fullState: fallbackFullState || prev.fullState || null
+    });
   }
 
   function clearProfileCache(userId) {
@@ -128,7 +138,6 @@
     };
   }
 
-  // 渲染「大主畫布（64×64 放大）＋右側 Q 版小人（32×32）」底部齊平
   function renderAvatarPairCanvas(canvas, traveler, fullState, opts = {}) {
     if (!canvas) return;
     const ctx = canvas.getContext("2d");
@@ -154,7 +163,6 @@
     const mainW = Math.max(48, W - chibiW - pad * 3);
     const boxH = H - pad * 2;
 
-    // 左側大主畫布（64×64 放大）
     const mainBuf = document.createElement("canvas");
     mainBuf.width = 160;
     mainBuf.height = 160;
@@ -179,7 +187,6 @@
     const my = pad + (boxH - mh);
     ctx.drawImage(mainBuf, 0, 0, 160, 160, mx, my, mw, mh);
 
-    // 右側 Q 版小人（32×32）
     const chibiBuf = document.createElement("canvas");
     chibiBuf.width = 96;
     chibiBuf.height = 96;
@@ -212,6 +219,7 @@
     normalizeSlotKey,
     readProfileCache,
     writeProfileCache,
+    syncStudioSaveToCache,
     clearProfileCache,
     buildEquippedMap,
     getVisibleEquipmentSlots,
