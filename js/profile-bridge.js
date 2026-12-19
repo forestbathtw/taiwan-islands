@@ -28,11 +28,10 @@
 
   function readProfileCache(userId) {
     try {
-      const raw = sessionStorage.getItem(getCacheKey(userId));
+      const raw = sessionStorage.getItem(getCacheKey(userId)) || localStorage.getItem(getCacheKey(userId));
       if (!raw) return null;
       const parsed = JSON.parse(raw);
-      if (!parsed || typeof parsed !== "object") return null;
-      return parsed;
+      return parsed && typeof parsed === "object" ? parsed : null;
     } catch (_) {
       return null;
     }
@@ -41,17 +40,21 @@
   function writeProfileCache(userId, payload) {
     try {
       if (!userId) return;
-      sessionStorage.setItem(getCacheKey(userId), JSON.stringify({
+      const serialized = JSON.stringify({
         ts: Date.now(),
         traveler: payload.traveler || null,
         fullState: payload.fullState || null
-      }));
+      });
+      sessionStorage.setItem(getCacheKey(userId), serialized);
+      localStorage.setItem(getCacheKey(userId), serialized);
     } catch (_) {}
   }
 
   function clearProfileCache(userId) {
     try {
-      if (userId) sessionStorage.removeItem(getCacheKey(userId));
+      if (!userId) return;
+      sessionStorage.removeItem(getCacheKey(userId));
+      localStorage.removeItem(getCacheKey(userId));
     } catch (_) {}
   }
 
@@ -65,7 +68,6 @@
     return map;
   }
 
-  // 供人物頁、裝備頁與未來地圖 Q 版共用的「最終可視裝備清單」
   function getVisibleEquipmentSlots(traveler, equipmentSlots) {
     const app = (traveler?.appearance && typeof traveler.appearance === "object")
       ? traveler.appearance : {};
@@ -85,93 +87,122 @@
     return result;
   }
 
-  // 同步完整 appearance 至引擎（支援靜態與動態）
-  function renderAvatarCanvas(canvas, traveler, fullState, opts = {}) {
-    if (!canvas) return;
-    const ctx = canvas.getContext("2d");
-    ctx.imageSmoothingEnabled = false;
-
+  function toEngineState(traveler) {
     const app = (traveler?.appearance && typeof traveler.appearance === "object")
       ? traveler.appearance : {};
     const id = app.identity || {};
     const mode = id.characterType || app.characterMode || "male";
+    const species = id.species || app.species || "blackBear";
+    return {
+      identity: {
+        characterName: id.characterName || traveler?.character_name || traveler?.name || "",
+        species,
+        characterType: mode,
+        gender: mode === "female" ? "female" : "male"
+      },
+      appearance: {
+        face: app.face || { shape: "oval" },
+        eyes: app.eyes || { shape: "round", color: "#2C3E50" },
+        eyebrows: app.eyebrows || { shape: "natural" },
+        nose: app.nose || { shape: "small" },
+        mouth: app.mouth || { shape: "smile" },
+        hair: app.hair || { style: "shortCrop", color: "#3A322C" },
+        skin: app.skin || { color: "#F3D2B3" },
+        fur: {
+          color: app.fur?.color || app.furColor || "#2B2827",
+          coatPattern: app.fur?.coatPattern || "single",
+          coatZone: app.fur?.coatZone || "saddle",
+          dogBreed: app.fur?.dogBreed || "standard",
+          dogEarStyle: app.fur?.dogEarStyle || "upright",
+          deerSex: app.fur?.deerSex || "male",
+          owlStage: app.fur?.owlStage || "adult"
+        },
+        markings: app.markings || { specialMark: "none" }
+      },
+      body: {
+        humanoid: app.body?.humanoid || { height: 1, shoulderWidth: 1, armLength: 1, legLength: 1, muscleLevel: 20 },
+        animal: app.body?.animal || { scale: 1 }
+      },
+      animation: app.animation || { current: "stand" },
+      equipmentVisual: app.equipmentVisual || null
+    };
+  }
+
+  // 渲染「大主畫布（64×64 放大）＋右側 Q 版小人（32×32）」底部齊平
+  function renderAvatarPairCanvas(canvas, traveler, fullState, opts = {}) {
+    if (!canvas) return;
+    const ctx = canvas.getContext("2d");
+    ctx.imageSmoothingEnabled = false;
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    const state = toEngineState(traveler);
+    const mode = state.identity.characterType;
     const isAnimal = mode === "animal";
     const animated = !!opts.animated;
     const tick = animated ? (opts.tick || 0) : 0;
     const pose = animated
-      ? (opts.pose || app.animation?.current || "stand")
-      : (app.animation?.current === "crouch" ? "crouch" : "stand");
-
+      ? (opts.pose || state.animation?.current || "stand")
+      : (state.animation?.current === "crouch" ? "crouch" : "stand");
     const visibleSlots = getVisibleEquipmentSlots(traveler, fullState?.equipmentSlots || []);
 
-    if (global.OverworldEngine && global.PixelCore && global.OVERWORLD_SPECIES) {
-      const state = {
-        identity: {
-          species: id.species || app.species || "blackBear",
-          characterType: mode
-        },
-        appearance: {
-          fur: {
-            color: app.fur?.color || app.furColor || "#2B2827",
-            coatPattern: app.fur?.coatPattern || "single",
-            coatZone: app.fur?.coatZone || "saddle",
-            dogBreed: app.fur?.dogBreed || "standard",
-            dogEarStyle: app.fur?.dogEarStyle || "upright",
-            deerSex: app.fur?.deerSex || "male",
-            owlStage: app.fur?.owlStage || "adult"
-          },
-          hair: {
-            style: app.hair?.style || "shortCrop",
-            color: app.hair?.color || "#3A322C"
-          },
-          skin: { color: app.skin?.color || "#F3D2B3" },
-          eyes: { color: app.eyes?.color || "#2C3E50" },
-          markings: { specialMark: app.markings?.specialMark || "none" }
-        },
-        body: { humanoid: app.body?.humanoid || {} },
-        equipmentVisual: app.equipmentVisual || null
-      };
+    if (!global.OverworldEngine || !global.PixelCore || !global.OVERWORLD_SPECIES) return;
 
-      const buf = document.createElement("canvas");
-      buf.width = 96;
-      buf.height = 96;
-      const bctx = buf.getContext("2d");
-      bctx.imageSmoothingEnabled = false;
+    const W = canvas.width;
+    const H = canvas.height;
+    const pad = Math.round(W * 0.04);
+    const chibiW = Math.round(W * 0.27);
+    const mainW = Math.max(48, W - chibiW - pad * 3);
+    const boxH = H - pad * 2;
 
-      global.OverworldEngine.render(bctx, state, {
-        dir: opts.dir || "down",
-        frame: animated ? [0, 1, 2, 1][tick % 4] : 1,
-        tick,
-        style: opts.style || (isAnimal ? "chibi" : "rpg"),
-        pose,
-        showGrass: opts.showGrass !== false,
-        isRunningGrass: false,
-        equipmentSlots: visibleSlots
-      });
+    // 左側大主畫布（64×64 放大）
+    const mainBuf = document.createElement("canvas");
+    mainBuf.width = 160;
+    mainBuf.height = 160;
+    const mctx = mainBuf.getContext("2d");
+    mctx.imageSmoothingEnabled = false;
 
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-      if (!isAnimal && opts.bust) {
-        ctx.drawImage(buf, 16, 8, 64, 64, 0, 0, canvas.width, canvas.height);
-      } else {
-        ctx.drawImage(buf, 0, 0, 96, 96, 0, 0, canvas.width, canvas.height);
-      }
-      return;
-    }
+    global.OverworldEngine.render(mctx, state, {
+      dir: "down",
+      frame: animated ? [0, 1, 2, 1][tick % 4] : 1,
+      tick,
+      style: isAnimal ? "chibi" : "rpg",
+      pose,
+      showGrass: opts.showGrass !== false,
+      isRunningGrass: false,
+      equipmentSlots: visibleSlots
+    });
 
-    // 後備靜態像素繪圖（防呆）
-    const outline = "#2A1D18";
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
-    const s = canvas.width / 64;
-    const px = (x, y, col, w, h) => {
-      ctx.fillStyle = col;
-      ctx.fillRect(Math.round(x * s), Math.round(y * s), Math.round(w * s), Math.round(h * s));
-    };
-    const fur = app.fur?.color || app.furColor || "#2B2827";
-    px(18, 14, outline, 10, 10); px(19, 15, fur, 8, 8);
-    px(36, 14, outline, 10, 10); px(37, 15, fur, 8, 8);
-    px(16, 21, outline, 32, 26); px(17, 22, fur, 30, 24);
-    px(23, 29, "#FFF", 4, 4); px(24, 30, "#0F172A", 2, 2);
-    px(37, 29, "#FFF", 4, 4); px(38, 30, "#0F172A", 2, 2);
+    const mainScale = Math.min(mainW / 160, boxH / 160);
+    const mw = Math.round(160 * mainScale);
+    const mh = Math.round(160 * mainScale);
+    const mx = pad + Math.floor((mainW - mw) / 2);
+    const my = pad + (boxH - mh);
+    ctx.drawImage(mainBuf, 0, 0, 160, 160, mx, my, mw, mh);
+
+    // 右側 Q 版小人（32×32）
+    const chibiBuf = document.createElement("canvas");
+    chibiBuf.width = 96;
+    chibiBuf.height = 96;
+    const cctx = chibiBuf.getContext("2d");
+    cctx.imageSmoothingEnabled = false;
+
+    global.OverworldEngine.render(cctx, state, {
+      dir: animated ? ["down", "left", "right", "up"][Math.floor(tick / 8) % 4] : "down",
+      frame: animated ? [0, 1, 2, 1][tick % 4] : 1,
+      tick,
+      style: "chibi",
+      pose,
+      showGrass: opts.showGrass !== false,
+      isRunningGrass: false,
+      equipmentSlots: visibleSlots
+    });
+
+    const chibiScale = Math.min(chibiW / 96, boxH / 96);
+    const cw = Math.round(96 * chibiScale);
+    const ch = Math.round(96 * chibiScale);
+    const cx = pad * 2 + mainW + Math.floor((chibiW - cw) / 2);
+    const cy = pad + (boxH - ch);
+    ctx.drawImage(chibiBuf, 0, 0, 96, 96, cx, cy, cw, ch);
   }
 
   global.ProfileBridge = {
@@ -184,6 +215,7 @@
     clearProfileCache,
     buildEquippedMap,
     getVisibleEquipmentSlots,
-    renderAvatarCanvas
+    toEngineState,
+    renderAvatarPairCanvas
   };
 })(window);
