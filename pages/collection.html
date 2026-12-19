@@ -35,9 +35,9 @@
     }
     #colAvatarCanvas {
       width: 100%;
-      max-width: 224px;
-      aspect-ratio: 1 / 1;
+      max-width: 256px;
       height: auto;
+      aspect-ratio: 280 / 196;
       display: block;
       image-rendering: pixelated;
     }
@@ -158,7 +158,7 @@
       .col-layout { grid-template-columns: 1fr; }
       .avatar-sticky-top { padding: 8px; gap: 4px; }
       .avatar-sticky-top .mini-stage-px { padding: 4px; }
-      .avatar-sticky-top #colAvatarCanvas { max-width: 220px; width: 100%; height: auto; }
+      .avatar-sticky-top #colAvatarCanvas { max-width: 260px; width: 100%; height: auto; }
       .box-with-tabs { display: flex; flex-direction: column; gap: 8px; }
       .slot-tabs-desktop { display: none; }
       .slot-tabs-mobile { display: grid; order: 1; }
@@ -198,7 +198,7 @@
         <section class="panel-card avatar-card-px avatar-sticky-top">
           <div class="param-group-title" style="margin:0;">🧍 角色預覽</div>
           <div class="mini-stage-px">
-            <canvas id="colAvatarCanvas" width="224" height="224"></canvas>
+            <canvas id="colAvatarCanvas" width="280" height="196"></canvas>
           </div>
           <div id="animalSlotHint" class="muted" style="font-size:0.74rem; text-align:center;"></div>
         </section>
@@ -545,7 +545,7 @@
         });
       }
 
-      ProfileBridge.renderSingleAvatarCanvas(
+      ProfileBridge.renderAvatarPairCanvas(
         document.getElementById("colAvatarCanvas"),
         currentTraveler,
         { equipmentSlots: latestSlots },
@@ -619,7 +619,7 @@
       setInterval(() => {
         if (!currentTraveler) return;
         animTick = (animTick + 1) % 48;
-        ProfileBridge.renderSingleAvatarCanvas(
+        ProfileBridge.renderAvatarPairCanvas(
           document.getElementById("colAvatarCanvas"),
           currentTraveler,
           { equipmentSlots: latestSlots },
