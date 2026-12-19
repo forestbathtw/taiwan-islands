@@ -1698,11 +1698,10 @@ async function initAvatarStudioPage() {
     return;
   }
 
-  studioState = migrateCharacterData(currentTraveler.appearance);
+studioState = migrateCharacterData(currentTraveler.appearance);
   currentFullState = await fetchTravelerFullState(currentTraveler.id);
   syncStudioSaveAfterSave(currentUser, currentTraveler, currentFullState);
   setCameraMode(studioState.camera.zoom || "full");
   syncControlsUI();
   renderPixelAvatar();
-}
 }
