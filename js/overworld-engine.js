@@ -16,18 +16,56 @@
     px(ctx, 8 + ((11 + scroll) % 16), gy + 1, "#FFF5F5", 1, 1);
   }
 
+  // 方案 C 休息特效：坐下為「· · ·」發呆點點；伏地休息為緩緩飄升小泡泡
+  function drawRestEffect(ctx, mode, tick, anchorX, anchorY, scale = 1) {
+    const { px } = global.PixelCore;
+    const s = Math.max(1, Math.round(scale));
+    if (mode === "sit") {
+      const phase = tick % 9;
+      const dots = [
+        [anchorX - 4 * s, anchorY - (phase % 3 === 0 ? 1 : 0) * s, phase >= 0],
+        [anchorX,         anchorY - (phase % 3 === 1 ? 1 : 0) * s, phase >= 3],
+        [anchorX + 4 * s, anchorY - (phase % 3 === 2 ? 1 : 0) * s, phase >= 6]
+      ];
+      for (const [dx, dy, on] of dots) {
+        if (!on) continue;
+        px(ctx, dx, dy, "#475569", s, s);
+      }
+      return;
+    }
+
+    if (mode === "crouch") {
+      const p = tick % 8;
+      // 泡泡 1：小氣泡緩升
+      const b1y = anchorY - Math.floor(p * 0.7) * s;
+      const b1x = anchorX + (p % 2 === 0 ? 0 : 1) * s;
+      px(ctx, b1x, b1y, "#93C5FD", s * 2, s * 2);
+      px(ctx, b1x, b1y, "#EFF6FF", s, s);
+
+      // 泡泡 2：較大氣泡錯開上升
+      const p2 = (p + 4) % 8;
+      const b2y = anchorY - (3 + Math.floor(p2 * 0.75)) * s;
+      const b2x = anchorX + (4 + (p2 % 2 === 0 ? 1 : 0)) * s;
+      px(ctx, b2x, b2y, "#BAE6FD", s * 2, s * 2);
+      px(ctx, b2x, b2y, "#FFFFFF", s, s);
+    }
+  }
+
   function renderHumanoid(ctx, W, H, state, opts) {
     const { px, shadeHex, drawSeamless } = global.PixelCore;
     const isChibi = opts.style === "chibi";
     const dir = opts.dir || "down";
     const pose = opts.pose || "stand";
+    const tick = opts.tick || 0;
     const isJump = pose === "jump";
     const isCrouch = pose === "crouch";
+    const isSit = pose === "sit";
     const isWave = pose === "wave";
     const isMoving = pose === "stand" || pose === "stride";
     const frame = isMoving ? (opts.frame ?? 1) : 1;
     const step = frame === 0 ? -1 : (frame === 2 ? 1 : 0);
-    const bob = isJump ? -3 : (isCrouch ? 2 : (step !== 0 ? -1 : 0));
+    const restBreath = (isCrouch || isSit) ? ((tick % 6 >= 3) ? 1 : 0) : 0;
+    const bob = isJump ? -3 : (isCrouch ? 3 : (isSit ? 2 : (step !== 0 ? -1 : 0))) + restBreath;
 
     const id = state.identity || {};
     const app = state.appearance || {};
@@ -62,8 +100,8 @@
 
     const cx = 16;
     const footY = H - 3 + (isJump ? -3 : 0);
-    const legH = Math.max(3, (isChibi ? 4 : 9) + legDelta + Math.round(hDelta * 0.5) - (isCrouch ? 2 : 0));
-    const torsoH = Math.max(5, (isChibi ? 7 : 12) + Math.round(hDelta * 0.5));
+    const legH = Math.max(2, (isChibi ? 4 : 9) + legDelta + Math.round(hDelta * 0.5) - (isCrouch ? 3 : (isSit ? 2 : 0)));
+    const torsoH = Math.max(5, (isChibi ? 7 : 12) + Math.round(hDelta * 0.5) - (isCrouch ? 1 : 0));
     const headW = 14;
     const headH = 12;
     const torsoW = Math.max(7, (dir === "left" ? (isChibi ? 8 : 9) : (isChibi ? 10 : 12)) + shDelta + muscleAdd * 2);
@@ -101,17 +139,17 @@
     // 3) 雙腿與靴子
     const jumpSpread = isJump ? 1 : 0;
     if (dir === "left") {
-      px(ctx, cx - 2 - step * 2, legTopY, pants, 3, legH - 2);
+      px(ctx, cx - 2 - step * 2, legTopY, pants, 3, legH - 1);
       px(ctx, cx - 2 - step * 2, footY - 2, boot, 3, 2);
-      px(ctx, cx - 1 + step * 2, legTopY, pants, 3, legH - 2);
+      px(ctx, cx - 1 + step * 2, legTopY, pants, 3, legH - 1);
       px(ctx, cx - 2 + step * 2, footY - 2, boot, 4, 2);
     } else {
       const lOff = step === -1 ? -1 : 0;
       const rOff = step === 1 ? -1 : 0;
       const lw = (isChibi ? 3 : 4) + muscleAdd;
-      px(ctx, cx - lw - 1 - jumpSpread, legTopY + lOff, pants, lw, legH - 2);
+      px(ctx, cx - lw - 1 - jumpSpread, legTopY + lOff, pants, lw, legH - 1);
       px(ctx, cx - lw - 1 - jumpSpread, footY - 2 + lOff, boot, lw, 2);
-      px(ctx, cx + 1 + jumpSpread, legTopY + rOff, pants, lw, legH - 2);
+      px(ctx, cx + 1 + jumpSpread, legTopY + rOff, pants, lw, legH - 1);
       px(ctx, cx + 1 + jumpSpread, footY - 2 + rOff, boot, lw, 2);
     }
 
@@ -139,7 +177,7 @@
       px(ctx, tx - armW, torsoTopY + 1 - step, tunicDark, armW, armH);
       px(ctx, tx - armW, torsoTopY + armH - step, skin, armW, 1);
       if (isWave) {
-        const wOff = (opts.tick || 0) % 2;
+        const wOff = tick % 2;
         px(ctx, tx + torsoW, torsoTopY + 1, tunicDark, 2, 2);
         px(ctx, tx + torsoW + 1 + wOff, torsoTopY - 3, skin, 2, 4);
       } else {
@@ -159,19 +197,25 @@
       [hx, headY + 2, headW, headH - 4]
     ], skin, null);
 
-    // 6) 五官與眼罩
+    // 6) 五官與眼罩（動物化伏地休息閉眼）
     if (dir === "down") {
-      px(ctx, cx - 4, headY + 6, eyeCol, 2, isChibi ? 2 : 3);
-      if (hasEyepatch) {
-        px(ctx, cx + 1, headY + 5, "#1E1B18", 4, 3);
-        px(ctx, cx, headY + 5, "#1E1B18", 1, 1);
+      if (isAnimalize && isCrouch) {
+        px(ctx, cx - 4, headY + 7, outline, 2, 1);
+        if (!hasEyepatch) px(ctx, cx + 2, headY + 7, outline, 2, 1);
       } else {
-        px(ctx, cx + 2, headY + 6, eyeCol, 2, isChibi ? 2 : 3);
+        px(ctx, cx - 4, headY + 6, eyeCol, 2, isChibi ? 2 : 3);
+        if (hasEyepatch) {
+          px(ctx, cx + 1, headY + 5, "#1E1B18", 4, 3);
+          px(ctx, cx, headY + 5, "#1E1B18", 1, 1);
+        } else {
+          px(ctx, cx + 2, headY + 6, eyeCol, 2, isChibi ? 2 : 3);
+        }
       }
       if (isAnimalize && sp === "fishOwl") px(ctx, cx - 1, headY + 8, "#475569", 2, 2);
       else if (isAnimalize) px(ctx, cx - 2, headY + 8, "#FFF8F0", 4, 2);
     } else if (dir === "left") {
-      px(ctx, hx + 2, headY + 6, eyeCol, 2, isChibi ? 2 : 3);
+      if (isAnimalize && isCrouch) px(ctx, hx + 2, headY + 7, outline, 2, 1);
+      else px(ctx, hx + 2, headY + 6, eyeCol, 2, isChibi ? 2 : 3);
       if (isAnimalize) px(ctx, hx, headY + 8, sp === "fishOwl" ? "#475569" : "#FFF8F0", 3, 2);
     }
 
@@ -233,7 +277,7 @@
       }
     }
 
-    // 8) 動物化耳朵與公鹿分枝鹿角（畫在頭髮之後，確保不被髮型蓋掉）
+    // 8) 動物化耳朵與公鹿分枝鹿角
     if (isAnimalize) {
       if (sp === "rabbit") {
         px(ctx, hx + 2, headY - 5, skin, 3, 6); px(ctx, hx + headW - 5, headY - 5, skin, 3, 6);
@@ -244,7 +288,12 @@
           px(ctx, hx + headW - 4, headY - 5, "#6E4427", 2, 6); px(ctx, hx + headW - 2, headY - 4, "#6E4427", 2, 1);
         }
       } else if (sp === "fishOwl") {
-        px(ctx, hx - 3, headY, skin, 4, 2); px(ctx, hx + headW - 1, headY, skin, 4, 2);
+        const owlStage = app.fur?.owlStage || "adult";
+        if (owlStage === "adult") {
+          px(ctx, hx - 3, headY, skin, 4, 2); px(ctx, hx + headW - 1, headY, skin, 4, 2);
+        } else if (owlStage === "juvenile") {
+          px(ctx, hx - 1, headY, skin, 2, 2); px(ctx, hx + headW - 1, headY, skin, 2, 2);
+        }
       } else if (sp === "dog") {
         const dogEar = app.fur?.dogEarStyle || "upright";
         const leftUp = dogEar === "upright" || dogEar === "leftUp";
@@ -266,6 +315,11 @@
     }
 
     global.PixelCore.applySpriteOutline(ctx, W, H, outline);
+
+    // 10) 動物化休息特效（方案 C）
+    if (isAnimalize && (isCrouch || isSit)) {
+      drawRestEffect(ctx, isCrouch ? "crouch" : "sit", tick, hx + headW + 1, headY - 1, 1);
+    }
   }
 
   function renderAnimal(ctx, W, H, state, opts) {
@@ -300,10 +354,10 @@
     const cx = 16;
     const footY = H - 3 + (isJump ? -4 : 0);
 
-    // 伏地休息（團起趴睡＋呼吸微起伏＋極簡 z）
+    // 伏地休息（團起趴睡＋呼吸微起伏＋方案 C 氣泡）
     if (isCrouch) {
       const cy = H - 11 + restBreath;
-      drawSeamless([[9, cy, 14, 7 - restBreath], [11, cy - 2, 10, 6]], fur, null);
+      drawSeamless(ctx, [[9, cy, 14, 7 - restBreath], [11, cy - 2, 10, 6]], fur, null);
       px(ctx, 12, cy - 1, furLight, 6, 2);
       if (coatMode !== "single") px(ctx, 12, cy + 2, "#FFF8F0", 8, 3);
       if (coatMode === "tricolor") px(ctx, 14, cy + 1, "#2B2827", 4, 2);
@@ -312,49 +366,59 @@
         px(ctx, 18, cy + 2, outline, 2, 1);
       }
       global.PixelCore.applySpriteOutline(ctx, W, H, outline);
-      const zy = cy - 5 + (tick % 2);
-      px(ctx, 22, zy, "#334155", 3, 1); px(ctx, 23, zy + 1, "#334155", 1, 1); px(ctx, 22, zy + 2, "#334155", 3, 1);
+      drawRestEffect(ctx, "crouch", tick, 21, cy - 5, 1);
       return;
     }
 
-    // 鳥類骨架：黃魚鴞
+    // 鳥類骨架：黃魚鴞（支援雛鳥／幼鳥／成鳥三階段＋坐下發呆點點）
     if (spec.skeleton === "bird") {
       const stage = app.fur?.owlStage || "adult";
       const isChick = stage === "chick";
+      const isJuvenile = stage === "juvenile";
       const isAdult = stage === "adult";
+
       const oy = isChick
-        ? (footY - 12 + (step !== 0 ? -1 : restBreath))
-        : (footY - dim.bh - 4 + (isJump ? -2 : (isSit ? restBreath : (step === 0 ? 0 : -2))));
-      const bw = isChick ? 10 : dim.bw;
-      const bh = isChick ? 10 : dim.bh;
+        ? (footY - 10 + (isSit ? restBreath : (step !== 0 ? -1 : 0)))
+        : (footY - dim.bh - 3 + (isJump ? -2 : (isSit ? 1 + restBreath : (step === 0 ? 0 : -2))));
+      const bw = isChick ? 9 : (isJuvenile ? Math.max(10, dim.bw - 1) : dim.bw);
+      const bh = isChick ? 8 : (isJuvenile ? Math.max(10, dim.bh - 2) : dim.bh);
       const bx = cx - Math.floor(bw / 2);
 
       const rects = [[bx, oy, bw, bh]];
       const flapY = isJump ? -3 : (step === -1 ? -2 : (step === 1 ? 1 : 0));
       if (dir === "left") {
-        rects.push([bx + 3, oy + 3 + flapY, isChick ? 5 : 8, isChick ? 4 : 6]);
+        rects.push([bx + 3, oy + 3 + flapY, isChick ? 4 : 7, isChick ? 3 : 5]);
       } else {
-        const wingW = isChick ? 3 : ((step !== 0 || isJump) ? 7 : 3);
-        rects.push([bx - wingW + 1, oy + 3 + flapY, wingW, 5], [bx + bw - 1, oy + 3 + flapY, wingW, 5]);
+        const wingW = isChick ? 2 : ((step !== 0 || isJump) ? 6 : 3);
+        rects.push([bx - wingW + 1, oy + 3 + flapY, wingW, 4], [bx + bw - 1, oy + 3 + flapY, wingW, 4]);
       }
       if (isAdult) {
         if (dir === "left") rects.push([bx + 2, oy - 1, 5, 2]);
-        else rects.push([bx - 2, oy, 4, 2], [bx + bw - 2, oy, 4, 2]);
+        else rects.push([bx - 3, oy, 4, 2], [bx + bw - 1, oy, 4, 2]);
+      } else if (isJuvenile) {
+        if (dir === "left") rects.push([bx + 3, oy, 3, 1]);
+        else rects.push([bx - 1, oy, 2, 1], [bx + bw - 1, oy, 2, 1]);
       }
       drawSeamless(ctx, rects, fur, null);
       if (!isChick) {
-        px(ctx, bx + 2, oy + 5, spec.belly, bw - 4, bh - 7);
-        px(ctx, bx + 3, oy + 7, furDeep, 2, 2); px(ctx, bx + bw - 5, oy + 9, furDeep, 2, 2);
+        px(ctx, bx + 2, oy + 5, spec.belly, bw - 4, Math.max(2, bh - 7));
+        if (isAdult) {
+          px(ctx, bx + 3, oy + 7, furDeep, 2, 2);
+          px(ctx, bx + bw - 5, oy + 8, furDeep, 2, 2);
+        }
       }
-      px(ctx, cx - 3, oy + bh, "#D6CEB8", 2, 2); px(ctx, cx + 1, oy + bh, "#D6CEB8", 2, 2);
+      px(ctx, cx - 3, oy + bh, "#D6CEB8", 2, 2);
+      px(ctx, cx + 1, oy + bh, "#D6CEB8", 2, 2);
       if (dir === "down") {
-        px(ctx, cx - 4, oy + 2, "#FACC15", 2, 2); px(ctx, cx + 2, oy + 2, "#FACC15", 2, 2);
+        px(ctx, cx - 4, oy + 2, "#FACC15", 2, 2);
+        px(ctx, cx + 2, oy + 2, "#FACC15", 2, 2);
         px(ctx, cx - 1, oy + 4, "#475569", 2, 2);
       } else if (dir === "left") {
         px(ctx, bx + 1, oy + 2, "#FACC15", 2, 2);
         px(ctx, bx - 1, oy + 4, "#475569", 2, 2);
       }
       global.PixelCore.applySpriteOutline(ctx, W, H, outline);
+      if (isSit) drawRestEffect(ctx, "sit", tick, cx + 5, oy - 3, 1);
       return;
     }
 
@@ -398,7 +462,6 @@
 
       drawSeamless(ctx, rects, fur, null);
 
-      // 貓狗花色分佈連動（側面）
       if (coatMode === "bicolor" || coatMode === "tricolor") {
         if (coatZone === "saddle") px(ctx, bx + 1, by + bh - 3, "#FFF8F0", bw - 2, 3);
         else if (coatZone === "chestBelly") { px(ctx, bx, by + 2, "#FFF8F0", 4, bh - 2); px(ctx, bx + 1, by + bh - 3, "#FFF8F0", bw - 2, 3); }
@@ -423,63 +486,67 @@
       px(ctx, bx + 2, by + 1, furLight, bw - 5, 1);
       px(ctx, hx, hy + headH - 3, spec.muzzle, 4, 2);
       px(ctx, hx + 2, hy + 2, "#0F172A", 2, 2);
+
+      global.PixelCore.applySpriteOutline(ctx, W, H, outline);
+      if (isSit) drawRestEffect(ctx, "sit", tick, hx + 4, hy - 4, 1);
+      return;
+    }
+
+    const fw = Math.max(9, dim.headW + 2);
+    const fh = bh + 2;
+    const fx = cx - Math.floor(fw / 2);
+    const by = footY - lh - fh + bob;
+    const hy = by - Math.floor(dim.headH * 0.65);
+
+    const rects = [[fx, by, fw, fh], [cx - Math.floor(dim.headW / 2), hy, dim.headW, dim.headH]];
+    if (spec.ear === "rabbit") rects.push([cx - 4, hy - 5, 3, 6], [cx + 1, hy - 5, 3, 6]);
+    else if (spec.ear === "deer") rects.push([cx - Math.floor(dim.headW / 2) - 3, hy + 1, 4, 2], [cx + Math.floor(dim.headW / 2) - 1, hy + 1, 4, 2]);
+    else if (spec.ear === "dog") {
+      if (dogEar === "upright" || dogEar === "leftUp") rects.push([cx - 4, hy - 3, 3, 4]);
+      if (dogEar === "upright" || dogEar === "rightUp") rects.push([cx + 1, hy - 3, 3, 4]);
+    } else rects.push([cx - 4, hy - 2, 3, 3], [cx + 1, hy - 2, 3, 3]);
+
+    drawSeamless(ctx, rects, fur, null);
+
+    if (coatMode === "bicolor" || coatMode === "tricolor") {
+      if (dir === "down" && (coatZone === "chestBelly" || coatZone === "saddle")) {
+        px(ctx, fx + 2, by + 2, "#FFF8F0", fw - 4, fh - 3);
+      } else if (coatZone === "maskPatch") {
+        px(ctx, fx + 1, by + 2, "#FFF8F0", 4, 4);
+      }
+      if (coatMode === "tricolor") px(ctx, fx + fw - 5, by + 1, "#2B2827", 4, 4);
+    }
+
+    const lOff = step === -1 ? -1 : 0;
+    const rOff = step === 1 ? -1 : 0;
+    px(ctx, fx + 1, by + fh - 1 + lOff, furDark, 3, lh + 1);
+    px(ctx, fx + fw - 4, by + fh - 1 + rOff, furDark, 3, lh + 1);
+    if (hasSocks) {
+      px(ctx, fx + 1, by + fh + lh - 2 + lOff, "#FFF8F0", 3, 2);
+      px(ctx, fx + fw - 4, by + fh + lh - 2 + rOff, "#FFF8F0", 3, 2);
+    } else if (spec.pawCol) {
+      px(ctx, fx + 1, by + fh + lh - 2 + lOff, spec.pawCol, 3, 2);
+      px(ctx, fx + fw - 4, by + fh + lh - 2 + rOff, spec.pawCol, 3, 2);
+    }
+
+    if (hasAntlers) {
+      px(ctx, cx - 4, hy - 5, "#6E4427", 2, 5); px(ctx, cx - 6, hy - 4, "#6E4427", 2, 1);
+      px(ctx, cx + 2, hy - 5, "#6E4427", 2, 5); px(ctx, cx + 4, hy - 4, "#6E4427", 2, 1);
+    }
+
+    if (dir === "down") {
+      if (spec.chestV) {
+        px(ctx, cx - 3, by + 3, "#F8FAFC", 2, 2); px(ctx, cx + 1, by + 3, "#F8FAFC", 2, 2); px(ctx, cx - 1, by + 5, "#F8FAFC", 2, 2);
+      }
+      px(ctx, cx - 2, hy + dim.headH - 3, spec.muzzle, 4, 2);
+      px(ctx, cx - 3, hy + 2, "#0F172A", 2, 2); px(ctx, cx + 1, hy + 2, "#0F172A", 2, 2);
     } else {
-      const fw = Math.max(9, dim.headW + 2);
-      const fh = bh + 2;
-      const fx = cx - Math.floor(fw / 2);
-      const by = footY - lh - fh + bob;
-      const hy = by - Math.floor(dim.headH * 0.65);
-
-      const rects = [[fx, by, fw, fh], [cx - Math.floor(dim.headW / 2), hy, dim.headW, dim.headH]];
-      if (spec.ear === "rabbit") rects.push([cx - 4, hy - 5, 3, 6], [cx + 1, hy - 5, 3, 6]);
-      else if (spec.ear === "deer") rects.push([cx - Math.floor(dim.headW / 2) - 3, hy + 1, 4, 2], [cx + Math.floor(dim.headW / 2) - 1, hy + 1, 4, 2]);
-      else if (spec.ear === "dog") {
-        if (dogEar === "upright" || dogEar === "leftUp") rects.push([cx - 4, hy - 3, 3, 4]);
-        if (dogEar === "upright" || dogEar === "rightUp") rects.push([cx + 1, hy - 3, 3, 4]);
-      } else rects.push([cx - 4, hy - 2, 3, 3], [cx + 1, hy - 2, 3, 3]);
-
-      drawSeamless(ctx, rects, fur, null);
-
-      // 貓狗花色分佈連動（正面／背面）
-      if (coatMode === "bicolor" || coatMode === "tricolor") {
-        if (dir === "down" && (coatZone === "chestBelly" || coatZone === "saddle")) {
-          px(ctx, fx + 2, by + 2, "#FFF8F0", fw - 4, fh - 3);
-        } else if (coatZone === "maskPatch") {
-          px(ctx, fx + 1, by + 2, "#FFF8F0", 4, 4);
-        }
-        if (coatMode === "tricolor") px(ctx, fx + fw - 5, by + 1, "#2B2827", 4, 4);
-      }
-
-      const lOff = step === -1 ? -1 : 0;
-      const rOff = step === 1 ? -1 : 0;
-      px(ctx, fx + 1, by + fh - 1 + lOff, furDark, 3, lh + 1);
-      px(ctx, fx + fw - 4, by + fh - 1 + rOff, furDark, 3, lh + 1);
-      if (hasSocks) {
-        px(ctx, fx + 1, by + fh + lh - 2 + lOff, "#FFF8F0", 3, 2);
-        px(ctx, fx + fw - 4, by + fh + lh - 2 + rOff, "#FFF8F0", 3, 2);
-      } else if (spec.pawCol) {
-        px(ctx, fx + 1, by + fh + lh - 2 + lOff, spec.pawCol, 3, 2);
-        px(ctx, fx + fw - 4, by + fh + lh - 2 + rOff, spec.pawCol, 3, 2);
-      }
-
-      if (hasAntlers) {
-        px(ctx, cx - 4, hy - 5, "#6E4427", 2, 5); px(ctx, cx - 6, hy - 4, "#6E4427", 2, 1);
-        px(ctx, cx + 2, hy - 5, "#6E4427", 2, 5); px(ctx, cx + 4, hy - 4, "#6E4427", 2, 1);
-      }
-
-      if (dir === "down") {
-        if (spec.chestV) {
-          px(ctx, cx - 3, by + 3, "#F8FAFC", 2, 2); px(ctx, cx + 1, by + 3, "#F8FAFC", 2, 2); px(ctx, cx - 1, by + 5, "#F8FAFC", 2, 2);
-        }
-        px(ctx, cx - 2, hy + dim.headH - 3, spec.muzzle, 4, 2);
-        px(ctx, cx - 3, hy + 2, "#0F172A", 2, 2); px(ctx, cx + 1, hy + 2, "#0F172A", 2, 2);
-      } else {
-        const tCol = (tailType === "pom" || tailType === "paleStub") ? "#FFF8F0" : furDark;
-        px(ctx, cx - 1 + (isSit ? tailSway : step), by + fh - 4, tCol, 3, tailType === "longUp" ? 6 : 3);
-      }
+      const tCol = (tailType === "pom" || tailType === "paleStub") ? "#FFF8F0" : furDark;
+      px(ctx, cx - 1 + (isSit ? tailSway : step), by + fh - 4, tCol, 3, tailType === "longUp" ? 6 : 3);
     }
 
     global.PixelCore.applySpriteOutline(ctx, W, H, outline);
+    if (isSit) drawRestEffect(ctx, "sit", tick, cx + 6, hy - 4, 1);
   }
 
   function render(targetCtx, state, opts = {}) {
