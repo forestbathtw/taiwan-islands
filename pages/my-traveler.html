@@ -103,13 +103,13 @@
   </div>
 
   <div class="page-wrap">
-    <header class="top-bar" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-      <div class="nav-links" style="display:flex; gap:8px; flex-wrap:wrap;">
+    <header class="top-bar" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:nowrap; gap:8px;">
+      <div class="nav-links" style="display:flex; gap:6px; flex-wrap:wrap; flex:1; min-width:0;">
         <a class="nav-btn" href="../index.html">⬅ 返回微縮群島地圖</a>
         <a class="nav-btn" href="./avatar-studio.html">🎨 外觀工坊</a>
         <a class="nav-btn" href="./collection.html">🎒 裝備與收藏櫃</a>
       </div>
-      <button id="logoutBtn" class="nav-btn" type="button">登出</button>
+      <button id="logoutBtn" class="nav-btn" type="button" style="flex-shrink:0; align-self:flex-start;">登出</button>
     </header>
 
     <div id="statusMsg" class="status-msg" role="alert"></div>
@@ -277,7 +277,6 @@
       const cached = ProfileBridge.readProfileCache(user.id);
       if (cached?.traveler) {
         paintProfileView(user.email, cached.traveler, cached.fullState);
-        hideLoader();
       }
 
       try {
