@@ -1,7 +1,8 @@
-/* js/config.js — 全站唯一 Supabase Client 單例 */
+/* js/config.js — 全站唯一 Supabase Client 單例（含 getSupabaseClient 與 createClient 攔截） */
 (function (global) {
   const SUPABASE_URL = global.SUPABASE_URL || "https://qglhzgehadtmebzaduke.supabase.co";
   const SUPABASE_ANON_KEY = global.SUPABASE_ANON_KEY || "請保留你原本的_ANON_KEY";
+  const AUTH_STORAGE_KEY = "sb-qglhzgehadtmebzaduke-auth-token";
 
   global.SUPABASE_URL = SUPABASE_URL;
   global.SUPABASE_ANON_KEY = SUPABASE_ANON_KEY;
@@ -11,23 +12,47 @@
     return;
   }
 
-  if (!global.__TAIWAN_ISLANDS_SUPABASE__) {
-    global.__TAIWAN_ISLANDS_SUPABASE__ = global.supabase.createClient(
-      SUPABASE_URL,
-      SUPABASE_ANON_KEY,
-      {
+  const origCreate = global.supabase.createClient.bind(global.supabase);
+
+  function getOrCreateClient() {
+    if (!global.__TAIWAN_ISLANDS_SUPABASE__) {
+      global.__TAIWAN_ISLANDS_SUPABASE__ = origCreate(SUPABASE_URL, SUPABASE_ANON_KEY, {
         auth: {
           persistSession: true,
           autoRefreshToken: true,
           detectSessionInUrl: true,
-          storageKey: "sb-qglhzgehadtmebzaduke-auth-token"
+          storageKey: AUTH_STORAGE_KEY
         }
-      }
-    );
+      });
+    }
+    global.supabaseClient = global.__TAIWAN_ISLANDS_SUPABASE__;
+    return global.__TAIWAN_ISLANDS_SUPABASE__;
   }
 
-  global.supabaseClient = global.__TAIWAN_ISLANDS_SUPABASE__;
-  if (typeof global.getSupabaseClient !== "function") {
-    global.getSupabaseClient = () => global.__TAIWAN_ISLANDS_SUPABASE__;
-  }
+  // 攔截外部誤呼叫的 createClient，統一導回同一個實例
+  global.supabase.createClient = function (...args) {
+    if (global.__TAIWAN_ISLANDS_SUPABASE__) {
+      return global.__TAIWAN_ISLANDS_SUPABASE__;
+    }
+    if (args.length >= 2 && args[0] && args[1]) {
+      const opts = Object.assign(
+        {
+          auth: {
+            persistSession: true,
+            autoRefreshToken: true,
+            detectSessionInUrl: true,
+            storageKey: AUTH_STORAGE_KEY
+          }
+        },
+        args[2] || {}
+      );
+      global.__TAIWAN_ISLANDS_SUPABASE__ = origCreate(args[0], args[1], opts);
+      global.supabaseClient = global.__TAIWAN_ISLANDS_SUPABASE__;
+      return global.__TAIWAN_ISLANDS_SUPABASE__;
+    }
+    return getOrCreateClient();
+  };
+
+  global.getSupabaseClient = getOrCreateClient;
+  getOrCreateClient();
 })(window);
