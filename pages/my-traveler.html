@@ -19,9 +19,9 @@
     }
     #avatarCanvas {
       width: 100%;
-      max-width: 240px;
-      aspect-ratio: 1 / 1;
+      max-width: 300px;
       height: auto;
+      aspect-ratio: 280 / 196;
       display: block;
       image-rendering: pixelated;
     }
@@ -95,7 +95,7 @@
       </div>
 
       <div class="avatar-stage-px">
-        <canvas id="avatarCanvas" width="240" height="240"></canvas>
+        <canvas id="avatarCanvas" width="280" height="196"></canvas>
       </div>
 
       <div>
@@ -184,7 +184,7 @@
         `;
       }).join("");
 
-      ProfileBridge.renderSingleAvatarCanvas(
+      ProfileBridge.renderAvatarPairCanvas(
         document.getElementById("avatarCanvas"),
         traveler,
         { equipmentSlots: slots },
