@@ -59,6 +59,7 @@
     if (breed === "shepherd") return { bwAdd: 2, bhAdd: 1, lhMul: 1.2, tail: "bushy" };
     return { bwAdd: 0, bhAdd: 0, lhMul: 1.0, tail: "curl" };
   }
+  
 
   global.OVERWORLD_SPECIES = OVERWORLD_SPECIES;
   global.getDogBreedMods = getDogBreedMods;
