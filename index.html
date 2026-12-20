@@ -124,6 +124,7 @@
 
     /* === 古地圖底圖與 22 縣市「發光浮起」互動效果 === */
     #taiwanMap .fantasy-base-img {
+      mix-blend-mode: multiply;
       pointer-events: none;
       transition: filter 0.35s ease;
     }
@@ -154,7 +155,7 @@
 
     #taiwanMap .county .c-shape {
       fill: rgba(255, 225, 156, 0.001);
-      stroke: rgba(43, 33, 24, 0.08);
+      stroke: transparent;
       stroke-width: 1;
       transition: fill 0.2s ease, stroke 0.2s ease, stroke-width 0.2s ease;
     }
@@ -178,7 +179,7 @@
     #taiwanMap .county.is-armed .c-shape {
       fill: rgba(255, 232, 163, 0.16);
       stroke: #FFE19C;
-      stroke-width: 2.6;
+      stroke-width: 2.4;
     }
 
     /* 手機第一下點擊時的浮動提示條 */
@@ -376,11 +377,11 @@
         <g id="countyInteractiveLayer"></g>
 
         <!-- 精選 5 縣市標籤（仍受右上角 🏷️ 標籤按鈕控制） -->
-        <g class="pill" data-key="taoyuan"><line x1="518" y1="138" x2="528" y2="154" stroke="#2B2118" stroke-width="1.5"/><rect x="464" y="114" width="80" height="22" rx="3" fill="#2B2118" stroke="#FFE19C" stroke-width="1.6"/><text x="473" y="129" font-size="10" font-weight="800" fill="#FFE19C">01</text><text x="491" y="129" font-size="10.5" font-weight="700" fill="#F6EEDB">桃園市</text></g>
-        <g class="pill" data-key="newtaipei"><line x1="654" y1="126" x2="668" y2="112" stroke="#2B2118" stroke-width="1.5"/><rect x="658" y="90" width="80" height="22" rx="3" fill="#2B2118" stroke="#7B9E89" stroke-width="1.4"/><text x="667" y="105" font-size="10" font-weight="800" fill="#FFE19C">02</text><text x="685" y="105" font-size="10.5" font-weight="700" fill="#F6EEDB">新北市</text></g>
-        <g class="pill" data-key="yilan"><line x1="646" y1="186" x2="660" y2="176" stroke="#2B2118" stroke-width="1.5"/><rect x="656" y="160" width="80" height="22" rx="3" fill="#2B2118" stroke="#FCBFB7" stroke-width="1.4"/><text x="665" y="175" font-size="10" font-weight="800" fill="#FCBFB7">03</text><text x="683" y="175" font-size="10.5" font-weight="700" fill="#F6EEDB">宜蘭縣</text></g>
-        <g class="pill" data-key="hualien"><line x1="628" y1="318" x2="646" y2="306" stroke="#2B2118" stroke-width="1.5"/><rect x="642" y="290" width="80" height="22" rx="3" fill="#2B2118" stroke="#E5987E" stroke-width="1.4"/><text x="651" y="305" font-size="10" font-weight="800" fill="#E5987E">04</text><text x="669" y="305" font-size="10.5" font-weight="700" fill="#F6EEDB">花蓮縣</text></g>
-        <g class="pill" data-key="penghu"><line x1="205" y1="370" x2="180" y2="352" stroke="#2B2118" stroke-width="1.5"/><rect x="122" y="332" width="80" height="22" rx="3" fill="#2B2118" stroke="#FFE19C" stroke-width="1.4"/><text x="131" y="347" font-size="10" font-weight="800" fill="#FFE19C">05</text><text x="149" y="347" font-size="10.5" font-weight="700" fill="#F6EEDB">澎湖縣</text></g>
+        <g class="pill" data-key="taoyuan"><line x1="518" y1="146" x2="542" y2="168" stroke="#2B2118" stroke-width="1.5"/><rect x="448" y="124" width="80" height="22" rx="3" fill="#2B2118" stroke="#FFE19C" stroke-width="1.6"/><text x="457" y="139" font-size="10" font-weight="800" fill="#FFE19C">01</text><text x="475" y="139" font-size="10.5" font-weight="700" fill="#F6EEDB">桃園市</text></g>
+        <g class="pill" data-key="newtaipei"><line x1="652" y1="130" x2="670" y2="114" stroke="#2B2118" stroke-width="1.5"/><rect x="664" y="92" width="80" height="22" rx="3" fill="#2B2118" stroke="#7B9E89" stroke-width="1.4"/><text x="673" y="107" font-size="10" font-weight="800" fill="#FFE19C">02</text><text x="691" y="107" font-size="10.5" font-weight="700" fill="#F6EEDB">新北市</text></g>
+        <g class="pill" data-key="yilan"><line x1="654" y1="198" x2="674" y2="188" stroke="#2B2118" stroke-width="1.5"/><rect x="672" y="172" width="80" height="22" rx="3" fill="#2B2118" stroke="#FCBFB7" stroke-width="1.4"/><text x="681" y="187" font-size="10" font-weight="800" fill="#FCBFB7">03</text><text x="699" y="187" font-size="10.5" font-weight="700" fill="#F6EEDB">宜蘭縣</text></g>
+        <g class="pill" data-key="hualien"><line x1="615" y1="330" x2="638" y2="318" stroke="#2B2118" stroke-width="1.5"/><rect x="636" y="302" width="80" height="22" rx="3" fill="#2B2118" stroke="#E5987E" stroke-width="1.4"/><text x="645" y="317" font-size="10" font-weight="800" fill="#E5987E">04</text><text x="663" y="317" font-size="10.5" font-weight="700" fill="#F6EEDB">花蓮縣</text></g>
+        <g class="pill" data-key="penghu"><line x1="184" y1="364" x2="162" y2="348" stroke="#2B2118" stroke-width="1.5"/><rect x="108" y="326" width="80" height="22" rx="3" fill="#2B2118" stroke="#FFE19C" stroke-width="1.4"/><text x="117" y="341" font-size="10" font-weight="800" fill="#FFE19C">05</text><text x="135" y="341" font-size="10.5" font-weight="700" fill="#F6EEDB">澎湖縣</text></g>
       </svg>
 
       <svg id="countyDetailMap" class="map-svg hidden-layer" viewBox="0 0 980 690"></svg>
@@ -416,43 +417,38 @@
     <div class="lightbox-caption" id="lightboxCaption"></div>
   </div>
 
-  <!-- 在 main.js 之前建構 22 縣市互動區塊（含新竹／嘉義拆分、浮起裁切、手機兩段式點擊與鍵盤支援） -->
+  <!-- 建構 22 縣市互動區塊（在 main.js 之前執行，確保所有 .county 都能被 main.js 綁定） -->
   <script>
     (() => {
       const MAP_IMG_URL = "./images/background/taiwan-fantasy-map.png";
       const SVG_NS = "http://www.w3.org/2000/svg";
 
-      // 依無字古地圖 (viewBox 980x690) 對齊的 22 縣市獨立互動區
+      // 你剛微調完成的 22 縣市座標（最後 4 個小市固定排在最上層，避免被新北／嘉義縣／新竹縣遮住）
       const FANTASY_COUNTIES = [
-        { key: "lianjiang",      name: "連江縣", cx: 235, cy: 170, d: "M195,120 L278,120 L278,215 L195,215 Z" },
-        { key: "kinmen",         name: "金門縣", cx: 202, cy: 260, d: "M158,232 L246,232 L246,288 L158,288 Z" },
-        { key: "penghu",         name: "澎湖縣", cx: 200, cy: 400, d: "M152,338 L242,338 L242,462 L152,462 Z" },
+        { key: "lianjiang", name: "連江縣", cx: 239, cy: 172, d: "M244,130 L267,126 L298,152 L242,194 L217,210 L202,206 L204,187 Z" },
+        { key: "kinmen", name: "金門縣", cx: 201, cy: 261, d: "M185,243 L218,237 L236,250 L231,273 L196,284 L141,281 Z" },
+        { key: "penghu", name: "澎湖縣", cx: 197, cy: 395, d: "M184,360 L220,330 L245,373 L226,448 L168,449 L140,409 Z" },
+        { key: "newtaipei", name: "新北市", cx: 602, cy: 144, d: "M559,120 L569,105 L588,97 L610,99 L612,116 L612,121 L607,126 L614,135 L618,144 L635,141 L631,133 L645,126 L658,130 L657,139 L676,147 L649,153 L633,170 L603,179 L597,194 L578,202 L566,187 L562,173 L553,173 L549,156 L563,151 L559,138 L539,130 Z" },
+        { key: "taoyuan", name: "桃園市", cx: 545, cy: 174, d: "M496,142 L537,126 L545,133 L561,142 L561,153 L549,154 L549,164 L554,175 L570,179 L568,189 L578,201 L570,203 L563,213 L555,213 L552,201 L542,197 L543,189 L533,180 L518,176 L509,166 L489,159 Z" },
+        { key: "hsinchu_county", name: "新竹縣", cx: 520, cy: 204, d: "M490,151 L503,166 L535,182 L549,201 L565,215 L552,234 L553,244 L539,238 L530,227 L506,229 L494,204 L466,190 L473,173 Z" },
+        { key: "yilan", name: "宜蘭縣", cx: 619, cy: 204, d: "M607,178 L615,179 L633,166 L647,162 L642,154 L677,147 L660,167 L679,177 L649,188 L659,217 L651,238 L641,264 L611,254 L602,259 L570,247 L548,243 L554,226 L566,212 L575,201 L597,194 Z" },
+        { key: "miaoli", name: "苗栗縣", cx: 484, cy: 232, d: "M465,190 L485,204 L494,204 L505,227 L528,225 L540,236 L518,250 L500,257 L484,254 L474,263 L445,258 L420,238 L435,211 Z" },
+        { key: "taichung", name: "台中市", cx: 482, cy: 268, d: "M418,238 L450,258 L476,263 L483,253 L503,256 L538,238 L576,247 L565,260 L556,271 L515,274 L488,291 L464,295 L452,309 L429,308 L392,274 L400,256 Z" },
+        { key: "changhua", name: "彰化縣", cx: 393, cy: 318, d: "M391,275 L405,290 L420,295 L427,318 L426,338 L419,341 L407,340 L392,334 L374,333 L361,335 L355,328 L363,312 L374,297 Z" },
+        { key: "nantou", name: "南投縣", cx: 492, cy: 330, d: "M424,301 L452,310 L467,292 L488,293 L505,281 L521,273 L542,273 L551,292 L539,335 L537,356 L528,378 L512,380 L504,391 L466,382 L468,366 L434,366 L424,342 Z" },
+        { key: "hualien", name: "花蓮縣", cx: 557, cy: 337, d: "M559,270 L577,251 L577,249 L640,264 L595,421 L576,458 L538,426 L503,408 L505,387 L531,380 L543,340 L547,305 L558,290 L543,274 Z" },
+        { key: "yunlin", name: "雲林縣", cx: 383, cy: 359, d: "M352,337 L383,336 L399,342 L426,344 L432,354 L425,363 L434,373 L407,370 L397,363 L382,364 L360,374 L350,385 L332,382 L326,367 L338,337 Z" },
+        { key: "chiayi_county", name: "嘉義縣", cx: 411, cy: 395, d: "M332,380 L350,383 L369,369 L393,362 L412,370 L433,369 L444,365 L461,368 L465,385 L500,389 L477,393 L466,401 L448,417 L434,417 L434,427 L418,429 L408,423 L400,403 L378,397 L358,407 L344,416 L326,411 Z" },
+        { key: "tainan", name: "台南市", cx: 369, cy: 441, d: "M327,410 L345,414 L377,397 L401,403 L405,424 L426,426 L416,452 L400,458 L395,470 L381,481 L343,481 L328,464 L308,462 L314,436 Z" },
+        { key: "kaohsiung", name: "高雄市", cx: 429, cy: 463, d: "M426,426 L434,427 L434,417 L448,417 L466,401 L477,393 L500,389 L503,408 L506,412 L479,422 L482,447 L467,465 L475,480 L476,485 L416,490 L396,485 L397,517 L395,544 L394,558 L372,542 L352,528 L356,515 L343,481 L381,481 L395,470 L400,458 L416,452 Z" },
+        { key: "taitung", name: "台東縣", cx: 521, cy: 493, d: "M506,412 L538,426 L550,446 L568,447 L579,463 L602,505 L619,524 L627,624 L488,585 L466,571 L460,543 L463,522 L483,501 L475,480 L467,465 L482,447 L479,422 Z" },
+        { key: "pingtung", name: "屏東縣", cx: 439, cy: 561, d: "M396,485 L416,490 L476,485 L480,501 L468,513 L456,540 L467,577 L486,586 L492,594 L496,618 L486,651 L450,646 L444,617 L428,577 L404,560 L388,580 L369,575 L394,558 L395,544 L397,517 Z" },
 
-        { key: "keelung",        name: "基隆市", cx: 634, cy: 112, d: "M618,98 L652,102 L646,124 L616,122 Z" },
-        { key: "taipei",         name: "台北市", cx: 598, cy: 120, d: "M582,104 L616,104 L616,138 L582,138 Z" },
-        { key: "newtaipei",      name: "新北市", cx: 625, cy: 146, d: "M562,84 L622,86 L618,98 L616,122 L646,124 L652,102 L682,134 L646,168 L566,162 L552,126 Z M582,104 L582,138 L616,138 L616,104 Z", fillRule: "evenodd" },
-        { key: "taoyuan",        name: "桃園市", cx: 528, cy: 162, d: "M482,148 L562,118 L566,162 L556,198 L492,182 Z" },
-
-        // 新竹市 / 新竹縣 獨立拆分
-        { key: "hsinchu_city",   name: "新竹市", cx: 472, cy: 202, d: "M452,194 L486,182 L494,204 L468,220 Z" },
-        { key: "hsinchu_county", name: "新竹縣", cx: 528, cy: 214, d: "M486,182 L556,198 L580,224 L526,246 L494,204 Z" },
-
-        { key: "yilan",          name: "宜蘭縣", cx: 616, cy: 202, d: "M566,162 L646,168 L678,142 L658,214 L640,256 L580,224 L556,198 Z" },
-        { key: "miaoli",         name: "苗栗縣", cx: 468, cy: 252, d: "M452,216 L494,204 L526,246 L508,284 L424,268 Z" },
-        { key: "taichung",       name: "台中市", cx: 472, cy: 304, d: "M424,268 L508,284 L574,296 L544,338 L442,324 L394,314 Z" },
-        { key: "changhua",       name: "彰化縣", cx: 396, cy: 348, d: "M394,314 L442,324 L426,382 L362,372 Z" },
-        { key: "nantou",         name: "南投縣", cx: 492, cy: 368, d: "M442,324 L544,338 L564,370 L538,426 L426,382 Z" },
-        { key: "hualien",        name: "花蓮縣", cx: 590, cy: 344, d: "M526,246 L580,224 L640,256 L614,432 L538,426 L564,370 L544,338 L574,296 L508,284 Z" },
-        { key: "yunlin",         name: "雲林縣", cx: 382, cy: 398, d: "M362,372 L426,382 L418,426 L342,418 Z" },
-
-        // 嘉義市 / 嘉義縣 獨立拆分
-        { key: "chiayi_city",    name: "嘉義市", cx: 398, cy: 440, d: "M382,428 L414,428 L414,452 L382,452 Z" },
-        { key: "chiayi_county",  name: "嘉義縣", cx: 444, cy: 442, d: "M342,418 L418,426 L426,382 L506,412 L486,466 L432,464 L338,458 Z M382,428 L382,452 L414,452 L414,428 Z", fillRule: "evenodd" },
-
-        { key: "tainan",         name: "台南市", cx: 382, cy: 496, d: "M338,458 L432,464 L420,530 L358,518 Z" },
-        { key: "kaohsiung",      name: "高雄市", cx: 452, cy: 514, d: "M432,464 L486,466 L506,412 L522,476 L478,578 L420,530 Z" },
-        { key: "taitung",        name: "台東縣", cx: 552, cy: 508, d: "M506,412 L538,426 L614,432 L548,592 L508,582 L522,476 Z M590,510 L620,510 L620,542 L590,542 Z M594,592 L630,592 L630,632 L594,632 Z" },
-        { key: "pingtung",       name: "屏東縣", cx: 486, cy: 604, d: "M420,530 L478,578 L522,476 L508,582 L548,592 L488,668 L448,602 Z" }
+        // 置頂小市（確保不被外圈縣市遮擋）
+        { key: "keelung", name: "基隆市", cx: 625, cy: 131, d: "M614,114 L642,126 L631,132 L634,141 L622,144 L609,126 Z" },
+        { key: "taipei", name: "台北市", cx: 600, cy: 139, d: "M581,124 L601,120 L616,136 L619,144 L606,156 L579,152 Z" },
+        { key: "hsinchu_city", name: "新竹市", cx: 472, cy: 197, d: "M457,197 L465,187 L475,190 L492,206 L472,206 Z" },
+        { key: "chiayi_city", name: "嘉義市", cx: 389, cy: 387, d: "M385,376 L409,386 L389,398 L373,387 Z" }
       ];
 
       const defs = document.getElementById("fantasyMapDefs");
@@ -469,16 +465,13 @@
       }
 
       FANTASY_COUNTIES.forEach((c) => {
-        // 1. 建立 clipPath 供浮起裁切使用
         const clip = document.createElementNS(SVG_NS, "clipPath");
         clip.setAttribute("id", `clip-${c.key}`);
         const clipPathEl = document.createElementNS(SVG_NS, "path");
         clipPathEl.setAttribute("d", c.d);
-        if (c.fillRule) clipPathEl.setAttribute("clip-rule", c.fillRule);
         clip.appendChild(clipPathEl);
         defs.appendChild(clip);
 
-        // 2. 建立 .county 互動群組（維持與 main.js 完全相容的 class 與 data-*）
         const g = document.createElementNS(SVG_NS, "g");
         g.setAttribute("class", "county");
         g.setAttribute("data-key", c.key);
@@ -505,7 +498,6 @@
         const hit = document.createElementNS(SVG_NS, "path");
         hit.setAttribute("class", "c-shape");
         hit.setAttribute("d", c.d);
-        if (c.fillRule) hit.setAttribute("fill-rule", c.fillRule);
 
         lift.appendChild(cutImg);
         lift.appendChild(hit);
@@ -513,24 +505,21 @@
         layer.appendChild(g);
       });
 
-      // 手機兩段式點擊（第一下發光浮起、第二下開介紹頁）＋ 鍵盤 Enter/Space 開介紹頁
+      // 手機兩段式點擊（第一下發光浮起、第二下開介紹頁）＋ 鍵盤支援
+      // 注意：不在 click 階段搬移 DOM，避免打斷 main.js 的介紹頁開啟事件
       let armedKey = null;
-      const isTouchDevice = () => window.matchMedia("(hover: none), (pointer: coarse)").matches;
+      const isTouchDevice = () => window.matchMedia("(hover: none) and (pointer: coarse)").matches;
 
       function clearArmed() {
         armedKey = null;
         layer.querySelectorAll(".county.is-armed").forEach((el) => el.classList.remove("is-armed"));
       }
 
-      // 捕捉階段攔截手機第一下點擊，避免 main.js 立刻打開介紹頁
       layer.addEventListener("click", (e) => {
         const county = e.target.closest(".county");
         if (!county) return;
         const key = county.getAttribute("data-key");
         const name = county.getAttribute("data-name") || key;
-
-        // 浮起圖層移到最上層，避免被鄰近縣市遮住
-        layer.appendChild(county);
 
         if (isTouchDevice()) {
           if (armedKey !== key) {
@@ -542,22 +531,9 @@
             showToast(`✨ ${name}（再點一次開啟介紹頁）`);
             return;
           }
-          // 第二下點擊：放行給 main.js 開啟介紹頁，並清除預覽狀態
           clearArmed();
         }
       }, true);
-
-      // 電腦滑鼠滑過時也把該縣市移到最上層，確保陰影與金邊不被蓋住
-      layer.addEventListener("pointerenter", (e) => {
-        const county = e.target.closest(".county");
-        if (county) layer.appendChild(county);
-      }, true);
-
-      // 鍵盤操作：Tab 聚焦時自動浮起，Enter/Space 觸發點擊，Esc 取消
-      layer.addEventListener("focusin", (e) => {
-        const county = e.target.closest(".county");
-        if (county) layer.appendChild(county);
-      });
 
       layer.addEventListener("keydown", (e) => {
         const county = e.target.closest(".county");
@@ -572,7 +548,6 @@
         }
       });
 
-      // 點擊地圖空白處取消手機預覽浮起
       document.getElementById("taiwanMap").addEventListener("click", (e) => {
         if (!e.target.closest(".county")) clearArmed();
       });
