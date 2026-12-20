@@ -3,247 +3,291 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>裝備箱與物品箱｜台灣微縮群島</title>
-  <link rel="stylesheet" href="../css/traveler.css" />
+  <title>裝備與收藏箱｜台灣微縮群島</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="../css/avatar-studio.css" />
+  <link rel="stylesheet" href="../css/traveler.css" />
   <style>
+    :root {
+      --px-bg: #88B8CE;
+      --px-panel: #F6EEDB;
+      --px-panel-alt: #EAE0C8;
+      --px-ink: #2B2118;
+      --px-ink-soft: #645546;
+      --px-accent: #2F6F4E;
+      --px-accent-dark: #1E4D35;
+      --px-border: #2B2118;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background-color: var(--px-bg);
+      color: var(--px-ink);
+      font-family: "DotGothic16", "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", monospace;
+      letter-spacing: 0.03em;
+    }
+
+    .page-wrap {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .top-bar {
+      background: var(--px-panel);
+      border: 3px solid var(--px-border);
+      box-shadow: 4px 4px 0 var(--px-border);
+      padding: 10px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .nav-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .px-btn {
+      appearance: none;
+      border: 2px solid var(--px-border);
+      box-shadow: 2px 2px 0 var(--px-border);
+      background: var(--px-panel-alt);
+      color: var(--px-ink);
+      padding: 6px 12px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      text-decoration: none;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .px-btn:hover { transform: translate(-1px, -1px); box-shadow: 3px 3px 0 var(--px-border); }
+    .px-btn.primary { background: var(--px-accent); color: #FFFDF7; }
+    .px-btn.active { background: var(--px-ink); color: #FFFDF7; }
+
+    .status-msg {
+      background: #FFFDF7;
+      border: 2px solid var(--px-border);
+      padding: 8px 12px;
+      font-size: 13px;
+      display: none;
+    }
+    .status-msg.show { display: block; }
+
     .col-layout {
       display: grid;
-      grid-template-columns: 268px 1fr 296px;
+      grid-template-columns: 310px 1fr 296px;
       gap: 14px;
       align-items: start;
     }
-    .left-col-stack { display: flex; flex-direction: column; gap: 12px; }
 
-    .avatar-card-px { display: flex; flex-direction: column; gap: 6px; }
-    .avatar-sticky-top {
-      position: sticky;
-      top: 6px;
-      z-index: 40;
+    @media (max-width: 960px) {
+      .col-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .panel-card {
+      background: var(--px-panel);
+      border: 3px solid var(--px-border);
+      box-shadow: 4px 4px 0 var(--px-border);
+      padding: 12px;
       display: flex;
       flex-direction: column;
-      gap: 6px;
-      background: var(--px-panel);
-    }
-    .mini-stage-px {
-      background: #F6EED9;
-      border: 2.5px solid #2A1D18;
-      padding: 6px;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-    }
-    #colAvatarCanvas {
-      width: 100%;
-      max-width: 256px;
-      height: auto;
-      aspect-ratio: 280 / 196;
-      display: block;
-      image-rendering: pixelated;
+      gap: 10px;
     }
 
-    .slot-list-px { display: flex; flex-direction: column; gap: 7px; }
-    .slot-row-px {
+    .panel-title {
+      background: var(--px-panel-alt);
+      border-left: 6px solid var(--px-accent);
+      padding: 6px 10px;
+      font-size: 15px;
+      font-weight: 700;
       display: flex;
-      align-items: stretch;
-      border: 2px solid var(--px-border);
-      box-shadow: var(--px-shadow-sm);
-      background: #FFFDF7;
+      justify-content: space-between;
+      align-items: center;
     }
-    .slot-row-px.selected { background: #2C221E; color: #FFFDF7; }
-    .slot-main-btn {
-      flex: 1;
-      border: none;
-      background: transparent;
-      color: inherit;
-      font-family: inherit;
-      padding: 8px 10px;
+
+    .preview-stage {
+      background: #F4E9D0;
+      border: 2px solid var(--px-border);
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+
+    #colAvatarCanvas {
+      width: 100%;
+      max-width: none;
+      height: auto;
+      aspect-ratio: 280 / 196;
+      image-rendering: pixelated;
+      display: block;
+    }
+
+    .mode-caption {
+      font-size: 12px;
+      color: var(--px-ink-soft);
+      text-align: center;
+    }
+
+    .slot-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .slot-tile {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      border: 2px solid var(--px-border);
+      background: #FFFDF7;
+      overflow: hidden;
+    }
+
+    .slot-main {
+      padding: 7px 8px;
       text-align: left;
+      background: transparent;
+      border: 0;
+      font-family: inherit;
       cursor: pointer;
       display: flex;
       flex-direction: column;
       gap: 2px;
-      min-width: 0;
     }
-    .slot-sub-px { font-size: 0.72rem; font-weight: 700; color: var(--px-green-dark); }
-    .slot-row-px.selected .slot-sub-px { color: #FFE19C; }
-    .eye-toggle-btn {
-      border: none;
+
+    .slot-main.selected { background: #E4F0E8; }
+    .slot-label { font-size: 12px; font-weight: 700; }
+    .slot-item { font-size: 12px; color: var(--px-ink-soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    .slot-eye {
+      width: 38px;
+      border: 0;
       border-left: 2px solid var(--px-border);
-      background: var(--px-panel-dark);
-      color: var(--px-ink);
-      font-family: inherit;
-      font-size: 0.85rem;
-      padding: 0 9px;
+      background: var(--px-panel-alt);
+      font-size: 15px;
       cursor: pointer;
     }
-    .slot-row-px.selected .eye-toggle-btn { background: #3F322C; color: #FFFDF7; }
 
-    .box-with-tabs { display: grid; grid-template-columns: 1fr 104px; gap: 10px; align-items: start; }
-    .slot-tabs-desktop { display: flex; flex-direction: column; gap: 5px; }
-    .slot-tabs-mobile { display: none; gap: 5px; grid-template-columns: repeat(4, minmax(0, 1fr)); }
-    .tab-pill-px {
-      border: 2px solid var(--px-border);
-      background: #FFFDF7;
-      color: var(--px-ink);
-      font-family: inherit;
-      font-size: 0.74rem;
-      font-weight: 700;
-      padding: 5px 6px;
-      cursor: pointer;
-      text-align: center;
-      white-space: nowrap;
-      box-shadow: var(--px-shadow-sm);
+    .slot-eye.hidden-gear {
+      background: #3A322C;
+      color: #FFFDF7;
     }
-    .tab-pill-px.active { background: #2C221E; color: #FFFDF7; }
 
-    .item-grid-px {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(136px, 1fr));
-      gap: 8px;
-      max-height: 360px;
+    .filter-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .scroll-box {
+      max-height: 460px;
       overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
       padding-right: 4px;
-      scrollbar-gutter: stable;
     }
-    .item-tile-px {
-      background: #FFFDF7;
+
+    .item-card {
       border: 2px solid var(--px-border);
-      box-shadow: var(--px-shadow-sm);
-      padding: 8px 9px;
-      cursor: pointer;
+      background: #FFFDF7;
+      padding: 9px 10px;
       text-align: left;
       font-family: inherit;
-      color: var(--px-ink);
+      cursor: pointer;
       display: flex;
       flex-direction: column;
-      gap: 3px;
+      gap: 4px;
     }
-    .item-tile-px.selected { background: #E9F3EC; outline: 2px solid var(--px-green); }
 
-    .detail-box-px {
+    .item-card.active { background: #FDF2D6; box-shadow: 3px 3px 0 var(--px-border); }
+    .item-name { font-size: 14px; font-weight: 700; }
+    .item-meta { font-size: 12px; color: var(--px-ink-soft); }
+
+    .detail-box {
       background: #FFFDF7;
       border: 2px solid var(--px-border);
-      padding: 10px 12px;
+      padding: 10px;
       display: flex;
       flex-direction: column;
-      gap: 7px;
+      gap: 8px;
+      font-size: 13px;
     }
 
-    .page-loader-overlay {
-      position: fixed;
-      inset: 0;
-      z-index: 999;
-      background: rgba(245, 236, 215, 0.96);
+    .detail-actions {
       display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-      transition: opacity 0.2s ease;
-    }
-    .page-loader-overlay.hidden { opacity: 0; pointer-events: none; }
-    .loader-box-px {
-      width: min(360px, 100%);
-      background: var(--px-panel);
-      border: 3px solid var(--px-border);
-      box-shadow: var(--px-shadow);
-      padding: 20px 18px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      text-align: center;
-    }
-
-    @media (max-width: 980px) {
-      .col-layout { grid-template-columns: 1fr; }
-      .avatar-sticky-top { padding: 8px; gap: 4px; }
-      .avatar-sticky-top .mini-stage-px { padding: 4px; }
-      .avatar-sticky-top #colAvatarCanvas { max-width: 260px; width: 100%; height: auto; }
-      .box-with-tabs { display: flex; flex-direction: column; gap: 8px; }
-      .slot-tabs-desktop { display: none; }
-      .slot-tabs-mobile { display: grid; order: 1; }
-      #mobileEquippedSummary { order: 2; }
-      #equipmentGrid { order: 3; }
-      .item-grid-px { max-height: 280px; }
-      .slot-list-px { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      gap: 8px;
+      flex-wrap: wrap;
     }
   </style>
 </head>
 <body>
-  <div id="pageLoader" class="page-loader-overlay" role="status" aria-live="polite">
-    <div class="loader-box-px">
-      <div style="font-size:1.05rem; font-weight:700;">🎒 正在同步裝備與收藏櫃 · · ·</div>
-      <div id="loaderStatusText" class="muted" style="font-size:0.82rem;">驗證登入狀態與讀取槽位</div>
-      <div id="loaderTimeoutActions" style="display:none; justify-content:center; gap:8px; margin-top:4px;">
-        <button type="button" class="primary-btn" onclick="location.reload()">重新讀取</button>
-        <a class="nav-btn" href="../index.html">返回地圖</a>
-      </div>
-    </div>
+  <div id="pageLoader" class="page-loader-overlay hidden" role="status" aria-live="polite">
+    <div class="loader-box">載入裝備箱中...</div>
   </div>
 
   <div class="page-wrap">
-    <header class="top-bar" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:nowrap; gap:8px;">
-      <div class="nav-links" style="display:flex; gap:6px; flex-wrap:wrap; flex:1; min-width:0;">
-        <a class="nav-btn" href="../index.html">⬅ 返回地圖</a>
-        <a class="nav-btn" href="./my-traveler.html">🧭 人物主頁</a>
-        <a class="nav-btn" href="./avatar-studio.html">🎨 外觀工坊</a>
+    <header class="top-bar">
+      <div class="nav-group">
+        <a class="px-btn" href="../index.html">← 返回地圖</a>
+        <a class="px-btn" href="./my-traveler.html">🧭 人物主頁</a>
+        <a class="px-btn" href="./avatar-studio.html">🎨 外觀工坊</a>
       </div>
-      <button id="logoutBtn" class="nav-btn" type="button" style="flex-shrink:0; align-self:flex-start;">登出</button>
+      <button id="logoutBtn" class="px-btn" type="button">登出</button>
     </header>
 
     <div id="statusMsg" class="status-msg" role="alert"></div>
 
-    <div class="col-layout">
-      <div class="left-col-stack">
-        <section class="panel-card avatar-card-px avatar-sticky-top">
-          <div class="param-group-title" style="margin:0;">🧍 角色預覽</div>
-          <div class="mini-stage-px">
-            <canvas id="colAvatarCanvas" width="280" height="196"></canvas>
-          </div>
-          <div id="animalSlotHint" class="muted" style="font-size:0.74rem; text-align:center;"></div>
-        </section>
-
-        <section class="panel-card" style="display:flex; flex-direction:column; gap:8px;">
-          <div class="param-group-title" style="margin:0;">🛡️ 穿戴槽位</div>
-          <div id="equipSlotGrid" class="slot-list-px"></div>
-        </section>
-      </div>
-
-      <section class="panel-card" style="display:flex; flex-direction:column; gap:14px;">
-        <div>
-          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:6px;">
-            <div class="param-group-title" style="margin:0;">🎒 裝備箱</div>
-            <div style="display:flex; align-items:center; gap:8px;">
-              <button type="button" class="tab-pill-px" id="filterAllBtn">全部</button>
-              <span id="equipCount" class="muted" style="font-size:0.8rem; font-weight:700;">0 件</span>
-            </div>
-          </div>
-
-          <div class="box-with-tabs">
-            <div id="equipmentGrid" class="item-grid-px"></div>
-            <div class="slot-tabs-desktop" id="slotTabsDesktop" role="tablist" aria-label="裝備部位分頁"></div>
-            <div class="slot-tabs-mobile" id="slotTabsMobile" role="tablist" aria-label="手機裝備部位分頁"></div>
-            <div id="mobileEquippedSummary" class="soft-note" style="display:none;"></div>
-          </div>
+    <main class="col-layout">
+      <!-- 左欄：雙拼預覽與 8 槽位 -->
+      <section class="panel-card">
+        <div class="panel-title"><span>🧍 角色預覽</span></div>
+        <div class="preview-stage">
+          <canvas id="colAvatarCanvas" width="280" height="196"></canvas>
+          <div id="modeCaption" class="mode-caption">人形／動物化：外觀與穿戴同步</div>
         </div>
 
-        <div>
-          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-            <div class="param-group-title" style="margin:0;">🏺 物品箱</div>
-            <span id="collectibleCount" class="muted" style="font-size:0.8rem; font-weight:700;">0 件</span>
-          </div>
-          <div id="collectibleGrid" class="item-grid-px"></div>
-        </div>
+        <div class="panel-title"><span>🛡️ 穿戴槽位</span></div>
+        <div id="slotGrid" class="slot-grid"></div>
       </section>
 
-      <aside class="panel-card detail-box-px" id="detailPanel">
-        <div class="param-group-title" style="margin:0;">📜 裝備與收藏介紹</div>
-        <div id="detailTitle" style="font-size:0.98rem; font-weight:700;">請點選槽位或道具</div>
-        <div id="detailMeta" class="muted" style="font-size:0.78rem;">部位／來源：—</div>
-        <div id="detailDesc" class="soft-note">點選任一裝備、槽位或紀念品即可查看說明與穿戴操作。</div>
-        <div id="detailActions" style="display:flex; gap:6px; flex-wrap:wrap;"></div>
-      </aside>
-    </div>
+      <!-- 中欄：裝備箱清單 -->
+      <section class="panel-card">
+        <div class="panel-title">
+          <span>🎒 裝備箱</span>
+          <span id="unlockCount">0/0 件</span>
+        </div>
+        <div id="filterRow" class="filter-row"></div>
+        <div id="itemList" class="scroll-box"></div>
+      </section>
+
+      <!-- 右欄：裝備詳情 -->
+      <section class="panel-card">
+        <div class="panel-title"><span>📜 裝備與收藏介紹</span></div>
+        <div id="detailBox" class="detail-box">
+          <div>請選擇一件裝備或槽位。</div>
+        </div>
+      </section>
+    </main>
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -257,403 +301,346 @@
   <script src="../js/avatar-renderer.js"></script>
   <script src="../js/profile-bridge.js"></script>
   <script>
-    const { SLOT_ORDER, SLOT_MAP, ANIMAL_VISIBLE_SLOTS, normalizeSlotKey } = ProfileBridge;
+    (() => {
+      const CACHE_SCHEMA_VERSION = 2;
+      const { SLOT_ORDER, SLOT_MAP, ANIMAL_VISIBLE_SLOTS, normalizeSlotKey } = ProfileBridge;
 
-    let currentUserId = null;
-    let currentTraveler = null;
-    let latestUnlocks = [];
-    let latestSlots = [];
-    let activeFilterSlot = "all";
-    let selectedSlotKey = "head";
-    let selectedItemId = null;
-    let isBusy = false;
-    let animTick = 0;
-    let lastAppliedTs = 0;
+      let currentUserId = null;
+      let currentTraveler = null;
+      let latestSlots = [];
+      let latestUnlocks = [];
+      let selectedSlot = "weapon";
+      let selectedFilter = "all";
+      let selectedUnlockId = null;
+      let lastAppliedTs = 0;
+      let animTick = 0;
+      let unsubscribeSync = null;
 
-    function showStatus(text, type) {
-      const el = document.getElementById("statusMsg");
-      el.textContent = text;
-      el.className = `status-msg show ${type}`;
-      clearTimeout(showStatus._t);
-      showStatus._t = setTimeout(() => el.classList.remove("show"), 3200);
-    }
-
-    function hideLoader() {
-      document.getElementById("pageLoader")?.classList.add("hidden");
-    }
-
-    function getHiddenMap() {
-      const app = currentTraveler?.appearance;
-      const raw = (app && typeof app === "object" && app.animalHiddenGear && typeof app.animalHiddenGear === "object")
-        ? app.animalHiddenGear : {};
-      return { ...raw };
-    }
-
-    // 裝備/隱藏變更後同步快取並廣播給其他頁面
-    function syncEquipmentCacheAndBroadcast() {
-      const ts = Date.now();
-      lastAppliedTs = ts;
-      ProfileBridge.syncEquipmentSaveToCache(currentUserId, currentTraveler, {
-        unlocks: latestUnlocks,
-        equipmentSlots: latestSlots
-      });
-    }
-
-    function applyCachedPayload(cached) {
-      if (!cached || !cached.traveler) return false;
-      const ts = Number(cached.ts || 0);
-      if (ts && ts < lastAppliedTs) return false;
-      lastAppliedTs = ts || Date.now();
-      currentTraveler = cached.traveler;
-      if (cached.fullState) {
-        latestSlots = cached.fullState.equipmentSlots || latestSlots;
-        latestUnlocks = cached.fullState.unlocks || latestUnlocks;
-      }
-      return true;
-    }
-
-    async function toggleSlotHidden(slotKey, e) {
-      if (e) e.stopPropagation();
-      if (isBusy || !currentTraveler) return;
-      isBusy = true;
-      try {
-        const hiddenMap = getHiddenMap();
-        const nextHidden = !hiddenMap[slotKey];
-        const nextApp = JSON.parse(JSON.stringify(currentTraveler.appearance || {}));
-        nextApp.animalHiddenGear = { ...hiddenMap, [slotKey]: nextHidden };
-        currentTraveler = await updateTravelerAppearance(currentTraveler.id, nextApp);
-        syncEquipmentCacheAndBroadcast();
-        showStatus(nextHidden ? `已隱藏【${SLOT_MAP[slotKey]}】外觀` : `已顯示【${SLOT_MAP[slotKey]}】外觀`, "success");
-        await renderAll(true);
-      } catch (err) {
-        showStatus(`切換隱藏失敗：${err.message}`, "error");
-      } finally {
-        isBusy = false;
-      }
-    }
-
-    function renderSlotTabs() {
-      const html = SLOT_ORDER.map(([key, label]) => {
-        const active = activeFilterSlot === key;
-        return `<button type="button" class="tab-pill-px ${active ? "active" : ""}" data-tab-slot="${key}">${label}</button>`;
-      }).join("");
-
-      const dEl = document.getElementById("slotTabsDesktop");
-      const mEl = document.getElementById("slotTabsMobile");
-      if (dEl) dEl.innerHTML = html;
-      if (mEl) mEl.innerHTML = html;
-      document.getElementById("filterAllBtn")?.classList.toggle("active", activeFilterSlot === "all");
-
-      document.querySelectorAll("[data-tab-slot]").forEach(btn => {
-        btn.onclick = () => {
-          const key = btn.dataset.tabSlot;
-          activeFilterSlot = key;
-          selectedSlotKey = key;
-          selectedItemId = null;
-          renderAll(true);
-        };
-      });
-    }
-
-    function renderDetailPanel(equippedMap) {
-      const titleEl = document.getElementById("detailTitle");
-      const metaEl = document.getElementById("detailMeta");
-      const descEl = document.getElementById("detailDesc");
-      const actionsEl = document.getElementById("detailActions");
-      actionsEl.innerHTML = "";
-
-      const mode = currentTraveler?.appearance?.identity?.characterType || currentTraveler?.appearance?.characterMode || "male";
-      const isAnimal = mode === "animal";
-      const equippedIds = new Set(Array.from(equippedMap.values()).map(s => s.item_id));
-
-      const unlock = latestUnlocks.find(u => u.items && u.items.id === selectedItemId);
-      if (unlock) {
-        const item = unlock.items;
-        const isEquip = item.item_type === "equipment";
-        const slotKey = normalizeSlotKey(item.slot_type);
-        const isEq = equippedIds.has(item.id);
-        const animalNote = (isAnimal && isEquip && !ANIMAL_VISIBLE_SLOTS.has(slotKey))
-          ? "｜純動物預設不顯示此部位外觀（仍可穿戴）" : "";
-
-        titleEl.textContent = item.name;
-        metaEl.textContent = `${isEquip ? "部位：" + SLOT_MAP[slotKey] : "紀念品"}｜來源：${item.source_text || unlock.source_story_id || "踏查獎勵"}${animalNote}`;
-        descEl.textContent = item.description || "尚無詳細說明。";
-
-        if (isEquip) {
-          const eqBtn = document.createElement("button");
-          eqBtn.type = "button";
-          eqBtn.className = isEq ? "nav-btn" : "primary-btn";
-          eqBtn.disabled = isBusy;
-          eqBtn.textContent = isEq ? "卸下裝備" : "穿戴此裝備";
-          eqBtn.onclick = async () => {
-            if (isBusy) return;
-            isBusy = true;
-            try {
-              if (isEq) await unequipSlot(currentTraveler.id, slotKey);
-              else await equipUnlockedItem(currentTraveler.id, item.id);
-              activeFilterSlot = slotKey;
-              selectedSlotKey = slotKey;
-              showStatus(isEq ? "已卸下裝備。" : "裝備穿戴成功！", "success");
-              await renderAll(false, true);
-            } catch (err) {
-              showStatus(`操作失敗：${err.message}`, "error");
-            } finally {
-              isBusy = false;
-            }
-          };
-          actionsEl.appendChild(eqBtn);
-        }
-        return;
-      }
-
-      const slotKey = normalizeSlotKey(selectedSlotKey);
-      const active = equippedMap.get(slotKey);
-      titleEl.textContent = active ? active.items.name : `【${SLOT_MAP[slotKey]}】空欄位`;
-      metaEl.textContent = `部位：${SLOT_MAP[slotKey]}`;
-      descEl.textContent = active
-        ? (active.items.description || "已穿戴中。")
-        : "此部位目前沒有穿戴裝備；可從裝備箱點選同部位道具穿戴。";
-
-      if (active) {
-        const unBtn = document.createElement("button");
-        unBtn.type = "button";
-        unBtn.className = "nav-btn";
-        unBtn.disabled = isBusy;
-        unBtn.textContent = "卸下此部位";
-        unBtn.onclick = async () => {
-          if (isBusy) return;
-          isBusy = true;
-          try {
-            await unequipSlot(currentTraveler.id, slotKey);
-            showStatus("已卸下裝備。", "success");
-            await renderAll(false, true);
-          } catch (err) {
-            showStatus(`卸下失敗：${err.message}`, "error");
-          } finally {
-            isBusy = false;
-          }
-        };
-        actionsEl.appendChild(unBtn);
-      }
-    }
-
-    async function renderAll(skipFetch = false, shouldBroadcast = false) {
-      renderSlotTabs();
-
-      if (!skipFetch) {
-        const data = await fetchInventoryAndSlots(currentTraveler.id);
-        latestUnlocks = data.unlocks || [];
-        latestSlots = data.slots || [];
-        if (shouldBroadcast) {
-          syncEquipmentCacheAndBroadcast();
-        } else {
-          const ts = Date.now();
-          lastAppliedTs = ts;
-          ProfileBridge.writeProfileCache(currentUserId, {
-            ts,
-            source: "collection",
-            traveler: currentTraveler,
-            fullState: { unlocks: latestUnlocks, equipmentSlots: latestSlots },
-            mergeSlotsOnly: true
-          });
-        }
-      }
-
-      const equippedMap = ProfileBridge.buildEquippedMap(latestSlots);
-      const equippedIds = new Set(Array.from(equippedMap.values()).map(s => s.item_id));
-      const hiddenMap = getHiddenMap();
-      const mode = currentTraveler?.appearance?.identity?.characterType || currentTraveler?.appearance?.characterMode || "male";
-      const isAnimal = mode === "animal";
-
-      const slotGrid = document.getElementById("equipSlotGrid");
-      slotGrid.innerHTML = SLOT_ORDER.map(([key, label]) => {
-        const active = equippedMap.get(key);
-        const isSel = selectedSlotKey === key;
-        const isHidden = !!hiddenMap[key];
-        return `
-          <div class="slot-row-px ${isSel ? "selected" : ""}">
-            <button type="button" class="slot-main-btn" data-slot-key="${key}">
-              <span class="slot-sub-px">【${label}】</span>
-              <span style="font-size:0.83rem; font-weight:700;">${active ? active.items.name : "空欄位"}</span>
-            </button>
-            <button type="button" class="eye-toggle-btn" data-eye-slot="${key}" title="${isHidden ? "顯示外觀" : "隱藏外觀"}">${isHidden ? "🙈" : "👁"}</button>
-          </div>
-        `;
-      }).join("");
-
-      slotGrid.querySelectorAll("[data-slot-key]").forEach(btn => {
-        btn.onclick = () => {
-          selectedSlotKey = btn.dataset.slotKey;
-          activeFilterSlot = btn.dataset.slotKey;
-          selectedItemId = null;
-          renderAll(true);
-        };
-      });
-      slotGrid.querySelectorAll("[data-eye-slot]").forEach(btn => {
-        btn.onclick = (e) => toggleSlotHidden(btn.dataset.eyeSlot, e);
-      });
-
-      const mobileSum = document.getElementById("mobileEquippedSummary");
-      const activeList = Array.from(equippedMap.entries()).map(([k, v]) => `${SLOT_MAP[k]}：${v.items.name}`);
-      if (mobileSum) {
-        mobileSum.style.display = "block";
-        mobileSum.textContent = activeList.length ? `目前穿戴：${activeList.join("、")}` : "目前穿戴：無";
-      }
-
-      const allEquip = latestUnlocks.filter(u => u.items && u.items.item_type === "equipment");
-      const filteredEquip = activeFilterSlot === "all"
-        ? allEquip
-        : allEquip.filter(u => normalizeSlotKey(u.items.slot_type) === activeFilterSlot);
-
-      const equipGrid = document.getElementById("equipmentGrid");
-      document.getElementById("equipCount").textContent = `${filteredEquip.length} / ${allEquip.length} 件`;
-
-      if (!filteredEquip.length) {
-        const label = activeFilterSlot === "all" ? "" : `【${SLOT_MAP[activeFilterSlot]}】`;
-        equipGrid.innerHTML = `<div class="empty-tip" style="grid-column:1/-1;">目前沒有${label}可穿戴裝備。</div>`;
-      } else {
-        equipGrid.innerHTML = filteredEquip.map(u => {
-          const item = u.items;
-          const sk = normalizeSlotKey(item.slot_type);
-          const isEq = equippedIds.has(item.id);
-          const isSel = selectedItemId === item.id;
-          return `
-            <button type="button" class="item-tile-px ${isSel ? "selected" : ""}" data-item-id="${item.id}" data-item-slot="${sk}">
-              <div style="font-weight:700; font-size:0.84rem;">${item.name}</div>
-              <div class="muted" style="font-size:0.72rem;">${SLOT_MAP[sk]}${isEq ? " · ✓ 穿戴中" : ""}</div>
-            </button>
-          `;
-        }).join("");
-
-        equipGrid.querySelectorAll("[data-item-id]").forEach(btn => {
-          btn.onclick = () => {
-            selectedItemId = btn.dataset.itemId;
-            selectedSlotKey = btn.dataset.itemSlot;
-            renderAll(true);
-          };
-        });
-      }
-
-      const collectibles = latestUnlocks.filter(u => u.items && u.items.item_type === "collectible");
-      const colGrid = document.getElementById("collectibleGrid");
-      document.getElementById("collectibleCount").textContent = `${collectibles.length} 件`;
-      if (!collectibles.length) {
-        colGrid.innerHTML = `<div class="empty-tip" style="grid-column:1/-1;">目前尚未取得紀念品。</div>`;
-      } else {
-        colGrid.innerHTML = collectibles.map(u => {
-          const item = u.items;
-          const isSel = selectedItemId === item.id;
-          return `
-            <button type="button" class="item-tile-px ${isSel ? "selected" : ""}" data-collect-id="${item.id}">
-              <div style="font-weight:700; font-size:0.84rem;">${item.name}</div>
-              <div class="muted" style="font-size:0.72rem;">紀念品</div>
-            </button>
-          `;
-        }).join("");
-        colGrid.querySelectorAll("[data-collect-id]").forEach(btn => {
-          btn.onclick = () => {
-            selectedItemId = btn.dataset.collectId;
-            renderAll(true);
-          };
-        });
-      }
-
-      ProfileBridge.renderAvatarPairCanvas(
-        document.getElementById("colAvatarCanvas"),
-        currentTraveler,
-        { equipmentSlots: latestSlots },
-        { animated: true, tick: animTick, showGrass: true }
-      );
-      document.getElementById("animalSlotHint").textContent = isAnimal
-        ? "純動物僅顯示：武器／頭部／上衣／鞋子"
-        : "人形／動物化：外觀與穿戴同步";
-
-      renderDetailPanel(equippedMap);
-    }
-
-    let unsubscribeSync = null;
-
-    document.addEventListener("visibilitychange", async () => {
-      if (document.visibilityState !== "visible" || !currentUserId) return;
-      const cached = ProfileBridge.readProfileCache(currentUserId);
-      if (applyCachedPayload(cached)) await renderAll(true);
-      if (currentTraveler) {
-        try {
-          currentTraveler = await getMyTraveler(currentUserId);
-          await renderAll(false);
-        } catch (_) {}
-      }
-    });
-
-    document.getElementById("filterAllBtn").addEventListener("click", () => {
-      activeFilterSlot = "all";
-      selectedItemId = null;
-      renderAll(true);
-    });
-
-    document.getElementById("logoutBtn").addEventListener("click", async () => {
-      unsubscribeSync?.();
-      ProfileBridge.clearProfileCache(currentUserId);
-      await signOutUser();
-      window.location.href = "./login.html";
-    });
-
-    (async () => {
-      const timeoutId = setTimeout(() => {
-        const act = document.getElementById("loaderTimeoutActions");
-        const txt = document.getElementById("loaderStatusText");
-        if (txt) txt.textContent = "連線較慢，可重新讀取或返回地圖";
-        if (act) act.style.display = "flex";
-        hideLoader();
-      }, 7500);
-
-      try {
-        const user = await requireAuthenticatedUser();
-        if (!user) return;
-        currentUserId = user.id;
-
-        unsubscribeSync?.();
-        unsubscribeSync = ProfileBridge.subscribeProfileSync(user.id, async (msg) => {
-          if (msg.source === "collection") return;
-          const cached = ProfileBridge.readProfileCache(user.id);
-          if (applyCachedPayload(cached)) {
-            await renderAll(true);
-          }
-          try {
-            currentTraveler = await getMyTraveler(user.id);
-            await renderAll(false);
-          } catch (_) {}
-        });
-
-        const cached = ProfileBridge.readProfileCache(user.id);
-        if (applyCachedPayload(cached)) {
-          await renderAll(true);
-          hideLoader();
-        }
-
-        currentTraveler = await getMyTraveler(user.id);
-        if (!currentTraveler) {
-          window.location.href = "./create-traveler.html";
+      function setStatus(text, isError = false) {
+        const el = document.getElementById("statusMsg");
+        if (!text) {
+          el.textContent = "";
+          el.classList.remove("show");
           return;
         }
-        await renderAll(false);
-      } catch (err) {
-        showStatus(`讀取裝備箱失敗：${err.message}`, "error");
-      } finally {
-        clearTimeout(timeoutId);
-        hideLoader();
+        el.textContent = text;
+        el.style.background = isError ? "#FDECEC" : "#FFFDF7";
+        el.classList.add("show");
       }
 
-      setInterval(() => {
+      function getHiddenGearMap() {
+        const app = currentTraveler?.appearance || {};
+        const inner = app.appearance || app;
+        return {
+          ...(inner.animalHiddenGear || {}),
+          ...(app.animalHiddenGear || {})
+        };
+      }
+
+      function setHiddenGearMap(nextMap) {
         if (!currentTraveler) return;
-        animTick = (animTick + 1) % 48;
+        const app = { ...(currentTraveler.appearance || {}) };
+        if (app.appearance && typeof app.appearance === "object") {
+          app.appearance = { ...app.appearance, animalHiddenGear: nextMap };
+        }
+        app.animalHiddenGear = nextMap;
+        currentTraveler = { ...currentTraveler, appearance: app };
+      }
+
+      function applyCachedPayload(cached) {
+        if (!cached || !cached.traveler) return false;
+        if (cached.v && Number(cached.v) < CACHE_SCHEMA_VERSION) return false;
+        const ts = Number(cached.ts || 0);
+        if (ts && ts < lastAppliedTs) return false;
+        lastAppliedTs = ts || Date.now();
+        currentTraveler = cached.traveler;
+        if (cached.fullState) {
+          latestSlots = cached.fullState.equipmentSlots || latestSlots;
+          latestUnlocks = cached.fullState.unlocks || latestUnlocks;
+        }
+        return true;
+      }
+
+      function syncEquipmentCacheAndBroadcast() {
+        if (!currentUserId || !currentTraveler) return;
+        const ts = Date.now();
+        lastAppliedTs = ts;
+        ProfileBridge.writeProfileCache(currentUserId, {
+          v: CACHE_SCHEMA_VERSION,
+          ts,
+          source: "collection",
+          traveler: currentTraveler,
+          fullState: {
+            unlocks: latestUnlocks,
+            equipmentSlots: latestSlots
+          },
+          mergeSlotsOnly: true
+        });
+        ProfileBridge.emitProfileSync(currentUserId, {
+          ts,
+          source: "collection",
+          reason: "equipment-save"
+        });
+      }
+
+      function renderSlots() {
+        const grid = document.getElementById("slotGrid");
+        const equippedMap = ProfileBridge.buildEquippedMap(latestSlots);
+        const hiddenMap = getHiddenGearMap();
+        const state = ProfileBridge.toEngineState(currentTraveler);
+        const isAnimal = state.identity.characterType === "animal";
+
+        document.getElementById("modeCaption").textContent = isAnimal
+          ? "純動物僅顯示：武器／頭部／上衣／鞋子"
+          : "人形／動物化：外觀與穿戴同步";
+
+        grid.innerHTML = "";
+        for (const [key, label] of SLOT_ORDER) {
+          const equipped = equippedMap.get(key);
+          const isHidden = !!hiddenMap[key];
+          const blockedByAnimal = isAnimal && !ANIMAL_VISIBLE_SLOTS.has(key);
+
+          const tile = document.createElement("div");
+          tile.className = "slot-tile";
+
+          const mainBtn = document.createElement("button");
+          mainBtn.type = "button";
+          mainBtn.className = "slot-main" + (selectedSlot === key ? " selected" : "");
+          mainBtn.innerHTML = `
+            <span class="slot-label">${label}</span>
+            <span class="slot-item">${equipped?.items?.name || "空欄位"}${blockedByAnimal ? "（動物隱藏）" : ""}</span>
+          `;
+          mainBtn.addEventListener("click", () => {
+            selectedSlot = key;
+            if (equipped?.id) selectedUnlockId = equipped.id;
+            renderAll();
+          });
+
+          const eyeBtn = document.createElement("button");
+          eyeBtn.type = "button";
+          eyeBtn.className = "slot-eye" + (isHidden ? " hidden-gear" : "");
+          eyeBtn.title = isHidden ? "目前隱藏，點擊顯示" : "目前顯示，點擊隱藏";
+          eyeBtn.textContent = isHidden ? "🙈" : "👁";
+          eyeBtn.addEventListener("click", async (e) => {
+            e.stopPropagation();
+            const nextMap = { ...hiddenMap, [key]: !isHidden };
+            setHiddenGearMap(nextMap);
+            syncEquipmentCacheAndBroadcast();
+            renderAll();
+            try {
+              if (typeof updateTravelerAppearance === "function" && currentTraveler?.id) {
+                await updateTravelerAppearance(currentTraveler.id, currentTraveler.appearance);
+              }
+            } catch (err) {
+              setStatus(err?.message || "同步隱藏設定失敗", true);
+            }
+          });
+
+          tile.append(mainBtn, eyeBtn);
+          grid.appendChild(tile);
+        }
+      }
+
+      function renderFilters() {
+        const row = document.getElementById("filterRow");
+        const filters = [["all", "全部"], ...SLOT_ORDER];
+        row.innerHTML = "";
+        for (const [key, label] of filters) {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "px-btn" + (selectedFilter === key ? " active" : "");
+          btn.textContent = label;
+          btn.addEventListener("click", () => {
+            selectedFilter = key;
+            renderItems();
+          });
+          row.appendChild(btn);
+        }
+      }
+
+      function renderItems() {
+        const list = document.getElementById("itemList");
+        const equippedIds = new Set(
+          (latestSlots || []).filter(s => s && s.item_id).map(s => String(s.item_id))
+        );
+        const items = (latestUnlocks || []).filter((u) => {
+          const item = u.items;
+          if (!item) return false;
+          if (selectedFilter === "all") return true;
+          return normalizeSlotKey(item.slot_type) === selectedFilter;
+        });
+
+        document.getElementById("unlockCount").textContent = `${items.length}/${latestUnlocks.length} 件`;
+        list.innerHTML = "";
+
+        if (!items.length) {
+          list.innerHTML = `<div class="item-meta">這個分類目前沒有收藏物品。</div>`;
+          return;
+        }
+
+        for (const u of items) {
+          const item = u.items;
+          const isEquipped = equippedIds.has(String(item.id));
+          const card = document.createElement("button");
+          card.type = "button";
+          card.className = "item-card" + (selectedUnlockId === u.id ? " active" : "");
+          card.innerHTML = `
+            <div class="item-name">${item.name || "未命名物品"}</div>
+            <div class="item-meta">${SLOT_MAP[normalizeSlotKey(item.slot_type)] || "其他"} · ${isEquipped ? "✓ 穿戴中" : "未穿戴"}</div>
+          `;
+          card.addEventListener("click", () => {
+            selectedUnlockId = u.id;
+            selectedSlot = normalizeSlotKey(item.slot_type);
+            renderAll();
+          });
+          list.appendChild(card);
+        }
+      }
+
+      function renderDetail() {
+        const box = document.getElementById("detailBox");
+        const equippedMap = ProfileBridge.buildEquippedMap(latestSlots);
+        const currentSlotEquip = equippedMap.get(selectedSlot);
+        const chosenUnlock = (latestUnlocks || []).find(u => u.id === selectedUnlockId);
+        const targetItem = chosenUnlock?.items || currentSlotEquip?.items || null;
+
+        if (!targetItem) {
+          box.innerHTML = `
+            <div><strong>【${SLOT_MAP[selectedSlot] || selectedSlot}】空欄位</strong></div>
+            <div>部位：${SLOT_MAP[selectedSlot] || selectedSlot}</div>
+            <div class="item-meta">此部位目前沒有穿戴裝備；可從裝備箱點選同部位道具穿戴。</div>
+          `;
+          return;
+        }
+
+        const slotKey = normalizeSlotKey(targetItem.slot_type);
+        const isEquippedHere = equippedMap.get(slotKey)?.item_id === targetItem.id;
+
+        box.innerHTML = `
+          <div><strong>${targetItem.name}</strong></div>
+          <div>部位：${SLOT_MAP[slotKey] || slotKey}</div>
+          <div>${targetItem.description || "無額外說明。"}</div>
+          <div class="detail-actions">
+            <button id="toggleEquipBtn" class="px-btn primary" type="button">
+              ${isEquippedHere ? "卸下裝備" : "穿戴此裝備"}
+            </button>
+          </div>
+        `;
+
+        document.getElementById("toggleEquipBtn")?.addEventListener("click", async () => {
+          try {
+            if (isEquippedHere) {
+              if (typeof unequipSlot === "function") {
+                await unequipSlot(currentTraveler.id, slotKey);
+              }
+              latestSlots = (latestSlots || []).filter(s => normalizeSlotKey(s.slot_type) !== slotKey);
+            } else {
+              if (typeof equipItemToSlot === "function") {
+                await equipItemToSlot(currentTraveler.id, slotKey, targetItem.id);
+              }
+              const filtered = (latestSlots || []).filter(s => normalizeSlotKey(s.slot_type) !== slotKey);
+              latestSlots = [...filtered, { slot_type: slotKey, item_id: targetItem.id, items: targetItem }];
+            }
+            syncEquipmentCacheAndBroadcast();
+            renderAll();
+            setStatus("裝備狀態已同步");
+          } catch (err) {
+            setStatus(err?.message || "更新裝備失敗", true);
+          }
+        });
+      }
+
+      function renderCanvas() {
+        const canvas = document.getElementById("colAvatarCanvas");
+        if (!canvas || !currentTraveler) return;
         ProfileBridge.renderAvatarPairCanvas(
-          document.getElementById("colAvatarCanvas"),
+          canvas,
           currentTraveler,
           { equipmentSlots: latestSlots },
           { animated: true, tick: animTick, showGrass: true }
         );
-      }, 240);
+      }
+
+      function renderAll() {
+        renderSlots();
+        renderFilters();
+        renderItems();
+        renderDetail();
+        renderCanvas();
+      }
+
+      async function refreshFromRemote() {
+        if (!currentUserId || !currentTraveler || typeof fetchTravelerFullState !== "function") return;
+        const full = await fetchTravelerFullState(currentTraveler.id);
+        if (!full) return;
+        latestSlots = full.equipmentSlots || latestSlots;
+        latestUnlocks = full.unlocks || latestUnlocks;
+        const ts = Date.now();
+        lastAppliedTs = ts;
+        ProfileBridge.writeProfileCache(currentUserId, {
+          v: CACHE_SCHEMA_VERSION,
+          ts,
+          source: "collection",
+          traveler: currentTraveler,
+          fullState: { unlocks: latestUnlocks, equipmentSlots: latestSlots }
+        });
+        renderAll();
+      }
+
+      async function init() {
+        const user = typeof requireAuthenticatedUser === "function"
+          ? await requireAuthenticatedUser()
+          : null;
+        if (!user) return;
+        currentUserId = user.id;
+
+        const cached = ProfileBridge.readProfileCache(currentUserId);
+        if (applyCachedPayload(cached)) {
+          renderAll();
+        }
+
+        const traveler = typeof getMyTraveler === "function"
+          ? await getMyTraveler(currentUserId)
+          : null;
+        if (!traveler) {
+          window.location.href = "./create-traveler.html";
+          return;
+        }
+        currentTraveler = traveler;
+        await refreshFromRemote();
+
+        unsubscribeSync?.();
+        unsubscribeSync = ProfileBridge.subscribeProfileSync(currentUserId, (msg) => {
+          if (msg.source === "collection") return;
+          const nextCached = ProfileBridge.readProfileCache(currentUserId);
+          if (applyCachedPayload(nextCached)) {
+            renderAll();
+          }
+          refreshFromRemote().catch(() => {});
+        });
+
+        document.addEventListener("visibilitychange", () => {
+          if (document.visibilityState !== "visible") return;
+          const nextCached = ProfileBridge.readProfileCache(currentUserId);
+          if (applyCachedPayload(nextCached)) {
+            renderAll();
+          }
+          refreshFromRemote().catch(() => {});
+        });
+
+        document.getElementById("logoutBtn")?.addEventListener("click", async () => {
+          if (typeof signOutUser === "function") await signOutUser();
+          window.location.href = "./login.html";
+        });
+
+        setInterval(() => {
+          if (!currentTraveler) return;
+          animTick = (animTick + 1) % 48;
+          renderCanvas();
+        }, 240);
+      }
+
+      init().catch((err) => setStatus(err?.message || "載入失敗", true));
     })();
   </script>
 </body>
