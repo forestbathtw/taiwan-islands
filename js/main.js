@@ -7,6 +7,11 @@ let activeCategory = "all";
 let scale = 1, panX = 0, panY = 0, drag = false, sx = 0, sy = 0;
 let userAdjustedZoom = false;
 
+// 【獨立區域頁面路由表】點擊這些縣市進入大圖時，會直接跳轉至對應的獨立古地圖頁面
+const STANDALONE_COUNTY_PAGES = {
+  tainan: "./pages/regions/Tainan/index.html"
+};
+
 // 【色盤別名保底】避免與 categories.js 等先載入檔案的 const ACCENT_PALETTE / CURATED_PALETTE 重複宣告
 const MAP_CURATED_PALETTE =
   typeof CURATED_PALETTE !== "undefined"
@@ -525,7 +530,7 @@ function buildCountyDiorama(countyKey) {
   });
 }
 
-// 【點擊全島縣市】第一次點擊聚焦放大並顯示縣市摘要與進入大圖按鈕，第二次點擊直接進入縣市分區大圖
+// 【點擊全島縣市】第一次點擊聚焦放大並顯示縣市摘要與進入大圖按鈕，第二次點擊直接進入縣市分區大圖（若已有獨立頁面則跳轉）
 function handleCountyClick(key) {
   if (isBlogMode) closeBlogMode();
   if (viewMode === "taiwan" && activeCountyKey === key) {
@@ -555,21 +560,30 @@ function handleCountyClick(key) {
   updateDrawerPortal(null);
   document.getElementById("mainTitle").textContent = `台灣群島 · ${cData.name}`;
   document.getElementById("dChip").textContent = `${cData.districts.length} 個分區${noteCount > 0 ? ` · ${noteCount} 筆已建檔` : ""}`;
-  document.getElementById("dTitle").textContent = `${cData.name}（第 2 次點擊展開獨立微縮大圖）`;
+  document.getElementById("dTitle").textContent = STANDALONE_COUNTY_PAGES[key]
+    ? `${cData.name}（第 2 次點擊進入獨立古地圖）`
+    : `${cData.name}（第 2 次點擊展開獨立微縮大圖）`;
   document.getElementById("dSum").textContent = cData.summary;
   document.getElementById("dNote").textContent = `包含區域：${cData.districts.join("、")}`;
   dMediaBox.innerHTML = "";
 
   drillBtn.classList.add("show");
-  drillBtn.textContent = `🔍 進入【${cData.name}】大圖（檢視各行政區）→`;
+  drillBtn.textContent = STANDALONE_COUNTY_PAGES[key]
+    ? `🗺️ 進入【${cData.name}】獨立古地圖 →`
+    : `🔍 進入【${cData.name}】大圖（檢視各行政區）→`;
   drillBtn.onclick = () => enterCountyDetail(key);
   drawer.classList.remove("expanded");
   drawer.classList.add("open");
   syncMobileMode();
 }
 
-// 【進入縣市分區大圖】切換至單一縣市的行政區立體地圖並重置該縣市預設視角
+// 【進入縣市分區大圖】若該縣市有獨立古地圖頁面（例如臺南市）則直接跳轉；否則切換至內建行政區立體地圖
 function enterCountyDetail(key, opts = {}) {
+  if (STANDALONE_COUNTY_PAGES[key]) {
+    window.location.href = STANDALONE_COUNTY_PAGES[key];
+    return;
+  }
+
   if (isBlogMode) closeBlogMode();
   viewMode = "county";
   activeCountyKey = key;
