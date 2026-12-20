@@ -7,6 +7,15 @@ let activeCategory = "all";
 let scale = 1, panX = 0, panY = 0, drag = false, sx = 0, sy = 0;
 let userAdjustedZoom = false;
 
+const CURATED_PALETTE =
+  typeof window.CURATED_PALETTE !== "undefined"
+    ? window.CURATED_PALETTE
+    : ["#C9D6C5", "#D8CFC0", "#B9C9C9", "#D6C4B0", "#C5D1C8"];
+const ACCENT_PALETTE =
+  typeof window.ACCENT_PALETTE !== "undefined"
+    ? window.ACCENT_PALETTE
+    : ["#7B9E89", "#8FA89B", "#C89D66", "#6D8F9E", "#9C8472"];
+
 // 【DOM 節點參考】取得地圖畫布、側邊介紹面板、下拉選單、工具列、燈箱與文章總覽等畫面元素
 const world = document.getElementById("world");
 const viewport = document.getElementById("viewport");
@@ -36,20 +45,20 @@ function updateDrawerPortal(info) {
   if (info && info.portal && info.portal.url) {
     dPortalBtn.href = info.portal.url;
     dPortalBtn.textContent = info.portal.label || "⛰️♨️ 前往區域島 →";
+    dPortalBtn.dataset.fromDb = "1";
     dPortalBtn.style.display = "inline-flex";
   } else {
+    delete dPortalBtn.dataset.fromDb;
     dPortalBtn.style.display = "none";
     dPortalBtn.href = "#";
   }
 }
 
-// 【計算多邊形邊界框】直接從行政區 polygon points 解析外框，確保 SVG 尚未顯示時也能精準定位圖標
-function getPolygonBounds(ptsStr) {
-  const nums = String(ptsStr || "")
-    .trim()
-    .split(/[\s,]+/)
-    .map(Number)
-    .filter(n => !Number.isNaN(n));
+// 【計算多邊形或 SVG path 邊界框】同時支援 pts 與 d，確保定位圖標時不會拿到 NaN
+function getPolygonBounds(geom) {
+  const raw = typeof geom === "string" ? geom : (geom?.pts || geom?.d || "");
+  const nums = String(raw)
+    .match(/-?\d+(?:\.\d+)?/g)?.map(Number).filter(n => !Number.isNaN(n)) || [];
   if (nums.length < 2) return null;
   let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
   for (let i = 0; i < nums.length - 1; i += 2) {
@@ -65,7 +74,7 @@ function getPolygonBounds(ptsStr) {
 
 // 【組裝地圖上的「山＆溫泉」獨立頁面按鈕 SVG】支援自訂圖片（portal.iconSrc）或預設山峰＋溫泉微縮圖標
 function createMapPortalPinHtml(d, portal) {
-  const bbox = getPolygonBounds(d.pts);
+  const bbox = getPolygonBounds(d);
   const cx = portal.x !== undefined
     ? portal.x
     : bbox
@@ -433,11 +442,11 @@ function populateSelect() {
   }
 }
 
-// 【建立縣市微縮立體地圖】依 CUSTOM_COUNTY_MAPS 繪製底座、各行政區多邊形、區名／引線與獨立景點入口按鈕
+// 【建立縣市微縮立體地圖】依 CUSTOM_COUNTY_MAPS 繪製底座、各行政區多邊形／路徑、區名／引線與獨立景點入口按鈕
 function buildCountyDiorama(countyKey) {
   const cData = TAIWAN_DB[countyKey];
   const cfg = CUSTOM_COUNTY_MAPS[countyKey];
-  const baseList = Array.isArray(cfg.bases) ? cfg.bases : [cfg.base];
+  const baseList = Array.isArray(cfg.bases) ? cfg.bases : (cfg.base ? [cfg.base] : []);
 
   let html = `
     <ellipse cx="475" cy="365" rx="305" ry="235" fill="url(#shoalRing)" />
@@ -459,12 +468,16 @@ function buildCountyDiorama(countyKey) {
     const fillCol = hasNote
       ? ACCENT_PALETTE[noteIdx++ % ACCENT_PALETTE.length]
       : CURATED_PALETTE[idx % CURATED_PALETTE.length];
-    const polyList = [d.pts, ...(d.extraPts || [])];
 
     html += `<g class="district" data-dname="${d.name}" data-cx="${d.cx}" data-cy="${d.cy}">`;
-    polyList.forEach(pStr => {
-      html += `<polygon class="d-shape" points="${pStr}" fill="${fillCol}" stroke="#E8F1F2" stroke-width="${hasNote ? 2.2 : 1.6}" stroke-linejoin="round"/>`;
-    });
+    if (d.d) {
+      html += `<path class="d-shape" d="${d.d}" fill="${fillCol}" stroke="#E8F1F2" stroke-width="${hasNote ? 2.2 : 1.6}" stroke-linejoin="round"/>`;
+    } else {
+      const polyList = [d.pts, ...(d.extraPts || [])].filter(Boolean);
+      polyList.forEach(pStr => {
+        html += `<polygon class="d-shape" points="${pStr}" fill="${fillCol}" stroke="#E8F1F2" stroke-width="${hasNote ? 2.2 : 1.6}" stroke-linejoin="round"/>`;
+      });
+    }
 
     if (d.lx !== undefined && d.ly !== undefined) {
       const anchor = d.lx < d.cx ? "end" : "start";
