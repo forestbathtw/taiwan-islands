@@ -306,7 +306,7 @@
     g(0.74 + sway * 0.01, 0.74, 0.06, 0.05, "#88B05C");
   }
 
-function renderAvatarPairCanvas(canvas, traveler, fullState, opts = {}) {
+  function renderAvatarPairCanvas(canvas, traveler, fullState, opts = {}) {
     if (!canvas) return;
     const ctx = canvas.getContext("2d");
     ctx.imageSmoothingEnabled = false;
