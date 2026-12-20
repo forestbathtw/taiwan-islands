@@ -90,6 +90,7 @@
 
     const ts = Math.max(Number(prev.ts) || 0, Number(incoming.ts) || Date.now());
     return {
+      v: incoming.v ?? prev.v ?? 2,
       ts,
       source: incoming.source || prev.source || "unknown",
       traveler: mergedTraveler,
@@ -157,6 +158,7 @@
     if (!userId || !traveler) return;
     const ts = Date.now();
     writeProfileCache(userId, {
+      v: 2,
       ts,
       source: "avatar-studio",
       traveler,
@@ -170,6 +172,7 @@
     if (!userId || !traveler) return;
     const ts = Date.now();
     writeProfileCache(userId, {
+      v: 2,
       ts,
       source: "collection",
       traveler,
@@ -312,6 +315,7 @@
     const state = toEngineState(traveler);
     const mode = state.identity.characterType;
     const isAnimal = mode === "animal";
+    const mainDir = isAnimal ? "left" : "down";
     const animated = !!opts.animated;
     const tick = animated ? (opts.tick || 0) : 0;
     const pose = animated
@@ -348,6 +352,7 @@
         animated,
         tick,
         pose,
+        dir: mainDir,
         showGrass: false,
         equipmentSlots: visibleSlots
       });
@@ -355,7 +360,7 @@
       const hctx = hiResBuf.getContext("2d");
       hctx.imageSmoothingEnabled = false;
       global.OverworldEngine.render(hctx, state, {
-        dir: "down",
+        dir: mainDir,
         frame: animated ? [0, 1, 2, 1][tick % 4] : 1,
         tick,
         style: isAnimal ? "chibi" : "rpg",
@@ -373,7 +378,9 @@
       chibiBuf.height = 96;
       const cctx = chibiBuf.getContext("2d");
       cctx.imageSmoothingEnabled = false;
-      const chibiDir = animated ? ["down", "left", "right", "up"][Math.floor(tick / 8) % 4] : "down";
+      const chibiDir = animated
+        ? ["down", "left", "right", "up"][Math.floor(tick / 8) % 4]
+        : mainDir;
 
       global.OverworldEngine.render(cctx, state, {
         dir: chibiDir,
