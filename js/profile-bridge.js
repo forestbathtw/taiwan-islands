@@ -50,7 +50,6 @@
     }
   }
 
-  // 合併既有快取，避免外觀存檔洗掉裝備，或裝備存檔洗掉外觀
   function mergeCachePayload(userId, incoming = {}) {
     const prev = readProfileCache(userId) || {};
     const prevTraveler = prev.traveler || null;
@@ -214,10 +213,10 @@
     const id = rawApp.identity || inner.identity || {};
     const mode = id.characterType || rawApp.characterMode || inner.characterMode || "male";
     const isAnimal = mode === "animal";
-    const hiddenMap = (rawApp.animalHiddenGear && typeof rawApp.animalHiddenGear === "object")
-      ? rawApp.animalHiddenGear
-      : ((inner.animalHiddenGear && typeof inner.animalHiddenGear === "object")
-          ? inner.animalHiddenGear : {});
+    const hiddenMap = {
+      ...(inner.animalHiddenGear && typeof inner.animalHiddenGear === "object" ? inner.animalHiddenGear : {}),
+      ...(rawApp.animalHiddenGear && typeof rawApp.animalHiddenGear === "object" ? rawApp.animalHiddenGear : {})
+    };
 
     const result = [];
     for (const s of (equipmentSlots || [])) {
@@ -236,16 +235,16 @@
     const mode = id.characterType || rawApp.characterMode || inner.characterMode || "male";
     const species = id.species || rawApp.species || inner.species || "blackBear";
 
-    const furSrc = inner.fur || rawApp.fur || {};
-    const hairSrc = inner.hair || rawApp.hair || {};
-    const skinSrc = inner.skin || rawApp.skin || {};
-    const eyesSrc = inner.eyes || rawApp.eyes || {};
-    const browsSrc = inner.eyebrows || rawApp.eyebrows || {};
-    const noseSrc = inner.nose || rawApp.nose || {};
-    const mouthSrc = inner.mouth || rawApp.mouth || {};
-    const faceSrc = inner.face || rawApp.face || {};
-    const marksSrc = inner.markings || rawApp.markings || {};
-    const bodySrc = rawApp.body || inner.body || {};
+    const furSrc = { ...(rawApp.fur || {}), ...(inner.fur || {}) };
+    const hairSrc = { ...(rawApp.hair || {}), ...(inner.hair || {}) };
+    const skinSrc = { ...(rawApp.skin || {}), ...(inner.skin || {}) };
+    const eyesSrc = { ...(rawApp.eyes || {}), ...(inner.eyes || {}) };
+    const browsSrc = { ...(rawApp.eyebrows || {}), ...(inner.eyebrows || {}) };
+    const noseSrc = { ...(rawApp.nose || {}), ...(inner.nose || {}) };
+    const mouthSrc = { ...(rawApp.mouth || {}), ...(inner.mouth || {}) };
+    const faceSrc = { ...(rawApp.face || {}), ...(inner.face || {}) };
+    const marksSrc = { ...(rawApp.markings || {}), ...(inner.markings || {}) };
+    const bodySrc = { ...(inner.body || {}), ...(rawApp.body || {}) };
 
     return {
       identity: {
@@ -304,7 +303,7 @@
     g(0.74 + sway * 0.01, 0.74, 0.06, 0.05, "#88B05C");
   }
 
-function renderAvatarPairCanvas(canvas, traveler, fullState, opts = {}) {
+  function renderAvatarPairCanvas(canvas, traveler, fullState, opts = {}) {
     if (!canvas) return;
     const ctx = canvas.getContext("2d");
     ctx.imageSmoothingEnabled = false;
@@ -331,7 +330,6 @@ function renderAvatarPairCanvas(canvas, traveler, fullState, opts = {}) {
     const mainW = Math.max(48, W - chibiW - pad * 3);
     const boxH = H - pad * 2;
 
-    // 1. 左側大隻：比照工坊 64x64 精細立繪
     const mainScale = Math.min(mainW / 64, boxH / 64);
     const mw = Math.round(64 * mainScale);
     const mh = Math.round(64 * mainScale);
@@ -369,7 +367,6 @@ function renderAvatarPairCanvas(canvas, traveler, fullState, opts = {}) {
     }
     ctx.drawImage(hiResBuf, 0, 0, hiResBuf.width, hiResBuf.height, mx, my, mw, mh);
 
-    // 2. 右側小隻：固定用原本 OverworldEngine 的 Q 版地圖小人（自動跑／轉向，靜圖鎖定正面）
     if (hasOverworldEngine) {
       const chibiBuf = document.createElement("canvas");
       chibiBuf.width = 96;
