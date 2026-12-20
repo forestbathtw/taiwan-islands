@@ -1701,6 +1701,61 @@ function initAvatarStudioEvents() {
   getEl("overworldMiniCanvas")?.addEventListener("click", cycleOwDir);
 }
 
+let unsubscribeStudioSync = null;
+
+// 只合併最新的裝備槽位與隱藏開關，不覆蓋使用者正在編輯的五官、毛色與形態
+function mergeEquipmentStateFromCache(cached) {
+  if (!cached) return false;
+  let changed = false;
+
+  if (cached.fullState && Array.isArray(cached.fullState.equipmentSlots)) {
+    currentFullState = {
+      ...(currentFullState || {}),
+      ...cached.fullState,
+      equipmentSlots: cached.fullState.equipmentSlots
+    };
+    changed = true;
+  }
+
+  const nextHidden =
+    cached.traveler?.appearance?.animalHiddenGear ||
+    cached.traveler?.appearance?.appearance?.animalHiddenGear;
+
+  if (nextHidden && typeof nextHidden === "object") {
+    studioState.animalHiddenGear = {
+      ...(studioState.animalHiddenGear || {}),
+      ...nextHidden
+    };
+    changed = true;
+  }
+
+  return changed;
+}
+
+// 從遠端補拉最新裝備槽位與隱藏開關，與目前工坊編輯狀態做分責合併
+async function refreshEquipmentFromRemote() {
+  if (!currentUser || !currentTraveler) return;
+  try {
+    const [latestTraveler, latestFull] = await Promise.all([
+      getMyTraveler(currentUser.id),
+      fetchTravelerFullState(currentTraveler.id)
+    ]);
+    if (latestFull) {
+      currentFullState = latestFull;
+    }
+    const remoteHidden =
+      latestTraveler?.appearance?.animalHiddenGear ||
+      latestTraveler?.appearance?.appearance?.animalHiddenGear;
+    if (remoteHidden && typeof remoteHidden === "object") {
+      studioState.animalHiddenGear = {
+        ...(studioState.animalHiddenGear || {}),
+        ...remoteHidden
+      };
+    }
+    renderPixelAvatar();
+  } catch (_) {}
+}
+
 async function initAvatarStudioPage() {
   initAvatarStudioEvents();
   syncControlsUI();
@@ -1729,7 +1784,32 @@ async function initAvatarStudioPage() {
   setCameraMode(studioState.camera.zoom || "full");
   syncControlsUI();
   renderPixelAvatar();
+
+  // 訂閱來自裝備箱／人物主頁的同步通知，忽略自己發出的廣播
+  if (window.ProfileBridge && typeof window.ProfileBridge.subscribeProfileSync === "function") {
+    unsubscribeStudioSync?.();
+    unsubscribeStudioSync = window.ProfileBridge.subscribeProfileSync(currentUser.id, async (msg) => {
+      if (msg.source === "avatar-studio") return;
+      const cached = window.ProfileBridge.readProfileCache(currentUser.id);
+      if (mergeEquipmentStateFromCache(cached)) {
+        renderPixelAvatar();
+      }
+      await refreshEquipmentFromRemote();
+    });
+  }
+
+  // 切回分頁時先用快取秒合，再與遠端對齊裝備與隱藏開關
+  document.addEventListener("visibilitychange", async () => {
+    if (document.visibilityState !== "visible" || !currentUser || !currentTraveler) return;
+    const cached = window.ProfileBridge?.readProfileCache?.(currentUser.id);
+    if (mergeEquipmentStateFromCache(cached)) {
+      renderPixelAvatar();
+    }
+    await refreshEquipmentFromRemote();
+  });
 }
+
+// 匯出無副作用的 64×64 繪製器，讓裝備箱與人物主頁共用工坊同級畫質
 window.AvatarStudioRenderer = {
   renderToCanvas(targetCanvas, rawAppearance, opts = {}) {
     if (!targetCanvas) return;
