@@ -29,6 +29,34 @@
       color: var(--px-ink);
     }
 
+    /* === 古地圖讀取遮罩（等底圖解碼完成後淡出） === */
+    .map-loader {
+      position: fixed;
+      inset: 0;
+      z-index: 999;
+      background: #EAE0C8;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      transition: opacity 0.35s ease, visibility 0.35s ease;
+    }
+    .map-loader.fade-out {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+    .map-loader-card {
+      background: #F6EEDB;
+      border: 3px solid #2B2118;
+      box-shadow: 4px 4px 0 #2B2118;
+      padding: 14px 22px;
+      font-size: 14px;
+      font-weight: 700;
+      color: #2B2118;
+    }
+
     /* 讓手機單指拖曳與兩指縮放完全由地圖接管，不被瀏覽器預設捲動吃掉 */
     #viewport {
       touch-action: none !important;
@@ -263,6 +291,11 @@
 </head>
 <body class="time-day">
 
+  <!-- 古地圖讀取遮罩 -->
+  <div id="mapLoader" class="map-loader" role="status" aria-live="polite">
+    <div class="map-loader-card">🗺️ 展開台灣古地圖中...</div>
+  </div>
+
   <!-- 5 層雪山視差背景＋自動連動時段光影 -->
   <div id="skyBackdrop" class="snow-backdrop" aria-hidden="true">
     <div class="snow-layer" style="background-image: url('./images/background/snow-mountains/1.png');"></div>
@@ -379,9 +412,9 @@
       <svg id="taiwanMap" class="map-svg" viewBox="0 0 980 690">
         <defs id="fantasyMapDefs"></defs>
 
-        <!-- 無字古地圖底圖（白底透過 multiply 與後方雪山融合） -->
+        <!-- 無字古地圖底圖（WebP 高速載入，白底透過 multiply 與後方雪山融合） -->
         <image id="fantasyBaseImg" class="fantasy-base-img"
-               href="./images/background/taiwan-fantasy-map.png"
+               href="./images/background/taiwan-fantasy-map.webp"
                x="0" y="0" width="980" height="690"
                preserveAspectRatio="xMidYMid meet" />
 
@@ -427,11 +460,11 @@
 
   <script>
     (() => {
-      const MAP_IMG_URL = "./images/background/taiwan-fantasy-map.png";
+      const MAP_IMG_URL = "./images/background/taiwan-fantasy-map.webp";
       const SVG_NS = "http://www.w3.org/2000/svg";
 
-      // 22 縣市座標（lx, ly 為標籤位置，避免密集區重疊）
-const FANTASY_COUNTIES = [
+      // 22 縣市最終座標（含複數離島獨立區塊與置頂小市）
+      const FANTASY_COUNTIES = [
         { key: "lianjiang", name: "連江縣", cx: 219, cy: 195, lx: 239, ly: 112, d: "M211,187 L220,191 L237,189 L242,194 L217,210 L202,206 L204,187 Z M243,186 L227,180 L231,165 L250,150 L234,147 L243,132 L255,135 L270,141 L284,149 L288,156 L269,167 L261,175 L248,175 Z" },
         { key: "kinmen", name: "金門縣", cx: 206, cy: 259, lx: 201, ly: 222, d: "M185,243 L200,253 L207,246 L218,237 L236,250 L231,273 L205,268 L196,284 L180,273 Z M174,278 L161,277 L163,262 L172,253 L184,268 Z M160,280 L145,280 L144,270 Z" },
         { key: "penghu", name: "澎湖縣", cx: 211, cy: 371, lx: 197, ly: 320, d: "M195,350 L210,344 L220,330 L220,353 L236,359 L245,373 L243,385 L224,386 L219,397 L191,399 L201,384 L190,384 L177,379 L189,372 Z M231,435 L205,431 L193,424 L184,429 L195,439 Z M182,417 L190,419 L209,414 L200,408 L187,404 Z M144,408 L157,408 L153,400 Z M145,422 L161,426 L161,411 Z M164,442 L170,451 L177,450 L186,439 L177,432 Z" },
@@ -693,6 +726,19 @@ const FANTASY_COUNTIES = [
       document.getElementById("taiwanMap").addEventListener("click", (e) => {
         if (!e.target.closest(".county") && !e.target.closest(".pill")) clearArmed();
       });
+
+      // === 等古地圖 WebP 載入並解碼完成後，再淡出讀取畫面 ===
+      const mapLoader = document.getElementById("mapLoader");
+      const hideMapLoader = () => mapLoader?.classList.add("fade-out");
+      const preloadImg = new Image();
+      preloadImg.src = MAP_IMG_URL;
+      if (preloadImg.decode) {
+        preloadImg.decode().then(hideMapLoader).catch(hideMapLoader);
+      } else {
+        preloadImg.onload = hideMapLoader;
+        preloadImg.onerror = hideMapLoader;
+      }
+      setTimeout(hideMapLoader, 4000);
     })();
   </script>
 
