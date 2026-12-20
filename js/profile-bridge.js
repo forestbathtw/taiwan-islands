@@ -304,7 +304,7 @@
     g(0.74 + sway * 0.01, 0.74, 0.06, 0.05, "#88B05C");
   }
 
-  function renderAvatarPairCanvas(canvas, traveler, fullState, opts = {}) {
+function renderAvatarPairCanvas(canvas, traveler, fullState, opts = {}) {
     if (!canvas) return;
     const ctx = canvas.getContext("2d");
     ctx.imageSmoothingEnabled = false;
@@ -321,9 +321,8 @@
     const visibleSlots = getVisibleEquipmentSlots(traveler, fullState?.equipmentSlots || []);
 
     const hasStudioRenderer = !!(global.AvatarStudioRenderer && typeof global.AvatarStudioRenderer.renderToCanvas === "function");
-    if (!hasStudioRenderer && (!global.OverworldEngine || !global.PixelCore || !global.OVERWORLD_SPECIES)) {
-      return;
-    }
+    const hasOverworldEngine = !!(global.OverworldEngine && global.PixelCore && global.OVERWORLD_SPECIES);
+    if (!hasStudioRenderer && !hasOverworldEngine) return;
 
     const W = canvas.width;
     const H = canvas.height;
@@ -332,6 +331,7 @@
     const mainW = Math.max(48, W - chibiW - pad * 3);
     const boxH = H - pad * 2;
 
+    // 1. 左側大隻：比照工坊 64x64 精細立繪
     const mainScale = Math.min(mainW / 64, boxH / 64);
     const mw = Math.round(64 * mainScale);
     const mh = Math.round(64 * mainScale);
@@ -369,22 +369,15 @@
     }
     ctx.drawImage(hiResBuf, 0, 0, hiResBuf.width, hiResBuf.height, mx, my, mw, mh);
 
-    const chibiBuf = document.createElement("canvas");
-    chibiBuf.width = 96;
-    chibiBuf.height = 96;
-    const chibiDir = animated ? ["down", "left", "right", "up"][Math.floor(tick / 8) % 4] : "down";
-    if (hasStudioRenderer) {
-      global.AvatarStudioRenderer.renderToCanvas(chibiBuf, traveler?.appearance, {
-        animated,
-        tick,
-        pose,
-        dir: chibiDir,
-        showGrass: false,
-        equipmentSlots: visibleSlots
-      });
-    } else {
+    // 2. 右側小隻：固定用原本 OverworldEngine 的 Q 版地圖小人（自動跑／轉向，靜圖鎖定正面）
+    if (hasOverworldEngine) {
+      const chibiBuf = document.createElement("canvas");
+      chibiBuf.width = 96;
+      chibiBuf.height = 96;
       const cctx = chibiBuf.getContext("2d");
       cctx.imageSmoothingEnabled = false;
+      const chibiDir = animated ? ["down", "left", "right", "up"][Math.floor(tick / 8) % 4] : "down";
+
       global.OverworldEngine.render(cctx, state, {
         dir: chibiDir,
         frame: animated ? [0, 1, 2, 1][tick % 4] : 1,
@@ -395,18 +388,18 @@
         isRunningGrass: false,
         equipmentSlots: visibleSlots
       });
-    }
 
-    const chibiScale = Math.min(chibiW / 96, (boxH * 0.62) / 96);
-    const cw = Math.round(96 * chibiScale);
-    const ch = Math.round(96 * chibiScale);
-    const cx = pad * 2 + mainW + Math.floor((chibiW - cw) / 2);
-    const cy = pad + boxH - ch - Math.round(pad * 0.4);
+      const chibiScale = Math.min(chibiW / 96, (boxH * 0.62) / 96);
+      const cw = Math.round(96 * chibiScale);
+      const ch = Math.round(96 * chibiScale);
+      const cx = pad * 2 + mainW + Math.floor((chibiW - cw) / 2);
+      const cy = pad + boxH - ch - Math.round(pad * 0.4);
 
-    if (opts.showGrass !== false) {
-      drawGrassBase(ctx, cx, cy + ch * 0.14, cw, ch * 0.86, tick, animated);
+      if (opts.showGrass !== false) {
+        drawGrassBase(ctx, cx, cy + ch * 0.14, cw, ch * 0.86, tick, animated);
+      }
+      ctx.drawImage(chibiBuf, 0, 0, 96, 96, cx, cy, cw, ch);
     }
-    ctx.drawImage(chibiBuf, 0, 0, chibiBuf.width, chibiBuf.height, cx, cy, cw, ch);
   }
 
   global.ProfileBridge = {
