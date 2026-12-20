@@ -441,7 +441,7 @@
     <div class="drawer-top">
       <div class="drawer-top-left">
         <span class="chip" id="dChip">📍 區域</span>
-        <a class="drawer-portal-btn" id="dPortalBtn" href="#" style="display:none;">⛰️♨️ 太平山森林島 →</a>
+        <a class="drawer-portal-btn" id="dPortalBtn" href="#" style="display:none;">🗺️ 獨立地圖 →</a>
       </div>
       <button class="x-btn" id="dClose">×</button>
     </div>
@@ -462,6 +462,14 @@
     (() => {
       const MAP_IMG_URL = "./images/background/taiwan-fantasy-map.webp";
       const SVG_NS = "http://www.w3.org/2000/svg";
+
+      // 區域獨立頁傳送門路由表（未來新增其他縣市只要往這裡加即可）
+      const REGION_PORTALS = {
+        tainan: {
+          label: "🗺️ 臺南 37 區島 →",
+          url: "./pages/regions/Tainan/index.html"
+        }
+      };
 
       // 22 縣市最終座標（含複數離島獨立區塊與置頂小市）
       const FANTASY_COUNTIES = [
@@ -503,6 +511,26 @@
         toast.classList.add("show");
         clearTimeout(toastTimer);
         toastTimer = setTimeout(() => toast.classList.remove("show"), 2200);
+      }
+
+      // 同步抽屜中的獨立地圖傳送門按鈕
+      function syncDrawerPortal(countyKey) {
+        const portalBtn = document.getElementById("dPortalBtn");
+        if (!portalBtn) return;
+
+        const cfg = REGION_PORTALS[countyKey];
+        if (cfg) {
+          portalBtn.textContent = cfg.label;
+          portalBtn.href = cfg.url;
+          portalBtn.style.display = "inline-flex";
+          return;
+        }
+
+        // 非清單中的縣市，保留原本 locations.js 可能啟用的傳送門，否則隱藏
+        if (!portalBtn.dataset.fromDb) {
+          portalBtn.style.display = "none";
+          portalBtn.removeAttribute("href");
+        }
       }
 
       FANTASY_COUNTIES.forEach((c) => {
@@ -676,7 +704,7 @@
         curX = 0; curY = 0; curScale = 1;
       });
 
-      // === 手機兩段式點擊（第一下發光浮起、第二下開介紹頁）＋ 鍵盤支援 ===
+      // === 手機兩段式點擊（第一下發光浮起、第二下開介紹頁）＋ 鍵盤支援＋傳送門連動 ===
       let armedKey = null;
       const isTouchDevice = () => window.matchMedia("(hover: none) and (pointer: coarse)").matches;
 
@@ -708,7 +736,28 @@
           }
           clearArmed();
         }
+        requestAnimationFrame(() => syncDrawerPortal(key));
       }, true);
+
+      labelLayer.addEventListener("click", (e) => {
+        const pill = e.target.closest(".pill");
+        if (!pill) return;
+        const key = pill.getAttribute("data-key");
+        if (key) requestAnimationFrame(() => syncDrawerPortal(key));
+      });
+
+      document.getElementById("jumpSelect")?.addEventListener("change", (e) => {
+        const key = e.target.value;
+        if (key) requestAnimationFrame(() => syncDrawerPortal(key));
+      });
+
+      document.getElementById("dClose")?.addEventListener("click", () => {
+        const portalBtn = document.getElementById("dPortalBtn");
+        if (portalBtn) {
+          delete portalBtn.dataset.fromDb;
+          portalBtn.style.display = "none";
+        }
+      });
 
       layer.addEventListener("keydown", (e) => {
         const county = e.target.closest(".county");
