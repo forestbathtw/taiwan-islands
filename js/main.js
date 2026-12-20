@@ -7,13 +7,14 @@ let activeCategory = "all";
 let scale = 1, panX = 0, panY = 0, drag = false, sx = 0, sy = 0;
 let userAdjustedZoom = false;
 
-const CURATED_PALETTE =
-  typeof window.CURATED_PALETTE !== "undefined"
-    ? window.CURATED_PALETTE
+// 【色盤別名保底】避免與 categories.js 等先載入檔案的 const ACCENT_PALETTE / CURATED_PALETTE 重複宣告
+const MAP_CURATED_PALETTE =
+  typeof CURATED_PALETTE !== "undefined"
+    ? CURATED_PALETTE
     : ["#C9D6C5", "#D8CFC0", "#B9C9C9", "#D6C4B0", "#C5D1C8"];
-const ACCENT_PALETTE =
-  typeof window.ACCENT_PALETTE !== "undefined"
-    ? window.ACCENT_PALETTE
+const MAP_ACCENT_PALETTE =
+  typeof ACCENT_PALETTE !== "undefined"
+    ? ACCENT_PALETTE
     : ["#7B9E89", "#8FA89B", "#C89D66", "#6D8F9E", "#9C8472"];
 
 // 【DOM 節點參考】取得地圖畫布、側邊介紹面板、下拉選單、工具列、燈箱與文章總覽等畫面元素
@@ -466,8 +467,8 @@ function buildCountyDiorama(countyKey) {
     const distInfo = cData.notes ? cData.notes[d.name] : null;
     const hasNote = Boolean(distInfo);
     const fillCol = hasNote
-      ? ACCENT_PALETTE[noteIdx++ % ACCENT_PALETTE.length]
-      : CURATED_PALETTE[idx % CURATED_PALETTE.length];
+      ? MAP_ACCENT_PALETTE[noteIdx++ % MAP_ACCENT_PALETTE.length]
+      : MAP_CURATED_PALETTE[idx % MAP_CURATED_PALETTE.length];
 
     html += `<g class="district" data-dname="${d.name}" data-cx="${d.cx}" data-cy="${d.cy}">`;
     if (d.d) {
