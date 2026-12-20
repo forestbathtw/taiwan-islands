@@ -1,6 +1,5 @@
 /* js/avatar-renderer.js — 獨立 64×64 像素角色立繪渲染器（供外觀工坊、裝備箱與人物主頁共用，無 DOM 副作用） */
 (function (global) {
-  // 物種預設毛色與說明常數
   const ANIMAL_META = {
     blackBear:  { label: "台灣黑熊", fur: "#2B2827", muzzle: "#C69C72", belly: "#3A3533" },
     leopardCat: { label: "石虎",     fur: "#D99B52", muzzle: "#FFF8F0", belly: "#FFF8F0" },
@@ -42,7 +41,6 @@
     return `rgb(${clamp(nr)},${clamp(ng)},${clamp(nb)})`;
   }
 
-  // 解析 V3 雙層或單層外觀物件
   function normalizeState(rawAppearance) {
     const raw = (rawAppearance && typeof rawAppearance === "object") ? rawAppearance : {};
     const inner = (raw.appearance && typeof raw.appearance === "object") ? raw.appearance : raw;
@@ -86,7 +84,8 @@
           deerSex: furSrc.deerSex || "male",
           owlStage: furSrc.owlStage || "adult"
         },
-        markings: { specialMark: marksSrc.specialMark || "none" }
+        markings: { specialMark: marksSrc.specialMark || "none" },
+        animalHiddenGear: raw.animalHiddenGear || inner.animalHiddenGear || {}
       },
       body: {
         humanoid: bodySrc.humanoid || { height: 1, shoulderWidth: 1, armLength: 1, legLength: 1, muscleLevel: 20 },
@@ -97,7 +96,6 @@
     };
   }
 
-  // 建立獨立離屏畫布
   const offCanvas = document.createElement("canvas");
   offCanvas.width = 64;
   offCanvas.height = 64;
@@ -330,6 +328,22 @@
     }
   }
 
+  function drawAnimalizeAntlers(fStartX, faceW, headY, deerSex, outline) {
+    if (deerSex === "female" || deerSex === "fawn") return;
+    const antlerCol = "#C8A97E";
+    const antlerShade = "#9A7B56";
+    // 左鹿角
+    px(fStartX + 1, headY - 9, outline, 3, 6);
+    px(fStartX + 2, headY - 8, antlerCol, 1, 5);
+    px(fStartX - 2, headY - 8, outline, 4, 2);
+    px(fStartX - 1, headY - 7, antlerShade, 2, 1);
+    // 右鹿角
+    px(fStartX + faceW - 4, headY - 9, outline, 3, 6);
+    px(fStartX + faceW - 3, headY - 8, antlerCol, 1, 5);
+    px(fStartX + faceW - 2, headY - 8, outline, 4, 2);
+    px(fStartX + faceW - 1, headY - 7, antlerShade, 2, 1);
+  }
+
   function drawHumanoid(state, tick, equipmentSlots) {
     activeCtx = offCtx;
     const id = state.identity;
@@ -348,7 +362,7 @@
     const hair = app.hair.color || "#3A322C";
     const hairLight = shadeHex(hair, 0.22, "warmLight");
     const hairDark = shadeHex(hair, -0.24, "coolShadow");
-    const fur = app.fur.color || "#2B2827";
+    const fur = app.fur.color || getAnimalMeta(sp).fur;
     const furDark = shadeHex(fur, -0.22, "coolShadow");
     const eyeCol = app.eyes.color || "#2C3E50";
 
@@ -459,12 +473,24 @@
     px(30, torsoTopY - 2, skinDark, 4, 2);
 
     if (isAnimalize) {
-      if (sp === "blackBear" || sp === "leopardCat") {
+      if (sp === "sambarDeer") {
+        drawAnimalizeAntlers(fStartX, faceW, headY, app.fur.deerSex, outline);
+        drawRoundedBox(fStartX, headY - 3, 4, 4, fur, outline);
+        drawRoundedBox(fStartX + faceW - 4, headY - 3, 4, 4, fur, outline);
+      } else if (sp === "blackBear" || sp === "leopardCat") {
         drawRoundedBox(fStartX, headY - 4, 5, 5, fur, outline);
         drawRoundedBox(fStartX + faceW - 5, headY - 4, 5, 5, fur, outline);
       } else if (sp === "cat") {
         px(fStartX, headY - 5, outline, 5, 6); px(fStartX + 1, headY - 4, fur, 3, 4); px(fStartX + 2, headY - 3, "#F4B8B8", 1, 2);
         px(fStartX + faceW - 5, headY - 5, outline, 5, 6); px(fStartX + faceW - 4, headY - 4, fur, 3, 4); px(fStartX + faceW - 3, headY - 3, "#F4B8B8", 1, 2);
+      } else if (sp === "dog") {
+        if (app.fur.dogEarStyle === "floppy") {
+          drawRoundedBox(fStartX - 3, headY + 1, 4, 8, furDark, outline);
+          drawRoundedBox(fStartX + faceW - 1, headY + 1, 4, 8, furDark, outline);
+        } else {
+          drawRoundedBox(fStartX, headY - 5, 5, 6, fur, outline);
+          drawRoundedBox(fStartX + faceW - 5, headY - 5, 5, 6, fur, outline);
+        }
       } else if (sp === "rabbit") {
         drawRoundedBox(fStartX + 1, headY - 9, 5, 10, fur, outline);
         drawRoundedBox(fStartX + faceW - 6, headY - 9, 5, 10, fur, outline);
@@ -482,6 +508,11 @@
       isAnimalize ? furDark : skinDark,
       outline, isAnimalize, hasBangsShadow
     );
+
+    if (isAnimalize && sp === "leopardCat") {
+      px(fStartX + 1, headY + 3, "#2A1D18", 2, 2);
+      px(fStartX + faceW - 3, headY + 3, "#2A1D18", 2, 2);
+    }
 
     const blink = tick > 0 && tick % 12 === 0;
     const eyeYOff = (isAnimalize && sp === "sambarDeer") ? 1 : 0;
@@ -536,21 +567,69 @@
     for (const [x, y] of toDraw) ctx.fillRect(x, y, 1, 1);
   }
 
-  function drawAnimal(state, tick) {
+  function drawAnimal(state, tick, equipmentSlots) {
     spriteCtx.clearRect(0, 0, 64, 64);
     activeCtx = spriteCtx;
     const sp = state.identity.species || "blackBear";
     const meta = getAnimalMeta(sp);
     const fur = state.appearance.fur.color || meta.fur;
     const furLight = shadeHex(fur, 0.16, "warmLight");
+    const furDark = shadeHex(fur, -0.22, "coolShadow");
     const outline = sp === "blackBear" ? "#1A1514" : "#34221B";
-    const by = 22 + (tick % 2 === 1 ? 1 : 0);
+    const bob = tick % 2 === 1 ? 1 : 0;
+    const by = 24 + bob;
 
-    drawSeamless([[19, by + 13, 26, 12], [16, by + 4, 16, 13], [16, by + 1, 4, 4], [28, by + 1, 4, 4]], fur, outline);
-    px(21, by + 14, furLight, 16, 2);
-    px(18, by + 11, meta.muzzle, 8, 4);
-    px(22, by + 12, outline, 2, 1);
-    px(19, by + 8, "#FFFFFF", 3, 2); px(19, by + 8, "#0F172A", 2, 2);
+    // 身體與四肢（正面偏微側，避免單薄方塊）
+    drawSeamless([[18, by + 13, 28, 12], [19, by + 23, 6, 6], [40, by + 23, 6, 6]], fur, outline);
+    px(21, by + 14, meta.belly, 22, 6);
+    if (sp === "blackBear") {
+      px(26, by + 15, "#F5E6D3", 12, 2);
+      px(28, by + 17, "#F5E6D3", 8, 1);
+    }
+
+    // 頭部與耳朵／鹿角
+    drawSeamless([[20, by + 2, 24, 14]], fur, outline);
+    if (sp === "sambarDeer" && state.appearance.fur.deerSex !== "female" && state.appearance.fur.deerSex !== "fawn") {
+      px(18, by - 7, outline, 3, 9); px(19, by - 6, "#C8A97E", 1, 8);
+      px(43, by - 7, outline, 3, 9); px(44, by - 6, "#C8A97E", 1, 8);
+      px(15, by - 5, outline, 4, 2); px(45, by - 5, outline, 4, 2);
+    } else if (sp === "rabbit") {
+      drawRoundedBox(21, by - 10, 5, 12, fur, outline);
+      drawRoundedBox(38, by - 10, 5, 12, fur, outline);
+      px(23, by - 8, "#F4B8B8", 1, 8); px(40, by - 8, "#F4B8B8", 1, 8);
+    } else if (sp === "cat" || sp === "leopardCat") {
+      px(20, by - 3, outline, 5, 5); px(21, by - 2, furLight, 3, 3);
+      px(39, by - 3, outline, 5, 5); px(40, by - 2, furLight, 3, 3);
+    } else if (sp === "dog" && state.appearance.fur.dogEarStyle === "floppy") {
+      drawRoundedBox(16, by + 4, 4, 8, furDark, outline);
+      drawRoundedBox(44, by + 4, 4, 8, furDark, outline);
+    } else {
+      drawRoundedBox(19, by - 2, 6, 5, fur, outline);
+      drawRoundedBox(39, by - 2, 6, 5, fur, outline);
+    }
+
+    // 雙眼與口鼻
+    const blink = tick > 0 && tick % 12 === 0;
+    if (blink) {
+      px(24, by + 8, outline, 4, 1); px(36, by + 8, outline, 4, 1);
+    } else {
+      px(24, by + 7, "#FFFFFF", 4, 3); px(25, by + 7, "#0F172A", 2, 3); px(25, by + 7, "#FFFFFF", 1, 1);
+      px(36, by + 7, "#FFFFFF", 4, 3); px(37, by + 7, "#0F172A", 2, 3); px(37, by + 7, "#FFFFFF", 1, 1);
+    }
+    px(28, by + 10, meta.muzzle, 8, 4);
+    px(31, by + 10, sp === "rabbit" ? "#E88D8D" : outline, 2, 2);
+
+    if (sp === "leopardCat") {
+      px(22, by + 4, outline, 2, 2); px(40, by + 4, outline, 2, 2);
+      px(22, by + 16, outline, 2, 2); px(40, by + 16, outline, 2, 2);
+    }
+
+    const slots = new Set((equipmentSlots || []).filter(s => s && s.items).map(s => String(s.slot_type).toLowerCase()));
+    if (slots.has("head")) {
+      px(19, by + 1, outline, 26, 2);
+      drawRoundedBox(22, by - 4, 20, 5, "#C9A679", outline);
+    }
+
     applySpriteOutline(spriteCtx, outline);
 
     const aScale = toFiniteNumber(state.body.animal.scale, 1.0);
@@ -572,7 +651,7 @@
       offCtx.clearRect(0, 0, 64, 64);
       drawGround(opts.showGrass !== false, false, tick);
       if (state.identity.characterType === "animal") {
-        drawAnimal(state, tick);
+        drawAnimal(state, tick, opts.equipmentSlots || []);
       } else {
         drawHumanoid(state, tick, opts.equipmentSlots || []);
       }
