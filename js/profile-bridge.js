@@ -1,6 +1,8 @@
-/* js/profile-bridge.js — 探索者快取秒開、8 部位標準化、互通結算與「一大一小雙拼」立繪橋接 */
+/* js/profile-bridge.js — 跨頁同步總線、快取比對、欄位合併與立繪橋接 */
 (function (global) {
-  // 8 個裝備槽位順序與顯示標籤（供裝備箱、人物主頁與部位篩選共用）
+  const SYNC_CHANNEL_NAME = "taiwan_islands_profile_sync";
+  const SYNC_EVENT_NAME = "taiwan-islands:profile-synced";
+
   const SLOT_ORDER = [
     ["weapon",    "⚔️ 武器"],
     ["head",      "🎩 頭部"],
@@ -11,12 +13,18 @@
     ["necklace",  "📿 項鍊"],
     ["misc",      "📦 其他"]
   ];
-  // 槽位鍵值對應表（O(1) 查詢）
   const SLOT_MAP = Object.fromEntries(SLOT_ORDER);
-  // 純動物形態預設會顯示外觀的裝備槽位集合
   const ANIMAL_VISIBLE_SLOTS = new Set(["weapon", "head", "top", "shoes"]);
 
-  // 將不同來源或別名的槽位名稱標準化為 8 部位鍵值
+  let channel = null;
+  if (typeof global.BroadcastChannel !== "undefined") {
+    try {
+      channel = new global.BroadcastChannel(SYNC_CHANNEL_NAME);
+    } catch (_) {
+      channel = null;
+    }
+  }
+
   function normalizeSlotKey(raw) {
     const k = String(raw || "").toLowerCase().trim();
     if (SLOT_MAP[k]) return k;
@@ -26,15 +34,14 @@
     return "misc";
   }
 
-  // 依使用者 ID 產生跨頁快取鍵名
   function getCacheKey(userId) {
     return `taiwan_islands_profile_cache_${userId || "anon"}`;
   }
 
-  // 讀取快取（優先 sessionStorage，其次 localStorage，避免損毀 JSON 拋錯）
   function readProfileCache(userId) {
     try {
-      const raw = sessionStorage.getItem(getCacheKey(userId)) || localStorage.getItem(getCacheKey(userId));
+      const key = getCacheKey(userId);
+      const raw = sessionStorage.getItem(key) || localStorage.getItem(key);
       if (!raw) return null;
       const parsed = JSON.parse(raw);
       return parsed && typeof parsed === "object" ? parsed : null;
@@ -43,41 +50,145 @@
     }
   }
 
-  // 同步寫入 sessionStorage 與 localStorage，並附上時間戳記供跨頁比對新舊
+  // 合併既有快取，避免外觀存檔洗掉裝備，或裝備存檔洗掉外觀
+  function mergeCachePayload(userId, incoming = {}) {
+    const prev = readProfileCache(userId) || {};
+    const prevTraveler = prev.traveler || null;
+    const nextTraveler = incoming.traveler || prevTraveler;
+
+    let mergedTraveler = nextTraveler;
+    if (prevTraveler && nextTraveler && incoming.mergeAppearanceOnly) {
+      mergedTraveler = {
+        ...prevTraveler,
+        ...nextTraveler,
+        appearance: nextTraveler.appearance ?? prevTraveler.appearance
+      };
+    } else if (prevTraveler && nextTraveler && incoming.mergeSlotsOnly) {
+      const prevApp = prevTraveler.appearance || {};
+      const nextApp = nextTraveler.appearance || {};
+      mergedTraveler = {
+        ...prevTraveler,
+        ...nextTraveler,
+        appearance: {
+          ...prevApp,
+          ...nextApp,
+          animalHiddenGear: nextApp.animalHiddenGear || prevApp.animalHiddenGear
+        }
+      };
+    }
+
+    const prevFull = prev.fullState || {};
+    const nextFull = incoming.fullState || {};
+    const mergedFullState = (prev.fullState || incoming.fullState)
+      ? {
+          ...prevFull,
+          ...nextFull,
+          equipmentSlots: nextFull.equipmentSlots ?? prevFull.equipmentSlots ?? [],
+          unlocks: nextFull.unlocks ?? prevFull.unlocks ?? [],
+          progress: nextFull.progress ?? prevFull.progress ?? []
+        }
+      : null;
+
+    const ts = Math.max(Number(prev.ts) || 0, Number(incoming.ts) || Date.now());
+    return {
+      ts,
+      source: incoming.source || prev.source || "unknown",
+      traveler: mergedTraveler,
+      fullState: mergedFullState
+    };
+  }
+
   function writeProfileCache(userId, payload) {
     try {
-      if (!userId) return;
-      const serialized = JSON.stringify({
-        ts: Number(payload?.ts) || Date.now(),
-        traveler: payload?.traveler || null,
-        fullState: payload?.fullState || null
-      });
+      if (!userId) return null;
+      const merged = mergeCachePayload(userId, payload);
+      const serialized = JSON.stringify(merged);
       sessionStorage.setItem(getCacheKey(userId), serialized);
       localStorage.setItem(getCacheKey(userId), serialized);
+      return merged;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  function emitProfileSync(userId, meta = {}) {
+    const payload = {
+      userId,
+      ts: Number(meta.ts) || Date.now(),
+      source: meta.source || "unknown",
+      reason: meta.reason || "update"
+    };
+    try {
+      channel?.postMessage(payload);
+    } catch (_) {}
+    try {
+      global.dispatchEvent(new CustomEvent(SYNC_EVENT_NAME, { detail: payload }));
     } catch (_) {}
   }
 
-  // 外觀工坊存檔後更新快取，保留既有 fullState 避免覆蓋裝備與解鎖紀錄
-  function syncStudioSaveToCache(userId, traveler, fallbackFullState) {
-    if (!userId || !traveler) return;
-    const prev = readProfileCache(userId) || {};
-    writeProfileCache(userId, {
-      ts: Date.now(),
-      traveler,
-      fullState: fallbackFullState || prev.fullState || null
-    });
+  function subscribeProfileSync(userId, handler) {
+    const onMessage = (msg) => {
+      const data = msg?.data || msg?.detail;
+      if (!data || data.userId !== userId) return;
+      handler(data);
+    };
+    const onStorage = (e) => {
+      if (!e.key || e.key !== getCacheKey(userId)) return;
+      const cached = readProfileCache(userId);
+      handler({
+        userId,
+        ts: Number(cached?.ts) || Date.now(),
+        source: cached?.source || "storage",
+        reason: "storage"
+      });
+    };
+
+    channel?.addEventListener("message", onMessage);
+    global.addEventListener(SYNC_EVENT_NAME, onMessage);
+    global.addEventListener("storage", onStorage);
+
+    return () => {
+      channel?.removeEventListener("message", onMessage);
+      global.removeEventListener(SYNC_EVENT_NAME, onMessage);
+      global.removeEventListener("storage", onStorage);
+    };
   }
 
-  // 登出或切換帳號時清除該使用者的跨頁快取
+  function syncStudioSaveToCache(userId, traveler, fallbackFullState) {
+    if (!userId || !traveler) return;
+    const ts = Date.now();
+    writeProfileCache(userId, {
+      ts,
+      source: "avatar-studio",
+      traveler,
+      fullState: fallbackFullState || null,
+      mergeAppearanceOnly: true
+    });
+    emitProfileSync(userId, { ts, source: "avatar-studio", reason: "appearance-save" });
+  }
+
+  function syncEquipmentSaveToCache(userId, traveler, fullState) {
+    if (!userId || !traveler) return;
+    const ts = Date.now();
+    writeProfileCache(userId, {
+      ts,
+      source: "collection",
+      traveler,
+      fullState,
+      mergeSlotsOnly: true
+    });
+    emitProfileSync(userId, { ts, source: "collection", reason: "equipment-save" });
+  }
+
   function clearProfileCache(userId) {
     try {
       if (!userId) return;
-      sessionStorage.removeItem(getCacheKey(userId));
-      localStorage.removeItem(getCacheKey(userId));
+      const key = getCacheKey(userId);
+      sessionStorage.removeItem(key);
+      localStorage.removeItem(key);
     } catch (_) {}
   }
 
-  // 將已穿戴槽位陣列轉為「標準化槽位 -> 槽位紀錄」Map
   function buildEquippedMap(equipmentSlots) {
     const map = new Map();
     for (const s of (equipmentSlots || [])) {
@@ -88,7 +199,6 @@
     return map;
   }
 
-  // 解析 V3 雙層外觀結構（rawApp.appearance）與單層扁平結構（rawApp）
   function getAppearanceContainers(traveler) {
     const rawApp = (traveler?.appearance && typeof traveler.appearance === "object")
       ? traveler.appearance
@@ -99,7 +209,6 @@
     return { rawApp, inner };
   }
 
-  // 過濾出目前形態與隱藏設定下應顯示的裝備槽位
   function getVisibleEquipmentSlots(traveler, equipmentSlots) {
     const { rawApp, inner } = getAppearanceContainers(traveler);
     const id = rawApp.identity || inner.identity || {};
@@ -121,14 +230,12 @@
     return result;
   }
 
-  // 將資料庫 traveler 轉為渲染引擎可用的標準狀態物件（含毛色、五官、身形與動作）
   function toEngineState(traveler) {
     const { rawApp, inner } = getAppearanceContainers(traveler);
     const id = rawApp.identity || inner.identity || {};
     const mode = id.characterType || rawApp.characterMode || inner.characterMode || "male";
     const species = id.species || rawApp.species || inner.species || "blackBear";
 
-    // 逐欄位相容內層 V3 與外層舊欄位，避免 fur 等屬性漏讀成 undefined
     const furSrc = inner.fur || rawApp.fur || {};
     const hairSrc = inner.hair || rawApp.hair || {};
     const skinSrc = inner.skin || rawApp.skin || {};
@@ -178,7 +285,6 @@
     };
   }
 
-  // 繪製角色腳下的像素草地底座（動圖模式下支援輕微搖擺）
   function drawGrassBase(ctx, x, y, w, h, tick, animated) {
     const sway = animated ? (tick % 2 === 0 ? 1 : -1) : 0;
     const g = (rx, ry, rw, rh, col) => {
@@ -198,7 +304,6 @@
     g(0.74 + sway * 0.01, 0.74, 0.06, 0.05, "#88B05C");
   }
 
-  // 渲染「左大主角色＋右小 Q 版」雙拼畫布（優先共用工坊 64×64 渲染器，缺省時退回 OverworldEngine）
   function renderAvatarPairCanvas(canvas, traveler, fullState, opts = {}) {
     if (!canvas) return;
     const ctx = canvas.getContext("2d");
@@ -220,7 +325,6 @@
       return;
     }
 
-    // 計算雙拼版面配置：左側主角色佔較大寬度，右側 Q 版預留獨立欄位
     const W = canvas.width;
     const H = canvas.height;
     const pad = Math.round(W * 0.04);
@@ -228,7 +332,6 @@
     const mainW = Math.max(48, W - chibiW - pad * 3);
     const boxH = H - pad * 2;
 
-    // 1. 左側大隻主角色：以高解析緩衝畫布渲染後等比置中
     const mainScale = Math.min(mainW / 64, boxH / 64);
     const mw = Math.round(64 * mainScale);
     const mh = Math.round(64 * mainScale);
@@ -266,7 +369,6 @@
     }
     ctx.drawImage(hiResBuf, 0, 0, hiResBuf.width, hiResBuf.height, mx, my, mw, mh);
 
-    // 2. 右側小隻 Q 版角色：動圖模式下可依 tick 輪轉方向，靜圖鎖定正面
     const chibiBuf = document.createElement("canvas");
     chibiBuf.width = 96;
     chibiBuf.height = 96;
@@ -307,7 +409,6 @@
     ctx.drawImage(chibiBuf, 0, 0, chibiBuf.width, chibiBuf.height, cx, cy, cw, ch);
   }
 
-  // 匯出共用橋接 API 至全域 window.ProfileBridge
   global.ProfileBridge = {
     SLOT_ORDER,
     SLOT_MAP,
@@ -315,7 +416,10 @@
     normalizeSlotKey,
     readProfileCache,
     writeProfileCache,
+    emitProfileSync,
+    subscribeProfileSync,
     syncStudioSaveToCache,
+    syncEquipmentSaveToCache,
     clearProfileCache,
     buildEquippedMap,
     getVisibleEquipmentSlots,
