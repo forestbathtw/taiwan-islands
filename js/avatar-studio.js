@@ -1730,3 +1730,52 @@ async function initAvatarStudioPage() {
   syncControlsUI();
   renderPixelAvatar();
 }
+window.AvatarStudioRenderer = {
+  renderToCanvas(targetCanvas, rawAppearance, opts = {}) {
+    if (!targetCanvas) return;
+    const prevState = studioState;
+    const prevFull = currentFullState;
+    const prevFrame = animFrame;
+    const prevBg = stageBgMode;
+    const prevMotion = currentAnimalMotion;
+    const prevPaused = isAnimalMotionPaused;
+
+    try {
+      studioState = migrateCharacterData(rawAppearance);
+      if (opts.equipmentSlots) {
+        currentFullState = { ...(prevFull || {}), equipmentSlots: opts.equipmentSlots };
+      }
+      animFrame = opts.animated ? (opts.tick || 0) : 0;
+      stageBgMode = opts.showGrass === false ? "white" : "default";
+      currentAnimalMotion = opts.animated ? "idle" : "paused";
+      isAnimalMotionPaused = !opts.animated;
+      if (opts.pose) studioState.animation.current = opts.pose;
+
+      offCtx.clearRect(0, 0, 64, 64);
+      const mode = studioState.identity.characterType || "male";
+      const isFullAnimal = mode === "animal";
+      const isRunningGrass =
+        isFullAnimal &&
+        !isAnimalMotionPaused &&
+        currentAnimalMotion === "run" &&
+        studioState.animation.current !== "crouch" &&
+        studioState.animation.current !== "sit";
+
+      drawGround(stageBgMode === "default", isRunningGrass);
+      if (isFullAnimal) drawPixelAnimal(animFrame);
+      else drawPixelHumanoid(animFrame);
+
+      const ctx = targetCanvas.getContext("2d");
+      ctx.imageSmoothingEnabled = false;
+      ctx.clearRect(0, 0, targetCanvas.width, targetCanvas.height);
+      ctx.drawImage(offCanvas, 0, 0, 64, 64, 0, 0, targetCanvas.width, targetCanvas.height);
+    } finally {
+      studioState = prevState;
+      currentFullState = prevFull;
+      animFrame = prevFrame;
+      stageBgMode = prevBg;
+      currentAnimalMotion = prevMotion;
+      isAnimalMotionPaused = prevPaused;
+    }
+  }
+};
