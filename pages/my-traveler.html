@@ -141,6 +141,8 @@
     const { SLOT_ORDER, SLOT_MAP } = ProfileBridge;
     let currentUser = null;
     let lastAppliedTs = 0;
+    let unsubscribeSync = null;
+    let isRefreshing = false;
 
     function showStatus(text, type) {
       const el = document.getElementById("statusMsg");
@@ -155,6 +157,7 @@
     }
 
     function paintProfileView(email, traveler, fullState) {
+      if (!traveler) return;
       const progressList = fullState?.progress || [];
       const unlocks = fullState?.unlocks || [];
       const slots = fullState?.equipmentSlots || [];
@@ -201,18 +204,36 @@
       return true;
     }
 
-    window.addEventListener("storage", (e) => {
-      if (!currentUser || !e.key) return;
-      if (e.key === `taiwan_islands_profile_cache_${currentUser.id}`) {
-        applyCachedIfNewer(ProfileBridge.readProfileCache(currentUser.id));
+    async function refreshFromRemote() {
+      if (!currentUser || isRefreshing) return;
+      isRefreshing = true;
+      try {
+        const traveler = await getMyTraveler(currentUser.id);
+        if (!traveler) return;
+        const fullState = await fetchTravelerFullState(traveler.id);
+        const ts = Date.now();
+        lastAppliedTs = ts;
+        ProfileBridge.writeProfileCache(currentUser.id, {
+          ts,
+          source: "my-traveler",
+          traveler,
+          fullState
+        });
+        paintProfileView(currentUser.email, traveler, fullState);
+      } catch (_) {
+      } finally {
+        isRefreshing = false;
       }
-    });
-    document.addEventListener("visibilitychange", () => {
+    }
+
+    document.addEventListener("visibilitychange", async () => {
       if (document.visibilityState !== "visible" || !currentUser) return;
       applyCachedIfNewer(ProfileBridge.readProfileCache(currentUser.id));
+      await refreshFromRemote();
     });
 
     document.getElementById("logoutBtn").addEventListener("click", async () => {
+      unsubscribeSync?.();
       if (currentUser) ProfileBridge.clearProfileCache(currentUser.id);
       await signOutUser();
       window.location.href = "./login.html";
@@ -232,6 +253,12 @@
         if (!user) return;
         currentUser = user;
 
+        unsubscribeSync?.();
+        unsubscribeSync = ProfileBridge.subscribeProfileSync(user.id, async () => {
+          applyCachedIfNewer(ProfileBridge.readProfileCache(user.id));
+          await refreshFromRemote();
+        });
+
         const cached = ProfileBridge.readProfileCache(user.id);
         if (cached?.traveler) {
           lastAppliedTs = Number(cached.ts || 0);
@@ -248,7 +275,12 @@
         const fullState = await fetchTravelerFullState(traveler.id);
         const ts = Date.now();
         lastAppliedTs = ts;
-        ProfileBridge.writeProfileCache(user.id, { ts, traveler, fullState });
+        ProfileBridge.writeProfileCache(user.id, {
+          ts,
+          source: "my-traveler",
+          traveler,
+          fullState
+        });
         paintProfileView(user.email, traveler, fullState);
       } catch (err) {
         showStatus(`讀取探索者資料失敗：${err.message}`, "error");
