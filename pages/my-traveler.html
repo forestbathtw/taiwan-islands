@@ -22,6 +22,8 @@
 
     * { box-sizing: border-box; }
 
+    .page-loader-overlay.hidden { display: none !important; }
+
     body {
       margin: 0;
       background-color: var(--px-bg);
@@ -372,7 +374,6 @@
           grid.appendChild(card);
         }
 
-        // 靜態雙拼：左側 64x64 精細立繪 + 右側 OverworldEngine Q 版正面
         const canvas = document.getElementById("profileAvatarCanvas");
         ProfileBridge.renderAvatarPairCanvas(
           canvas,
@@ -421,14 +422,11 @@
           : null;
         if (!currentUser) return;
 
-        // 1. 先用符合版本的快取秒開
         const cached = ProfileBridge.readProfileCache(currentUser.id);
         applyCachedIfNewer(cached);
 
-        // 2. 再向 Supabase 遠端對齊最新資料
         await refreshFromRemote();
 
-        // 3. 訂閱來自工坊或裝備箱的跨頁同步事件
         unsubscribeSync?.();
         unsubscribeSync = ProfileBridge.subscribeProfileSync(currentUser.id, (msg) => {
           if (msg.source === "my-traveler") return;
@@ -437,7 +435,6 @@
           refreshFromRemote().catch(() => {});
         });
 
-        // 4. 切回分頁時自動檢查更新
         document.addEventListener("visibilitychange", () => {
           if (document.visibilityState !== "visible" || !currentUser) return;
           const nextCached = ProfileBridge.readProfileCache(currentUser.id);
