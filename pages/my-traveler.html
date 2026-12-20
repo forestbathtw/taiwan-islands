@@ -3,130 +3,268 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>探索者個人檔案｜台灣微縮群島</title>
-  <link rel="stylesheet" href="../css/traveler.css" />
+  <title>人物主頁｜台灣微縮群島</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="../css/avatar-studio.css" />
+  <link rel="stylesheet" href="../css/traveler.css" />
   <style>
-    .profile-hero-px { display: flex; flex-direction: column; gap: 12px; }
-    .avatar-stage-px {
-      background: #F6EED9;
-      border: 3px solid var(--px-border);
-      box-shadow: var(--px-shadow-sm);
-      padding: 10px;
-      display: flex;
-      justify-content: center;
-      align-items: center;
+    :root {
+      --px-bg: #88B8CE;
+      --px-panel: #F6EEDB;
+      --px-panel-alt: #EAE0C8;
+      --px-ink: #2B2118;
+      --px-ink-soft: #645546;
+      --px-accent: #2F6F4E;
+      --px-border: #2B2118;
     }
-    #avatarCanvas {
-      width: 100%;
-      max-width: 300px;
-      height: auto;
-      aspect-ratio: 280 / 196;
-      display: block;
-      image-rendering: pixelated;
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background-color: var(--px-bg);
+      color: var(--px-ink);
+      font-family: "DotGothic16", "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", monospace;
+      letter-spacing: 0.03em;
     }
-    .equip-list-px { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-    .equip-slot-px {
-      background: #FFFDF7;
-      border: 2px solid var(--px-border);
-      box-shadow: var(--px-shadow-sm);
-      padding: 9px 10px;
+
+    .page-wrap {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 14px;
       display: flex;
       flex-direction: column;
-      gap: 4px;
+      gap: 14px;
     }
-    .equip-slot-label-px { font-size: 0.74rem; font-weight: 700; color: var(--px-green-dark); }
-    .equip-slot-name-px { font-size: 0.9rem; font-weight: 700; }
 
-    .page-loader-overlay {
-      position: fixed;
-      inset: 0;
-      z-index: 999;
-      background: rgba(245, 236, 215, 0.96);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-      transition: opacity 0.2s ease;
-    }
-    .page-loader-overlay.hidden { opacity: 0; pointer-events: none; }
-    .loader-box-px {
-      width: min(360px, 100%);
+    .top-bar {
       background: var(--px-panel);
       border: 3px solid var(--px-border);
-      box-shadow: var(--px-shadow);
-      padding: 20px 18px;
+      box-shadow: 4px 4px 0 var(--px-border);
+      padding: 10px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .nav-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .px-btn {
+      appearance: none;
+      border: 2px solid var(--px-border);
+      box-shadow: 2px 2px 0 var(--px-border);
+      background: var(--px-panel-alt);
+      color: var(--px-ink);
+      padding: 6px 12px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      text-decoration: none;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .px-btn:hover { transform: translate(-1px, -1px); box-shadow: 3px 3px 0 var(--px-border); }
+    .px-btn.primary { background: var(--px-accent); color: #FFFDF7; }
+
+    .status-msg {
+      background: #FFFDF7;
+      border: 2px solid var(--px-border);
+      padding: 8px 12px;
+      font-size: 13px;
+      display: none;
+    }
+    .status-msg.show { display: block; }
+
+    .profile-grid {
+      display: grid;
+      grid-template-columns: 320px 1fr;
+      gap: 14px;
+      align-items: start;
+    }
+
+    @media (max-width: 780px) {
+      .profile-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .panel-card {
+      background: var(--px-panel);
+      border: 3px solid var(--px-border);
+      box-shadow: 4px 4px 0 var(--px-border);
+      padding: 12px;
       display: flex;
       flex-direction: column;
       gap: 10px;
-      text-align: center;
     }
-    @media (max-width: 720px) { .equip-list-px { grid-template-columns: 1fr; } }
+
+    .panel-title {
+      background: var(--px-panel-alt);
+      border-left: 6px solid var(--px-accent);
+      padding: 6px 10px;
+      font-size: 15px;
+      font-weight: 700;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .preview-stage {
+      background: #F4E9D0;
+      border: 2px solid var(--px-border);
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+
+    #profileAvatarCanvas {
+      width: 100%;
+      max-width: none;
+      height: auto;
+      aspect-ratio: 280 / 196;
+      image-rendering: pixelated;
+      display: block;
+    }
+
+    .privacy-note {
+      font-size: 12px;
+      color: var(--px-ink-soft);
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .info-row {
+      background: #FFFDF7;
+      border: 2px solid var(--px-border);
+      padding: 8px 10px;
+      font-size: 13px;
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .info-label { color: var(--px-ink-soft); font-weight: 700; }
+
+    .slot-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    @media (max-width: 480px) {
+      .slot-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .slot-card {
+      background: #FFFDF7;
+      border: 2px solid var(--px-border);
+      padding: 8px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .slot-card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .slot-card-val {
+      font-size: 13px;
+      color: var(--px-ink);
+    }
+
+    .slot-card-val.empty {
+      color: var(--px-ink-soft);
+    }
+
+    .badge {
+      font-size: 11px;
+      padding: 1px 5px;
+      border: 1px solid var(--px-border);
+      background: var(--px-panel-alt);
+    }
+
+    .badge.hidden-badge {
+      background: #3A322C;
+      color: #FFFDF7;
+    }
   </style>
 </head>
 <body>
-  <div id="pageLoader" class="page-loader-overlay" role="status" aria-live="polite">
-    <div class="loader-box-px">
-      <div style="font-size:1.05rem; font-weight:700;">🧭 正在載入探索者檔案 · · ·</div>
-      <div id="loaderStatusText" class="muted" style="font-size:0.82rem;">同步角色外觀、等級與裝備槽位</div>
-      <div id="loaderTimeoutActions" style="display:none; justify-content:center; gap:8px; margin-top:4px;">
-        <button type="button" class="primary-btn" onclick="location.reload()">重新讀取</button>
-        <a class="nav-btn" href="../index.html">返回地圖</a>
-      </div>
-    </div>
+  <div id="pageLoader" class="page-loader-overlay hidden" role="status" aria-live="polite">
+    <div class="loader-box">載入人物檔案中...</div>
   </div>
 
   <div class="page-wrap">
     <header class="top-bar">
-      <div class="nav-links">
-        <a class="nav-btn" href="../index.html">⬅ 返回微縮群島地圖</a>
-        <a class="nav-btn" href="./avatar-studio.html">🎨 外觀工坊</a>
-        <a class="nav-btn" href="./collection.html">🎒 裝備與收藏櫃</a>
+      <div class="nav-group">
+        <a class="px-btn" href="../index.html">← 返回地圖</a>
+        <a class="px-btn" href="./collection.html">🎒 裝備箱</a>
+        <a class="px-btn primary" href="./avatar-studio.html">🎨 外觀工坊</a>
       </div>
-      <button id="logoutBtn" class="nav-btn" type="button">登出</button>
+      <button id="logoutBtn" class="px-btn" type="button">登出</button>
     </header>
 
     <div id="statusMsg" class="status-msg" role="alert"></div>
 
-    <section class="panel-card profile-hero-px">
-      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-        <div class="param-group-title" style="margin:0;">🏅 冒險者等級卡</div>
-        <div id="levelBadge" style="font-weight:700;">Lv.1 見習旅人</div>
-      </div>
+    <main class="profile-grid">
+      <!-- 左欄：雙拼靜態立繪 -->
+      <section class="panel-card">
+        <div class="panel-title"><span>🧍 角色立繪</span></div>
+        <div class="preview-stage">
+          <canvas id="profileAvatarCanvas" width="280" height="196"></canvas>
+          <div class="privacy-note">🔒 僅限本人檢視</div>
+        </div>
+        <div class="info-row">
+          <span class="info-label">形態</span>
+          <span id="profileModeText">—</span>
+        </div>
+        <div class="info-row">
+          <span class="info-label">物種</span>
+          <span id="profileSpeciesText">—</span>
+        </div>
+      </section>
 
-      <div class="avatar-stage-px">
-        <canvas id="avatarCanvas" width="280" height="196"></canvas>
-      </div>
+      <!-- 右欄：基本資料與穿戴總覽 -->
+      <section class="panel-card">
+        <div class="panel-title"><span>🧭 探索者檔案</span></div>
+        <div class="info-row">
+          <span class="info-label">探索者名稱</span>
+          <span id="profileNameText">—</span>
+        </div>
+        <div class="info-row">
+          <span class="info-label">帳號</span>
+          <span id="profileEmailText">—</span>
+        </div>
 
-      <div>
-        <span class="badge">🔒 僅限本人檢視</span>
-        <h1 id="charName" style="margin:6px 0 2px;">載入中...</h1>
-        <div class="muted" id="userEmail">登入帳號：—</div>
-      </div>
-
-      <div style="display:flex; gap:8px; flex-wrap:wrap;">
-        <a class="primary-btn" href="./edit-traveler.html">✏️ 編輯人物資料</a>
-      </div>
-
-      <div class="bio-box" id="bioText">尚未填寫人物介紹</div>
-    </section>
-
-    <section class="panel-card" style="margin-top:14px;">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-        <div class="param-group-title" style="margin:0;">🎒 目前穿戴裝備欄</div>
-        <a class="nav-btn" href="./collection.html">裝備與收藏櫃 →</a>
-      </div>
-      <div id="equipSummary" class="equip-list-px"></div>
-    </section>
-
-    <section class="panel-card" style="margin-top:14px;">
-      <div class="param-group-title" style="margin:0 0 10px;">🗺️ 群島踏查進度</div>
-      <div class="stats-grid">
-        <div class="stat-box"><div class="stat-num" id="statStories">0</div><div class="stat-label">已完成故事</div></div>
-        <div class="stat-box"><div class="stat-num" id="statItems">0</div><div class="stat-label">已解鎖收藏</div></div>
-        <div class="stat-box"><div class="stat-num" id="statEquipped">0 / 8</div><div class="stat-label">已穿戴裝備</div></div>
-      </div>
-    </section>
+        <div class="panel-title">
+          <span>🛡️ 目前穿戴</span>
+          <a class="px-btn" href="./collection.html" style="padding:3px 8px; font-size:12px;">前往調整</a>
+        </div>
+        <div id="profileSlotGrid" class="slot-grid"></div>
+      </section>
+    </main>
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -139,156 +277,181 @@
   <script src="../js/avatar-renderer.js"></script>
   <script src="../js/profile-bridge.js"></script>
   <script>
-    const { SLOT_ORDER, SLOT_MAP } = ProfileBridge;
-    let currentUser = null;
-    let lastAppliedTs = 0;
-    let unsubscribeSync = null;
-    let isRefreshing = false;
+    (() => {
+      const CACHE_SCHEMA_VERSION = 2;
+      const { SLOT_ORDER, ANIMAL_VISIBLE_SLOTS } = ProfileBridge;
 
-    function showStatus(text, type) {
-      const el = document.getElementById("statusMsg");
-      el.textContent = text;
-      el.className = `status-msg show ${type}`;
-      clearTimeout(showStatus._t);
-      showStatus._t = setTimeout(() => el.classList.remove("show"), 3200);
-    }
+      const MODE_LABELS = {
+        male: "男生探索者",
+        female: "女生探索者",
+        animalize: "動物化探索者",
+        animal: "純動物夥伴"
+      };
 
-    function hideLoader() {
-      document.getElementById("pageLoader")?.classList.add("hidden");
-    }
+      const SPECIES_LABELS = {
+        blackBear: "台灣黑熊",
+        leopardCat: "石虎",
+        sambarDeer: "台灣水鹿",
+        fishOwl: "黃魚鴞",
+        rabbit: "兔子",
+        dog: "狗狗",
+        cat: "貓咪"
+      };
 
-    function paintProfileView(email, traveler, fullState) {
-      if (!traveler) return;
-      const progressList = fullState?.progress || [];
-      const unlocks = fullState?.unlocks || [];
-      const slots = fullState?.equipmentSlots || [];
+      let currentUser = null;
+      let currentTraveler = null;
+      let lastAppliedTs = 0;
+      let unsubscribeSync = null;
 
-      const completedCount = progressList.filter(p => p.completed).length;
-      const level = Math.max(1, 1 + Math.floor(completedCount / 2));
-      const rankTitle = level >= 8 ? "群島踏查大師" : level >= 4 ? "山海旅人" : "見習旅人";
+      function setStatus(text, isError = false) {
+        const el = document.getElementById("statusMsg");
+        if (!text) {
+          el.textContent = "";
+          el.classList.remove("show");
+          return;
+        }
+        el.textContent = text;
+        el.style.background = isError ? "#FDECEC" : "#FFFDF7";
+        el.classList.add("show");
+      }
 
-      document.getElementById("levelBadge").textContent = `Lv.${level} ${rankTitle}`;
-      document.getElementById("charName").textContent = traveler.character_name || "未命名探索者";
-      document.getElementById("userEmail").textContent = `登入帳號：${email || "—"}`;
-      document.getElementById("bioText").textContent = traveler.bio || "尚未填寫人物介紹";
+      function getHiddenGearMap(traveler) {
+        const app = traveler?.appearance || {};
+        const inner = app.appearance || app;
+        return {
+          ...(inner.animalHiddenGear || {}),
+          ...(app.animalHiddenGear || {})
+        };
+      }
 
-      document.getElementById("statStories").textContent = String(completedCount);
-      document.getElementById("statItems").textContent = String(unlocks.length);
-
-      const equippedMap = ProfileBridge.buildEquippedMap(slots);
-      document.getElementById("statEquipped").textContent = `${equippedMap.size} / ${SLOT_ORDER.length}`;
-
-      document.getElementById("equipSummary").innerHTML = SLOT_ORDER.map(([key, label]) => {
-        const active = equippedMap.get(key);
-        return `
-          <div class="equip-slot-px">
-            <div class="equip-slot-label-px">${label}</div>
-            <div class="equip-slot-name-px">${active ? active.items.name : "空欄位"}</div>
-          </div>
-        `;
-      }).join("");
-
-      ProfileBridge.renderAvatarPairCanvas(
-        document.getElementById("avatarCanvas"),
-        traveler,
-        { equipmentSlots: slots },
-        { animated: false, showGrass: true }
-      );
-    }
-
-    function applyCachedIfNewer(cached) {
-      if (!cached?.traveler || !currentUser) return false;
-      const ts = Number(cached.ts || 0);
-      if (ts && ts < lastAppliedTs) return false;
-      lastAppliedTs = ts || Date.now();
-      paintProfileView(currentUser.email, cached.traveler, cached.fullState);
-      return true;
-    }
-
-    async function refreshFromRemote() {
-      if (!currentUser || isRefreshing) return;
-      isRefreshing = true;
-      try {
-        const traveler = await getMyTraveler(currentUser.id);
+      function paintProfileView(email, traveler, fullState) {
         if (!traveler) return;
-        const fullState = await fetchTravelerFullState(traveler.id);
+        currentTraveler = traveler;
+
+        const state = ProfileBridge.toEngineState(traveler);
+        const mode = state.identity.characterType || "male";
+        const sp = state.identity.species || "blackBear";
+        const isAnimal = mode === "animal";
+
+        document.getElementById("profileNameText").textContent =
+          traveler.character_name || state.identity.characterName || "未命名探索者";
+        document.getElementById("profileEmailText").textContent = email || "—";
+        document.getElementById("profileModeText").textContent = MODE_LABELS[mode] || mode;
+        document.getElementById("profileSpeciesText").textContent = SPECIES_LABELS[sp] || sp;
+
+        const slots = fullState?.equipmentSlots || [];
+        const equippedMap = ProfileBridge.buildEquippedMap(slots);
+        const hiddenMap = getHiddenGearMap(traveler);
+        const grid = document.getElementById("profileSlotGrid");
+        grid.innerHTML = "";
+
+        for (const [key, label] of SLOT_ORDER) {
+          const equipped = equippedMap.get(key);
+          const isHidden = !!hiddenMap[key];
+          const blockedByAnimal = isAnimal && !ANIMAL_VISIBLE_SLOTS.has(key);
+
+          const card = document.createElement("div");
+          card.className = "slot-card";
+
+          let badgeHtml = "";
+          if (isHidden) {
+            badgeHtml = `<span class="badge hidden-badge">🙈 已隱藏</span>`;
+          } else if (blockedByAnimal) {
+            badgeHtml = `<span class="badge">動物不顯示</span>`;
+          }
+
+          card.innerHTML = `
+            <div class="slot-card-top">
+              <span>${label}</span>
+              ${badgeHtml}
+            </div>
+            <div class="slot-card-val ${equipped?.items ? "" : "empty"}">
+              ${equipped?.items?.name || "空欄位"}
+            </div>
+          `;
+          grid.appendChild(card);
+        }
+
+        // 靜態雙拼：左側 64x64 精細立繪 + 右側 OverworldEngine Q 版正面
+        const canvas = document.getElementById("profileAvatarCanvas");
+        ProfileBridge.renderAvatarPairCanvas(
+          canvas,
+          traveler,
+          fullState || { equipmentSlots: slots },
+          { animated: false, tick: 0, showGrass: true }
+        );
+      }
+
+      function applyCachedIfNewer(cached) {
+        if (!cached?.traveler || !currentUser) return false;
+        if (cached.v && Number(cached.v) < CACHE_SCHEMA_VERSION) return false;
+        const ts = Number(cached.ts || 0);
+        if (ts && ts < lastAppliedTs) return false;
+        lastAppliedTs = ts || Date.now();
+        paintProfileView(currentUser.email, cached.traveler, cached.fullState);
+        return true;
+      }
+
+      async function refreshFromRemote() {
+        if (!currentUser || typeof getMyTraveler !== "function") return;
+        const traveler = await getMyTraveler(currentUser.id);
+        if (!traveler) {
+          window.location.href = "./create-traveler.html";
+          return;
+        }
+        const fullState = typeof fetchTravelerFullState === "function"
+          ? await fetchTravelerFullState(traveler.id)
+          : null;
+
         const ts = Date.now();
         lastAppliedTs = ts;
         ProfileBridge.writeProfileCache(currentUser.id, {
+          v: CACHE_SCHEMA_VERSION,
           ts,
           source: "my-traveler",
           traveler,
           fullState
         });
         paintProfileView(currentUser.email, traveler, fullState);
-      } catch (_) {
-      } finally {
-        isRefreshing = false;
       }
-    }
 
-    document.addEventListener("visibilitychange", async () => {
-      if (document.visibilityState !== "visible" || !currentUser) return;
-      applyCachedIfNewer(ProfileBridge.readProfileCache(currentUser.id));
-      await refreshFromRemote();
-    });
+      async function init() {
+        currentUser = typeof requireAuthenticatedUser === "function"
+          ? await requireAuthenticatedUser()
+          : null;
+        if (!currentUser) return;
 
-    document.getElementById("logoutBtn").addEventListener("click", async () => {
-      unsubscribeSync?.();
-      if (currentUser) ProfileBridge.clearProfileCache(currentUser.id);
-      await signOutUser();
-      window.location.href = "./login.html";
-    });
+        // 1. 先用符合版本的快取秒開
+        const cached = ProfileBridge.readProfileCache(currentUser.id);
+        applyCachedIfNewer(cached);
 
-    (async () => {
-      const timeoutId = setTimeout(() => {
-        const act = document.getElementById("loaderTimeoutActions");
-        const txt = document.getElementById("loaderStatusText");
-        if (txt) txt.textContent = "連線較慢，可重新讀取或返回地圖";
-        if (act) act.style.display = "flex";
-        hideLoader();
-      }, 7500);
+        // 2. 再向 Supabase 遠端對齊最新資料
+        await refreshFromRemote();
 
-      try {
-        const user = await requireAuthenticatedUser();
-        if (!user) return;
-        currentUser = user;
-
+        // 3. 訂閱來自工坊或裝備箱的跨頁同步事件
         unsubscribeSync?.();
-        unsubscribeSync = ProfileBridge.subscribeProfileSync(user.id, async () => {
-          applyCachedIfNewer(ProfileBridge.readProfileCache(user.id));
-          await refreshFromRemote();
+        unsubscribeSync = ProfileBridge.subscribeProfileSync(currentUser.id, (msg) => {
+          if (msg.source === "my-traveler") return;
+          const nextCached = ProfileBridge.readProfileCache(currentUser.id);
+          applyCachedIfNewer(nextCached);
+          refreshFromRemote().catch(() => {});
         });
 
-        const cached = ProfileBridge.readProfileCache(user.id);
-        if (cached?.traveler) {
-          lastAppliedTs = Number(cached.ts || 0);
-          paintProfileView(user.email, cached.traveler, cached.fullState);
-          hideLoader();
-        }
-
-        const traveler = await getMyTraveler(user.id);
-        if (!traveler) {
-          clearTimeout(timeoutId);
-          window.location.href = "./create-traveler.html";
-          return;
-        }
-        const fullState = await fetchTravelerFullState(traveler.id);
-        const ts = Date.now();
-        lastAppliedTs = ts;
-        ProfileBridge.writeProfileCache(user.id, {
-          ts,
-          source: "my-traveler",
-          traveler,
-          fullState
+        // 4. 切回分頁時自動檢查更新
+        document.addEventListener("visibilitychange", () => {
+          if (document.visibilityState !== "visible" || !currentUser) return;
+          const nextCached = ProfileBridge.readProfileCache(currentUser.id);
+          applyCachedIfNewer(nextCached);
+          refreshFromRemote().catch(() => {});
         });
-        paintProfileView(user.email, traveler, fullState);
-      } catch (err) {
-        showStatus(`讀取探索者資料失敗：${err.message}`, "error");
-      } finally {
-        clearTimeout(timeoutId);
-        hideLoader();
+
+        document.getElementById("logoutBtn")?.addEventListener("click", async () => {
+          if (typeof signOutUser === "function") await signOutUser();
+          window.location.href = "./login.html";
+        });
       }
+
+      init().catch((err) => setStatus(err?.message || "載入人物主頁失敗", true));
     })();
   </script>
 </body>
