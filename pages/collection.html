@@ -318,6 +318,10 @@
       let animTick = 0;
       let unsubscribeSync = null;
 
+      function getItemSlotKey(item) {
+        return normalizeSlotKey(item?.slot_type || "accessory");
+      }
+
       function setStatus(text, isError = false) {
         const el = document.getElementById("statusMsg");
         if (!text) {
@@ -414,7 +418,10 @@
           `;
           mainBtn.addEventListener("click", () => {
             selectedSlot = key;
-            if (equipped?.id) selectedUnlockId = equipped.id;
+            const matchedUnlock = equipped?.item_id
+              ? (latestUnlocks || []).find(u => String(u.item_id) === String(equipped.item_id))
+              : null;
+            selectedUnlockId = matchedUnlock?.id || null;
             renderAll();
           });
 
@@ -469,7 +476,7 @@
           const item = u.items;
           if (!item) return false;
           if (selectedFilter === "all") return true;
-          return normalizeSlotKey(item.slot_type) === selectedFilter;
+          return getItemSlotKey(item) === selectedFilter;
         });
 
         document.getElementById("unlockCount").textContent = `${items.length}/${latestUnlocks.length} 件`;
@@ -482,17 +489,18 @@
 
         for (const u of items) {
           const item = u.items;
+          const slotKey = getItemSlotKey(item);
           const isEquipped = equippedIds.has(String(item.id));
           const card = document.createElement("button");
           card.type = "button";
           card.className = "item-card" + (selectedUnlockId === u.id ? " active" : "");
           card.innerHTML = `
             <div class="item-name">${item.name || "未命名物品"}</div>
-            <div class="item-meta">${SLOT_MAP[normalizeSlotKey(item.slot_type)] || "其他"} · ${isEquipped ? "✓ 穿戴中" : "未穿戴"}</div>
+            <div class="item-meta">${SLOT_MAP[slotKey] || "其他"} · ${isEquipped ? "✓ 穿戴中" : "未穿戴"}</div>
           `;
           card.addEventListener("click", () => {
             selectedUnlockId = u.id;
-            selectedSlot = normalizeSlotKey(item.slot_type);
+            selectedSlot = slotKey;
             renderAll();
           });
           list.appendChild(card);
@@ -515,12 +523,19 @@
           return;
         }
 
-        const slotKey = normalizeSlotKey(targetItem.slot_type);
-        const isEquippedHere = equippedMap.get(slotKey)?.item_id === targetItem.id;
+        // 反查這件裝備在資料庫裡實際穿在哪個槽位
+        const actualEquipped = (latestSlots || []).find(
+          s => s && String(s.item_id) === String(targetItem.id)
+        );
+        const isEquippedHere = !!actualEquipped;
+        const rawEquipSlot = actualEquipped
+          ? actualEquipped.slot_type
+          : (targetItem.slot_type || "accessory");
+        const displaySlotKey = normalizeSlotKey(rawEquipSlot);
 
         box.innerHTML = `
           <div><strong>${targetItem.name}</strong></div>
-          <div>部位：${SLOT_MAP[slotKey] || slotKey}</div>
+          <div>部位：${SLOT_MAP[displaySlotKey] || displaySlotKey}</div>
           <div>${targetItem.description || "無額外說明。"}</div>
           <div class="detail-actions">
             <button id="toggleEquipBtn" class="px-btn primary" type="button">
@@ -532,20 +547,22 @@
         document.getElementById("toggleEquipBtn")?.addEventListener("click", async () => {
           try {
             if (isEquippedHere) {
-              if (typeof unequipSlot === "function") {
-                await unequipSlot(currentTraveler.id, slotKey);
-              }
-              latestSlots = (latestSlots || []).filter(s => normalizeSlotKey(s.slot_type) !== slotKey);
+              await unequipSlot(currentTraveler.id, rawEquipSlot);
+              latestSlots = (latestSlots || []).filter(
+                s => s && String(s.item_id) !== String(targetItem.id) &&
+                     s.slot_type !== rawEquipSlot
+              );
             } else {
-              if (typeof equipItemToSlot === "function") {
-                await equipItemToSlot(currentTraveler.id, slotKey, targetItem.id);
-              }
-              const filtered = (latestSlots || []).filter(s => normalizeSlotKey(s.slot_type) !== slotKey);
-              latestSlots = [...filtered, { slot_type: slotKey, item_id: targetItem.id, items: targetItem }];
+              const savedSlotType = await equipUnlockedItem(currentTraveler.id, targetItem.id);
+              const filtered = (latestSlots || []).filter(
+                s => s && s.slot_type !== savedSlotType &&
+                     String(s.item_id) !== String(targetItem.id)
+              );
+              latestSlots = [...filtered, { slot_type: savedSlotType, item_id: targetItem.id, items: targetItem }];
             }
             syncEquipmentCacheAndBroadcast();
             renderAll();
-            setStatus("裝備狀態已同步");
+            setStatus(isEquippedHere ? "已卸下裝備並同步" : "已穿戴裝備並同步");
           } catch (err) {
             setStatus(err?.message || "更新裝備失敗", true);
           }
