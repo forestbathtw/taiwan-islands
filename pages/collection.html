@@ -288,13 +288,13 @@
       return { ...raw };
     }
 
-    function syncCache() {
+    // 裝備/隱藏變更後同步快取並廣播給其他頁面
+    function syncEquipmentCacheAndBroadcast() {
       const ts = Date.now();
       lastAppliedTs = ts;
-      ProfileBridge.writeProfileCache(currentUserId, {
-        ts,
-        traveler: currentTraveler,
-        fullState: { unlocks: latestUnlocks, equipmentSlots: latestSlots }
+      ProfileBridge.syncEquipmentSaveToCache(currentUserId, currentTraveler, {
+        unlocks: latestUnlocks,
+        equipmentSlots: latestSlots
       });
     }
 
@@ -321,7 +321,7 @@
         const nextApp = JSON.parse(JSON.stringify(currentTraveler.appearance || {}));
         nextApp.animalHiddenGear = { ...hiddenMap, [slotKey]: nextHidden };
         currentTraveler = await updateTravelerAppearance(currentTraveler.id, nextApp);
-        syncCache();
+        syncEquipmentCacheAndBroadcast();
         showStatus(nextHidden ? `已隱藏【${SLOT_MAP[slotKey]}】外觀` : `已顯示【${SLOT_MAP[slotKey]}】外觀`, "success");
         await renderAll(true);
       } catch (err) {
@@ -393,7 +393,7 @@
               activeFilterSlot = slotKey;
               selectedSlotKey = slotKey;
               showStatus(isEq ? "已卸下裝備。" : "裝備穿戴成功！", "success");
-              await renderAll(false);
+              await renderAll(false, true);
             } catch (err) {
               showStatus(`操作失敗：${err.message}`, "error");
             } finally {
@@ -425,7 +425,7 @@
           try {
             await unequipSlot(currentTraveler.id, slotKey);
             showStatus("已卸下裝備。", "success");
-            await renderAll(false);
+            await renderAll(false, true);
           } catch (err) {
             showStatus(`卸下失敗：${err.message}`, "error");
           } finally {
@@ -436,14 +436,26 @@
       }
     }
 
-    async function renderAll(skipFetch = false) {
+    async function renderAll(skipFetch = false, shouldBroadcast = false) {
       renderSlotTabs();
 
       if (!skipFetch) {
         const data = await fetchInventoryAndSlots(currentTraveler.id);
         latestUnlocks = data.unlocks || [];
         latestSlots = data.slots || [];
-        syncCache();
+        if (shouldBroadcast) {
+          syncEquipmentCacheAndBroadcast();
+        } else {
+          const ts = Date.now();
+          lastAppliedTs = ts;
+          ProfileBridge.writeProfileCache(currentUserId, {
+            ts,
+            source: "collection",
+            traveler: currentTraveler,
+            fullState: { unlocks: latestUnlocks, equipmentSlots: latestSlots },
+            mergeSlotsOnly: true
+          });
+        }
       }
 
       const equippedMap = ProfileBridge.buildEquippedMap(latestSlots);
@@ -558,17 +570,18 @@
       renderDetailPanel(equippedMap);
     }
 
-    window.addEventListener("storage", (e) => {
-      if (!currentUserId || !e.key) return;
-      if (e.key === `taiwan_islands_profile_cache_${currentUserId}`) {
-        const cached = ProfileBridge.readProfileCache(currentUserId);
-        if (applyCachedPayload(cached)) renderAll(true);
-      }
-    });
+    let unsubscribeSync = null;
+
     document.addEventListener("visibilitychange", async () => {
       if (document.visibilityState !== "visible" || !currentUserId) return;
       const cached = ProfileBridge.readProfileCache(currentUserId);
       if (applyCachedPayload(cached)) await renderAll(true);
+      if (currentTraveler) {
+        try {
+          currentTraveler = await getMyTraveler(currentUserId);
+          await renderAll(false);
+        } catch (_) {}
+      }
     });
 
     document.getElementById("filterAllBtn").addEventListener("click", () => {
@@ -578,6 +591,7 @@
     });
 
     document.getElementById("logoutBtn").addEventListener("click", async () => {
+      unsubscribeSync?.();
       ProfileBridge.clearProfileCache(currentUserId);
       await signOutUser();
       window.location.href = "./login.html";
@@ -596,6 +610,19 @@
         const user = await requireAuthenticatedUser();
         if (!user) return;
         currentUserId = user.id;
+
+        unsubscribeSync?.();
+        unsubscribeSync = ProfileBridge.subscribeProfileSync(user.id, async (msg) => {
+          if (msg.source === "collection") return;
+          const cached = ProfileBridge.readProfileCache(user.id);
+          if (applyCachedPayload(cached)) {
+            await renderAll(true);
+          }
+          try {
+            currentTraveler = await getMyTraveler(user.id);
+            await renderAll(false);
+          } catch (_) {}
+        });
 
         const cached = ProfileBridge.readProfileCache(user.id);
         if (applyCachedPayload(cached)) {
