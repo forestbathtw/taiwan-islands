@@ -306,7 +306,7 @@
     g(0.74 + sway * 0.01, 0.74, 0.06, 0.05, "#88B05C");
   }
 
-  function renderAvatarPairCanvas(canvas, traveler, fullState, opts = {}) {
+function renderAvatarPairCanvas(canvas, traveler, fullState, opts = {}) {
     if (!canvas) return;
     const ctx = canvas.getContext("2d");
     ctx.imageSmoothingEnabled = false;
@@ -347,7 +347,22 @@
     const hiResBuf = document.createElement("canvas");
     hiResBuf.width = 160;
     hiResBuf.height = 160;
-    if (hasStudioRenderer) {
+
+    // 純動物直接走 OverworldEngine 畫側面（與外觀工坊一致）；人形／動物化維持 AvatarStudioRenderer
+    if (isAnimal && hasOverworldEngine) {
+      const hctx = hiResBuf.getContext("2d");
+      hctx.imageSmoothingEnabled = false;
+      global.OverworldEngine.render(hctx, state, {
+        dir: "left",
+        frame: animated ? [0, 1, 2, 1][tick % 4] : 1,
+        tick,
+        style: "chibi",
+        pose,
+        showGrass: false,
+        isRunningGrass: false,
+        equipmentSlots: visibleSlots
+      });
+    } else if (hasStudioRenderer) {
       global.AvatarStudioRenderer.renderToCanvas(hiResBuf, traveler?.appearance, {
         animated,
         tick,
@@ -378,9 +393,10 @@
       chibiBuf.height = 96;
       const cctx = chibiBuf.getContext("2d");
       cctx.imageSmoothingEnabled = false;
-      const chibiDir = animated
-        ? ["down", "left", "right", "up"][Math.floor(tick / 8) % 4]
-        : mainDir;
+      // 純動物右側 Q 版也鎖定側面，避免轉回正面
+      const chibiDir = isAnimal
+        ? "left"
+        : (animated ? ["down", "left", "right", "up"][Math.floor(tick / 8) % 4] : "down");
 
       global.OverworldEngine.render(cctx, state, {
         dir: chibiDir,
