@@ -756,6 +756,7 @@
         if (portalBtn) {
           delete portalBtn.dataset.fromDb;
           portalBtn.style.display = "none";
+          portalBtn.removeAttribute("href");
         }
       });
 
