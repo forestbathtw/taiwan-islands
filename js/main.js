@@ -7,9 +7,14 @@ let activeCategory = "all";
 let scale = 1, panX = 0, panY = 0, drag = false, sx = 0, sy = 0;
 let userAdjustedZoom = false;
 
-// 【獨立區域頁面路由表】點擊這些縣市進入大圖時，會直接跳轉至對應的獨立古地圖頁面
+// 【獨立區域頁面路由表】若縣市有獨立 HTML 頁面可放這裡（目前臺南改在主頁直掛底圖，避免獨立頁 404）
 const STANDALONE_COUNTY_PAGES = {
-  tainan: "./pages/regions/Tainan/index.html"
+  // tainan: "./pages/regions/Tainan/index.html"
+};
+
+// 【主頁內嵌手繪古地圖底圖表】這些縣市會在主頁縣市大圖直接套用插畫底圖與透明互動區（未來其他縣市也可照加）
+const COUNTY_BASE_IMAGES = {
+  tainan: "./images/background/Tainan/Tainan.webp"
 };
 
 // 【分類別名保底】避免 categories.js 尚未就緒或未定義時造成 ReferenceError
@@ -57,6 +62,74 @@ const blogIndexBtn = document.getElementById("blogIndexBtn");
 const blogReturnTwBtn = document.getElementById("blogReturnTwBtn");
 const blogListScroll = document.getElementById("blogListScroll");
 const blogCountBadge = document.getElementById("blogCountBadge");
+
+// 【注入插畫底圖模式專用樣式】讓 #countyDetailMap 在掛載底圖時支援裁切浮起、時段光影與清晰標籤
+function ensureCountyBaseImageStyles() {
+  if (document.getElementById("countyBaseImgStyle")) return;
+  const styleEl = document.createElement("style");
+  styleEl.id = "countyBaseImgStyle";
+  styleEl.textContent = `
+    #countyDetailMap.has-base-img .detail-base-img {
+      pointer-events: none;
+      transition: filter 0.35s ease;
+    }
+    body.time-dusk #countyDetailMap.has-base-img .detail-base-img {
+      filter: sepia(0.18) saturate(1.12) brightness(0.95);
+    }
+    body.time-night #countyDetailMap.has-base-img .detail-base-img {
+      filter: brightness(0.76) contrast(1.08) hue-rotate(8deg);
+    }
+    #countyDetailMap.has-base-img .district {
+      cursor: pointer;
+      outline: none;
+    }
+    #countyDetailMap.has-base-img .district .district-lift {
+      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), filter 0.2s ease;
+      will-change: transform;
+    }
+    #countyDetailMap.has-base-img .district .district-cutout {
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.18s ease;
+    }
+    #countyDetailMap.has-base-img .district .d-shape {
+      transition: fill 0.18s ease, stroke 0.18s ease, stroke-width 0.18s ease;
+    }
+    #countyDetailMap.has-base-img .district:hover .district-lift,
+    #countyDetailMap.has-base-img .district.active .district-lift {
+      transform: translateY(-6px);
+      filter: drop-shadow(0 7px 6px rgba(43, 33, 24, 0.45));
+    }
+    #countyDetailMap.has-base-img .district:hover .district-cutout,
+    #countyDetailMap.has-base-img .district.active .district-cutout {
+      opacity: 1;
+    }
+    #countyDetailMap.has-base-img .district:hover .d-shape,
+    #countyDetailMap.has-base-img .district.active .d-shape {
+      fill: rgba(255, 238, 178, 0.24) !important;
+      stroke: #FFE19C !important;
+      stroke-width: 2.2 !important;
+    }
+    #countyDetailMap.has-base-img .dist-lbl.active rect {
+      fill: #2F6F4E;
+      stroke-width: 2.2;
+    }
+    #countyDetailMap.hide-pills .dist-lbl {
+      display: none;
+    }
+  `;
+  document.head.appendChild(styleEl);
+}
+
+// 【顯示提示訊息】借用主頁 #tapHintToast 顯示簡短狀態通知
+function showMapToast(msg, duration = 3000) {
+  const toast = document.getElementById("tapHintToast");
+  if (!toast) return;
+  toast.textContent = msg;
+  toast.classList.add("show");
+  clearTimeout(toast._timer);
+  toast._timer = setTimeout(() => toast.classList.remove("show"), duration);
+}
 
 // 【更新介紹頁頂部獨立景點入口按鈕】當行政區設有 portal 時，在標籤旁顯示跳轉按鈕
 function updateDrawerPortal(info) {
@@ -407,10 +480,11 @@ function closeDrawerOnly() {
   activeDistrictInfo = null;
   updateDrawerPortal(null);
   syncMobileMode();
-  countyDetailMap.querySelectorAll(".district").forEach(d => d.classList.remove("active"));
+  countyDetailMap.querySelectorAll(".district, .dist-lbl").forEach(d => d.classList.remove("active"));
   if (viewMode === "county" && activeCountyKey) {
     const cData = TAIWAN_DB[activeCountyKey];
-    document.getElementById("mainTitle").textContent = `${cData.name}（獨立分區大圖）`;
+    const modeLabel = COUNTY_BASE_IMAGES[activeCountyKey] ? "手繪古地圖大圖" : "獨立分區大圖";
+    document.getElementById("mainTitle").textContent = `${cData.name}（${modeLabel}）`;
     jumpSelect.value = "all";
   }
 }
@@ -432,7 +506,8 @@ function recenterCurrentMap() {
     jumpSelect.value = "all";
   } else {
     const cData = TAIWAN_DB[activeCountyKey];
-    document.getElementById("mainTitle").textContent = `${cData.name}（獨立分區大圖）`;
+    const modeLabel = COUNTY_BASE_IMAGES[activeCountyKey] ? "手繪古地圖大圖" : "獨立分區大圖";
+    document.getElementById("mainTitle").textContent = `${cData.name}（${modeLabel}）`;
     jumpSelect.value = "all";
   }
 }
@@ -462,70 +537,143 @@ function populateSelect() {
   }
 }
 
-// 【建立縣市微縮立體地圖】依 CUSTOM_COUNTY_MAPS 繪製底座、各行政區多邊形／路徑、區名／引線與獨立景點入口按鈕
+// 【建立縣市微縮立體地圖】若 COUNTY_BASE_IMAGES 有設定底圖則掛載插畫與透明裁切浮起區；否則繪製原本的色塊底座地圖
 function buildCountyDiorama(countyKey) {
   const cData = TAIWAN_DB[countyKey];
   const cfg = (typeof CUSTOM_COUNTY_MAPS !== "undefined") ? CUSTOM_COUNTY_MAPS[countyKey] : null;
   if (!cData || !cfg) return;
+
+  ensureCountyBaseImageStyles();
+  const baseImgUrl = COUNTY_BASE_IMAGES[countyKey] || "";
   const baseList = Array.isArray(cfg.bases) ? cfg.bases : (cfg.base ? [cfg.base] : []);
+  countyDetailMap.classList.toggle("has-base-img", Boolean(baseImgUrl));
 
-  let html = `
-    <ellipse cx="475" cy="365" rx="305" ry="235" fill="url(#shoalRing)" />
-    <ellipse cx="475" cy="365" rx="272" ry="206" fill="none" stroke="rgba(232,241,242,0.55)" stroke-width="2" stroke-dasharray="14 10" />
-    <g filter="drop-shadow(0 22px 26px rgba(14,20,40,0.44))">
-  `;
-  baseList.forEach(b => {
-    html += `<path d="${b}" transform="translate(0, 20)" fill="#33261D" stroke="#33261D" stroke-width="2" stroke-linejoin="round" />`;
-    html += `<path d="${b}" transform="translate(0, 9)" fill="#E8F1F2" stroke="#E8F1F2" stroke-width="2" stroke-linejoin="round" />`;
-  });
-  html += `</g>`;
-
+  let html = "";
+  let clipDefsHtml = "";
   let noteIdx = 0;
   let leaderHtml = "";
   let portalPinsHtml = "";
-  cfg.districts.forEach((d, idx) => {
-    const distInfo = cData.notes ? cData.notes[d.name] : null;
-    const hasNote = Boolean(distInfo);
-    const fillCol = hasNote
-      ? MAP_ACCENT_PALETTE[noteIdx++ % MAP_ACCENT_PALETTE.length]
-      : MAP_CURATED_PALETTE[idx % MAP_CURATED_PALETTE.length];
 
-    html += `<g class="district" data-dname="${d.name}" data-cx="${d.cx}" data-cy="${d.cy}">`;
-    if (d.d) {
-      html += `<path class="d-shape" d="${d.d}" fill="${fillCol}" stroke="#E8F1F2" stroke-width="${hasNote ? 2.2 : 1.6}" stroke-linejoin="round"/>`;
-    } else {
-      const polyList = [d.pts, ...(d.extraPts || [])].filter(Boolean);
-      polyList.forEach(pStr => {
-        html += `<polygon class="d-shape" points="${pStr}" fill="${fillCol}" stroke="#E8F1F2" stroke-width="${hasNote ? 2.2 : 1.6}" stroke-linejoin="round"/>`;
-      });
-    }
+  if (baseImgUrl) {
+    // 1. 插畫底圖模式：先組 clipPath，讓每個行政區 hover/active 時可以裁切浮起
+    cfg.districts.forEach((d, idx) => {
+      const clipId = `clip-detail-${countyKey}-${idx}`;
+      if (d.d) {
+        clipDefsHtml += `<clipPath id="${clipId}"><path d="${d.d}" /></clipPath>`;
+      } else {
+        const polyClips = [d.pts, ...(d.extraPts || [])]
+          .filter(Boolean)
+          .map(pStr => `<polygon points="${pStr}" />`)
+          .join("");
+        clipDefsHtml += `<clipPath id="${clipId}">${polyClips}</clipPath>`;
+      }
+    });
 
-    if (d.lx !== undefined && d.ly !== undefined) {
-      const anchor = d.lx < d.cx ? "end" : "start";
-      const tx = d.lx < d.cx ? d.lx - 4 : d.lx + 4;
-      leaderHtml += `
-        <g class="dist-lbl" pointer-events="none">
-          <polyline points="${d.cx},${d.cy} ${d.lx},${d.ly}" fill="none" stroke="#13293D" stroke-width="1.3" opacity="0.85"/>
-          <circle cx="${d.cx}" cy="${d.cy}" r="2" fill="#13293D"/>
-          <rect x="${d.lx < d.cx ? tx - d.name.length * 10.5 - 4 : tx - 2}" y="${d.ly - 9}" width="${d.name.length * 10.5 + 6}" height="15" rx="4" fill="rgba(232,241,242,0.9)" stroke="#7B9E89" stroke-width="0.9"/>
-          <text x="${tx}" y="${d.ly + 2}" font-size="9.5" font-weight="800" fill="#13293D" text-anchor="${anchor}">${d.name}</text>
-        </g>
-      `;
-    } else {
-      const fSize = d.fs || (cfg.districts.length > 24 ? 9 : cfg.districts.length > 16 ? 10 : 11);
-      html += `<text class="dist-lbl" x="${d.cx}" y="${d.cy + 4}" font-size="${fSize}" font-weight="800" fill="#13293D" text-anchor="middle" pointer-events="none">${d.name}</text>`;
-    }
+    html += `<defs>${clipDefsHtml}</defs>`;
+    html += `<image class="detail-base-img" href="${baseImgUrl}" x="0" y="0" width="980" height="690" preserveAspectRatio="xMidYMid meet" pointer-events="none" />`;
+
+    cfg.districts.forEach((d, idx) => {
+      const distInfo = cData.notes ? cData.notes[d.name] : null;
+      const hasNote = Boolean(distInfo);
+      const clipId = `clip-detail-${countyKey}-${idx}`;
+      const restStroke = hasNote ? "rgba(255,225,156,0.72)" : "rgba(255,225,156,0.28)";
+      const restWidth = hasNote ? 1.8 : 1.0;
+
+      html += `<g class="district" data-dname="${d.name}" data-cx="${d.cx}" data-cy="${d.cy}">`;
+      html += `<g class="district-lift" style="transform-origin:${d.cx}px ${d.cy}px;">`;
+      html += `<image class="district-cutout" href="${baseImgUrl}" x="0" y="0" width="980" height="690" preserveAspectRatio="xMidYMid meet" clip-path="url(#${clipId})" pointer-events="none" />`;
+      if (d.d) {
+        html += `<path class="d-shape" d="${d.d}" fill="rgba(255,225,156,0.001)" stroke="${restStroke}" stroke-width="${restWidth}" stroke-linejoin="round" />`;
+      } else {
+        const polyList = [d.pts, ...(d.extraPts || [])].filter(Boolean);
+        polyList.forEach(pStr => {
+          html += `<polygon class="d-shape" points="${pStr}" fill="rgba(255,225,156,0.001)" stroke="${restStroke}" stroke-width="${restWidth}" stroke-linejoin="round" />`;
+        });
+      }
+      html += `</g></g>`;
+
+      const lx = d.lx !== undefined ? d.lx : d.cx;
+      const ly = d.ly !== undefined ? d.ly : d.cy;
+      const labelText = hasNote ? `★${d.name}` : d.name;
+      const pillW = Math.max(38, labelText.length * 10.5 + 10);
+      const pillH = 18;
+      const hasLeader = Math.hypot(lx - d.cx, ly - d.cy) > 14;
+
+      leaderHtml += `<g class="dist-lbl" data-dname="${d.name}" style="cursor:pointer;">`;
+      if (hasLeader) {
+        leaderHtml += `<line x1="${d.cx}" y1="${d.cy}" x2="${lx}" y2="${ly}" stroke="#2B2118" stroke-width="1.3" opacity="0.9" />`;
+        leaderHtml += `<circle cx="${d.cx}" cy="${d.cy}" r="2.2" fill="#FFE19C" stroke="#2B2118" stroke-width="0.9" />`;
+      }
+      leaderHtml += `<rect x="${(lx - pillW / 2).toFixed(1)}" y="${(ly - pillH / 2).toFixed(1)}" width="${pillW.toFixed(1)}" height="${pillH}" rx="3" fill="${hasNote ? "#2F6F4E" : "#2B2118"}" stroke="#FFE19C" stroke-width="${hasNote ? 1.4 : 1.0}" />`;
+      leaderHtml += `<text x="${lx}" y="${ly + 3.6}" text-anchor="middle" font-size="9.5" font-weight="700" fill="#F6EEDB">${labelText}</text>`;
+      leaderHtml += `</g>`;
+
+      if (distInfo && distInfo.portal && distInfo.portal.url) {
+        portalPinsHtml += createMapPortalPinHtml(d, distInfo.portal);
+      }
+    });
+
+    // 預載檢測插畫底圖，若 404 或路徑錯誤直接提醒
+    const probe = new Image();
+    probe.onerror = () => showMapToast(`⚠️ 底圖載入失敗，請確認路徑：${baseImgUrl}`, 4000);
+    probe.src = baseImgUrl;
+  } else {
+    // 2. 原本色塊立體底座模式（其他未提供插畫底圖的縣市）
+    html += `
+      <ellipse cx="475" cy="365" rx="305" ry="235" fill="url(#shoalRing)" />
+      <ellipse cx="475" cy="365" rx="272" ry="206" fill="none" stroke="rgba(232,241,242,0.55)" stroke-width="2" stroke-dasharray="14 10" />
+      <g filter="drop-shadow(0 22px 26px rgba(14,20,40,0.44))">
+    `;
+    baseList.forEach(b => {
+      html += `<path d="${b}" transform="translate(0, 20)" fill="#33261D" stroke="#33261D" stroke-width="2" stroke-linejoin="round" />`;
+      html += `<path d="${b}" transform="translate(0, 9)" fill="#E8F1F2" stroke="#E8F1F2" stroke-width="2" stroke-linejoin="round" />`;
+    });
     html += `</g>`;
 
-    if (distInfo && distInfo.portal && distInfo.portal.url) {
-      portalPinsHtml += createMapPortalPinHtml(d, distInfo.portal);
-    }
-  });
+    cfg.districts.forEach((d, idx) => {
+      const distInfo = cData.notes ? cData.notes[d.name] : null;
+      const hasNote = Boolean(distInfo);
+      const fillCol = hasNote
+        ? MAP_ACCENT_PALETTE[noteIdx++ % MAP_ACCENT_PALETTE.length]
+        : MAP_CURATED_PALETTE[idx % MAP_CURATED_PALETTE.length];
+
+      html += `<g class="district" data-dname="${d.name}" data-cx="${d.cx}" data-cy="${d.cy}">`;
+      if (d.d) {
+        html += `<path class="d-shape" d="${d.d}" fill="${fillCol}" stroke="#E8F1F2" stroke-width="${hasNote ? 2.2 : 1.6}" stroke-linejoin="round"/>`;
+      } else {
+        const polyList = [d.pts, ...(d.extraPts || [])].filter(Boolean);
+        polyList.forEach(pStr => {
+          html += `<polygon class="d-shape" points="${pStr}" fill="${fillCol}" stroke="#E8F1F2" stroke-width="${hasNote ? 2.2 : 1.6}" stroke-linejoin="round"/>`;
+        });
+      }
+
+      if (d.lx !== undefined && d.ly !== undefined) {
+        const anchor = d.lx < d.cx ? "end" : "start";
+        const tx = d.lx < d.cx ? d.lx - 4 : d.lx + 4;
+        leaderHtml += `
+          <g class="dist-lbl" data-dname="${d.name}" style="cursor:pointer;">
+            <polyline points="${d.cx},${d.cy} ${d.lx},${d.ly}" fill="none" stroke="#13293D" stroke-width="1.3" opacity="0.85"/>
+            <circle cx="${d.cx}" cy="${d.cy}" r="2" fill="#13293D"/>
+            <rect x="${d.lx < d.cx ? tx - d.name.length * 10.5 - 4 : tx - 2}" y="${d.ly - 9}" width="${d.name.length * 10.5 + 6}" height="15" rx="4" fill="rgba(232,241,242,0.9)" stroke="#7B9E89" stroke-width="0.9"/>
+            <text x="${tx}" y="${d.ly + 2}" font-size="9.5" font-weight="800" fill="#13293D" text-anchor="${anchor}">${d.name}</text>
+          </g>
+        `;
+      } else {
+        const fSize = d.fs || (cfg.districts.length > 24 ? 9 : cfg.districts.length > 16 ? 10 : 11);
+        html += `<text class="dist-lbl" x="${d.cx}" y="${d.cy + 4}" font-size="${fSize}" font-weight="800" fill="#13293D" text-anchor="middle" pointer-events="none">${d.name}</text>`;
+      }
+      html += `</g>`;
+
+      if (distInfo && distInfo.portal && distInfo.portal.url) {
+        portalPinsHtml += createMapPortalPinHtml(d, distInfo.portal);
+      }
+    });
+  }
 
   html += `<g pointer-events="none">${cfg.props || ""}</g>${leaderHtml}${portalPinsHtml}`;
   countyDetailMap.innerHTML = html;
 
-  countyDetailMap.querySelectorAll(".district").forEach(el => {
+  countyDetailMap.querySelectorAll(".district, .dist-lbl[data-dname]").forEach(el => {
     el.addEventListener("click", e => {
       e.stopPropagation();
       handleDistrictClick(el.dataset.dname);
@@ -545,7 +693,7 @@ function buildCountyDiorama(countyKey) {
   });
 }
 
-// 【點擊全島縣市】第一次點擊聚焦放大並顯示縣市摘要與進入大圖按鈕，第二次點擊直接進入縣市分區大圖（若已有獨立頁面則跳轉）
+// 【點擊全島縣市】第一次點擊聚焦放大並顯示縣市摘要與進入大圖按鈕，第二次點擊直接進入縣市大圖（若有獨立頁則跳轉）
 function handleCountyClick(key) {
   if (isBlogMode) closeBlogMode();
   if (viewMode === "taiwan" && activeCountyKey === key) {
@@ -571,20 +719,23 @@ function handleCountyClick(key) {
 
   const cData = TAIWAN_DB[key];
   const noteCount = Object.keys(cData.notes).length;
+  const hasStandalone = Boolean(STANDALONE_COUNTY_PAGES[key]);
+  const hasBaseImg = Boolean(COUNTY_BASE_IMAGES[key]);
   activeDistrictInfo = null;
   updateDrawerPortal(null);
+
   document.getElementById("mainTitle").textContent = `台灣群島 · ${cData.name}`;
   document.getElementById("dChip").textContent = `${cData.districts.length} 個分區${noteCount > 0 ? ` · ${noteCount} 筆已建檔` : ""}`;
-  document.getElementById("dTitle").textContent = STANDALONE_COUNTY_PAGES[key]
-    ? `${cData.name}（第 2 次點擊進入獨立古地圖）`
+  document.getElementById("dTitle").textContent = (hasStandalone || hasBaseImg)
+    ? `${cData.name}（第 2 次點擊展開手繪古地圖）`
     : `${cData.name}（第 2 次點擊展開獨立微縮大圖）`;
   document.getElementById("dSum").textContent = cData.summary;
   document.getElementById("dNote").textContent = `包含區域：${cData.districts.join("、")}`;
   dMediaBox.innerHTML = "";
 
   drillBtn.classList.add("show");
-  drillBtn.textContent = STANDALONE_COUNTY_PAGES[key]
-    ? `🗺️ 進入【${cData.name}】獨立古地圖 →`
+  drillBtn.textContent = (hasStandalone || hasBaseImg)
+    ? `🗺️ 進入【${cData.name}】古地圖大圖 →`
     : `🔍 進入【${cData.name}】大圖（檢視各行政區）→`;
   drillBtn.onclick = () => enterCountyDetail(key);
   drawer.classList.remove("expanded");
@@ -592,7 +743,7 @@ function handleCountyClick(key) {
   syncMobileMode();
 }
 
-// 【進入縣市分區大圖】若該縣市有獨立古地圖頁面（例如臺南市）則直接跳轉；否則切換至內建行政區立體地圖
+// 【進入縣市分區大圖】若設於 STANDALONE_COUNTY_PAGES 則跳轉；否則直接於主頁展開（支援插畫底圖與色塊模式）
 function enterCountyDetail(key, opts = {}) {
   if (STANDALONE_COUNTY_PAGES[key]) {
     window.location.href = STANDALONE_COUNTY_PAGES[key];
@@ -619,8 +770,13 @@ function enterCountyDetail(key, opts = {}) {
   applyView();
 
   const cData = TAIWAN_DB[key];
-  document.getElementById("brandSub").textContent = `${cData.name} · 行政區真實輪廓微縮圖`;
-  document.getElementById("mainTitle").textContent = `${cData.name}（獨立分區大圖）`;
+  const hasBaseImg = Boolean(COUNTY_BASE_IMAGES[key]);
+  document.getElementById("brandSub").textContent = hasBaseImg
+    ? `${cData.name} · 手繪古地圖與行政區互動`
+    : `${cData.name} · 行政區真實輪廓微縮圖`;
+  document.getElementById("mainTitle").textContent = hasBaseImg
+    ? `${cData.name}（手繪古地圖大圖）`
+    : `${cData.name}（獨立分區大圖）`;
   document.getElementById("subHint").textContent = "點「歸位」回到預設位置與大小";
   populateSelect();
 }
@@ -629,7 +785,7 @@ function enterCountyDetail(key, opts = {}) {
 function handleDistrictClick(dName) {
   if (isBlogMode) closeBlogMode();
   const wasDrawerOpen = drawer.classList.contains("open");
-  countyDetailMap.querySelectorAll(".district").forEach(d => d.classList.toggle("active", d.dataset.dname === dName));
+  countyDetailMap.querySelectorAll(".district, .dist-lbl").forEach(d => d.classList.toggle("active", d.dataset.dname === dName));
   const el = countyDetailMap.querySelector(`.district[data-dname="${dName}"]`);
 
   if (el && !wasDrawerOpen) {
@@ -678,6 +834,7 @@ function backToTaiwan() {
   activeCountyKey = null;
   userAdjustedZoom = false;
   countyDetailMap.classList.add("hidden-layer");
+  countyDetailMap.classList.remove("has-base-img");
   taiwanMap.classList.remove("hidden-layer");
   backTaiwanBtn.classList.remove("show");
   miniTaiwanBtn.classList.remove("show");
@@ -689,9 +846,9 @@ function backToTaiwan() {
   scale = def.scale; panX = def.panX; panY = def.panY;
   applyView();
 
-  document.getElementById("brandSub").textContent = "TAIWAN DIORAMA · 莫蘭迪霧松綠與暖沙調和色譜";
+  document.getElementById("brandSub").textContent = "TAIWAN DIORAMA · 手繪古地圖與羊皮紙博物誌";
   document.getElementById("mainTitle").textContent = "台灣全島群像（22 縣市）";
-  document.getElementById("subHint").textContent = "點「歸位」回到預設位置與大小";
+  document.getElementById("subHint").textContent = "單指拖曳、兩指縮放；手機點第一下發光浮起、點第二下開啟介紹頁";
   populateSelect();
 }
 
@@ -740,7 +897,7 @@ photoLightbox.addEventListener("click", e => {
 // 【點擊空白處收合介紹面板】當介紹面板開啟且點擊非互動控制項區域時自動收合
 document.addEventListener("click", e => {
   if (!drawer.classList.contains("open")) return;
-  if (e.target.closest("#drawer, #photoLightbox, .cat-bar, #toyToolBtn, #blogIndexBtn, .blog-board, .district, .county, .pill, .map-portal-btn, #dPortalBtn, #jumpSelect, .drill-cta")) return;
+  if (e.target.closest("#drawer, #photoLightbox, .cat-bar, #toyToolBtn, #blogIndexBtn, .blog-board, .district, .dist-lbl, .county, .pill, .map-portal-btn, #dPortalBtn, #jumpSelect, .drill-cta")) return;
   closeDrawerOnly();
 });
 
@@ -786,7 +943,7 @@ document.getElementById("lblToggle").onclick = function() {
 
 // 【滑鼠拖曳與滾輪縮放】支援拖曳平移地圖與滾輪縮放，滾輪縮放時同樣標記為使用者自訂倍率
 viewport.addEventListener("mousedown", e => {
-  if (e.target.closest(".county, .pill, .district, .map-portal-btn")) return;
+  if (e.target.closest(".county, .pill, .district, .dist-lbl, .map-portal-btn")) return;
   drag = true; world.classList.add("no-anim"); sx = e.clientX - panX; sy = e.clientY - panY; viewport.classList.add("dragging");
 });
 window.addEventListener("mousemove", e => { if (!drag) return; panX = e.clientX - sx; panY = e.clientY - sy; applyView(); });
@@ -800,7 +957,7 @@ viewport.addEventListener("wheel", e => {
 
 // 【觸控拖曳平移】單指滑動地圖時更新平移座標，不干擾點擊行政區、縣市或獨立景點圖標
 viewport.addEventListener("touchstart", e => {
-  if (e.target.closest(".county, .pill, .district, .map-portal-btn")) return;
+  if (e.target.closest(".county, .pill, .district, .dist-lbl, .map-portal-btn")) return;
   if (e.touches.length !== 1) return;
   drag = true;
   world.classList.add("no-anim");
