@@ -12,6 +12,19 @@ const STANDALONE_COUNTY_PAGES = {
   tainan: "./pages/regions/Tainan/index.html"
 };
 
+// 【分類別名保底】避免 categories.js 尚未就緒或未定義時造成 ReferenceError
+const MAP_CAT_ALIAS =
+  typeof CAT_ALIAS !== "undefined"
+    ? CAT_ALIAS
+    : {
+        plant: ["plant", "plants", "flora"],
+        mineral: ["mineral", "minerals", "rock", "fossil"],
+        animal: ["animal", "animals", "fauna", "bird"],
+        fish: ["fish", "marine"],
+        trail: ["trail", "hike", "hiking"],
+        toy: ["toy", "toys", "figure", "kaiyodo", "pikmin"]
+      };
+
 // 【色盤別名保底】避免與 categories.js 等先載入檔案的 const ACCENT_PALETTE / CURATED_PALETTE 重複宣告
 const MAP_CURATED_PALETTE =
   typeof CURATED_PALETTE !== "undefined"
@@ -121,7 +134,8 @@ function createMapPortalPinHtml(d, portal) {
 function isToyCategory(photoCat) {
   if (!photoCat) return false;
   const raw = String(photoCat).trim().toLowerCase();
-  return CAT_ALIAS.toy.some(a => raw === String(a).toLowerCase());
+  const toyAliases = MAP_CAT_ALIAS.toy || ["toy"];
+  return toyAliases.some(a => raw === String(a).toLowerCase());
 }
 
 // 【生態分類比對】依照目前選擇的分類按鈕（植物、礦石、動物、魚類、步道、All）過濾對應紀錄
@@ -131,7 +145,7 @@ function matchCategory(photoCat, selectedCat) {
   }
   if (!photoCat) return false;
   const raw = String(photoCat).trim().toLowerCase();
-  const aliases = CAT_ALIAS[selectedCat] || [selectedCat];
+  const aliases = MAP_CAT_ALIAS[selectedCat] || [selectedCat];
   return aliases.some(a => raw === String(a).toLowerCase());
 }
 
@@ -435,7 +449,7 @@ function populateSelect() {
   if (viewMode === "taiwan") {
     jumpSelect.innerHTML = `<option value="all">🧭 台灣全島總覽（22 縣市）</option>`;
     Object.entries(TAIWAN_DB).forEach(([k, v]) => {
-      const prefix = COUNTY_META[k] ? `${COUNTY_META[k]} ` : "";
+      const prefix = (typeof COUNTY_META !== "undefined" && COUNTY_META[k]) ? `${COUNTY_META[k]} ` : "";
       jumpSelect.innerHTML += `<option value="${k}">${prefix}${v.name}</option>`;
     });
   } else {
@@ -451,7 +465,8 @@ function populateSelect() {
 // 【建立縣市微縮立體地圖】依 CUSTOM_COUNTY_MAPS 繪製底座、各行政區多邊形／路徑、區名／引線與獨立景點入口按鈕
 function buildCountyDiorama(countyKey) {
   const cData = TAIWAN_DB[countyKey];
-  const cfg = CUSTOM_COUNTY_MAPS[countyKey];
+  const cfg = (typeof CUSTOM_COUNTY_MAPS !== "undefined") ? CUSTOM_COUNTY_MAPS[countyKey] : null;
+  if (!cData || !cfg) return;
   const baseList = Array.isArray(cfg.bases) ? cfg.bases : (cfg.base ? [cfg.base] : []);
 
   let html = `
@@ -693,6 +708,10 @@ function applyInitialUrlFocus() {
     return;
   }
   if (countyParam && TAIWAN_DB[countyParam]) {
+    if (STANDALONE_COUNTY_PAGES[countyParam]) {
+      window.location.href = STANDALONE_COUNTY_PAGES[countyParam];
+      return;
+    }
     enterCountyDetail(countyParam, { keepDrawer: Boolean(districtParam) });
     if (districtParam) {
       handleDistrictClick(districtParam);
