@@ -15,7 +15,8 @@ const COUNTY_BASE_IMAGES = {
 
 // 【主頁內嵌手繪古地圖底圖表】這些縣市會在主頁縣市大圖直接套用插畫底圖與透明互動區（未來其他縣市也可照加）
 const COUNTY_BASE_IMAGES = {
-  tainan: "./images/background/Tainan/Tainan.webp"
+  tainan: "./images/background/Tainan/Tainan.webp",
+  kaohsiung: "./images/background/Kaohsiung/Kaohsiung.webp.webp"
 };
 
 // 【分類別名保底】避免 categories.js 尚未就緒或未定義時造成 ReferenceError
