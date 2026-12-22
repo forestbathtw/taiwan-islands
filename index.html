@@ -783,3 +783,49 @@
         const key = e.target.value;
         if (key) requestAnimationFrame(() => syncDrawerPortal(key));
       });
+      document.getElementById("dClose")?.addEventListener("click", () => {
+        const portalBtn = document.getElementById("dPortalBtn");
+        if (portalBtn) {
+          delete portalBtn.dataset.fromDb;
+          portalBtn.style.display = "none";
+          portalBtn.removeAttribute("href");
+        }
+      });
+
+      layer.addEventListener("keydown", (e) => {
+        const county = e.target.closest(".county");
+        if (!county) return;
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          armedKey = county.getAttribute("data-key");
+          county.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true }));
+        } else if (e.key === "Escape") {
+          clearArmed();
+          county.blur();
+        }
+      });
+
+      document.getElementById("taiwanMap").addEventListener("click", (e) => {
+        if (!e.target.closest(".county") && !e.target.closest(".pill")) clearArmed();
+      });
+
+      // === 等古地圖 WebP 載入並解碼完成後，再淡出讀取畫面 ===
+      const mapLoader = document.getElementById("mapLoader");
+      const hideMapLoader = () => mapLoader?.classList.add("fade-out");
+      const preloadImg = new Image();
+      preloadImg.src = MAP_IMG_URL;
+      if (preloadImg.decode) {
+        preloadImg.decode().then(hideMapLoader).catch(hideMapLoader);
+      } else {
+        preloadImg.onload = hideMapLoader;
+        preloadImg.onerror = hideMapLoader;
+      }
+      setTimeout(hideMapLoader, 4000);
+    })();
+  </script>
+
+  <script src="./data/categories.js"></script>
+  <script src="./data/locations.js"></script>
+  <script src="./js/main.js"></script>
+</body>
+</html>
