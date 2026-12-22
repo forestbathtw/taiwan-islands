@@ -8,9 +8,8 @@ let scale = 1, panX = 0, panY = 0, drag = false, sx = 0, sy = 0;
 let userAdjustedZoom = false;
 
 // 【獨立區域頁面路由表】若縣市有獨立 HTML 頁面可放這裡（目前臺南改在主頁直掛底圖，避免獨立頁 404）
-const COUNTY_BASE_IMAGES = {
-  tainan: "./images/background/Tainan/Tainan.webp",
-  kaohsiung: "./images/background/Kaohsiung/Kaohsiung.webp.webp"
+const STANDALONE_COUNTY_PAGES = {
+  // tainan: "./pages/regions/Tainan/index.html"
 };
 
 // 【主頁內嵌手繪古地圖底圖表】這些縣市會在主頁縣市大圖直接套用插畫底圖與透明互動區（未來其他縣市也可照加）
