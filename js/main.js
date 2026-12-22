@@ -16,6 +16,7 @@ const STANDALONE_COUNTY_PAGES = {
 const COUNTY_BASE_IMAGES = {
   tainan: "./images/background/Tainan/Tainan.webp",
   kaohsiung: "./images/background/Kaohsiung/Kaohsiung.webp.webp"
+  yilan: "./images/background/Yilan/Yilan.webp"
 };
 
 // 【分類別名保底】避免 categories.js 尚未就緒或未定義時造成 ReferenceError
