@@ -168,6 +168,9 @@
       transition: filter 0.35s ease;
     }
 
+    /* 若台南／高雄插畫底圖不是透明背景而出現白底外框，取消下方註解即可融入雪山背景 */
+    /* #countyDetailMap.has-base-img .detail-base-img { mix-blend-mode: multiply; } */
+
     body.time-dusk #taiwanMap .fantasy-base-img {
       filter: sepia(0.18) saturate(1.12) brightness(0.95);
     }
@@ -463,12 +466,12 @@
       const MAP_IMG_URL = "./images/background/taiwan-fantasy-map.webp";
       const SVG_NS = "http://www.w3.org/2000/svg";
 
-      // 區域獨立頁傳送門路由表（未來新增其他縣市只要往這裡加即可）
+      // 區域獨立頁傳送門路由表（目前台南／高雄皆在主頁直接展開手繪底圖，先停用獨立頁跳轉）
       const REGION_PORTALS = {
-        tainan: {
-          label: "🗺️ 臺南 37 區島 →",
-          url: "./pages/regions/Tainan/index.html"
-        }
+        // tainan: {
+        //   label: "🗺️ 臺南 37 區島 →",
+        //   url: "./pages/regions/Tainan/index.html"
+        // }
       };
 
       // 22 縣市最終座標（含複數離島獨立區塊與置頂小市）
@@ -620,7 +623,7 @@
         labelLayer.appendChild(pill);
       });
 
-      // === 手機單指拖曳 + 兩指縮放（與歸位按鈕連動） ===
+      // === 手機單指拖曳 + 兩指縮放（直接與 js/main.js 的 panX / panY / scale 同步，避免互相覆蓋） ===
       const viewport = document.getElementById("viewport");
       const world = document.getElementById("world");
       const zTxt = document.getElementById("zTxt");
@@ -629,6 +632,12 @@
       let curX = 0, curY = 0, curScale = 1;
 
       function readWorldTransform() {
+        if (typeof panX === "number" && typeof panY === "number" && typeof scale === "number") {
+          curX = panX;
+          curY = panY;
+          curScale = scale;
+          return;
+        }
         const st = world.style.transform || "";
         const mTrans = st.match(/translate\([^,]+?([+-]?\s*\d+(?:\.\d+)?)px\),\s*calc\([^,]+?([+-]?\s*\d+(?:\.\d+)?)px\)\)/);
         const mScale = st.match(/scale\(([\d.]+)\)/);
@@ -639,8 +648,16 @@
         if (mScale) curScale = parseFloat(mScale[1]) || 1;
       }
 
-      function applyWorldTransform() {
+      function applyWorldTransform(markManualZoom = false) {
         world.classList.add("no-anim");
+        if (typeof panX === "number" && typeof panY === "number" && typeof scale === "number") {
+          panX = curX;
+          panY = curY;
+          scale = curScale;
+          if (markManualZoom && typeof userAdjustedZoom === "boolean") {
+            userAdjustedZoom = true;
+          }
+        }
         const sx = curX >= 0 ? `+ ${curX}px` : `- ${Math.abs(curX)}px`;
         const sy = curY >= 0 ? `+ ${curY}px` : `- ${Math.abs(curY)}px`;
         world.style.transform = `translate(calc(-50% ${sx}), calc(-50% ${sy})) scale(${curScale.toFixed(3)})`;
@@ -648,6 +665,8 @@
       }
 
       viewport.addEventListener("touchstart", (e) => {
+        if (e.target.closest(".map-portal-btn")) return;
+        e.stopImmediatePropagation();
         readWorldTransform();
         if (e.touches.length === 1) {
           touchPan.active = true;
@@ -677,31 +696,33 @@
             e.preventDefault();
             curX = touchPan.baseX + dx;
             curY = touchPan.baseY + dy;
-            applyWorldTransform();
+            applyWorldTransform(false);
           }
         } else if (e.touches.length === 2 && pinch.active) {
           e.preventDefault();
+          touchPan.moved = true;
           const dist = Math.hypot(
             e.touches[0].clientX - e.touches[1].clientX,
             e.touches[0].clientY - e.touches[1].clientY
           );
           if (pinch.startDist > 0) {
             curScale = Math.max(0.45, Math.min(3.0, pinch.startScale * (dist / pinch.startDist)));
-            applyWorldTransform();
+            applyWorldTransform(true);
           }
         }
       }, { passive: false });
 
-      viewport.addEventListener("touchend", () => {
+      viewport.addEventListener("touchend", (e) => {
         if (touchPan.moved || pinch.active) {
           setTimeout(() => { touchPan.moved = false; }, 120);
         }
-        touchPan.active = false;
-        pinch.active = false;
-      });
-
-      document.getElementById("recenterBtn")?.addEventListener("click", () => {
-        curX = 0; curY = 0; curScale = 1;
+        if (e.touches.length === 0) {
+          touchPan.active = false;
+          pinch.active = false;
+          world.classList.remove("no-anim");
+        } else if (e.touches.length === 1) {
+          pinch.active = false;
+        }
       });
 
       // === 手機兩段式點擊（第一下發光浮起、第二下開介紹頁）＋ 鍵盤支援＋傳送門連動 ===
@@ -740,60 +761,25 @@
       }, true);
 
       labelLayer.addEventListener("click", (e) => {
+        if (touchPan.moved) {
+          e.preventDefault();
+          e.stopImmediatePropagation();
+          return;
+        }
         const pill = e.target.closest(".pill");
         if (!pill) return;
         const key = pill.getAttribute("data-key");
         if (key) requestAnimationFrame(() => syncDrawerPortal(key));
-      });
+      }, true);
+
+      document.getElementById("countyDetailMap")?.addEventListener("click", (e) => {
+        if (touchPan.moved) {
+          e.preventDefault();
+          e.stopImmediatePropagation();
+        }
+      }, true);
 
       document.getElementById("jumpSelect")?.addEventListener("change", (e) => {
         const key = e.target.value;
         if (key) requestAnimationFrame(() => syncDrawerPortal(key));
       });
-
-      document.getElementById("dClose")?.addEventListener("click", () => {
-        const portalBtn = document.getElementById("dPortalBtn");
-        if (portalBtn) {
-          delete portalBtn.dataset.fromDb;
-          portalBtn.style.display = "none";
-          portalBtn.removeAttribute("href");
-        }
-      });
-
-      layer.addEventListener("keydown", (e) => {
-        const county = e.target.closest(".county");
-        if (!county) return;
-        if (e.key === "Enter" || e.key === " ") {
-          e.preventDefault();
-          armedKey = county.getAttribute("data-key");
-          county.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true }));
-        } else if (e.key === "Escape") {
-          clearArmed();
-          county.blur();
-        }
-      });
-
-      document.getElementById("taiwanMap").addEventListener("click", (e) => {
-        if (!e.target.closest(".county") && !e.target.closest(".pill")) clearArmed();
-      });
-
-      // === 等古地圖 WebP 載入並解碼完成後，再淡出讀取畫面 ===
-      const mapLoader = document.getElementById("mapLoader");
-      const hideMapLoader = () => mapLoader?.classList.add("fade-out");
-      const preloadImg = new Image();
-      preloadImg.src = MAP_IMG_URL;
-      if (preloadImg.decode) {
-        preloadImg.decode().then(hideMapLoader).catch(hideMapLoader);
-      } else {
-        preloadImg.onload = hideMapLoader;
-        preloadImg.onerror = hideMapLoader;
-      }
-      setTimeout(hideMapLoader, 4000);
-    })();
-  </script>
-
-  <script src="./data/categories.js"></script>
-  <script src="./data/locations.js"></script>
-  <script src="./js/main.js"></script>
-</body>
-</html>
